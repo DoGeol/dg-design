@@ -1,5 +1,11 @@
 # @dg-design/react
 
+## 0.31.1
+
+### Patch Changes
+
+- 195c87a: Update Radix Slot, React Aria, and React Stately dependencies.
+
 ## 0.31.0
 
 ### Minor Changes
