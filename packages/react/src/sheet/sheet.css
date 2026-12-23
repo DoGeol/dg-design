@@ -122,6 +122,8 @@
 
   /* 끌어서 닫는 손잡이. 장식 막대 하나지만 누르는 영역은 그보다 넓다. */
   .dds-sheet__handle {
+    /* 작업형 격자(panel-parts.css)에서의 자리. 부품이 없는 Content는 flex라 영향이 없다. */
+    grid-area: handle;
     flex: none;
     display: flex;
     align-items: center;
@@ -147,6 +149,8 @@
   /* 상하 시트는 손잡이가 화면 안쪽 변에 붙는다 — 아래 시트는 위, 위 시트는 아래. */
   .dds-sheet--side_top > .dds-sheet__handle {
     order: 1;
+    /* 작업형 격자에서는 Footer 아래 새 줄. */
+    grid-area: footer-end / 1 / auto / -1;
   }
 
   /* 끌어서 닫은 시트는 멈춘 자리에서 이어 빠진다. side별 keyframes로 돌아가면 손을 떼는

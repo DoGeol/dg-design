@@ -1,11 +1,15 @@
 @layer dds {
   .dds-data-table__wrapper {
     overflow: auto;
+    /* 고정 머리글·고정 열의 z-index를 표 안에 가둔다. */
+    isolation: isolate;
   }
 
   .dds-data-table {
     border-collapse: separate;
     border-spacing: 0;
+    /* 열 width를 하나라도 주면 합계를 인라인 width로 덮는다 — max-content면 fixed여도 열이 내용만큼 늘어난다.
+       width: 100%는 쓰지 않는다. fixed 표의 최대 폭이 무한으로 계산돼 flex 행의 옆 패널이 눌린다. */
     table-layout: fixed;
     min-width: 100%;
     width: max-content;
@@ -58,6 +62,14 @@
     white-space: nowrap;
   }
 
+  /* 글자만 줄인다 — 정렬 아이콘은 남고, 버튼의 포커스 링도 잘리지 않는다. */
+  .dds-data-table__heading-label {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .dds-data-table .dds-data-table--align_center {
     text-align: center;
   }
@@ -70,6 +82,7 @@
 
   .dds-data-table__sort {
     display: inline-flex;
+    max-width: 100%;
     align-items: center;
     gap: var(--dds-dimension-x1);
     border: 0;

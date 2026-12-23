@@ -64,9 +64,9 @@ export function DataTableHeader<T>({
               <div className="dds-data-table__heading">
                 {column.sortable ? (
                   <button type="button" className="dds-data-table__sort" aria-label={`${column.header} 정렬`} onClick={() => onSort(id)}>
-                    {column.header}<SortIcon direction={direction} />
+                    <span className="dds-data-table__heading-label">{column.header}</span><SortIcon direction={direction} />
                   </button>
-                ) : column.header}
+                ) : <span className="dds-data-table__heading-label">{column.header}</span>}
               </div>
               {column.filter ? column.filter === "text" ? (
                 <input className="dds-data-table__filter" type="search" aria-label={`${column.header} 필터`} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)} />

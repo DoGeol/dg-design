@@ -113,7 +113,11 @@ function CalendarView({ state, aria, locale, visibleMonths = 1 }: {
     state.visibleRange.start.add({ years: 1 }).compare(toCalendarDate(state.maxValue)) > 0);
   const rootRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    queueMicrotask(() => rootRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus());
+    queueMicrotask(() => {
+      rootRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus();
+      // focus()는 날짜 칸까지만 스크롤해 좁은 시트에서 월 제목이 반쯤 잘린다. jsdom에는 scrollIntoView가 없다.
+      rootRef.current?.scrollIntoView?.({ block: "nearest" });
+    });
   }, []);
   return (
     <div {...aria.calendarProps} ref={rootRef} data-range={"highlightedRange" in state || undefined} className="dds-date-picker-calendar">

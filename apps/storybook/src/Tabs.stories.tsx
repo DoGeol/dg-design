@@ -176,3 +176,35 @@ export const Responsive: StoryObj<typeof meta> = {
     </div>
   ),
 };
+
+function OverflowDemoView() {
+  const [value, setValue] = React.useState("1");
+  return (
+    <div style={{ padding: 16, minHeight: 2000 }}>
+      <Tabs.Root value={value} onValueChange={setValue}>
+        <Tabs.List aria-label="프로젝트">
+          {Array.from({ length: 20 }, (_, i) => (
+            <Tabs.Trigger key={i} value={String(i + 1)}>
+              프로젝트 {i + 1}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        <Tabs.Content value={value}>프로젝트 {value} 내용</Tabs.Content>
+      </Tabs.Root>
+      <button
+        type="button"
+        data-testid="select-15"
+        style={{ position: "fixed", bottom: 16 }}
+        onClick={() => setValue("15")}
+      >
+        프로그램 선택
+      </button>
+    </div>
+  );
+}
+
+/** 화면보다 긴 탭 목록 — 목록만 가로로 스크롤되고 고른 탭이 보이는 자리로 온다. */
+export const OverflowDemo: StoryObj<typeof meta> = {
+  name: "Overflow demo",
+  render: () => <OverflowDemoView />,
+};

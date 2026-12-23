@@ -23,4 +23,13 @@
   .dds-date-picker-calendar__day[data-disabled] { color: var(--dds-color-fg-disabled); cursor: not-allowed; }
   .dds-date-picker-calendar__day:not([data-disabled]):not([data-selected]):hover { background: var(--dds-color-bg-transparent-hover); }
   .dds-date-picker-calendar__day:focus-visible { outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring); outline-offset: calc(-1 * var(--dds-dimension-x0_5)); }
+  /* 선택 배경과 링이 같은 색이라 안쪽에 대비색 2px을 겹쳐 이중 링으로 만든다. */
+  .dds-date-picker-calendar__day[data-selected]:focus-visible { box-shadow: inset 0 0 0 var(--dds-dimension-x1) var(--dds-color-fg-brand-contrast); }
+
+  /* 고대비 모드는 배경색을 지운다 — 선택·범위·비활성을 시스템 색으로 다시 칠한다. */
+  @media (forced-colors: active) {
+    .dds-date-picker-calendar__day[data-selected] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .dds-date-picker-calendar__day[data-selected]:focus-visible { box-shadow: none; outline-color: HighlightText; }
+    .dds-date-picker-calendar__day[data-disabled]:not([data-selected]), .dds-date-picker-calendar__nav button:disabled { color: GrayText; }
+  }
 }

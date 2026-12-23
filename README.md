@@ -32,7 +32,7 @@ import { Button } from "@dg-design/react/button";
 
 다크 모드는 `<html data-dds-theme="dark">`로 켠다. 하위 요소에 `data-dds-theme="light"`나 `"dark"`를 주면 그 영역만 바뀐다. 시스템 설정을 따를지는 앱이 정한다.
 
-Tailwind v4에서는 tokens.css를 먼저 불러오고 `@import "@dg-design/tokens/tailwind.css";`를 더한다. 유틸 이름은 `bg-bg-brand-solid` 꼴이다.
+Tailwind v4에서는 tokens.css를 먼저 불러오고 `@import "@dg-design/tokens/tailwind.css";`를 더한다. 유틸 이름은 `bg-bg-brand-solid` 꼴이다. 진입 CSS 맨 위에는 `@layer theme, base, dds, components, utilities;`를 둔다. `dds`가 `base`보다 앞이면 Tailwind 초기화가 컴포넌트 여백과 배경을 지운다. 이 CSS는 컴포넌트를 쓰는 파일보다 먼저 import한다(예: `main.tsx`의 첫 import). 나중에 읽히면 `dds`가 먼저 등록돼 순서가 뒤집힌다.
 
 코딩 에이전트용 사용 가이드 스킬이 `@dg-design/react`에 들어 있다. 연결 방법은 [AGENT-SETUP.md](packages/react/AGENT-SETUP.md).
 

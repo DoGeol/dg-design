@@ -49,7 +49,7 @@ describe("TextField", () => {
 });
 
 describe("TextField prefix/suffix", () => {
-  it("둘 다 없으면 input 하나만 렌더한다 (wrapper 없음)", () => {
+  it("둘 다 넘기지 않으면 input 하나만 렌더한다 (wrapper 없음)", () => {
     const { container } = render(<TextField aria-label="이름" className="x" />);
     const input = container.firstElementChild as HTMLElement;
 
@@ -74,6 +74,56 @@ describe("TextField prefix/suffix", () => {
     expect(wrapper.textContent).toBe("₩원");
     // HTML prefix 속성으로 새지 않는다
     expect(input.getAttribute("prefix")).toBeNull();
+  });
+
+  it("값에 따라 suffix가 생기고 사라져도 input·포커스·값이 유지된다", async () => {
+    const user = userEvent.setup();
+    function Clearable() {
+      const [value, setValue] = React.useState("");
+      return (
+        <TextField
+          aria-label="검색어"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          suffix={value ? <button onClick={() => setValue("")}>지우기</button> : null}
+        />
+      );
+    }
+    render(<Clearable />);
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+
+    await user.type(input, "hello");
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe("hello");
+    expect(document.activeElement).toBe(input);
+
+    await user.click(screen.getByRole("button", { name: "지우기" }));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("textbox")).toBe(input);
+  });
+
+  it("uncontrolled 입력도 prefix가 나중에 채워질 때 친 값을 지킨다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<TextField aria-label="금액" prefix={undefined} />);
+    await user.type(screen.getByRole("textbox"), "123");
+
+    rerender(<TextField aria-label="금액" prefix="₩" />);
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("123");
+  });
+
+  it("suffix={undefined}를 넘기는 래퍼도 wrapper를 쓴다 — className은 wrapper, style·ref는 input", () => {
+    const ref = React.createRef<HTMLInputElement>();
+    const { container } = render(
+      <TextField ref={ref} aria-label="이름" className="x" style={{ width: 120 }} suffix={undefined} />,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+
+    expect(wrapper.className).toBe("dds-text-field__wrapper dds-text-field--size_medium x");
+    expect(wrapper.children).toHaveLength(1);
+    expect(input.className).toBe("dds-text-field__input");
+    expect(input.style.width).toBe("120px");
+    expect(ref.current).toBe(input);
   });
 
   it("장식 영역을 누르면 input에 포커스가 간다", async () => {

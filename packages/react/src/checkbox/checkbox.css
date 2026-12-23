@@ -1,6 +1,8 @@
 @layer dds {
   /* 라벨이 여러 줄이어도 박스는 첫 줄 옆에 둔다 — 아래 size 규칙이 첫 줄 높이 안의 가운데로 내린다. */
   .dds-checkbox {
+    /* 숨긴 input의 기준 — 없으면 input이 바깥 스크롤 영역에 남아 누르거나 Tab할 때 화면이 튄다. */
+    position: relative;
     display: inline-flex;
     align-items: flex-start;
     gap: var(--dds-dimension-x2);

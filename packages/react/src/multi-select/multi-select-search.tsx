@@ -227,6 +227,11 @@ export function useMultiSelectSearch({
   };
 }
 
+/** Safari는 조합을 확정하는 Enter를 isComposing=false로 보내 keyCode 229까지 본다. */
+function isComposing(event: React.KeyboardEvent): boolean {
+  return event.nativeEvent.isComposing || event.keyCode === 229;
+}
+
 export function MultiSelectCaret() {
   return <ChevronDownIcon size={16} className="dds-select__caret" />;
 }
@@ -318,6 +323,7 @@ export const MultiSelectSearchTrigger = React.forwardRef<
           if (!context.open) context.setOpen(true);
         }}
         onKeyDown={(event) => {
+          if (isComposing(event)) return;
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             if (!context.open) context.setOpen(true);
@@ -361,7 +367,7 @@ export function MultiSelectContentSearch() {
         // 목록의 typeahead·roving이 입력의 타이핑을 가로채지 않게 여기서 끊는다.
         // Escape는 document의 dialog-stack까지 가야 패널이 닫힌다.
         if (event.key !== "Escape") event.stopPropagation();
-        if (event.key !== "ArrowDown") return;
+        if (event.key !== "ArrowDown" || isComposing(event)) return;
         event.preventDefault();
         moveFocus(context.contentRef.current, OPTION_ROLE, "ArrowDown");
       }}

@@ -25,6 +25,8 @@
 | `Tabs.Trigger` | `value`(필수) · `disabled` | 같은 `value`의 Content와 짝 |
 | `Tabs.Content` | `value`(필수) | `role="tabpanel"`. 비활성은 `hidden` |
 
+탭이 많아 넘치면 목록만 가로로 스크롤되고 선택한 탭이 보이게 따라간다. 앱에서 스크롤 래퍼를 따로 만들지 않는다.
+
 ## 접근성
 
 - 자동 활성화: 방향키(좌우)·Home·End로 포커스를 옮기면 그 탭이 바로 선택된다. 선택 후 별도 Enter가 필요 없다.

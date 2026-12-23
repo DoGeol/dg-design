@@ -1,12 +1,12 @@
 @layer dds {
   /* 작업형 배치 — 부품이 하나라도 있으면 확인형 여백·gap·전체 스크롤을 끄고 격자로 나눈다.
      부품이 없는 Content는 이 규칙에 걸리지 않아 지금 모양 그대로다.
-     Aside 열이 auto라 Aside가 없으면 0폭으로 접힌다. */
+     Aside 열이 auto라 Aside가 없으면 0폭으로, Handle 줄도 auto라 없으면 0높이로 접힌다. */
   :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "toolbar toolbar" "body aside" "footer aside";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "handle handle" "toolbar toolbar" "body aside" "footer aside";
     gap: 0;
     padding: 0;
     overflow: hidden;
@@ -89,15 +89,17 @@
 
   /* 좁은 패널(좌우 Sheet, 좁은 화면): 한 열로 쌓고 Content 전체가 스크롤한다.
      Toolbar·Footer는 sticky로 고정, Aside는 Body 뒤로 와서 함께 스크롤된다.
-     빈 세 번째 줄(1fr)이 남는 높이를 받아 Footer를 아래에 붙인다. */
+     Aside 줄(1fr)이 남는 높이를 받아 Footer를 아래에 붙인다. */
   :is(.dds-sheet--side_left, .dds-sheet--side_right):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "toolbar" "body" "aside" "footer";
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "handle" "toolbar" "body" "aside" "footer";
     overflow-y: auto;
   }
 
+  /* min-height: 0이 남으면 auto 줄이 내용보다 작게 눌려 뒤따르는 Aside·Footer와 겹친다. */
   :is(.dds-sheet--side_left, .dds-sheet--side_right) > :is(.dds-panel__body, .dds-panel__aside) {
+    min-height: auto;
     overflow: visible;
   }
 
@@ -124,12 +126,13 @@
   @media (max-width: 35rem) {
     :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto 1fr auto;
-      grid-template-areas: "toolbar" "body" "aside" "footer";
+      grid-template-rows: auto auto auto 1fr auto;
+      grid-template-areas: "handle" "toolbar" "body" "aside" "footer";
       overflow-y: auto;
     }
 
     :is(.dds-dialog__content, .dds-sheet__content) > :is(.dds-panel__body, .dds-panel__aside) {
+      min-height: auto;
       overflow: visible;
     }
 
@@ -151,6 +154,19 @@
       position: sticky;
       z-index: 1;
       inset-block-end: 0;
+    }
+
+    /* 위 시트의 손잡이는 맨 끝 줄이라 고정하지 않으면 본문을 끝까지 내려야 나온다. */
+    .dds-sheet--side_top:has(> .dds-panel__body) > .dds-sheet__handle {
+      position: sticky;
+      z-index: 1;
+      inset-block-end: 0;
+      background-color: var(--dds-color-bg-layer-default);
+    }
+
+    /* 손잡이 높이(막대 x1 + 위아래 x2)만큼 비켜선다. */
+    .dds-sheet--side_top:has(> .dds-sheet__handle) > .dds-panel__footer {
+      inset-block-end: calc(var(--dds-dimension-x1) + 2 * var(--dds-dimension-x2));
     }
 
     /* 한 열이면 Aside가 Body 아래로 오므로 홈 표시줄 여백은 Aside만 맡는다. */

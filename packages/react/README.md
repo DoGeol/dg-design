@@ -20,6 +20,19 @@ peer dependency: `react` / `react-dom` `^18 || ^19`
 import "@dg-design/tokens/tokens.css";
 ```
 
+앱에 `* { margin: 0; padding: 0 }`나 `button { … }` 같은 전역 리셋이 있으면 **레이어 안에 넣는다**. 레이어 밖 규칙은 컴포넌트 CSS(`@layer dds`)를 항상 이겨서 여백·버튼 배경·테두리가 오류 없이 사라진다. 템플릿이 만든 전역 CSS(Next.js `globals.css`, Vite `index.css` 등)도 확인한다.
+
+```css
+/* 앱 진입점 CSS 맨 위 */
+@layer reset, dds;
+
+@layer reset {
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+}
+```
+
+Tailwind v4를 같이 쓰면 대신 `@layer theme, base, dds, components, utilities;`를 맨 위에 둔다. `dds`가 `base`보다 앞이면 Tailwind의 리셋(preflight)이 컴포넌트를 이긴다. 이 CSS는 컴포넌트를 쓰는 파일보다 먼저 import한다(예: `main.tsx`의 첫 import). 나중에 읽히면 `dds`가 먼저 등록돼 순서가 뒤집힌다. 자세한 내용은 [로드 순서](https://github.com/DoGeol/dg-design/blob/main/docs/customization.md#로드-순서)에 있다.
+
 ## 사용
 
 컴포넌트는 배럴(`@dg-design/react`)과 서브패스(`@dg-design/react/<컴포넌트>`) 두 방식으로 가져올 수 있다. 배럴에서 컴포넌트 하나만 가져올 때 쓰지 않는 컴포넌트의 CSS까지 번들에 실리는지는 번들러에 따라 다르다(예: Vite는 쓰는 것만, esbuild는 전부 싣는다). 서브패스는 번들러와 상관없이 그 컴포넌트가 쓰는 CSS만 실으므로 서브패스를 권장한다.

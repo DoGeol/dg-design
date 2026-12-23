@@ -108,6 +108,30 @@ export const InDialogDemo: StoryObj<typeof meta> = {
 };
 
 /**
+ * 트리거가 화면 중간에 있는 긴 메뉴. 기능 테스트가 `dropdownmenu--long-list-demo`로 메뉴가 남은 공간
+ * 안으로 줄어들고 구분선이 눌리지 않는지 본다. 닫힌 상태로 시작.
+ */
+export const LongListDemo: StoryObj<typeof meta> = {
+  name: "Long list demo",
+  render: () => (
+    <div style={{ padding: "45vh 24px 24px" }}>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button>긴 메뉴 열기</Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>전체 선택</DropdownMenu.Item>
+          <DropdownMenu.Separator />
+          {Array.from({ length: 30 }, (_, index) => (
+            <DropdownMenu.Item key={index}>항목 {index + 1}</DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </div>
+  ),
+};
+
+/**
  * VR용 열림 고정 스토리. 메뉴는 body 직속 portal이라 `#storybook-root` 스크린샷 안에 들어오도록
  * 래퍼를 뷰포트 높이로 채운다(Dialog StateMatrixStory와 같은 이유).
  */

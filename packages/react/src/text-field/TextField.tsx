@@ -36,16 +36,18 @@ export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "type" | "prefix">,
     VariantProps<typeof textField> {
   type?: TextFieldType;
-  /** 입력 앞 장식(아이콘·단위 등). prefix/suffix 중 하나라도 있으면 wrapper div가 생기고
-   * className은 wrapper에 붙는다. 둘 다 없으면 DOM은 input 하나 그대로다. */
+  /** 입력 앞 장식(아이콘·단위 등). prefix/suffix prop을 하나라도 넘기면 값이 `null`·`undefined`여도
+   * wrapper div가 생겨, 장식이 나타났다 사라져도 input이 유지된다. 이때 className은 wrapper에,
+   * style·ref와 나머지 prop은 input에 붙는다. 둘 다 넘기지 않으면 DOM은 input 하나다.
+   * prop 자체를 조건부로 넣고 빼면 input이 다시 마운트된다. */
   prefix?: React.ReactNode;
   /** 입력 뒤 장식. prefix와 같은 규칙. */
   suffix?: React.ReactNode;
 }
 
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
-  (
-    {
+  (allProps, ref) => {
+    const {
       className,
       size,
       variant,
@@ -56,9 +58,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
       ...props
-    },
-    ref,
-  ) => {
+    } = allProps;
     // Field.Root 안이면 context에서 id·invalid·describedby를 받는다. 단독 사용 시
     // context가 없으니 자체 useId로 id를 만든다 (스펙: 단독 사용도 동작해야 함).
     const fieldCtx = React.useContext(FieldContext);
@@ -70,7 +70,8 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
     const innerRef = React.useRef<HTMLInputElement>(null);
 
-    const hasAffix = prefix != null || suffix != null;
+    // 값이 아니라 prop 유무로 가른다 — 입력 도중 장식이 생길 때 구조가 바뀌면 포커스와 값을 잃는다.
+    const hasAffix = "prefix" in allProps || "suffix" in allProps;
     const inputProps = {
       type,
       id: resolvedId,

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -22,6 +22,14 @@ function Searchable(props: React.ComponentProps<typeof MultiSelect.Root> = {}) {
 const input = () => screen.getByRole("combobox") as HTMLInputElement;
 const searchbox = () => screen.getByRole("searchbox") as HTMLInputElement;
 const option = (name: string) => screen.getByRole("option", { name });
+/**
+ * user-event는 IME 조합 키를 만들지 못해 keydown을 직접 보낸다. Chromium은 isComposing이 켜진 채로,
+ * Safari는 compositionend 뒤라 꺼진 채로 보내고 둘 다 keyCode는 229다.
+ */
+const COMPOSING = [
+  ["isComposing", { isComposing: true }],
+  ["keyCode 229", { keyCode: 229 }],
+] as const;
 const optionNames = () =>
   screen.getAllByRole("option").map((element) => element.textContent?.trim());
 
@@ -79,6 +87,25 @@ describe('MultiSelect search="trigger"', () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith(["melon"]);
     expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it.each(COMPOSING)("IME 조합 중(%s) 키는 선택·활성 이동·칩 제거를 하지 않는다", async (_, init) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Searchable search="trigger" defaultValue={["apple"]} onValueChange={onValueChange} />);
+
+    fireEvent.keyDown(input(), { key: "Backspace", ...init });
+    await user.type(input(), "b");
+    const active = input().getAttribute("aria-activedescendant");
+    fireEvent.keyDown(input(), { key: "ArrowDown", ...init });
+    fireEvent.keyDown(input(), { key: "Enter", ...init });
+
+    expect(input().getAttribute("aria-activedescendant")).toBe(active);
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    // 조합이 끝난 다음 Enter는 그대로 확정한다.
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenLastCalledWith(["apple", "banana"]);
   });
 
   it("빈 입력의 Backspace는 마지막 칩을 뗀다", async () => {
@@ -183,6 +210,18 @@ describe('MultiSelect search="content"', () => {
     render(<Searchable search="content" />);
 
     await user.click(screen.getByRole("combobox"));
+    expect(document.activeElement).toBe(searchbox());
+
+    await user.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(option("Apple"));
+  });
+
+  it.each(COMPOSING)("IME 조합 중(%s) ↓는 입력에서 포커스를 빼지 않는다", async (_, init) => {
+    const user = userEvent.setup();
+    render(<Searchable search="content" />);
+    await user.click(screen.getByRole("combobox"));
+
+    fireEvent.keyDown(searchbox(), { key: "ArrowDown", ...init });
     expect(document.activeElement).toBe(searchbox());
 
     await user.keyboard("{ArrowDown}");

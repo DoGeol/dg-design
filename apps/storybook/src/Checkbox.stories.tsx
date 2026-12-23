@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Checkbox } from "@dg-design/react";
+import { Checkbox, Switch } from "@dg-design/react";
 import * as React from "react";
 
 const SIZES = ["small", "medium", "large"] as const;
@@ -148,4 +148,26 @@ export const WithLabel: Story = {
   args: {
     children: "마케팅 정보 수신에 동의합니다",
   },
+};
+
+/** 스크롤 영역 안의 긴 목록. 누르거나 Tab해도 바깥 화면이 움직이지 않는지 기능 테스트가 본다. */
+export const ScrollListDemo: Story = {
+  name: "Scroll list demo",
+  render: () => (
+    <div style={{ display: "flex", gap: 24, padding: 24 }}>
+      {[Checkbox, Switch].map((Control, column) => (
+        <div
+          key={column}
+          data-testid={column === 0 ? "checkbox-list" : "switch-list"}
+          style={{ width: 240, height: 200, overflow: "auto" }}
+        >
+          {Array.from({ length: 80 }, (_, i) => (
+            <div key={i}>
+              <Control>항목 {i + 1}</Control>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };

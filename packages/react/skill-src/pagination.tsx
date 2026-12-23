@@ -23,6 +23,11 @@
  * | `Pagination.Previous` · `Pagination.Next` | `label`(기본 "이전 페이지"/"다음 페이지") · `disabled` | `disabled`면 `href`가 빠지고 `aria-disabled`가 붙는다 |
  * | `Pagination.Ellipsis` | `label`(기본 "더 많은 페이지") | 생략 표시. 스크린 리더용 텍스트 |
  *
+ * ## 좁은 화면
+ *
+ * - 모바일에서는 칸마다 44px라 390px 화면 한 줄에 7칸까지 들어간다. 넘치면 목록이 두 줄로 접힌다.
+ * - 한 줄로 두려면 앱이 칸을 줄인다 — 이전 · 1 · … · 현재 · … · 마지막 · 다음(7칸), 또는 이전 · 현재/전체 · 다음.
+ *
  * ## 접근성
  *
  * - 현재 쪽 링크에 `isActive`로 `aria-current="page"`를 준다.

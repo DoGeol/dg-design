@@ -1,6 +1,8 @@
 @layer dds {
   .dds-avatar {
     position: relative;
+    /* 안쪽 z-index가 밖의 고정 머리글·고정 열과 겨루지 않게 가둔다. */
+    isolation: isolate;
     display: inline-flex;
     flex: none;
     overflow: visible;

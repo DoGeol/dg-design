@@ -44,6 +44,24 @@ describe("DataTable", () => {
     expect(() => render(<DataTable data={people} rowKey="id" caption="사람" columns={[columns[0]!, columns[0]!]} />)).toThrow(/ids must be unique/);
   });
 
+  it("width를 준 열이 있으면 표 폭은 선택 칸 44 + 합계이고 width 없는 열은 120으로 센다", () => {
+    render(
+      <DataTable
+        data={people}
+        rowKey="id"
+        caption="사람"
+        selectable
+        columns={[{ field: "name", header: "이름", width: 160, pin: "left" }, { field: "status", header: "상태" }]}
+      />,
+    );
+    expect(screen.getByRole("table").style.width).toBe("324px");
+  });
+
+  it("width를 준 열이 없으면 표 폭을 고정하지 않아 열이 내용을 따른다", () => {
+    render(<DataTable data={people} rowKey="id" caption="사람" selectable columns={[{ field: "name", header: "이름" }]} />);
+    expect(screen.getByRole("table").style.width).toBe("");
+  });
+
   it("열 배열과 render prop 태그가 동일한 표와 셀을 만든다", () => {
     const array = render(<DataTable data={people} rowKey="id" caption="사람" columns={columns} />);
     const arrayTable = array.getByRole("table").outerHTML;

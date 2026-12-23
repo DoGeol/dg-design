@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Dialog, Field, TextField } from "@dg-design/react";
+import { Button, Checkbox, Dialog, Field, TextField } from "@dg-design/react";
 import * as React from "react";
 
 import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
@@ -188,6 +188,33 @@ export const WorkStateMatrix: StoryObj<typeof meta> = {
           <Dialog.Aside aria-label="활동">
             <WorkAside />
           </Dialog.Aside>
+          <WorkFooter Footer={Dialog.Footer} />
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
+  ),
+};
+
+/** Body에 체크 항목이 길게 이어지는 작업형. 끝까지 내려 항목을 눌러도 제목 줄이 밀려나지 않아야 한다. */
+export const LongChecklistDemo: StoryObj<typeof meta> = {
+  name: "Long checklist demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button>권한 고르기</Button>
+        </Dialog.Trigger>
+        <Dialog.Overlay />
+        <Dialog.Content>
+          <Dialog.Toolbar>
+            <Dialog.Title>권한 고르기</Dialog.Title>
+            <CloseButton kind="dialog" />
+          </Dialog.Toolbar>
+          <Dialog.Body>
+            {Array.from({ length: 40 }, (_, i) => (
+              <Checkbox key={i}>권한 {i + 1}</Checkbox>
+            ))}
+          </Dialog.Body>
           <WorkFooter Footer={Dialog.Footer} />
         </Dialog.Content>
       </Dialog.Root>
