@@ -19,12 +19,12 @@ dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(9
 dds-multi-select__search | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-tabs | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
+dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | linear-gradient(rgb(228, 233, 232), rgb(228, 233, 232)) | rgb(36, 39, 39) | none
 dds-tabs__indicator | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(15, 70, 70) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) rgb(96, 100, 100) rgba(0, 0, 0, 0) | none
 dds-tabs | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
+dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | linear-gradient(rgb(228, 233, 232), rgb(228, 233, 232)) | rgb(36, 39, 39) | none
 dds-tabs__indicator | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(15, 70, 70) | none
 dds-tabs__trigger | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) rgb(96, 100, 100) rgba(0, 0, 0, 0) | none
@@ -88,14 +88,14 @@ dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(9
 dds-multi-select__search | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-tabs | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
+dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | linear-gradient(rgb(228, 233, 232), rgb(228, 233, 232)) | rgb(36, 39, 39) | none
 dds-tabs__indicator | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(15, 70, 70) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) rgb(96, 100, 100) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-tabs | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
+dds-tabs__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | linear-gradient(rgb(228, 233, 232), rgb(228, 233, 232)) | rgb(36, 39, 39) | none
 dds-tabs__indicator | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(15, 70, 70) | none
 dds-tabs__trigger | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
