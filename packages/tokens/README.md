@@ -24,9 +24,15 @@ import "@dg-design/tokens/tokens.css";
 `tokens.css` 선로드 후 브릿지를 `@import`한다 (값을 복제하지 않고 변수만 재바인딩).
 
 ```css
+@layer theme, base, dds, components, utilities;
+
+@import "tailwindcss";
 @import "@dg-design/tokens/tokens.css";
 @import "@dg-design/tokens/tailwind.css";
 ```
+
+맨 위 한 줄은 `@dg-design/react`를 같이 쓸 때 필요하다. 컴포넌트 CSS(`dds`)가 Tailwind의 리셋(`base`)은 이기고 유틸(`utilities`)에는 지게 한다([로드 순서](../../docs/customization.md#로드-순서)).
+
 유틸 예시: `<div class="bg-bg-brand-solid">`, `gap-field-gap`, `rounded-field`, `duration-fast`, `z-overlay` (Tailwind 4.3.3에서 컴파일 확인)
 
 ## 토큰 문법

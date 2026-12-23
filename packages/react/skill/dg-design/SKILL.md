@@ -22,7 +22,9 @@ pnpm add @dg-design/react @dg-design/tokens
 - 컴포넌트 CSS는 컴포넌트를 import하면 자동으로 따라온다. 직접 로드하지 않는다.
 - import는 **하위 경로**로 한다: `import { Button } from "@dg-design/react/button";`. 배럴(`@dg-design/react`)은 번들러에 따라 쓰지 않는 CSS까지 싣는다.
 - 두 패키지는 같이 올린다(react minor가 tokens minor를 요구한다).
-- Tailwind를 쓰면 `@dg-design/tokens/tailwind.css`를 tokens.css 뒤에 로드하고, 진입점 CSS 맨 위에 `@layer dds, theme, base, components, utilities;`를 둔다. 유틸 이름은 `bg-bg-brand-solid`처럼 토큰 이름을 그대로 쓴다.
+- Tailwind를 쓰면 `@dg-design/tokens/tailwind.css`를 tokens.css 뒤에 로드하고, 진입점 CSS 맨 위에 `@layer theme, base, dds, components, utilities;`를 둔다(`dds`가 `base`보다 앞이면 Tailwind 리셋이 컴포넌트 여백·배경을 지운다). 유틸 이름은 `bg-bg-brand-solid`처럼 토큰 이름을 그대로 쓴다.
+- 전역 리셋(`* { margin: 0; padding: 0 }`, `button { … }`)은 레이어 안에 넣는다: `@layer reset, dds;`를 맨 위에 두고 `@layer reset { … }`에 쓴다. 레이어 밖 규칙은 컴포넌트 CSS를 항상 이겨 여백·배경이 오류 없이 사라진다. 템플릿이 만든 전역 CSS도 확인한다.
+- 레이어 순서를 선언한 CSS는 컴포넌트를 쓰는 파일보다 먼저 import한다(예: `main.tsx`의 첫 import). 나중에 읽히면 `dds`가 먼저 등록돼 순서가 뒤집힌다.
 - 브랜드 색 교체는 tokens.css 대신 `createTheme({ brand: "#hex" })`가 만든 CSS(또는 `npx @dg-design/tokens --brand "#hex" -o dds-tokens.css`)를 로드한다.
 
 ## 테마와 밀도

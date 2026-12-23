@@ -46,4 +46,11 @@
       animation: none;
     }
   }
+
+  /* 고대비: 투명한 변에도 색이 강제돼 빠진 조각이 없는 원이 된다. */
+  @media (forced-colors: active) {
+    .dds-spinner {
+      border-top-color: Canvas;
+    }
+  }
 }

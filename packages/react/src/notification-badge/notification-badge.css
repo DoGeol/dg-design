@@ -39,4 +39,14 @@
     line-height: var(--dds-line-height-t1);
     font-weight: var(--dds-font-weight-bold);
   }
+
+  /* 고대비: 배경으로만 그린 점이 사라진다. */
+  @media (forced-colors: active) {
+    .dds-notification-badge--dot {
+      background-color: Highlight;
+    }
+    .dds-notification-badge--pill {
+      border: 1px solid;
+    }
+  }
 }

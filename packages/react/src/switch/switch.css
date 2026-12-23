@@ -1,5 +1,7 @@
 @layer dds {
   .dds-switch {
+    /* 숨긴 input의 기준 — checkbox.css와 같은 이유. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--dds-dimension-x2);
@@ -148,5 +150,30 @@
   .dds-switch--size_large .dds-switch__label {
     font-size: var(--dds-font-size-t6);
     line-height: var(--dds-line-height-t6);
+  }
+
+  /* 고대비: 배경이 Canvas로 강제돼 트랙과 썸이 사라진다. 시스템 색은 강제되지 않으므로 위 상태 규칙이 읽는 토큰을 시스템 색으로 바꾼다. */
+  @media (forced-colors: active) {
+    .dds-switch {
+      --dds-color-fg-disabled: GrayText;
+    }
+    .dds-switch__track {
+      --dds-color-bg-brand-solid: Highlight;
+      --dds-color-bg-brand-solid-hover: Highlight;
+      --dds-color-bg-brand-solid-pressed: Highlight;
+      --dds-color-fg-brand-contrast: CanvasText;
+      border: 1px solid CanvasText;
+    }
+    /* 썸 좌표의 기준이 테두리 안쪽이라 그만큼 되돌린다. */
+    .dds-switch__thumb {
+      margin-left: -1px;
+    }
+    .dds-switch__input:checked ~ .dds-switch__track {
+      --dds-color-fg-brand-contrast: HighlightText;
+      border-color: Highlight;
+    }
+    .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track {
+      border-color: GrayText;
+    }
   }
 }

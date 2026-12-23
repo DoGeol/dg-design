@@ -30,6 +30,7 @@
 | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |
 
 `DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수).
+열에 `width`를 하나도 안 주면 열이 내용만큼 넓어진다(가상 스크롤 제외). 하나라도 주면 표 폭이 고정돼 넘치는 글은 말줄임하고, `width`가 없는 열은 남는 폭을 똑같이 나눠 갖는다(최소 120px) — 글이 긴 열에는 `width`를 준다. 모든 열에 `width`가 있고 표가 합계보다 넓으면 비율대로 늘어난다.
 계산 열에 `filter`를 주려면 `filterValue`도 준다. 열 id는 유일해야 하고 열이 하나도 없으면 에러다.
 
 ## 접근성

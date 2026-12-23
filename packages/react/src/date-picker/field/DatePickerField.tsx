@@ -59,11 +59,13 @@ export function DatePickerField({
   const [timeText, setTimeText] = React.useState(() => formatTimeInput(value, format));
   const [localError, setLocalError] = React.useState<DatePickerErrorCode | null>(null);
   const [candidates, setCandidates] = React.useState<readonly ZonedDateTime[]>([]);
-  const lastCommitRef = React.useRef<string | null>(null);
+  /** 다음 blur의 확정을 건너뛸 이유. Escape는 취소라서, Enter는 이미 확정해서다. */
+  const skipBlurCommitRef = React.useRef<"escape" | "enter" | null>(null);
   const dateInputRef = React.useRef<HTMLInputElement>(null);
   const internalPointerRef = React.useRef(false);
-  const valueKey = serializeDatePickerValue(value);
-  const displayKey = `${kind}|${valueKey}|${locale}|${hourCycle ?? ""}|${resetKey ?? ""}`;
+  const displayKeyOf = (next: DatePickerValue | null) =>
+    `${kind}|${serializeDatePickerValue(next)}|${locale}|${hourCycle ?? ""}|${resetKey ?? ""}`;
+  const displayKey = displayKeyOf(value);
   const lastDisplayKeyRef = React.useRef(displayKey);
 
   React.useEffect(() => {
@@ -79,6 +81,8 @@ export function DatePickerField({
     const panel = dateInputRef.current?.closest('[role="dialog"]');
     if (!panel) return;
     const markPointer = (event: Event) => {
+      // Escape 뒤에도 패널이 열려 있다(부모가 닫기를 거부) — 취소된 게 아니니 다음 이탈은 다시 확정한다.
+      if (skipBlurCommitRef.current === "escape") skipBlurCommitRef.current = null;
       internalPointerRef.current = panel.contains(event.target as Node) && event.target !== dateInputRef.current;
     };
     document.addEventListener("pointerdown", markPointer, true);
@@ -103,8 +107,19 @@ export function DatePickerField({
     const result = evaluate(nextDate, nextTime);
     setLocalError(result.valid ? null : result.error.code);
     setCandidates(result.valid ? [] : result.candidates ?? []);
+    // 입력칸이 낸 값은 부모를 거쳐 value로 되돌아온다. 그때 재포맷하면 치던 글자와 커서가 바뀐다.
+    if (result.valid) lastDisplayKeyRef.current = displayKeyOf(result.value);
     onDraftChange(result);
     return result;
+  };
+
+  /** 입력을 마친 때(blur·Enter)에만 완성된 원문을 표시 형식으로 맞춘다. */
+  const settleText = () => {
+    const result = evaluate(dateText, timeText);
+    // 달력·프리셋이 값을 바꾼 직후의 blur는 이전 렌더의 글자를 들고 있다 — 덮어쓰면 고른 날짜가 되돌아간다.
+    if (!result.valid || displayKeyOf(result.value) !== lastDisplayKeyRef.current) return;
+    setDateText(formatDateInput(result.value, format));
+    setTimeText(formatTimeInput(result.value, format));
   };
 
   const commit = (nextDate: string, nextTime: string) => {
@@ -124,16 +139,26 @@ export function DatePickerField({
           ref={dateInputRef} id={dateId} value={dateText} type="text"
           placeholder={dateInputPlaceholder(format)} disabled={disabled} readOnly={readOnly}
           required={required} aria-invalid={Boolean(displayedError)} aria-describedby={describedBy}
-          onChange={(event) => { const next = event.target.value; lastCommitRef.current = null; setDateText(next); publishDraft(next, timeText); }}
-          onKeyDown={(event) => { if (event.key === "Enter" && commitOnBlur) { event.preventDefault(); lastCommitRef.current = `${dateText}|${timeText}`; commit(dateText, timeText); } }}
+          onChange={(event) => { const next = event.target.value; skipBlurCommitRef.current = null; setDateText(next); publishDraft(next, timeText); }}
+          onKeyDown={(event) => {
+            // Escape는 초안을 버린다 — 닫히며 포커스가 트리거로 돌아갈 때의 blur가 확정하지 않게 한다.
+            if (event.key === "Escape") skipBlurCommitRef.current = "escape";
+            else if (skipBlurCommitRef.current === "escape") skipBlurCommitRef.current = null;
+            if (event.key !== "Enter") return;
+            settleText();
+            if (commitOnBlur) { event.preventDefault(); skipBlurCommitRef.current = "enter"; commit(dateText, timeText); }
+          }}
           onBlur={(event) => {
+            const skipCommit = skipBlurCommitRef.current;
+            skipBlurCommitRef.current = null;
+            settleText();
             const panel = event.currentTarget.closest('[role="dialog"]');
             if (internalPointerRef.current ||
               (panel && event.relatedTarget instanceof Node && panel.contains(event.relatedTarget))) {
               internalPointerRef.current = false;
               return;
             }
-            if (commitOnBlur && lastCommitRef.current !== `${dateText}|${timeText}`) commit(dateText, timeText);
+            if (commitOnBlur && !skipCommit) commit(dateText, timeText);
           }}
         />
       </div>
@@ -145,6 +170,8 @@ export function DatePickerField({
             disabled={disabled} readOnly={readOnly} required={required}
             aria-invalid={Boolean(displayedError)} aria-describedby={describedBy}
             onChange={(event) => { const next = event.target.value; setTimeText(next); publishDraft(dateText, next); }}
+            onKeyDown={(event) => { if (event.key === "Enter") settleText(); }}
+            onBlur={settleText}
           />
           {kind === "zoned-date-time" && timeZone &&
             <span className="dds-date-picker-field__zone">{timeZone}</span>}

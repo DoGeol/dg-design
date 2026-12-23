@@ -14,6 +14,9 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffec
 /** 항목의 role — roving 조회와 aria가 같은 값을 쓴다. */
 const TAB_ROLE = "tab";
 
+/** 선택한 탭 옆으로 남겨 보이는 이웃 탭 폭(px) — 가로 휠이 없는 마우스로도 다음 탭을 누를 수 있다. */
+const PEEK = 32;
+
 /** roving-focus는 세로 축 키를 받는다 — 가로 고정인 탭은 좌우를 그 키로 옮겨 재사용한다. */
 const KEY_ALIAS: Record<string, string | undefined> = {
   ArrowRight: "ArrowDown",
@@ -177,6 +180,27 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
       const hasStop = enabled.some((node) => node.getAttribute("aria-selected") === "true");
       setFallbackTabStopId(hasStop ? undefined : enabled[0]?.id);
     });
+
+    // 선택된 탭(automatic이라 포커스된 탭이기도 하다)을 보이게 한다. scrollIntoView는 바깥
+    // 페이지까지 세로로 움직여서 목록의 가로 위치만 직접 맞춘다.
+    useIsomorphicLayoutEffect(() => {
+      const list = listRef.current;
+      if (!list) return;
+      // offset 계열로 잰다 — Dialog가 확대되며 열리는 중의 rect는 축소된 값이다.
+      const reveal = () => {
+        const tab = list.querySelector<HTMLElement>(`[role="${TAB_ROLE}"][aria-selected="true"]`);
+        if (!tab) return;
+        const start = tab.offsetLeft - PEEK;
+        const end = tab.offsetLeft + tab.offsetWidth + PEEK;
+        if (start < list.scrollLeft) list.scrollLeft = start;
+        else if (end > list.scrollLeft + list.clientWidth) list.scrollLeft = Math.min(start, end - list.clientWidth);
+      };
+      reveal();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(reveal);
+      observer.observe(list);
+      return () => observer.disconnect();
+    }, [context?.value, context?.isWide]);
 
     return (
       <div

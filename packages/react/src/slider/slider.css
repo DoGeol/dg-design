@@ -132,4 +132,20 @@
     background-color: var(--dds-color-bg-disabled);
     box-shadow: none;
   }
+
+  /* 고대비: 그라데이션 배경은 시스템 색이어도 지워지므로 트랙만 강제 색을 끄고 토큰을 시스템 색으로 바꾼다. */
+  @media (forced-colors: active) {
+    .dds-slider {
+      --dds-color-bg-brand-solid: Highlight;
+      --dds-color-stroke-neutral: CanvasText;
+      --dds-color-bg-disabled: GrayText;
+      --dds-color-stroke-neutral-weak: GrayText;
+    }
+    .dds-slider::-webkit-slider-runnable-track {
+      forced-color-adjust: none;
+    }
+    .dds-slider::-moz-range-track {
+      forced-color-adjust: none;
+    }
+  }
 }

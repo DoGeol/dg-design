@@ -84,6 +84,86 @@ describe("DatePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith(new CalendarDate(2026, 9, 27));
   });
 
+  it.each([["데스크톱 팝오버", false], ["모바일 시트", true]])("Escape는 단일 날짜에 치던 값을 버린다 — %s", async (_name, mobile) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: mobile, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<DatePicker kind="date" locale="ko-KR" label="방문" name="visit"
+      defaultValue={new CalendarDate(2026, 9, 27)} onValueChange={onValueChange} />);
+    const trigger = screen.getByRole("button", { name: /방문/ });
+    await user.click(trigger);
+    const input = screen.getByRole("textbox", { name: "방문" });
+    await user.clear(input);
+    await user.type(input, "2026.09.03");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(document.querySelector<HTMLInputElement>('input[name="visit"]')!.value).toBe("2026-09-27");
+    expect(document.activeElement).toBe(trigger);
+    // 취소한 뒤에도 바깥 이탈 확정은 그대로다.
+    await user.click(trigger);
+    const reopened = screen.getByRole("textbox", { name: "방문" }) as HTMLInputElement;
+    expect(reopened.value).toBe("2026. 09. 27.");
+    await user.clear(reopened);
+    await user.type(reopened, "2026-09-13");
+    if (mobile) await user.click(document.querySelector(".dds-sheet__overlay")!);
+    else await user.click(document.body);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(new CalendarDate(2026, 9, 13));
+  });
+
+  it("시간 칸을 고친 뒤 달력을 눌러도 고른 날짜가 입력칸과 확정값에 남는다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<DatePicker kind="local-date-time" label="Appointment" defaultValue={new CalendarDateTime(2026, 9, 27, 9, 30)} onValueChange={onValueChange} />);
+    await user.click(screen.getByRole("button", { name: /Appointment/ }));
+    const time = screen.getByRole("textbox", { name: "Time" });
+    await user.clear(time);
+    await user.type(time, "10:00 AM");
+    await user.click(document.querySelector('[data-date="2026-09-20"]')!);
+    expect(screen.getAllByRole<HTMLInputElement>("textbox")[0]?.value).toBe("09/20/2026");
+    await user.clear(time);
+    await user.type(time, "11:00 AM");
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onValueChange).toHaveBeenLastCalledWith(new CalendarDateTime(2026, 9, 20, 11, 0));
+  });
+
+  it("값이 빈 날짜·시간 피커에서 달력을 누르면 입력칸이 채워진다", async () => {
+    const user = userEvent.setup();
+    render(<DatePicker kind="local-date-time" label="Appointment" defaultValue={null} />);
+    await user.click(screen.getByRole("button", { name: /Appointment/ }));
+    const date = screen.getAllByRole<HTMLInputElement>("textbox")[0]!;
+    await user.click(date);
+    await user.click(document.querySelector<HTMLElement>("[data-date]:not([aria-disabled=true])")!);
+    expect(date.value).not.toBe("");
+  });
+
+  it("부모가 Escape 닫기를 거부하면 이어지는 바깥 클릭은 친 날짜를 확정한다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<><DatePicker kind="date" open label="Appointment" defaultValue={new CalendarDate(2026, 9, 27)} onValueChange={onValueChange} /><button type="button">바깥</button></>);
+    const date = screen.getByRole("textbox");
+    await user.clear(date);
+    await user.type(date, "09/10/2026");
+    await user.keyboard("{Escape}");
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.click(screen.getByText("바깥"));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(new CalendarDate(2026, 9, 10));
+  });
+
+  it("표시 형식과 다르게 친 날짜도 Enter에서 한 번만 확정하고 닫는다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onOpenChange = vi.fn();
+    render(<DatePicker kind="date" locale="ko-KR" label="방문" defaultValue={null}
+      onValueChange={onValueChange} onOpenChange={onOpenChange} />);
+    await user.click(screen.getByRole("button", { name: /방문/ }));
+    await user.type(screen.getByRole("textbox", { name: "방문" }), "2026-10-15{Enter}");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(new CalendarDate(2026, 10, 15));
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
   it("keeps a range preset as draft until Apply and rejects an invalid preset", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

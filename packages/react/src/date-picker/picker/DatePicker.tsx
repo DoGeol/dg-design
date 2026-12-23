@@ -92,6 +92,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
       : formatValue(committed, props.kind, locale, constraints.timeZone);
   const panel = (
     <div className="dds-date-picker__body">
+      <div className="dds-date-picker__scroll">
       <div className="dds-date-picker__fields" role={range ? "group" : undefined}
         aria-label={range ? title : undefined}>
         <DatePickerField kind={props.kind} value={start} locale={locale}
@@ -139,6 +140,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
             onChange={() => chooseOffset(choice.endpoint, candidate)} />{candidate.toString()}
         </label>)}
       </fieldset>)}
+      </div>
       {error && <p className="dds-date-picker__error" role="alert">{errorText(error, props)}</p>}
       <div className="dds-date-picker__actions">
         <Button type="button" variant="weak" intent="neutral" disabled={props.disabled || props.readOnly}

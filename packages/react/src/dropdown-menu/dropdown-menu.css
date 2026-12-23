@@ -9,7 +9,7 @@
     display: flex;
     flex-direction: column;
     min-width: 12rem;
-    max-height: calc(100vh - var(--dds-dimension-x4));
+    max-height: min(calc(100vh - var(--dds-dimension-x4)), var(--dds-overlay-available-height, 100vh));
     overflow-y: auto;
     padding: var(--dds-space-menu-inset);
     /* popover.css와 같은 이유 — 다크에서 그림자만으로는 경계가 안 보인다 */
@@ -22,6 +22,12 @@
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
     animation: dds-overlay-pop-in var(--dds-duration-fast) var(--dds-easing-out);
+  }
+
+  /* 높이가 제한되면 줄어들 것은 목록이지 항목이 아니다 — 구분선(1px)이 사라지고 두 줄 항목이 겹친다.
+     앱이 직접 넣은 스크롤 영역은 그대로 줄어야 해서 DDS 부품만 잡는다. */
+  .dds-dropdown-menu__content > [class*="dds-"] {
+    flex-shrink: 0;
   }
 
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다. */

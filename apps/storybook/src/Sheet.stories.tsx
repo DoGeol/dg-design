@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Sheet } from "@dg-design/react";
+import { Avatar, Button, List, Sheet } from "@dg-design/react";
 
 import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
 
@@ -13,6 +13,9 @@ const meta = {
 export default meta;
 
 const SIDES = ["left", "right", "top", "bottom"] as const;
+
+const AVATAR_SRC =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect width='36' height='36' fill='gray'/%3E%3C/svg%3E";
 
 /**
  * VR용 4방향 동시 열림 — 스크린샷 한 장에서 side 4종의 진입 정지 상태를 전부 잡는다.
@@ -139,6 +142,73 @@ export const WorkSideStateMatrix: StoryObj<typeof meta> = {
             <WorkAside />
           </Sheet.Aside>
           <WorkFooter Footer={Sheet.Footer} />
+        </Sheet.Content>
+      </Sheet.Root>
+    </div>
+  ),
+};
+
+/** 손잡이와 작업형 부품을 함께 쓰는 상하 Sheet. 손잡이는 화면 안쪽 변(아래 시트는 위, 위 시트는 아래)에 온다. */
+export const HandleWorkDemo: StoryObj<typeof meta> = {
+  name: "Handle work demo",
+  render: () => (
+    <div style={{ display: "flex", gap: 8, padding: 24 }}>
+      {SIDES.map((side) => (
+        <Sheet.Root key={side} side={side}>
+          <Sheet.Trigger asChild>
+            <Button>{side} 시트 열기</Button>
+          </Sheet.Trigger>
+          <Sheet.Overlay />
+          <Sheet.Content size="fit">
+            <Sheet.Handle data-testid="sheet-handle" />
+            <Sheet.Toolbar>
+              <Sheet.Title>상태 바꾸기</Sheet.Title>
+              <CloseButton kind="sheet" />
+            </Sheet.Toolbar>
+            <Sheet.Body>바꿀 상태를 고르고 저장하세요.</Sheet.Body>
+            <WorkFooter Footer={Sheet.Footer} />
+          </Sheet.Content>
+        </Sheet.Root>
+      ))}
+    </div>
+  ),
+};
+
+/** Avatar와 Trailing 버튼이 있는 긴 목록. 스크롤하면 고정된 Toolbar 뒤로 지나가야 한다. */
+export const MemberListDemo: StoryObj<typeof meta> = {
+  name: "Member list demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Sheet.Root>
+        <Sheet.Trigger asChild>
+          <Button>멤버 보기</Button>
+        </Sheet.Trigger>
+        <Sheet.Overlay />
+        <Sheet.Content>
+          <Sheet.Toolbar>
+            <Sheet.Title>멤버</Sheet.Title>
+            <CloseButton kind="sheet" />
+          </Sheet.Toolbar>
+          <Sheet.Body>
+            <List.Root>
+              {Array.from({ length: 30 }, (_, i) => (
+                <List.Item key={i}>
+                  <List.Leading>
+                    <Avatar.Root>
+                      <Avatar.Image src={AVATAR_SRC} alt="" />
+                      <Avatar.Fallback>멤</Avatar.Fallback>
+                    </Avatar.Root>
+                  </List.Leading>
+                  <List.Title>멤버 {i + 1}</List.Title>
+                  <List.Trailing>
+                    <Button size="small" variant="weak">
+                      초대
+                    </Button>
+                  </List.Trailing>
+                </List.Item>
+              ))}
+            </List.Root>
+          </Sheet.Body>
         </Sheet.Content>
       </Sheet.Root>
     </div>

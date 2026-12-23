@@ -231,4 +231,14 @@
     inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
     inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
+
+  /* 고대비: 배경으로만 그린 solid·weak의 경계가 사라진다. ghost는 원래 경계가 없다. */
+  @media (forced-colors: active) {
+    .dds-button {
+      --dds-color-fg-disabled: GrayText;
+    }
+    :is(.dds-button--variant_solid, .dds-button--variant_weak) {
+      border: 1px solid;
+    }
+  }
 }

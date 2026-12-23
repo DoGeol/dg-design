@@ -377,3 +377,42 @@ describe("Tabs size", () => {
     expect(tab("내 탭").getAttribute("aria-controls")).toBe(visiblePanel().id);
   });
 });
+
+describe("Tabs 가로 스크롤", () => {
+  it("선택이 바뀌면 목록의 scrollLeft만 맞추고 scrollIntoView는 부르지 않는다", async () => {
+    const user = userEvent.setup();
+    // jsdom은 레이아웃이 없다 — 폭 200 목록 안 80짜리 탭 셋을 흉내 낸다.
+    const offsetLeft = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+      return Math.max(0, ["첫째", "둘째", "셋째"].indexOf(this.textContent ?? "")) * 80;
+    });
+    const offsetWidth = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+    const clientWidth = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(200);
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    function Controlled() {
+      const [value, setValue] = React.useState("one");
+      return (
+        <>
+          <Basic value={value} onValueChange={setValue} />
+          <button type="button" onClick={() => setValue("three")}>
+            셋째로
+          </button>
+          <button type="button" onClick={() => setValue("two")}>
+            둘째로
+          </button>
+        </>
+      );
+    }
+    render(<Controlled />);
+    const list = screen.getByRole("tablist");
+    // 실제 브라우저가 0으로 자르는 음수를 jsdom은 그대로 둔다.
+    list.scrollLeft = 0;
+    await user.click(screen.getByRole("button", { name: "셋째로" }));
+    expect(list.scrollLeft).toBe(72);
+    await user.click(screen.getByRole("button", { name: "둘째로" }));
+    expect(list.scrollLeft).toBe(48);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    for (const spy of [offsetLeft, offsetWidth, clientWidth]) spy.mockRestore();
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+});

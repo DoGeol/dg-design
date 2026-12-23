@@ -12,6 +12,8 @@
   /* 행은 투명 표면이다(카드 아님). leading·본문·trailing 세 열, 본문은 제목과 메타 두 줄. */
   .dds-list__item {
     position: relative;
+    /* trailing의 z-index를 행 안에 가둔다 — 고정 Toolbar를 덮지 않게. */
+    isolation: isolate;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

@@ -67,6 +67,8 @@ node -p "require('@dg-design/react/package.json').version" > .claude/skills/dg-d
 3. 테마: 다크 모드를 지원하는가, `data-dds-theme`를 어디서 바꾸는가
 4. 브랜드: 기본 tokens.css인가, `createTheme`으로 만든 CSS인가(파일 위치)
 5. 스타일 도구: Tailwind 브릿지(`@dg-design/tokens/tailwind.css`)를 쓰는가, 아니면 CSS 파일·모듈인가
+   - Tailwind를 쓰면 진입점 CSS 맨 위가 `@layer theme, base, dds, components, utilities;`인지, 그 CSS를 컴포넌트를 쓰는 파일보다 먼저 import하는지 확인한다
+   - 레이어 밖 전역 리셋(`* { padding: 0 }`, `button { … }`)이 있으면 컴포넌트 모양이 깨진다고 알리고, SKILL.md "설치와 로드"대로 레이어 안으로 옮기자고 제안한다
 6. React 서버 컴포넌트를 쓰는가(쓰면 compound는 named export로 import)
 7. 그 밖에 정한 규칙(금지 패턴, 자주 쓰는 조합, 문구 규칙)
 

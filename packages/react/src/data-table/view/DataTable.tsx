@@ -80,6 +80,9 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
   };
 }
 
+/** width를 준 열과 섞인, width 없는 열이 0으로 눌리지 않게 표 폭에 더하는 값(px). */
+const DEFAULT_COLUMN_WIDTH = 120;
+
 export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
   const { rowKey, caption, selectable = false, virtual = false } = props;
   const columns = React.useMemo(
@@ -104,6 +107,11 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     () => createPinStyle(orderedColumns, selectable),
     [orderedColumns, selectable],
   );
+  // 지킬 width가 하나도 없으면 CSS의 max-content로 두어 열이 내용을 따른다. 가상 스크롤은 보이는
+  // 행이 바뀔 때마다 열이 흔들리므로 항상 합계로 고정한다.
+  const width = virtual || orderedColumns.some((column) => column.width)
+    ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), selectable ? 44 : 0)
+    : undefined;
 
   return (
     <div
@@ -117,7 +125,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     >
       <table
         className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}`}
-        style={virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } as React.CSSProperties : undefined}
+        style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
         aria-rowcount={virtual ? Math.max(1, state.rows.length) + 1 : undefined}
       >
         <caption className="dds-table__caption">{caption}</caption>

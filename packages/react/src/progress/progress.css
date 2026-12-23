@@ -42,4 +42,14 @@
       animation: none;
     }
   }
+
+  /* 고대비: 배경만으로 그린 트랙과 막대가 사라진다. */
+  @media (forced-colors: active) {
+    .dds-progress {
+      border: 1px solid CanvasText;
+    }
+    .dds-progress__indicator {
+      background-color: Highlight;
+    }
+  }
 }

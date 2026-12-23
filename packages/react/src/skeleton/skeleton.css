@@ -51,4 +51,11 @@
       animation: none;
     }
   }
+
+  /* 고대비: 배경과 그라데이션이 지워져 자리가 비어 보인다. */
+  @media (forced-colors: active) {
+    .dds-skeleton {
+      border: 1px solid GrayText;
+    }
+  }
 }

@@ -15,9 +15,23 @@ import * as React from "react";
 const GAP = 4;
 /** 뷰포트 가장자리에서 유지할 여백(px). shift가 밀어붙일 때의 하한. */
 const VIEWPORT_PADDING = 8;
+/** 위아래 모두 이보다 좁으면 트리거를 덮어서라도 확보하는 높이(px). 옵션 두세 개가 보이는 최소치다. */
+const MIN_HEIGHT = 120;
+/** 패널이 화면 안에서 쓸 수 있는 높이. 긴 패널의 CSS가 max-height에 쓴다. */
+const AVAILABLE_HEIGHT = "--dds-overlay-available-height";
 
 /** placement의 side를 마주보는 변 — arrow를 그 변에 절반만 걸쳐 패널 테두리에 붙인다. */
 const STATIC_SIDE: Record<string, string> = { top: "bottom", right: "left", bottom: "top", left: "right" };
+
+/**
+ * 이미 줄어든 높이로 비교하면 검색을 지워 목록이 다시 길어져도 좁은 쪽에 남는다.
+ * 줄어서 가려진 만큼을 여백에 더해 원래 높이로 위아래를 고르게 한다.
+ */
+function flipPadding(floating: HTMLElement) {
+  const limit = Number.parseFloat(floating.style.getPropertyValue(AVAILABLE_HEIGHT));
+  const hidden = floating.offsetHeight >= Math.floor(limit) ? floating.scrollHeight - floating.clientHeight : 0;
+  return { top: VIEWPORT_PADDING + hidden, bottom: VIEWPORT_PADDING + hidden };
+}
 
 /**
  * 트리거 기준으로 패널을 배치하고 스크롤·리사이즈를 따라간다.
@@ -26,6 +40,9 @@ const STATIC_SIDE: Record<string, string> = { top: "bottom", right: "left", bott
  * `matchTriggerWidth`는 Select용이다. 패널이 트리거보다 좁으면 선택지가 잘려 보이므로
  * min-width만 끌어올린다(고정 width가 아니라 긴 옵션은 여전히 넓어진다). 패널 CSS가
  * `--dds-overlay-min-width`를 주면 트리거보다 좁은 쪽만 그 값까지 넓힌다(Select 칩 트리거).
+ *
+ * 남은 높이는 항상 `--dds-overlay-available-height`로 내보내고, 줄일지는 패널 CSS가 정한다.
+ * 화살표가 있는 패널은 줄이면 화살표가 잘리므로 배치 기준도 그대로 둔다.
  *
  * `arrowElement`가 있으면(Popover) 같은 계산 한 번으로 arrow 미들웨어까지 얹는다 — 별도
  * computePosition을 또 돌리면 리스너가 두 배가 된다.
@@ -44,28 +61,41 @@ export function useOverlayPosition(
   React.useEffect(() => {
     if (!enabled || !reference || !floating) return;
 
+    let positioned = false;
+
     return autoUpdate(reference, floating, () => {
+      /** MIN_HEIGHT를 지키느라 트리거 쪽으로 밀어 넣을 거리. */
+      let overlap = 0;
+
       void computePosition(reference, floating, {
         strategy: "fixed",
         placement,
         middleware: [
           offset(GAP),
-          flip(),
+          arrowElement ? flip() : flip(() => ({ padding: flipPadding(floating) })),
           shift({ padding: VIEWPORT_PADDING }),
-          ...(matchTriggerWidth
-            ? [
-                size({
-                  apply({ rects, elements }) {
-                    elements.floating.style.minWidth = `max(${rects.reference.width}px, var(--dds-overlay-min-width, 0px))`;
-                  },
-                }),
-              ]
-            : []),
+          size({
+            padding: VIEWPORT_PADDING,
+            apply({ rects, availableHeight }) {
+              const height = arrowElement ? availableHeight : Math.max(availableHeight, MIN_HEIGHT);
+              overlap = Math.max(0, Math.min(rects.floating.height, height) - availableHeight);
+              floating.style.setProperty(AVAILABLE_HEIGHT, `${height}px`);
+              if (matchTriggerWidth) {
+                floating.style.minWidth = `max(${rects.reference.width}px, var(--dds-overlay-min-width, 0px))`;
+              }
+            },
+          }),
           ...(arrowElement ? [arrow({ element: arrowElement })] : []),
         ],
       }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
         floating.style.left = `${x}px`;
-        floating.style.top = `${y}px`;
+        floating.style.top = `${y + (finalPlacement.startsWith("top") ? overlap : -overlap)}px`;
+
+        // 열릴 때의 포커스·활성 표시는 높이를 줄이기 전에 스크롤됐다 — 줄어든 목록 안으로 다시 맞춘다.
+        if (!positioned) {
+          positioned = true;
+          floating.querySelector(":focus, .dds-select__option[data-active]")?.scrollIntoView?.({ block: "nearest" });
+        }
 
         if (!arrowElement || !middlewareData.arrow) return;
         const { x: arrowX, y: arrowY } = middlewareData.arrow;

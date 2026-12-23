@@ -62,8 +62,8 @@ function StateMatrix() {
                         disabled={state === "disabled"}
                         readOnly={state === "readonly"}
                         defaultValue={state === "readonly" ? "고정값" : undefined}
-                        prefix={affix ? "₩" : undefined}
-                        suffix={affix ? "원" : undefined}
+                        // undefined라도 넘기면 wrapper가 생긴다 — 이 행은 input 하나인 구조를 보인다.
+                        {...(affix ? { prefix: "₩", suffix: "원" } : {})}
                       />
                     </td>
                   ))}
@@ -106,6 +106,30 @@ export const WithField: StoryObj<typeof meta> = {
   ),
 };
 
+/** 값이 있을 때만 지우기 버튼이 보이는 입력. Playwright가 `textfield--clearable-demo`를 쓴다. */
+export const ClearableDemo: StoryObj<typeof meta> = {
+  name: "Clearable demo",
+  render: function ClearableDemo() {
+    const [value, setValue] = React.useState("");
+    return (
+      <div style={{ maxWidth: 320 }}>
+        <TextField
+          aria-label="검색어"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          suffix={
+            value ? (
+              <button type="button" onClick={() => setValue("")}>
+                지우기
+              </button>
+            ) : null
+          }
+        />
+      </div>
+    );
+  },
+};
+
 const VARIANT_STATES = ["default", "invalid", "disabled", "readonly"] as const;
 
 /**
@@ -131,7 +155,7 @@ export const VariantStateMatrix: StoryObj<typeof meta> = {
                     disabled={state === "disabled"}
                     readOnly={state === "readonly"}
                     defaultValue={state === "default" ? undefined : "컴포넌트 디자인 기록"}
-                    suffix={variant === "line" && state === "default" ? "0/40" : undefined}
+                    {...(variant === "line" && state === "default" ? { suffix: "0/40" } : {})}
                   />
                 </Field.Root>
               ))}

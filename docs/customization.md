@@ -14,14 +14,25 @@ Tailwind를 같이 쓴다면 앱 진입점 CSS 맨 위에서 레이어 순서를
 
 ```css
 /* index.css — 다른 규칙보다 먼저 */
-@layer dds, theme, base, components, utilities;
+@layer theme, base, dds, components, utilities;
 
 @import "tailwindcss";
 @import "@dg-design/tokens/tokens.css";
 @import "@dg-design/tokens/tailwind.css";
 ```
 
-Tailwind를 안 쓰면 `tokens.css`만 로드하면 된다.
+`dds`는 `base`와 `utilities` 사이에 둔다. `base`에는 Tailwind의 전역 리셋(preflight)이 있어서 `dds`가 그보다 앞이면 버튼 배경과 컴포넌트 여백이 지워지고, `utilities`보다 뒤면 유틸 클래스가 먹지 않는다.
+
+Tailwind를 안 쓰면 `tokens.css`만 로드하면 된다. 단, 앱에 `* { margin: 0; padding: 0 }`나 `button { … }` 같은 전역 리셋이 있으면 **레이어 안에 넣는다**. 레이어 밖 규칙은 컴포넌트 CSS(`@layer dds`)를 항상 이겨서 여백·버튼 배경·테두리가 오류 없이 사라진다. 템플릿이 만든 전역 CSS(Next.js `globals.css`, Vite `index.css` 등)도 확인한다.
+
+```css
+/* 앱 진입점 CSS 맨 위 */
+@layer reset, dds;
+
+@layer reset {
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+}
+```
 
 ### 버전 짝
 
@@ -107,10 +118,12 @@ react 0.23.0의 xsmall 입력(TextField·TextArea·Select·MultiSelect)은 token
 고쳐 쓰기는 한 줄이다. 레이어 이름의 순서를 앱 진입점 맨 위에서 내용 없이 미리 선언해 둔다(위 "로드 순서"의 예시에 이미 들어 있다):
 
 ```css
-@layer dds, theme, base, components, utilities;
+@layer theme, base, dds, components, utilities;
 ```
 
-빈 선언이라도 그 순서를 그 자리에서 고정한다 — 이후 각 레이어의 실제 규칙이 언제 어디서(컴포넌트 CSS든 Tailwind든) 채워지든 순서는 바뀌지 않는다. 이 한 줄이 없으면 결과가 번들러의 import 순서에 좌우된다.
+빈 선언이라도 그 순서를 그 자리에서 고정한다 — 이후 각 레이어의 실제 규칙이 언제 어디서(컴포넌트 CSS든 Tailwind든) 채워지든 순서는 바뀌지 않는다. 이 한 줄이 없으면 결과가 번들러의 import 순서에 좌우된다. 단, 이 CSS가 컴포넌트를 쓰는 파일보다 **먼저** import돼야 한다(예: `main.tsx`의 첫 import). 컴포넌트가 먼저 읽히면 `dds`가 그 자리에서 등록돼 순서가 뒤집힌다.
+
+자리도 정해져 있다. preflight는 `base` 레이어에서 `*`의 여백·테두리와 `button`의 배경·반경을 지우므로 `dds`는 **`base`보다 뒤**여야 하고, 유틸리티가 이기려면 **`utilities`보다 앞**이어야 한다. 예전 문서가 권한 `@layer dds, theme, base, components, utilities;`는 preflight가 컴포넌트를 이겨 solid 버튼 배경이 투명해지고 Dialog 여백이 0이 된다(Tailwind 4.3.5로 컴파일해 확인). 이 순서를 쓰고 있으면 위 한 줄로 바꾼다.
 
 ### createTheme
 
@@ -182,7 +195,7 @@ import "./my-theme.css"; // tokens.css 다음
 
 ### ② Tailwind 유틸로 개별 인스턴스 커스텀
 
-위 "로드 순서"에서 이미 `@layer dds, theme, base, components, utilities;`를 진입점에 넣었다면:
+위 "로드 순서"에서 이미 `@layer theme, base, dds, components, utilities;`를 진입점에 넣었다면:
 
 ```tsx
 import { Button } from "@dg-design/react/button";

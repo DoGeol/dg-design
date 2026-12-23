@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Field, Select } from "@dg-design/react";
+import { Button, Dialog, Field, MultiSelect, Select } from "@dg-design/react";
 
 // DropdownMenu와 같은 이유로 component를 지정하지 않는다 — barrel엔 Select 객체 하나뿐이라
 // 개별 compound의 컴포넌트 타입에 이름을 붙일 수 없다(TS4023). 모든 스토리가 render를 쓴다.
@@ -75,6 +75,61 @@ export const WithFieldDemo: StoryObj<typeof meta> = {
         </Select.Root>
         <Field.ErrorMessage>과일을 골라주세요.</Field.ErrorMessage>
       </Field.Root>
+    </div>
+  ),
+};
+
+const LONG_OPTIONS = Array.from({ length: 100 }, (_, index) => `옵션 ${index + 1}`);
+
+/**
+ * 트리거가 화면 중간에 있는 긴 목록. 기능 테스트가 `select--long-list-demo`로 목록이 남은 공간
+ * 안으로 줄어드는지 본다. 트리거를 옮겨 가며 재도록 페이지가 스크롤된다. 닫힌 상태로 시작.
+ */
+export const LongListDemo: StoryObj<typeof meta> = {
+  name: "Long list demo",
+  render: () => (
+    <div style={{ minHeight: "200vh", padding: "45vh 24px 0", boxSizing: "border-box" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, maxWidth: 320 }}>
+        <Select.Root defaultValue="옵션 60">
+          <Select.Trigger aria-label="긴 목록" />
+          <Select.Content>
+            {LONG_OPTIONS.map((option) => (
+              <Select.Option key={option} value={option}>
+                {option}
+              </Select.Option>
+            ))}
+          </Select.Content>
+        </Select.Root>
+        <MultiSelect.Root search="trigger" searchProps={{ "aria-label": "긴 목록 검색" }}>
+          <MultiSelect.Trigger placeholder="검색" />
+          <MultiSelect.Content>
+            {LONG_OPTIONS.map((option) => (
+              <MultiSelect.Option key={option} value={option}>
+                {option}
+              </MultiSelect.Option>
+            ))}
+          </MultiSelect.Content>
+        </MultiSelect.Root>
+        <Dialog.Root>
+          <Dialog.Trigger asChild>
+            <Button>다이얼로그 열기</Button>
+          </Dialog.Trigger>
+          <Dialog.Overlay />
+          <Dialog.Content>
+            <Dialog.Title>담당자 지정</Dialog.Title>
+            <Select.Root>
+              <Select.Trigger aria-label="다이얼로그 안 긴 목록" placeholder="고르세요" />
+              <Select.Content>
+                {LONG_OPTIONS.map((option) => (
+                  <Select.Option key={option} value={option}>
+                    {option}
+                  </Select.Option>
+                ))}
+              </Select.Content>
+            </Select.Root>
+          </Dialog.Content>
+        </Dialog.Root>
+      </div>
     </div>
   ),
 };

@@ -1,9 +1,10 @@
-import "./property-field.css";
 import clsx from "clsx";
 import * as React from "react";
 
 import { FieldDescription, FieldErrorMessage, FieldLabel, FieldRoot } from "../field/Field";
 import { FieldContext } from "../field/field-context";
+// Field 뒤에 둔다 — .dds-field와 명시도가 같아 나중에 실린 쪽이 display를 정한다.
+import "./property-field.css";
 
 /** 묶음 이름은 필수다 — 모바일에서 한 표면 안의 행들이 무엇의 설정인지 읽혀야 한다. */
 export type PropertyFieldGroupProps = Omit<React.HTMLAttributes<HTMLDivElement>, "role" | "aria-label" | "aria-labelledby"> &
