@@ -12,7 +12,7 @@ dds-multi-select__search | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(24
 dds-icon dds-icon--size_16 dds-select__caret | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_xsmall | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_xsmall | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-radio-group__indicator | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
+dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
@@ -61,7 +61,7 @@ dds-icon dds-icon--size_16 dds-select__caret | rgb(241, 246, 246) | rgba(0, 0, 0
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_xsmall | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_xsmall::before | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_xsmall | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-radio-group__indicator | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
+dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
