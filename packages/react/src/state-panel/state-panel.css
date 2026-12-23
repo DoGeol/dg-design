@@ -12,6 +12,8 @@
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .dds-state-panel__icon {
@@ -41,6 +43,8 @@
 
   .dds-state-panel__actions {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     justify-content: center;
     gap: var(--dds-dimension-x2);

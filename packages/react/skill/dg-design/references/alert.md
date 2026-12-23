@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | `intent` | `neutral`(기본) · `brand` · `critical` · `positive` · `warning` · `informative` | `critical`만 `role="alert"`, 나머지는 `role="status"` |
 | `title` | ReactNode | 굵은 제목 |
-| `description` | ReactNode | 본문 |
+| `description` | ReactNode | 본문. 오류 목록(`<ul>`) 같은 블록도 넣을 수 있다 |
 | `actions` | ReactNode | 본문 아래 가로 배치(주로 Button) |
 | `onClose` | `() => void` | 주면 닫기 버튼이 생긴다 |
 | `closeLabel` | string | 닫기 버튼 `aria-label`(기본 "닫기") |

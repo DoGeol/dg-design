@@ -193,3 +193,74 @@ describe("Pagination size", () => {
     expect(screen.getByRole("navigation").className).toContain("dds-pagination--size_xsmall");
   });
 });
+
+describe("Pagination.Previous / Next asChild", () => {
+  it("button을 끼우면 Tab·Enter로 눌리고 이름·모양·기본 화살표를 받는다", async () => {
+    const errors = vi.spyOn(console, "error");
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onChildClick = vi.fn();
+    const ref = React.createRef<HTMLAnchorElement>();
+    render(
+      <Pagination.Next asChild ref={ref} onClick={onClick} className="mine">
+        <button type="button" className="child" onClick={onChildClick} />
+      </Pagination.Next>,
+    );
+    const next = screen.getByRole("button", { name: "다음 페이지" });
+    expect(ref.current).toBe(next);
+    expect(next.className).toContain("dds-pagination__link");
+    expect(next.className).toContain("mine");
+    expect(next.className).toContain("child");
+    expect(next.querySelector("svg")).toBeTruthy();
+    await user.tab();
+    expect(document.activeElement).toBe(next);
+    await user.keyboard("{Enter}");
+    expect(onChildClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it("자식이 내용을 주면 기본 화살표 대신 그것을 쓴다", () => {
+    render(
+      <Pagination.Previous asChild label="Prev">
+        <a href="?page=1">이전</a>
+      </Pagination.Previous>,
+    );
+    const previous = screen.getByRole("link", { name: "Prev" });
+    expect(previous.textContent).toBe("이전");
+    expect(previous.querySelector("svg")).toBeNull();
+  });
+
+  it("disabled면 자식의 핸들러도 이동도 막고 탭 순서에서 빠진다", async () => {
+    const onClick = vi.fn();
+    const onChildClick = vi.fn();
+    const onNavigate = vi.fn();
+    // 라우터 Link는 onClick을 부른 뒤 defaultPrevented가 아니면 이동한다.
+    function RouterLink({ onClick, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+      return (
+        <a
+          {...props}
+          onClick={(event) => {
+            onClick?.(event);
+            if (!event.defaultPrevented) onNavigate();
+            event.preventDefault();
+          }}
+        />
+      );
+    }
+    render(
+      <Pagination.Next asChild disabled onClick={onClick}>
+        <RouterLink href="/?page=2" onClick={onChildClick} />
+      </Pagination.Next>,
+    );
+    const next = screen.getByRole("link", { name: "다음 페이지" });
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    expect(next.hasAttribute("data-disabled")).toBe(true);
+    expect(next.getAttribute("tabindex")).toBe("-1");
+    await userEvent.click(next);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onChildClick).not.toHaveBeenCalled();
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+});

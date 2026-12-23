@@ -10,6 +10,19 @@
     padding: 0;
     box-sizing: border-box;
     --dds-slider-direction: to right;
+    --dds-slider-filled: var(--dds-color-bg-brand-solid);
+    --dds-slider-rest: var(--dds-color-bg-neutral-weak-pressed);
+    --dds-slider-rest-edge: var(--dds-color-stroke-neutral);
+    /* 남은 구간은 옅은 면 + 1px 경계다 — 면이 진하면 채움과(1.2:1), 옅기만 하면 페이지와(1.48:1) 안 갈린다.
+       경계를 border로 그으면 손잡이가 1px 밀려 배경 세 겹으로 그린다: 채움, 1px 안쪽 면, 경계색. */
+    --dds-slider-track:
+      linear-gradient(
+        var(--dds-slider-direction),
+        var(--dds-slider-filled) var(--dds-slider-fill, 0%),
+        transparent var(--dds-slider-fill, 0%)
+      ),
+      linear-gradient(var(--dds-slider-rest) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
+      var(--dds-slider-rest-edge);
   }
   /* :dir(rtl)은 앱의 번들러(Vite 기본)가 :lang() 목록으로 바꿔 dir 속성을 못 본다. */
   .dds-slider[dir="rtl"],
@@ -37,13 +50,7 @@
     width: 100%;
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
-    background: linear-gradient(
-      var(--dds-slider-direction),
-      var(--dds-color-bg-brand-solid) 0%,
-      var(--dds-color-bg-brand-solid) var(--dds-slider-fill, 0%),
-      var(--dds-color-stroke-neutral) var(--dds-slider-fill, 0%),
-      var(--dds-color-stroke-neutral) 100%
-    );
+    background: var(--dds-slider-track);
     border: none;
   }
 
@@ -52,13 +59,7 @@
     width: 100%;
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
-    background: linear-gradient(
-      var(--dds-slider-direction),
-      var(--dds-color-bg-brand-solid) 0%,
-      var(--dds-color-bg-brand-solid) var(--dds-slider-fill, 0%),
-      var(--dds-color-stroke-neutral) var(--dds-slider-fill, 0%),
-      var(--dds-color-stroke-neutral) 100%
-    );
+    background: var(--dds-slider-track);
     border: none;
   }
 
@@ -123,27 +124,21 @@
   /* Disabled */
   .dds-slider:is(:disabled, [disabled], [data-disabled]) {
     cursor: not-allowed;
-  }
-
-  .dds-slider:is(:disabled, [disabled], [data-disabled])::-webkit-slider-runnable-track {
-    background: var(--dds-color-bg-disabled);
-  }
-
-  .dds-slider:is(:disabled, [disabled], [data-disabled])::-moz-range-track {
-    background: var(--dds-color-bg-disabled);
+    /* 잠겨 있어도 값의 크기는 읽혀야 한다. */
+    --dds-slider-filled: var(--dds-color-fg-disabled);
+    --dds-slider-rest: var(--dds-color-bg-disabled);
+    --dds-slider-rest-edge: var(--dds-color-bg-disabled);
   }
 
   .dds-slider:is(:disabled, [disabled], [data-disabled])::-webkit-slider-thumb {
     cursor: not-allowed;
-    border-color: var(--dds-color-stroke-neutral-weak);
-    background-color: var(--dds-color-bg-disabled);
+    border-color: var(--dds-color-fg-disabled);
     box-shadow: none;
   }
 
   .dds-slider:is(:disabled, [disabled], [data-disabled])::-moz-range-thumb {
     cursor: not-allowed;
-    border-color: var(--dds-color-stroke-neutral-weak);
-    background-color: var(--dds-color-bg-disabled);
+    border-color: var(--dds-color-fg-disabled);
     box-shadow: none;
   }
 
@@ -151,9 +146,14 @@
   @media (forced-colors: active) {
     .dds-slider {
       --dds-color-bg-brand-solid: Highlight;
+      /* Highlight는 반투명할 수 있어 남은 면이 CanvasText면 채움에 비쳐 둘이 같은 색이 된다. */
+      --dds-color-bg-neutral-weak-pressed: Canvas;
       --dds-color-stroke-neutral: CanvasText;
-      --dds-color-bg-disabled: GrayText;
-      --dds-color-stroke-neutral-weak: GrayText;
+      --dds-color-bg-disabled: Canvas;
+      --dds-color-fg-disabled: GrayText;
+    }
+    .dds-slider:is(:disabled, [disabled], [data-disabled]) {
+      --dds-slider-rest-edge: GrayText;
     }
     .dds-slider::-webkit-slider-runnable-track {
       forced-color-adjust: none;

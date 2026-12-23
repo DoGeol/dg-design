@@ -19,7 +19,7 @@
 
 | prop | 값 | 메모 |
 | --- | --- | --- |
-| `orientation` | `horizontal`(기본) · `vertical` | 세로선은 부모가 높이를 가져야 보인다 |
+| `orientation` | `horizontal`(기본) · `vertical` | 세로선은 flex 부모 안에서 쓴다 — 부모 높이만큼 늘어나고, 일반 블록 안에서는 높이가 0이라 보이지 않는다 |
 | `decorative` | boolean(기본 `true`) | `true`면 `aria-hidden`, `false`면 `role="separator"` |
 
 ## 접근성
@@ -43,7 +43,7 @@ export function Horizontal() {
   );
 }
 
-/** 세로 구분선 — 부모에 높이를 준다. 의미 있는 경계라 decorative={false} */
+/** 세로 구분선 — flex 부모의 높이만큼 늘어난다. 의미 있는 경계라 decorative={false} */
 export function Vertical() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "var(--dds-dimension-x3)", height: 20 }}>

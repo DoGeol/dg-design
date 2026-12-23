@@ -165,9 +165,67 @@ function processItems(rawItems: readonly TableOfContentsItem[] | undefined): {
   return { valid: true, tree };
 }
 
+/** 목차가 자기 스크롤 영역에 있을 때 현재 항목이 그 안에서 보이게 한다. */
+function useFollowActiveLink(activeId: string | null | undefined) {
+  const linkRef = React.useRef<HTMLAnchorElement>(null);
+
+  React.useEffect(() => {
+    const link = linkRef.current;
+    const nav = link?.closest("nav");
+    // 사용자가 목차를 직접 훑는 중이면 끌고 가지 않는다. inert는 접힌 목차다.
+    if (
+      !link ||
+      !nav ||
+      !activeId ||
+      link.closest("[inert]") ||
+      // 터치는 탭한 뒤에도 :hover가 남아 훑는 중으로 보지 않는다.
+      (nav.matches(":hover") && window.matchMedia?.("(hover: hover)").matches) ||
+      nav.querySelector(":focus-visible")
+    ) {
+      return;
+    }
+
+    let scroller = link.parentElement;
+    while (
+      scroller &&
+      !(
+        scroller.scrollHeight > scroller.clientHeight &&
+        /auto|scroll/.test(getComputedStyle(scroller).overflowY)
+      )
+    ) {
+      scroller = scroller.parentElement;
+    }
+
+    // 본문까지 담은 스크롤 영역(페이지 포함)을 움직이면 읽던 자리를 잃는다.
+    const target = document.getElementById(activeId);
+    if (!scroller || !target || scroller.contains(target)) return;
+
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const rect = link.getBoundingClientRect();
+    const above = rect.top - top;
+    const below = rect.bottom - (top + scroller.clientHeight);
+    if (above < 0) scroller.scrollTop += above;
+    else if (below > 0) scroller.scrollTop += below;
+  }, [activeId]);
+
+  return linkRef;
+}
+
+function TocTree({
+  nodes,
+  activeId,
+}: {
+  nodes: readonly TocTreeNode[];
+  activeId: string | null | undefined;
+}) {
+  const activeRef = useFollowActiveLink(activeId);
+  return renderTocTree(nodes, activeId, activeRef);
+}
+
 function renderTocTree(
   nodes: readonly TocTreeNode[],
   activeId: string | null | undefined,
+  activeRef: React.Ref<HTMLAnchorElement>,
 ): React.ReactNode {
   if (nodes.length === 0) return null;
 
@@ -182,6 +240,7 @@ function renderTocTree(
             data-depth={node.item.depth}
           >
             <a
+              ref={isActive ? activeRef : undefined}
               href={`#${encodeURIComponent(node.item.id)}`}
               className="dds-table-of-contents__link"
               aria-current={isActive ? "location" : undefined}
@@ -189,7 +248,7 @@ function renderTocTree(
               {node.item.label}
             </a>
             {node.children.length > 0
-              ? renderTocTree(node.children, activeId)
+              ? renderTocTree(node.children, activeId, activeRef)
               : null}
           </li>
         );
@@ -267,7 +326,7 @@ const CollapsibleNav = React.forwardRef<HTMLElement, CollapsibleContentWrapperPr
             ref={contentRef}
             className="dds-table-of-contents__content"
           >
-            {renderTocTree(tree, activeId)}
+            <TocTree nodes={tree} activeId={activeId} />
           </Collapsible.Content>
         </Collapsible.Root>
       </nav>
@@ -316,7 +375,7 @@ export const TableOfContents = React.forwardRef<
       )}
     >
       <p className="dds-table-of-contents__title">{label}</p>
-      {renderTocTree(tree, activeId)}
+      <TocTree nodes={tree} activeId={activeId} />
     </nav>
   );
 });

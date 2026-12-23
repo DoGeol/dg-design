@@ -6,6 +6,8 @@
     border: 1px solid var(--dds-color-stroke-neutral-weak);
     border-radius: var(--dds-radius-r3);
     background-color: var(--dds-color-bg-layer-default);
+    /* anywhere면 안에 든 Table의 최소 폭까지 한 글자로 줄어 가로 스크롤 대신 단어가 쪼개진다. */
+    overflow-wrap: break-word;
   }
 
   /* asChild로 링크·버튼이 되면 눌러지는 카드 — 새 prop 없이 요소 종류로 판별한다. */
@@ -18,8 +20,10 @@
   .dds-card:is(a[href]) {
     display: block;
   }
-  .dds-card:is(a[href], button):hover {
-    border-color: var(--dds-color-stroke-neutral);
+  @media (hover: hover) {
+    .dds-card:is(a[href], button):not(:is(:disabled, [disabled], [data-disabled])):hover {
+      border-color: var(--dds-color-stroke-neutral);
+    }
   }
   .dds-card:is(a[href], button):focus-visible {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
@@ -30,10 +34,9 @@
     font: inherit;
     text-align: start;
   }
-  .dds-card:is(button):disabled {
+  .dds-card:is(a[href], button):is(:disabled, [disabled], [data-disabled]) {
     cursor: not-allowed;
-  }
-  .dds-card:is(button):disabled:hover {
-    border-color: var(--dds-color-stroke-neutral-weak);
+    background-color: var(--dds-color-bg-disabled);
+    color: var(--dds-color-fg-disabled);
   }
 }

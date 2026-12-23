@@ -47,6 +47,8 @@
     display: inline-block;
     background-color: var(--dds-color-bg-neutral-weak-pressed);
     border-radius: var(--dds-radius-r-full);
+    /* 꺼진 트랙의 경계. 면만으로는 페이지 대비가 1.48:1이다(WCAG 1.4.11). 그림자라 썸 여백을 먹지 않는다. */
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-neutral);
     /* 노브 이동과 같은 길이 — 트랙 색만 즉시 바뀌면 한 컨트롤 안에서 두 레이어가 따로 논다.
        색이라 reduce에서도 남긴다(노브 이동만 빠진다). */
     transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
@@ -69,6 +71,7 @@
 
   .dds-switch__input:checked ~ .dds-switch__track {
     background-color: var(--dds-color-bg-brand-solid);
+    box-shadow: none;
   }
   .dds-switch__input:checked ~ .dds-switch__track .dds-switch__thumb {
     transform: translate(var(--dds-switch-thumb-travel), -50%);
@@ -98,8 +101,10 @@
 
   .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track {
     background-color: var(--dds-color-bg-disabled);
+    box-shadow: none;
   }
-  .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track .dds-switch__thumb {
+  /* 켜진 채 잠긴 노브만 진하게 — 잠겨 있어도 켜짐·꺼짐은 읽혀야 하고, 꺼진 것까지 진하면 활성보다 눈에 띈다. */
+  .dds-switch__input:checked:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track .dds-switch__thumb {
     background-color: var(--dds-color-fg-disabled);
   }
 
@@ -192,6 +197,7 @@
       border-color: Highlight;
     }
     .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track {
+      --dds-color-fg-brand-contrast: GrayText;
       border-color: GrayText;
     }
   }

@@ -130,7 +130,7 @@ function parseRef(palette: Palette, ref: ColorRef): { rgb: Rgb; alpha?: number }
 const cssColor = ({ rgb, alpha }: { rgb: Rgb; alpha?: number }) =>
   alpha === undefined ? toHex(rgb) : `rgb(${rgb.join(" ")} / ${alpha})`;
 
-/** 대비 계산용 실색. 알파가 있으면 그 모드의 bg-layer-default 위에 합성한다. */
+/** 대비 계산용 실색. 알파가 있으면 backdrop 위에 합성한다. */
 function flatten(palette: Palette, token: string, mode: Mode, backdrop: Rgb): Rgb {
   const entry = semanticColors[token];
   if (!entry) throw new Error(`대비 검사가 존재하지 않는 토큰을 참조한다: "${token}"`);
@@ -146,18 +146,14 @@ export function checkContrast(palette: Palette): string[] {
   const failures: string[] = [];
 
   for (const mode of MODES) {
-    const backdrop = parseRef(palette, semanticColors["bg-layer-default"]![mode]).rgb;
-    for (const { fg, bg, min, exempt } of contrastChecks) {
-      const pair = `${fg} on ${bg}`;
-      if (exempt) {
-        rows.push(`  ${mode.padEnd(5)}  -       ${pair}  (면제: ${exempt})`);
-        continue;
-      }
+    for (const { fg, bg, backdrop: under = "bg-layer-default", min } of contrastChecks) {
+      const backdrop = parseRef(palette, semanticColors[under]![mode]).rgb;
+      const pair = `${fg} on ${bg}${under === "bg-layer-default" ? "" : ` over ${under}`}`;
       const ratio = contrastRatio(
         flatten(palette, fg, mode, backdrop),
         flatten(palette, bg, mode, backdrop),
       );
-      const ok = ratio >= min!;
+      const ok = ratio >= min;
       rows.push(
         `  ${mode.padEnd(5)}  ${ok ? "✓" : "✗"} ${ratio.toFixed(2).padStart(5)}:1  ${pair}  (min ${min}:1)`,
       );
@@ -214,6 +210,8 @@ export function tokensCss(
       ...paletteVars,
       "",
       "/* semantic (light) */",
+      // 네이티브 컨트롤·스크롤바·자동완성 배경도 테마를 따르게 한다.
+      "color-scheme: light;",
       ...semanticVars("light"),
       "",
       "/* dimension / radius / z / typography / shadow / motion — 모드 분기 없음 */",
@@ -231,19 +229,23 @@ export function tokensCss(
       ...roleVars("desktop"),
     ]),
     "",
-    // 밀도 없이 쓰는 터치 기기 폴백. touch-target만 올린다 — 다른 역할은 데스크톱 폼 높이를 바꾼다.
+    // 밀도 없이 쓰는 터치 기기 폴백. 조작 영역과 입력 글자(16px 미만이면 iOS가 초점 때 화면을 확대한다)만 올린다 —
+    // 다른 역할은 데스크톱 폼 높이를 바꾼다. xsmall 줄 높이 24는 높이 28 안에 들어간다.
     // :root와 특이도가 같아 이 블록이 뒤에 와야 이긴다. (docs/decisions/2026-11-01-touch-target-coarse.md)
     `@media (pointer: coarse) {\n${block(":root", [
       `--dds-size-touch-target: ${roles.size["touch-target"].mobile};`,
+      `--dds-font-size-field: ${roles["font-size"].field.mobile};`,
+      `--dds-font-size-field-xsmall: ${roles["font-size"]["field-xsmall"].mobile};`,
+      `--dds-line-height-field-xsmall: ${roles["line-height"]["field-xsmall"].mobile};`,
     ])
       .split("\n")
       .map((l) => `  ${l}`)
       .join("\n")}\n}`,
     "",
     // 중첩 스코프용. `:root`만으로는 다크 조상 아래의 라이트 영역이 다크 값을 상속한다.
-    block('[data-dds-theme="light"]', ["/* semantic (light) — 중첩 스코프 */", ...semanticVars("light")]),
+    block('[data-dds-theme="light"]', ["/* semantic (light) — 중첩 스코프 */", "color-scheme: light;", ...semanticVars("light")]),
     "",
-    block('[data-dds-theme="dark"]', ["/* semantic (dark) */", ...semanticVars("dark")]),
+    block('[data-dds-theme="dark"]', ["/* semantic (dark) */", "color-scheme: dark;", ...semanticVars("dark")]),
     "",
     // 루트(<html>) 지정 전제. 포털은 body에 붙어 하위 스코프를 벗어나므로 중첩을 지원하지 않는다.
     // 값이 desktop과 같은 역할은 넣지 않는다 — :root 값이 그대로 쓰인다.
@@ -261,7 +263,7 @@ export function tokensCss(
  *
  * 역할 토큰은 space·size를 `--spacing-*`(`gap-field-gap`, `h-field-height`), radius를
  * `--radius-*`(`rounded-field`), 글자를 `--text-*`(`text-body`)로 잇는다. line-height 역할은
- * 같은 id의 `--text-*--line-height`로 붙는다.
+ * 같은 id의 `--text-*--line-height`로 붙는다. `text-field`는 짝 역할이 없어 글자 크기만 바꾼다.
  *
  * radius의 `r-full`도 뺐다 — `rounded-r-full`은 Tailwind 자체 문법에서 "우측만
  * full"(방향 접두 `r-` + 크기 `full`)로 먼저 해석돼 우리 키와 클래스명이 충돌한다
@@ -290,6 +292,9 @@ export const tailwindCss = () =>
         `--text-${name}: var(--dds-font-size-${name});`,
         `--text-${name}--line-height: var(--dds-line-height-${name});`,
       ]),
+      "",
+      ...Object.keys(fontWeight).map((name) => `--font-weight-${name}: var(--dds-font-weight-${name});`),
+      ...Object.keys(shadow).map((name) => `--shadow-${name}: var(--dds-shadow-${name});`),
       "",
       ...Object.keys(easing).map((name) => `--ease-${name}: var(--dds-easing-${name});`),
       "",

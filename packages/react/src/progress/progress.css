@@ -34,12 +34,20 @@
     }
   }
 
+  @keyframes dds-progress-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .dds-progress__indicator {
       transition: none;
     }
+    /* 40% 막대로 멈춰 세우면 진행률 40%로 읽힌다 — 이동만 빼고 투명도로 진행 중을 알린다. */
     .dds-progress[data-indeterminate] .dds-progress__indicator {
-      animation: none;
+      width: 100%;
+      animation: dds-progress-pulse calc(var(--dds-duration-spin) * 2) var(--dds-easing-linear) infinite;
     }
   }
 

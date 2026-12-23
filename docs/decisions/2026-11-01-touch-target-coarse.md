@@ -33,3 +33,5 @@ tokens.css(와 `createTheme` 출력)에 아래 블록을 더한다.
 - 터치 기기에서 24px로 되돌릴 방법은 없다. 필요해지면 그때 opt-out을 정한다.
 - Slider·Pagination·Collapsible은 터치 기기에서 보이는 크기도 커진다(투명 영역이 아니라 높이·폭을 토큰으로 잡기 때문이다). 레이아웃이 데스크톱과 몇 px 달라질 수 있다.
 - VR은 데스크톱 뷰포트·마우스라 이 블록이 켜지지 않는다. 기준 이미지로는 검증되지 않는다.
+
+2026-12-23 개정: 같은 블록이 입력 글자(`font-size-field`·`font-size-field-xsmall`·`line-height-field-xsmall`)도 16px로 올린다. 입력 높이는 그대로다. [전체 리뷰 수정](2026-12-23-review-fixes.md)

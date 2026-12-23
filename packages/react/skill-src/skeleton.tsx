@@ -19,7 +19,7 @@
  * | --- | --- | --- |
  * | `radius` | `none` · `small` · `medium`(기본) · `full` | 아바타 자리는 `full` |
  *
- * 크기는 `style`(width·height)로 직접 준다. 기본은 `aria-hidden`.
+ * 크기는 `style`(width·height)로 직접 준다. flex 줄에서 긴 내용 옆에 두는 원형 자리는 `flexShrink: 0`을 함께 줘야 타원으로 눌리지 않는다. 기본은 `aria-hidden`.
  *
  * ## 접근성
  *
@@ -37,7 +37,7 @@ export function ListRows({ count = 3 }: { count?: number }) {
     >
       {Array.from({ length: count }, (_, i) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: "var(--dds-dimension-x3)" }}>
-          <Skeleton radius="full" style={{ width: 40, height: 40 }} />
+          <Skeleton radius="full" style={{ width: 40, height: 40, flexShrink: 0 }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "var(--dds-dimension-x1)" }}>
             <Skeleton style={{ width: "60%", height: 14 }} />
             <Skeleton style={{ width: "40%", height: 12 }} />

@@ -28,3 +28,5 @@
 - 화살표는 패널 padding box 기준으로 놓인다. 테두리가 생기면 중심이 바깥 테두리선보다 안쪽에 와서 화살표 변 끝이 패널 안으로 삐져나온다. `internal/use-overlay-position.ts`가 `floating.clientTop`(테두리 폭)만큼 더 내보낸다.
 - 테두리만큼 패널이 달라진다. 크기를 지정한 축은 안쪽이 2px 줄고, 내용에 맞춰 늘어나는 축은 바깥이 2px 늘어난다.
 - 스토리 전체를 찍는 VR 스크린샷은 1px 선이 `maxDiffPixelRatio` 0.005 안에 들어가 기준을 갱신하지 않아도 통과한다. 그래서 테두리 유무는 `overlay-boundary.spec.ts`가 계산값으로 확인한다. 패널 요소만 찍는 DatePicker 스크린샷은 크기가 달라져 기준 갱신이 필요했다.
+
+2026-12-23 개정: 보류했던 `bg-layer-floating`을 도입했다. 테두리는 그대로 둔다. [전체 리뷰 수정](2026-12-23-review-fixes.md)

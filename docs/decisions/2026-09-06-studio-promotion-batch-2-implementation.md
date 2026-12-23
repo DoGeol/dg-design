@@ -96,3 +96,5 @@
 - `.dds-select__option { display: flex }`가 검색 필터의 `hidden` 속성을 이겨 숨긴 옵션이 그대로 보였다. jsdom은 CSS를 적용하지 않아 vitest는 통과했고 `multi-select-search-functional.spec.ts`가 잡았다. `select.css`에 `.dds-select__option[hidden] { display: none }` 추가. Tabs.Content·dg-studio pane에서 이미 두 번 겪은 함정 — `[hidden]`을 쓰는 요소는 자기 display 규칙 옆에 `[hidden]` 재선언을 둔다.
 - trigger 모드 활성 항목 초기화가 `candidates`를 ref로만 읽어, 옵션 텍스트가 등록되기 전(첫 질의 순간) "만들기" 항목만 후보인 값이 굳었다. 효과의 의존성을 `candidates`로 바꾸고, 현재 활성이 후보에 남아 있으면 유지·아니면 첫 후보로 되돌리게 했다.
 - VR 기준 이미지 삭제는 불필요 — 임계를 넘는 변화는 `-u`가 갱신하고, 색 txt 스냅샷은 임계가 없다. 머지 뒤 visual-baseline 워크플로 1회.
+
+2026-12-23 개정: F8의 Slider 남은 트랙은 옅은 면과 `stroke-neutral` 1px 경계로 바꿨다. [전체 리뷰 수정](2026-12-23-review-fixes.md)

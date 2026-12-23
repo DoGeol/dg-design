@@ -43,7 +43,7 @@ export const LinkDemo: Story = {
 export const FunctionalDemo: Story = {
   name: "Functional demo",
   render: () => (
-    <div style={{ display: "flex", gap: 16 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
       <Card style={{ width: 200 }}>
         <p style={{ font: "500 13px sans-serif", color: "#666", margin: "0 0 8px" }}>전체 사용자</p>
         <p style={{ font: "700 28px sans-serif", margin: "0 0 8px" }}>1,204</p>

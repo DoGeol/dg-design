@@ -242,3 +242,68 @@ describe("단독 CopyButton 컴포넌트", () => {
     writeTextSpy.mockRestore();
   });
 });
+
+// 테스트 타입에 @types/node가 없다 — 쓰는 만큼만 적는다.
+interface NodeEvents {
+  listeners(event: string): Array<(reason: unknown) => void>;
+  removeAllListeners(event: string): void;
+  on(event: string, listener: (reason: unknown) => void): void;
+  once(event: string, listener: (reason: unknown) => void): void;
+}
+
+describe("CopyButton 이름과 콜백", () => {
+  it("글자를 바꿔 넣으면 보이는 글자가 이름이고 복사 뒤에도 유지된다", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    render(<CopyButton text="x">명령 복사</CopyButton>);
+    const button = screen.getByRole("button", { name: "명령 복사" });
+    await user.click(button);
+    expect(screen.getByRole("status").textContent).toBe("코드를 복사했습니다.");
+    expect(screen.getByRole("button", { name: "명령 복사" })).toBe(button);
+    writeText.mockRestore();
+  });
+
+  it("아이콘만 넣으면 기본 이름을, aria-label을 주면 그 이름을 쓴다", () => {
+    const { rerender } = render(<CopyButton text="x"><svg aria-hidden="true" /></CopyButton>);
+    expect(screen.getByRole("button", { name: "코드 복사" })).toBeTruthy();
+    rerender(<CopyButton text="x" aria-label="설치 명령 복사">복사</CopyButton>);
+    expect(screen.getByRole("button", { name: "설치 명령 복사" })).toBeTruthy();
+  });
+
+  it("요소로 감싼 글자도 이름이 되고, 공백과 aria-hidden 글자는 글자로 세지 않는다", () => {
+    const icon = <svg aria-hidden="true" />;
+    const { rerender } = render(<CopyButton text="x">{icon}<span>링크 복사</span></CopyButton>);
+    expect(screen.getByRole("button", { name: "링크 복사" })).toBeTruthy();
+    rerender(<CopyButton text="x"><>{icon}<b>명령 복사</b></></CopyButton>);
+    expect(screen.getByRole("button", { name: "명령 복사" })).toBeTruthy();
+    rerender(<CopyButton text="x">{icon} {icon}</CopyButton>);
+    expect(screen.getByRole("button", { name: "코드 복사" })).toBeTruthy();
+    rerender(<CopyButton text="x"><span aria-hidden="true">★</span></CopyButton>);
+    expect(screen.getByRole("button", { name: "코드 복사" })).toBeTruthy();
+  });
+
+  it("onCopy가 예외를 던져도 복사 성공은 성공으로 남고 예외는 삼키지 않는다", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const failure = new Error("소비자 오류");
+    const onCopy = vi.fn(() => {
+      throw failure;
+    });
+    // vitest가 거른 예외를 실패로 세지 않게 이 테스트 동안만 직접 받는다.
+    const { process } = globalThis as unknown as { process: NodeEvents };
+    const listeners = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    const rejected = new Promise((resolve) => process.once("unhandledRejection", resolve));
+    try {
+      render(<CopyButton text="x" onCopy={onCopy} />);
+      await user.click(screen.getByRole("button", { name: "코드 복사" }));
+      expect(await rejected).toBe(failure);
+      expect(onCopy.mock.calls).toEqual([[true]]);
+      expect(screen.getByRole("status").textContent).toBe("코드를 복사했습니다.");
+    } finally {
+      process.removeAllListeners("unhandledRejection");
+      for (const listener of listeners) process.on("unhandledRejection", listener);
+      writeText.mockRestore();
+    }
+  });
+});

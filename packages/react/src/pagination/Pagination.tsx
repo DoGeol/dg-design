@@ -3,7 +3,7 @@ import "./pagination.css";
 // 클래스를 그대로 얹는다. MultiSelect가 select.css를 재사용하는 것과 같은 방식.
 import "../button/button.css";
 
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
 
@@ -106,7 +106,7 @@ PaginationLink.displayName = "Pagination.Link";
 /** 저장소에 아이콘 모듈이 없다(Alert 선례) — Previous/Next 전용 방향 아이콘을 로컬로 둔다. */
 function ChevronLeftIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className="dds-pagination__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M10 4l-4 4 4 4"
         stroke="currentColor"
@@ -120,7 +120,7 @@ function ChevronLeftIcon() {
 
 function ChevronRightIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className="dds-pagination__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M6 4l4 4-4 4"
         stroke="currentColor"
@@ -132,46 +132,65 @@ function ChevronRightIcon() {
   );
 }
 
-export interface PaginationPreviousProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** 접근 이름. 기본값 "이전 페이지" — 앱 언어에 맞춰 교체(i18n 관례는 Toast closeLabel 참고). */
-  label?: string;
+interface PaginationStepProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /** 첫/마지막 쪽 등에서 이동을 막는다. aria-disabled·data-disabled가 붙고 href는 제거된다. */
   disabled?: boolean;
+  /** 자식 엘리먼트에 모양·이름만 입힌다 — 라우터 Link나 button으로 교체할 때. 자식이 비어 있으면 기본 화살표가 들어간다. */
+  asChild?: boolean;
 }
 
-// Link와 별도 컴포넌트인 이유: isActive·asChild는 Previous/Next에 없다(스펙에서 asChild
-// 실사용 지점을 Link·Breadcrumb.Link로만 한정) — 얇은 anchor로 직접 둔다.
-export const PaginationPrevious = React.forwardRef<HTMLAnchorElement, PaginationPreviousProps>(
-  ({ className, label = "이전 페이지", disabled, children, ...props }, ref) => (
-    <a
-      ref={ref}
-      aria-label={label}
-      className={usePaginationLinkClass(false, className)}
-      {...anchorDisabledProps(disabled, props)}
-    >
-      {children ?? <ChevronLeftIcon />}
+// 자식(라우터 Link)의 href는 뗄 수 없다 — 자식 핸들러와 이동보다 먼저 capture에서 클릭을 막는다.
+const childDisabledProps = {
+  "aria-disabled": true,
+  tabIndex: -1,
+  "data-disabled": "",
+  onClickCapture: (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  },
+};
+
+/** Previous·Next 공통 몸통. */
+const PaginationStep = React.forwardRef<
+  HTMLAnchorElement,
+  PaginationStepProps & { icon: React.ReactNode }
+>(({ className, disabled, asChild, icon, children, ...props }, ref) => {
+  const linkClass = usePaginationLinkClass(false, className);
+  if (asChild) {
+    return (
+      <Slot ref={ref} className={linkClass} {...props} {...(disabled && childDisabledProps)}>
+        <Slottable child={children}>{(content) => content ?? icon}</Slottable>
+      </Slot>
+    );
+  }
+  return (
+    <a ref={ref} className={linkClass} {...anchorDisabledProps(disabled, props)}>
+      {children ?? icon}
     </a>
+  );
+});
+PaginationStep.displayName = "Pagination.Step";
+
+export interface PaginationPreviousProps extends PaginationStepProps {
+  /** 접근 이름. 기본값 "이전 페이지" — 앱 언어에 맞춰 교체(i18n 관례는 Toast closeLabel 참고). */
+  label?: string;
+}
+
+export const PaginationPrevious = React.forwardRef<HTMLAnchorElement, PaginationPreviousProps>(
+  ({ label = "이전 페이지", ...props }, ref) => (
+    <PaginationStep ref={ref} aria-label={label} icon={<ChevronLeftIcon />} {...props} />
   ),
 );
 PaginationPrevious.displayName = "Pagination.Previous";
 
-export interface PaginationNextProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface PaginationNextProps extends PaginationStepProps {
   /** 접근 이름. 기본값 "다음 페이지". */
   label?: string;
-  /** 첫/마지막 쪽 등에서 이동을 막는다. aria-disabled·data-disabled가 붙고 href는 제거된다. */
-  disabled?: boolean;
 }
 
 export const PaginationNext = React.forwardRef<HTMLAnchorElement, PaginationNextProps>(
-  ({ className, label = "다음 페이지", disabled, children, ...props }, ref) => (
-    <a
-      ref={ref}
-      aria-label={label}
-      className={usePaginationLinkClass(false, className)}
-      {...anchorDisabledProps(disabled, props)}
-    >
-      {children ?? <ChevronRightIcon />}
-    </a>
+  ({ label = "다음 페이지", ...props }, ref) => (
+    <PaginationStep ref={ref} aria-label={label} icon={<ChevronRightIcon />} {...props} />
   ),
 );
 PaginationNext.displayName = "Pagination.Next";

@@ -62,19 +62,6 @@
     outline-offset: calc(-1 * var(--dds-dimension-x0_5));
   }
 
-  .dds-code-block__pre {
-    margin: 0;
-    padding: var(--dds-dimension-x4);
-    background: transparent;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    overflow: visible;
-    width: max-content;
-    min-width: 100%;
-    box-sizing: border-box;
-  }
-
   .dds-code-block__content > pre {
     margin: 0;
     padding: var(--dds-dimension-x4);
@@ -88,8 +75,7 @@
     box-sizing: border-box;
   }
 
-  .dds-code-block__content > pre > code,
-  .dds-code-block__pre > code {
+  .dds-code-block__content > pre > code {
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;
@@ -120,8 +106,10 @@
     transition: background-color var(--dds-duration-fast), border-color var(--dds-duration-fast), color var(--dds-duration-fast);
   }
 
-  .dds-copy-button:hover:not(:disabled) {
-    background: var(--dds-color-bg-neutral-weak-hover);
+  @media (hover: hover) {
+    .dds-copy-button:hover:not(:disabled) {
+      background: var(--dds-color-bg-neutral-weak-hover);
+    }
   }
 
   .dds-copy-button:active:not(:disabled) {
@@ -167,7 +155,8 @@
 
   /* 스크린 리더 전용 실시간 알림 피드백 영역 */
   .dds-code-block__sr-only {
-    position: absolute;
+    /* 단독 CopyButton에는 기준 조상이 없다 — absolute면 스크롤 영역 밖 페이지 높이를 늘린다. */
+    position: fixed;
     width: 1px;
     height: 1px;
     padding: 0;

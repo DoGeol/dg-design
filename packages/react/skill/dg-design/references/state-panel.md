@@ -24,7 +24,7 @@
 | `StatePanel.Icon` | 아이콘 슬롯 |
 | `StatePanel.Title` | 기본 `h2`. 문서 구조에 맞으면 `asChild`로 다른 heading |
 | `StatePanel.Description` | 설명 |
-| `StatePanel.Actions` | 버튼 영역 |
+| `StatePanel.Actions` | 버튼 영역. 패널 배경이 neutral weak라 보조 행동은 `variant="outline"` |
 | `StatePanel.Footer` | 보조 링크 등 |
 | `StatePanel.Loading` | 프리셋. `label` 필수, Spinner + 문구. `role="status"`가 내장 |
 
@@ -66,7 +66,7 @@ export function LoadError({ onRetry = () => {} }: { onRetry?: () => void }) {
       <StatePanel.Title>목록을 불러오지 못했어요</StatePanel.Title>
       <StatePanel.Description>잠시 후 다시 시도해 주세요.</StatePanel.Description>
       <StatePanel.Actions>
-        <Button intent="neutral" variant="weak" onClick={onRetry}>
+        <Button intent="neutral" variant="outline" onClick={onRetry}>
           다시 시도
         </Button>
       </StatePanel.Actions>

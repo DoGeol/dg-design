@@ -52,7 +52,8 @@ export function useTableOfContentsActiveId(
       let lastPassedId: string | null = null;
       for (const item of validElements) {
         const top = item.el.getBoundingClientRect().top;
-        if (top <= baseline) {
+        // 앵커 이동은 정수 픽셀에 멈춰 제목이 기준선보다 1px 안쪽으로 아래에 남는다.
+        if (top <= baseline + 1) {
           lastPassedId = item.id;
         }
       }

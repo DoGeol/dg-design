@@ -93,7 +93,8 @@ export const StatePanelLoading = React.forwardRef<HTMLDivElement, StatePanelLoad
         <StatePanelIcon>
           <Spinner size="medium" />
         </StatePanelIcon>
-        <StatePanelDescription>{label}</StatePanelDescription>
+        {/* label은 블록 요소도 받는다 — Description의 <p> 안에 넣으면 잘못된 HTML이 된다. */}
+        <div className="dds-state-panel__description">{label}</div>
       </StatePanelRoot>
     );
   },

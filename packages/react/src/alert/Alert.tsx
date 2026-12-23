@@ -84,6 +84,9 @@ function CloseIcon() {
   );
 }
 
+/** `조건 && 내용`의 false와 빈 문자열은 없는 것으로 본다. 숫자 0은 내용이다. */
+const hasContent = (node: React.ReactNode) => node != null && typeof node !== "boolean" && node !== "";
+
 export interface AlertProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children" | "role"> {
   intent?: AlertIntent;
@@ -124,9 +127,10 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <AlertIcon intent={intent} />
         </span>
         <div className="dds-alert__body">
-          {title != null ? <p className="dds-alert__title">{title}</p> : null}
-          {description != null ? <p className="dds-alert__description">{description}</p> : null}
-          {actions != null ? <div className="dds-alert__actions">{actions}</div> : null}
+          {/* 목록 같은 블록도 받으므로 <p>가 아니라 <div>다. */}
+          {hasContent(title) ? <div className="dds-alert__title">{title}</div> : null}
+          {hasContent(description) ? <div className="dds-alert__description">{description}</div> : null}
+          {hasContent(actions) ? <div className="dds-alert__actions">{actions}</div> : null}
         </div>
         {onClose ? (
           <button

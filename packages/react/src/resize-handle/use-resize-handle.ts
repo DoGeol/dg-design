@@ -79,10 +79,19 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
     pointerId: number;
   } | null>(null);
 
+  // 드래그 중에 잠기면 그 자리에서 끝낸다.
+  React.useEffect(() => {
+    if (!disabled) return;
+    dragStateRef.current = null;
+    setIsDragging(false);
+  }, [disabled]);
+
   const handlePointerDown = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       // 주 버튼(좌클릭)만 드래그를 시작하고, 비활성 상태에서는 포인터 조작을 차단한다.
       if (disabled || event.button !== 0) return;
+      // 두 번째 손가락은 무시한다. 같은 포인터면 up을 놓친 것이라 다시 시작한다.
+      if (dragStateRef.current && dragStateRef.current.pointerId !== event.pointerId) return;
 
       try {
         event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -108,7 +117,7 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
   const handlePointerMove = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const state = dragStateRef.current;
-      if (!state) return;
+      if (state?.pointerId !== event.pointerId) return;
 
       const {
         orientation: currentOrientation = "vertical",
@@ -127,48 +136,51 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
       const converted = fromDrag ? fromDrag(state.startValue, delta) : state.startValue + delta;
       if (converted === null || !Number.isFinite(converted)) return;
       state.hasMoved = true;
-      const nextValue = clampResizeValue(converted, currentMin, currentMax);
-      // 스펙 요구사항: 드래그가 일어나는 동안 aria-valuenow를 실시간 갱신하고 onValueChange를 즉시 호출한다.
-      event.currentTarget.setAttribute("aria-valuenow", String(Math.round(nextValue)));
-      currentOnValueChange(nextValue);
+      // aria-valuenow는 소비자가 받아들인 value로 렌더가 갱신한다.
+      currentOnValueChange(clampResizeValue(converted, currentMin, currentMax));
     },
     [],
   );
 
-  const releasePointer = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+  const releasePointer = React.useCallback((element: HTMLDivElement) => {
+    const pointerId = dragStateRef.current?.pointerId;
+    dragStateRef.current = null;
+    setIsDragging(false);
     try {
-      if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
+      if (pointerId !== undefined && element.hasPointerCapture?.(pointerId)) {
+        element.releasePointerCapture(pointerId);
       }
     } catch {
       /* jsdom 등 대응 */
     }
-    dragStateRef.current = null;
-    setIsDragging(false);
   }, []);
 
-  const handlePointerUp = React.useCallback(
+  /** up뿐 아니라 캡처를 잃은 때도 부른다 — 상태가 남으면 다음 손가락이 드래그를 시작하지 못한다. */
+  const handlePointerEnd = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragStateRef.current) return;
-      releasePointer(event);
+      if (dragStateRef.current?.pointerId !== event.pointerId) return;
+      releasePointer(event.currentTarget);
       // 이동량이 0인 단순 클릭은 값을 확정 변경하지 않고 double click 이벤트가 발생할 수 있도록 둔다.
+    },
+    [releasePointer],
+  );
+
+  // 스펙 요구사항: 취소하면 드래그 직전의 확정 값으로 복구한다.
+  const cancelDrag = React.useCallback(
+    (element: HTMLDivElement) => {
+      const state = dragStateRef.current;
+      if (!state) return;
+      optionsRef.current.onValueChange(state.startValue);
+      releasePointer(element);
     },
     [releasePointer],
   );
 
   const handlePointerCancel = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      const state = dragStateRef.current;
-      if (!state) return;
-
-      const { onValueChange: currentOnValueChange } = optionsRef.current;
-      // 스펙 요구사항: onPointerCancel 발생 시 드래그 직전의 확정 값으로 복구한다.
-      currentOnValueChange(state.startValue);
-      event.currentTarget.setAttribute("aria-valuenow", String(Math.round(state.startValue)));
-
-      releasePointer(event);
+      if (dragStateRef.current?.pointerId === event.pointerId) cancelDrag(event.currentTarget);
     },
-    [releasePointer],
+    [cancelDrag],
   );
 
   const handleDoubleClick = React.useCallback(
@@ -183,6 +195,14 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return;
+
+      if (event.key === "Escape" && dragStateRef.current) {
+        event.preventDefault();
+        // 드래그만 취소하고 바깥 Dialog·Popover는 닫지 않는다.
+        event.stopPropagation();
+        cancelDrag(event.currentTarget);
+        return;
+      }
 
       const {
         orientation: currentOrientation = "vertical",
@@ -217,7 +237,7 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
         }
       }
     },
-    [disabled, value],
+    [disabled, value, cancelDrag],
   );
 
   return {
@@ -236,7 +256,8 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
       "data-disabled": disabled ? "" : undefined,
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
-      onPointerUp: handlePointerUp,
+      onPointerUp: handlePointerEnd,
+      onLostPointerCapture: handlePointerEnd,
       onPointerCancel: handlePointerCancel,
       onDoubleClick: handleDoubleClick,
       onKeyDown: handleKeyDown,

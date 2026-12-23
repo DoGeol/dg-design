@@ -56,6 +56,20 @@ describe("Progress", () => {
     expect(indicator.style.width).toBe("50%");
   });
 
+  it("NaN은 0%로, 0 이하·유한하지 않은 max는 0으로 그린다", () => {
+    const { container, rerender } = render(<Progress value={Number.NaN} />);
+    const bar = screen.getByRole("progressbar");
+    const indicator = container.querySelector(".dds-progress__indicator") as HTMLElement;
+    expect(bar.getAttribute("aria-valuenow")).toBe("0");
+    expect(indicator.style.width).toBe("0%");
+    for (const max of [-5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      rerender(<Progress value={10} max={max} />);
+      expect(bar.getAttribute("aria-valuenow")).toBe("0");
+      expect(bar.getAttribute("aria-valuemax")).toBe("0");
+      expect(indicator.style.width).toBe("0%");
+    }
+  });
+
   // jsdom 한계: CSS import가 test에서 평가되지 않아(vitest 기본 test.css: false)
 
 });

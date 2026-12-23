@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Pagination } from "@dg-design/react";
+import * as React from "react";
 
 // RadioGroup과 같은 이유로 component를 지정하지 않는다 — barrel엔 Pagination 객체 하나뿐이라
 // 개별 compound의 컴포넌트 타입에 이름을 붙일 수 없다(TS4023). 모든 스토리가 render를 쓴다.
@@ -52,6 +53,41 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
       </Pagination.Root>
     </div>
   ),
+};
+
+/** URL 없이 상태로 쪽을 바꾸는 조합 — asChild로 button을 끼워 키보드로 눌린다. */
+export const ButtonDemo: StoryObj<typeof meta> = {
+  name: "Button demo",
+  render: function Render() {
+    const [page, setPage] = React.useState(1);
+    return (
+      <div style={{ padding: 24 }}>
+        <Pagination.Root>
+          <Pagination.List>
+            <Pagination.Item>
+              <Pagination.Previous asChild disabled={page === 1}>
+                <button type="button" onClick={() => setPage(page - 1)} />
+              </Pagination.Previous>
+            </Pagination.Item>
+            {[1, 2, 3].map((n) => (
+              <Pagination.Item key={n}>
+                <Pagination.Link asChild isActive={n === page}>
+                  <button type="button" onClick={() => setPage(n)}>
+                    {n}
+                  </button>
+                </Pagination.Link>
+              </Pagination.Item>
+            ))}
+            <Pagination.Item>
+              <Pagination.Next asChild disabled={page === 3}>
+                <button type="button" onClick={() => setPage(page + 1)} />
+              </Pagination.Next>
+            </Pagination.Item>
+          </Pagination.List>
+        </Pagination.Root>
+      </div>
+    );
+  },
 };
 
 /**

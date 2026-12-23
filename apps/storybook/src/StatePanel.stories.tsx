@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, StatePanel } from "@dg-design/react";
+import { Button, InfoIcon, StatePanel, WarningIcon } from "@dg-design/react";
 
 const meta = {
   title: "StatePanel",
@@ -15,7 +15,7 @@ export const Playground: Story = {
   render: () => (
     <StatePanel.Root>
       <StatePanel.Icon>
-        <span style={{ fontSize: "2rem" }}>📦</span>
+        <InfoIcon size={24} />
       </StatePanel.Icon>
       <StatePanel.Title>항목이 없습니다</StatePanel.Title>
       <StatePanel.Description>새 항목을 만들어 시작해보세요.</StatePanel.Description>
@@ -46,7 +46,7 @@ export const StateMatrix: Story = {
       {/* Empty State */}
       <StatePanel.Root>
         <StatePanel.Icon>
-          <span style={{ fontSize: "2rem" }}>📂</span>
+          <InfoIcon size={24} />
         </StatePanel.Icon>
         <StatePanel.Title>저장된 프로젝트가 없습니다</StatePanel.Title>
         <StatePanel.Description>
@@ -62,7 +62,7 @@ export const StateMatrix: Story = {
       {/* Error State */}
       <StatePanel.Root role="alert">
         <StatePanel.Icon>
-          <span style={{ fontSize: "2rem" }}>⚠️</span>
+          <WarningIcon size={24} />
         </StatePanel.Icon>
         <StatePanel.Title>데이터를 불러오지 못했습니다</StatePanel.Title>
         <StatePanel.Description>

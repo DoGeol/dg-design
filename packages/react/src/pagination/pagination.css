@@ -23,7 +23,13 @@
   /* 색·hover·pressed·focus-visible은 재사용한 button.css 클래스가 전부 맡는다 —
      여기서는 anchor 기본값(밑줄) 하나만 지운다. */
   .dds-pagination__link {
+    font-variant-numeric: tabular-nums;
     text-decoration: none;
+  }
+
+  /* 기본 셰브론만 대상 — 소비자가 children으로 넣은 요소는 건드리지 않는다. */
+  [dir="rtl"] .dds-pagination__chevron {
+    transform: scaleX(-1);
   }
 
   /* 쪽 번호 자릿수마다 폭이 달라지지 않게 최소 폭 = 높이(40·36·28) · 좌우 8. button.css 크기 규칙보다 앞서도록 두 클래스로 잡는다.
@@ -41,6 +47,8 @@
   }
 
   .dds-pagination__ellipsis {
+    /* sr 전용 텍스트(absolute)의 기준 — 없으면 스크롤 영역 밖 페이지 높이를 늘린다. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;

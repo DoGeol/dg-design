@@ -64,6 +64,26 @@ describe("List 행", () => {
     expect(screen.getByRole("link", { name: "다음" }).className).toContain("dds-list__action");
   });
 
+  it("요소 타입을 적은 핸들러를 button·링크 어느 쪽에도 넘길 수 있다(타입 검사)", async () => {
+    const user = userEvent.setup();
+    const tags: string[] = [];
+    const onButton = (event: React.MouseEvent<HTMLButtonElement>) => tags.push(event.currentTarget.tagName);
+    const onLink = (event: React.MouseEvent<HTMLAnchorElement>) => tags.push(event.currentTarget.tagName);
+    render(
+      <List.Root>
+        <List.Item>
+          <List.Action onClick={onButton}>버튼</List.Action>
+        </List.Item>
+        <List.Item>
+          <List.Action href="#a" onClick={onLink}>링크</List.Action>
+        </List.Item>
+      </List.Root>,
+    );
+    await user.click(screen.getByRole("button", { name: "버튼" }));
+    await user.click(screen.getByRole("link", { name: "링크" }));
+    expect(tags).toEqual(["BUTTON", "A"]);
+  });
+
   it("Trailing 버튼은 링크 밖 형제이고 탭 순서가 행 링크 → trailing → 다음 행이다", async () => {
     const user = userEvent.setup();
     render(<Posts />);
@@ -126,6 +146,23 @@ describe("List.Section", () => {
     await user.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(list.hidden).toBe(true);
+  });
+
+  it("Root에 준 id를 접기 버튼의 aria-controls가 따라간다", () => {
+    const Case = ({ id }: { id?: string }) => (
+      <List.Section collapsible>
+        <List.SectionHeader title="초안" />
+        <List.Root id={id} />
+      </List.Section>
+    );
+    const { rerender } = render(<Case id="mine" />);
+    const toggle = screen.getByRole("button", { name: "초안" });
+    const list = screen.getByRole("list");
+    expect(list.id).toBe("mine");
+    expect(toggle.getAttribute("aria-controls")).toBe("mine");
+    rerender(<Case />);
+    expect(list.id).not.toBe("mine");
+    expect(toggle.getAttribute("aria-controls")).toBe(list.id);
   });
 
   it("action은 heading 밖 형제다", () => {

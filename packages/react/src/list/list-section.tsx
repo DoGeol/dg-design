@@ -9,6 +9,8 @@ interface ListSectionContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   contentId: string;
+  /** 소비자가 List.Root에 준 id. 접기 버튼의 aria-controls가 따라간다. */
+  setCustomContentId: React.Dispatch<React.SetStateAction<string | undefined>>;
   headingId: string;
 }
 
@@ -29,15 +31,17 @@ export const ListSection = React.forwardRef<HTMLDivElement, ListSectionProps>(
   ({ collapsible = false, open, defaultOpen = true, onOpenChange, className, ...props }, ref) => {
     const [isOpen, setOpen] = useControllableState({ value: open, defaultValue: defaultOpen, onChange: onOpenChange });
     const id = React.useId();
+    const [customContentId, setCustomContentId] = React.useState<string>();
     const context = React.useMemo(
       () => ({
         collapsible,
         open: collapsible ? isOpen : true,
         setOpen,
-        contentId: `${id}-list`,
+        contentId: customContentId ?? `${id}-list`,
+        setCustomContentId,
         headingId: `${id}-heading`,
       }),
-      [collapsible, isOpen, setOpen, id],
+      [collapsible, isOpen, setOpen, id, customContentId],
     );
     return (
       <ListSectionContext.Provider value={context}>

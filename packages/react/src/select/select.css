@@ -178,7 +178,7 @@
     /* popover.css와 같은 이유 — 다크에서 그림자만으로는 경계가 안 보인다 */
     border: 1px solid var(--dds-color-stroke-neutral-weak);
     border-radius: var(--dds-radius-select-panel);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
@@ -232,8 +232,9 @@
     background-color: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: var(--dds-font-size-t4);
-    line-height: var(--dds-line-height-t4);
+    /* 트리거와 같은 글자 크기. 1.35em은 밀도 없는 터치 기기에서 글자만 16이 될 때의 줄 높이다. */
+    font-size: var(--dds-font-size-field);
+    line-height: max(var(--dds-line-height-body), 1.35em);
     text-align: left;
     cursor: pointer;
   }
@@ -284,8 +285,8 @@
   .dds-select__empty {
     padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2);
     color: var(--dds-color-fg-neutral-weak);
-    font-size: var(--dds-font-size-t4);
-    line-height: var(--dds-line-height-t4);
+    font-size: var(--dds-font-size-field);
+    line-height: max(var(--dds-line-height-body), 1.35em);
   }
 
   /* 네이티브 required 검증용 입력 — display:none이면 브라우저가 안내 없이 제출만 막는다.

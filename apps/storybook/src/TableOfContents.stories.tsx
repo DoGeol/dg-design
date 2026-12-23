@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   TableOfContents,
   type TableOfContentsItem,
+  useTableOfContentsActiveId,
 } from "@dg-design/react/table-of-contents";
 import * as React from "react";
 
@@ -110,6 +111,42 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
             />
           </div>
         ) : null}
+      </div>
+    );
+  },
+};
+
+const followItems: readonly TableOfContentsItem[] = Array.from({ length: 40 }, (_, index) => ({
+  id: `follow-${index + 1}`,
+  label: `제목 ${index + 1}`,
+  depth: 1,
+}));
+
+/** 화면보다 긴 목차 — 본문을 내리면 사이드바가 현재 항목을 따라 스크롤된다. */
+export const FollowDemo: StoryObj<typeof meta> = {
+  name: "Follow demo",
+  render: function Render() {
+    const activeId = useTableOfContentsActiveId({ ids: followItems.map((item) => item.id) });
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 24 }}>
+        <aside data-testid="toc-sidebar" style={{ position: "sticky", top: 0, height: "100vh", overflow: "auto" }}>
+          <TableOfContents items={followItems} activeId={activeId} label="긴 목차" />
+        </aside>
+        {/* 행간 1.7 × 15px은 소수 픽셀 높이라 앵커 이동이 기준선에 딱 맞지 않는다. */}
+        <main style={{ fontSize: 15, lineHeight: 1.7, paddingBottom: "100vh" }}>
+          {followItems.map((item) => (
+            <section key={item.id}>
+              <h2 id={item.id} style={{ margin: 0, fontSize: "1.25em" }}>
+                {item.label}
+              </h2>
+              {Array.from({ length: 13 }, (_, line) => (
+                <p key={line} style={{ margin: 0 }}>
+                  본문
+                </p>
+              ))}
+            </section>
+          ))}
+        </main>
       </div>
     );
   },

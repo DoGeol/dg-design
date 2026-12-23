@@ -13,13 +13,19 @@ export type { ListSectionProps, ListSectionHeaderProps } from "./list-section";
  * `list-style: none`이면 Safari가 목록 의미를 지워서 role을 다시 단다.
  */
 export const ListRoot = React.forwardRef<HTMLUListElement, React.HTMLAttributes<HTMLUListElement>>(
-  ({ className, ...props }, ref) => {
+  ({ className, id, ...props }, ref) => {
     const section = useListSection();
+    const setCustomContentId = section?.setCustomContentId;
+    React.useEffect(() => {
+      if (!setCustomContentId || !id) return;
+      setCustomContentId(id);
+      return () => setCustomContentId((current) => (current === id ? undefined : current));
+    }, [id, setCustomContentId]);
     return (
       <ul
         ref={ref}
         role="list"
-        id={section?.contentId}
+        id={id ?? section?.contentId}
         aria-labelledby={props["aria-label"] ? undefined : section?.headingId}
         hidden={section ? !section.open : undefined}
         className={clsx("dds-list", className)}
@@ -47,8 +53,9 @@ export const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(({ curren
 });
 ListItem.displayName = "List.Item";
 
-type ActionProps = React.AnchorHTMLAttributes<HTMLAnchorElement> &
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean };
+// 요소를 HTMLElement로 두어야 button·a 어느 쪽으로 타입을 적은 핸들러도 받는다.
+type ActionProps = React.AnchorHTMLAttributes<HTMLElement> &
+  React.ButtonHTMLAttributes<HTMLElement> & { asChild?: boolean };
 
 /**
  * 행의 기본 행동(이동이면 링크, 그 자리 행동이면 버튼). `::after`가 행 전체를 덮어 누름 영역이 된다.

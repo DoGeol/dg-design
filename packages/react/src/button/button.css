@@ -20,6 +20,16 @@
     transition-timing-function: var(--dds-easing-out);
   }
 
+  /* 한 줄이 들어가지 않을 때만 줄바꿈한다. asChild에는 감쌀 레이어가 없어 한 줄 그대로다.
+     하한은 아이콘만 한 부모 모서리에 절대 배치한 짧은 버튼이 부모 폭으로 눌리지 않게 한다.
+     px인 이유: em이면 글자를 키웠을 때 하한이 휴대폰 화면보다 넓어진다. */
+  .dds-button:has(> [data-layer="content"]) {
+    max-width: max(100%, 120px);
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
   .dds-button:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):active {
     scale: 0.98;
   }
@@ -41,6 +51,20 @@
     gap: inherit;
     flex: 1 1 auto;
     transition-property: none;
+  }
+
+  /* 라벨의 고유 폭을 한 줄 폭으로 고정해, 이웃이 많은 flex 줄이나 좁은 표 칸에서 버튼이 먼저 눌리지 않게 한다.
+     고정 폭 버튼의 라벨은 좌우 여백 절반까지 써 본 뒤에 줄바꿈한다. DatePicker 트리거는 스스로 줄바꿈하는 필드다. */
+  .dds-button:not(.dds-date-picker__trigger) > [data-layer="content"] {
+    flex-shrink: 0;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100% + var(--dds-button-inset));
+  }
+
+  /* svg는 자동 최소 폭이 0이라 라벨이 줄바꿈할 때 같이 눌려 찌그러진다. */
+  .dds-button > [data-layer="content"] > :is(svg, img) {
+    flex-shrink: 0;
   }
 
   /* Spinner는 흐름 밖에서 버튼 전체를 덮고 가운데 선다 — 레이아웃 계산에 끼지 않는다. */
@@ -95,6 +119,7 @@
     --dds-button-weak-fg: var(--dds-color-fg-brand);
 
     --dds-button-ghost-fg: var(--dds-color-fg-brand);
+    --dds-button-outline-stroke: var(--dds-color-fg-brand);
   }
 
   .dds-button--intent_critical {
@@ -109,6 +134,7 @@
     --dds-button-weak-fg: var(--dds-color-fg-critical);
 
     --dds-button-ghost-fg: var(--dds-color-fg-critical);
+    --dds-button-outline-stroke: var(--dds-color-stroke-critical);
   }
 
   .dds-button--intent_neutral {
@@ -123,6 +149,20 @@
     --dds-button-weak-fg: var(--dds-color-fg-neutral);
 
     --dds-button-ghost-fg: var(--dds-color-fg-neutral);
+    --dds-button-outline-stroke: var(--dds-color-stroke-neutral);
+  }
+
+  /* 터치에서는 누른 뒤에도 :hover가 남아 색이 바뀐 채 보인다. pressed 규칙보다 앞에 둔다. */
+  @media (hover: hover) {
+    .dds-button--variant_solid:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):hover {
+      background-color: var(--dds-button-solid-bg-hover);
+    }
+    .dds-button--variant_weak:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):hover {
+      background-color: var(--dds-button-weak-bg-hover);
+    }
+    :is(.dds-button--variant_ghost, .dds-button--variant_outline):not(:is(:disabled, [disabled], [data-disabled], [data-loading])):hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   /* variant: solid */
@@ -130,7 +170,7 @@
     background-color: var(--dds-button-solid-bg);
     color: var(--dds-button-solid-fg);
   }
-  .dds-button--variant_solid:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:hover, [data-hover]) {
+  .dds-button--variant_solid:not(:is(:disabled, [disabled], [data-disabled], [data-loading]))[data-hover] {
     background-color: var(--dds-button-solid-bg-hover);
   }
   .dds-button--variant_solid:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:active, [data-pressed]) {
@@ -146,7 +186,7 @@
     background-color: var(--dds-button-weak-bg);
     color: var(--dds-button-weak-fg);
   }
-  .dds-button--variant_weak:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:hover, [data-hover]) {
+  .dds-button--variant_weak:not(:is(:disabled, [disabled], [data-disabled], [data-loading]))[data-hover] {
     background-color: var(--dds-button-weak-bg-hover);
   }
   .dds-button--variant_weak:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:active, [data-pressed]) {
@@ -157,19 +197,28 @@
     color: var(--dds-color-fg-disabled);
   }
 
-  /* variant: ghost — transparent bg uses the shared (non-intent) transparent-hover/pressed
+  /* variant: ghost·outline — transparent bg uses the shared (non-intent) transparent-hover/pressed
      tokens, fg comes from the intent block */
-  .dds-button--variant_ghost {
+  :is(.dds-button--variant_ghost, .dds-button--variant_outline) {
     background-color: transparent;
     color: var(--dds-button-ghost-fg);
   }
-  .dds-button--variant_ghost:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:hover, [data-hover]) {
+  /* 안쪽 그림자라 테두리가 없는 다른 변형과 크기가 같다. */
+  .dds-button--variant_outline {
+    box-shadow: inset 0 0 0 1px var(--dds-button-outline-stroke);
+  }
+  :is(.dds-button--variant_ghost, .dds-button--variant_outline):not(:is(:disabled, [disabled], [data-disabled], [data-loading]))[data-hover] {
     background-color: var(--dds-color-bg-transparent-hover);
   }
-  .dds-button--variant_ghost:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:active, [data-pressed]) {
+  :is(.dds-button--variant_ghost, .dds-button--variant_outline):not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:active, [data-pressed]) {
     background-color: var(--dds-color-bg-transparent-pressed);
   }
   .dds-button--variant_ghost:is(:disabled, [disabled], [data-disabled], [data-loading]) {
+    color: var(--dds-color-fg-disabled);
+  }
+  .dds-button--variant_outline:is(:disabled, [disabled], [data-disabled], [data-loading]) {
+    background-color: var(--dds-color-bg-disabled);
+    box-shadow: none;
     color: var(--dds-color-fg-disabled);
   }
 
@@ -177,39 +226,47 @@
      chosen proportional to size, see build report) */
   /* small·medium은 역할 반경(데스크톱 6·모바일 12). large는 주요 CTA 크기라 스케일 그대로. */
   /* xsmall(28)은 표 행·툴바·본문 안 작은 행동용. 반경은 밀도와 무관하게 6 — 모바일 역할 반경 12면 28 높이에서 알약이 된다. */
+  /* 높이는 height로 고정하고 줄바꿈·글자 확대로 내용이 넘칠 때만 자란다 — 높이를 비우면 flex·grid의 stretch에 늘어난다. */
+  :is(.dds-button--size_xsmall, .dds-button--size_small, .dds-button--size_medium, .dds-button--size_large) {
+    min-height: min-content;
+    padding-block: var(--dds-dimension-x0_5);
+    padding-inline: var(--dds-button-inset);
+  }
   .dds-button--size_xsmall {
     height: var(--dds-dimension-x7);
     gap: var(--dds-dimension-x1);
     border-radius: var(--dds-radius-r1_5);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
-    padding-inline: var(--dds-dimension-x2);
+    --dds-button-inset: var(--dds-dimension-x2);
   }
   .dds-button--size_small {
     height: var(--dds-dimension-x9);
     border-radius: var(--dds-radius-button);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
-    padding-inline: var(--dds-dimension-x3);
+    --dds-button-inset: var(--dds-dimension-x3);
   }
   .dds-button--size_medium {
     height: var(--dds-dimension-x10);
     border-radius: var(--dds-radius-button);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
-    padding-inline: var(--dds-dimension-x4);
+    --dds-button-inset: var(--dds-dimension-x4);
   }
   .dds-button--size_large {
     height: var(--dds-dimension-x13);
     border-radius: var(--dds-radius-r3);
     font-size: var(--dds-font-size-t6);
     line-height: var(--dds-line-height-t6);
-    padding-inline: var(--dds-dimension-x5);
+    --dds-button-inset: var(--dds-dimension-x5);
   }
 
   /* 정사각: 너비 = 해당 size 높이. 아이콘은 xsmall 14, small·medium 16, large 20 기준. */
   .dds-button--icon-only {
-    padding-inline: 0;
+    --dds-button-inset: 0px;
+    min-height: auto;
+    padding: 0;
   }
   .dds-button--icon-only.dds-button--size_xsmall {
     width: var(--dds-dimension-x7);
@@ -224,8 +281,8 @@
     width: var(--dds-dimension-x13);
   }
 
-  /* 모바일 조작 영역 44 — xsmall은 보이는 크기를 그대로 두고 투명 영역만 넓힌다(인접 간격은 소비자 몫). */
-  [data-dds-density="mobile"] .dds-button--size_xsmall::before {
+  /* 모바일 조작 영역 44 — 보이는 크기를 그대로 두고 투명 영역만 넓힌다(인접 간격은 소비자 몫). 44 이상이면 0이다. */
+  [data-dds-density="mobile"] .dds-button::before {
     content: "";
     position: absolute;
     inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
@@ -237,7 +294,7 @@
     .dds-button {
       --dds-color-fg-disabled: GrayText;
     }
-    :is(.dds-button--variant_solid, .dds-button--variant_weak) {
+    :is(.dds-button--variant_solid, .dds-button--variant_weak, .dds-button--variant_outline) {
       border: 1px solid;
     }
   }

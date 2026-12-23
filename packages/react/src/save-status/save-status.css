@@ -3,10 +3,18 @@
     display: inline-flex;
     align-items: center;
     gap: var(--dds-dimension-x1);
+    max-width: 100%;
     font-family: inherit;
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
     color: var(--dds-color-fg-neutral-weak);
+    word-break: keep-all;
+    /* anywhere면 툴바가 좁을 때 "저장됨"이 글자 단위로 눌린다. */
+    overflow-wrap: break-word;
+  }
+
+  .dds-save-status__label {
+    min-width: 0;
   }
 
   .dds-save-status__icon {

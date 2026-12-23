@@ -3,7 +3,7 @@ import { Button } from "@dg-design/react";
 import * as React from "react";
 
 const INTENTS = ["brand", "neutral", "critical"] as const;
-const VARIANTS = ["solid", "weak", "ghost"] as const;
+const VARIANTS = ["solid", "weak", "ghost", "outline"] as const;
 const SIZES = ["xsmall", "small", "medium", "large"] as const;
 
 const meta = {
@@ -32,8 +32,8 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 /**
- * intent(3) x variant(3) 그리드. 각 셀은 size(4) 행을 담은 서브 그리드라
- * 36조합 전체를 한 화면에서 육안 확인할 수 있다.
+ * intent(3) x variant(4) 그리드. 각 셀은 size(4) 행을 담은 서브 그리드라
+ * 48조합 전체를 한 화면에서 육안 확인할 수 있다.
  */
 function CombinationGrid({ disabled = false }: { disabled?: boolean }) {
   return (
@@ -95,14 +95,18 @@ function CombinationGrid({ disabled = false }: { disabled?: boolean }) {
   );
 }
 
-/** intent(3) x variant(3) x size(4) = 36조합 전체 그리드 */
+/** intent(3) x variant(4) x size(4) = 48조합 전체 그리드 */
 export const AllCombinations: Story = {
   render: () => <CombinationGrid />,
 };
 
-/** disabled 상태 36조합 — hover해도 색이 바뀌지 않는지 육안 확인용 */
+/** disabled 상태 48조합 — hover해도 색이 바뀌지 않는지 육안 확인용 */
 export const Disabled: Story = {
-  render: () => <CombinationGrid disabled />,
+  render: () => (
+    <div style={{ overflowX: "auto" }}>
+      <CombinationGrid disabled />
+    </div>
+  ),
 };
 
 const PlusIcon = ({ size }: { size: number }) => (
@@ -111,7 +115,7 @@ const PlusIcon = ({ size }: { size: number }) => (
   </svg>
 );
 
-/** iconOnly: size 4종 x variant 3종 + disabled. 아이콘은 xsmall 14, small·medium 16, large 20. */
+/** iconOnly: size 4종 x variant 4종 + disabled. 아이콘은 xsmall 14, small·medium 16, large 20. */
 export const IconOnly: Story = {
   name: "Icon only",
   render: () => (
@@ -180,6 +184,84 @@ function MotionDemoView() {
 export const MotionDemo: StoryObj<typeof meta> = {
   name: "Motion demo",
   render: () => <MotionDemoView />,
+};
+
+const LONG_LABEL = "선택한 예약 항목을 전부 삭제하고 닫기";
+
+/** 긴 라벨과 좁은 이웃. 버튼은 부모보다 넓을 때만 줄바꿈하고, 이웃이 많은 줄에서 먼저 눌리지 않는다. */
+export const LongLabelDemo: StoryObj<typeof meta> = {
+  name: "Long label demo",
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, width: 280 }}>
+      <div data-testid="block">
+        <Button intent="critical">{`${LONG_LABEL} 목록으로 돌아가기`}</Button>
+      </div>
+      <div data-testid="full">
+        <Button style={{ width: "100%" }}>{`${LONG_LABEL} 목록으로 돌아가기`}</Button>
+      </div>
+      <div data-testid="icon">
+        <Button>
+          <PlusIcon size={16} />
+          {`${LONG_LABEL} 목록으로 돌아가기`}
+        </Button>
+      </div>
+      <div data-testid="phone" style={{ width: 328 }}>
+        <Button size="large">{`${LONG_LABEL} 목록으로 돌아가기`}</Button>
+      </div>
+      <div data-testid="pair" style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
+        <Button intent="neutral" variant="weak">
+          취소
+        </Button>
+        <Button intent="critical">{`${LONG_LABEL} 목록으로 돌아가기`}</Button>
+      </div>
+      <div data-testid="toolbar" style={{ display: "flex", gap: 8, minHeight: 80 }}>
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          자리가 모자라면 말줄임되어야 하는 아주 긴 화면 제목
+        </span>
+        <Button size="small">새로 만들기</Button>
+      </div>
+      <div data-testid="grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8, minHeight: 80 }}>
+        <span>옆 칸이 넓은 그리드 줄</span>
+        <Button size="small">상세 보기</Button>
+      </div>
+      <div data-testid="fixed">
+        <Button style={{ width: 80 }}>저장하기</Button>
+      </div>
+    </div>
+  ),
+};
+
+function LoadingFormView() {
+  const [saving, setSaving] = React.useState(false);
+  const [submits, setSubmits] = React.useState(0);
+  return (
+    <form
+      style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmits((count) => count + 1);
+        setSaving(true);
+      }}
+    >
+      <input aria-label="이름" />
+      <Button type="submit" loading={saving}>
+        저장
+      </Button>
+      <button type="button" onClick={() => setSaving(false)}>
+        저장 끝내기
+      </button>
+      <output>{submits}</output>
+      <Button asChild disabled intent="neutral" variant="weak">
+        <a href="#moved">비활성 링크</a>
+      </Button>
+    </form>
+  );
+}
+
+/** 저장 중에도 포커스가 버튼에 남고 다시 제출되지 않는다. 비활성 링크는 이동하지 않는다. */
+export const LoadingFormDemo: StoryObj<typeof meta> = {
+  name: "Loading form demo",
+  render: () => <LoadingFormView />,
 };
 
 /**

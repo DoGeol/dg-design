@@ -50,6 +50,7 @@ export const ResizeHandle = React.forwardRef<HTMLDivElement, ResizeHandleProps>(
       onPointerMove,
       onPointerUp,
       onPointerCancel,
+      onLostPointerCapture,
       onDoubleClick,
       onKeyDown,
       "aria-label": ariaLabel,
@@ -98,6 +99,10 @@ export const ResizeHandle = React.forwardRef<HTMLDivElement, ResizeHandleProps>(
         onPointerCancel={(event) => {
           handleProps.onPointerCancel?.(event);
           onPointerCancel?.(event);
+        }}
+        onLostPointerCapture={(event) => {
+          handleProps.onLostPointerCapture?.(event);
+          onLostPointerCapture?.(event);
         }}
         onDoubleClick={(event) => {
           handleProps.onDoubleClick?.(event);

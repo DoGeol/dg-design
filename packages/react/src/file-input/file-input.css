@@ -68,7 +68,8 @@
     background-color: var(--dds-color-bg-neutral-weak-hover);
   }
   .dds-file-input__dropzone:not(:is([data-disabled], [data-dragging])):is(:active, [data-pressed]) {
-    background-color: var(--dds-color-bg-neutral-weak-pressed);
+    /* pressed 면 위에서는 보조 글자가 4.5:1에 못 미친다 */
+    background-color: var(--dds-color-bg-neutral-weak-hover);
   }
 
   .dds-file-input__dropzone:focus-visible,
