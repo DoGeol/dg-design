@@ -4,19 +4,26 @@ on:
   push:
     branches: [main]
 
-concurrency: release-${{ github.ref }}
-
 permissions:
-  contents: write # Version Packages PR 커밋 · 태그 · GitHub 릴리스
-  pull-requests: write # Version Packages PR 생성
-  id-token: write # npm trusted publishing(OIDC)
+  contents: read
 
 env:
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   release:
+    # workflow_run으로 잇지 않는다 — GITHUB_SHA가 검사한 커밋이 아니라 그 시점의 main 끝이 된다
+    needs: ci
     runs-on: ubuntu-latest
+    # 워크플로가 아니라 이 job에 건다. CI까지 묶으면 대기 중인 게시가 다음 push에 밀려 취소된다
+    concurrency: release-${{ github.ref }}
+    permissions:
+      contents: write # Version Packages PR 커밋 · 태그 · GitHub 릴리스
+      pull-requests: write # Version Packages PR 생성
+      id-token: write # npm trusted publishing(OIDC)
 
     steps:
       - uses: actions/checkout@v4

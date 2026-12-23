@@ -26,7 +26,7 @@ catalogs:
       version: 8.4.2
 
 overrides:
-  '@storybook/react-vite@10.6.10>@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
+  '@storybook/react-vite>@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
 
 importers:
 

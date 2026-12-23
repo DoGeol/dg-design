@@ -2,7 +2,7 @@
 
 Dogeol Design System(DDS). [daangn/seed-design](https://github.com/daangn/seed-design)의 구조를 참고해 만든 개인 디자인 시스템이다.
 
-[![CI](https://github.com/DoGeol/dg-design/actions/workflows/ci.yml/badge.svg)](https://github.com/DoGeol/dg-design/actions/workflows/ci.yml)
+[![CI](https://github.com/DoGeol/dg-design/actions/workflows/release.yml/badge.svg)](https://github.com/DoGeol/dg-design/actions/workflows/release.yml)
 [![tokens](https://img.shields.io/npm/v/@dg-design/tokens?label=%40dg-design%2Ftokens)](https://www.npmjs.com/package/@dg-design/tokens)
 [![react](https://img.shields.io/npm/v/@dg-design/react?label=%40dg-design%2Freact)](https://www.npmjs.com/package/@dg-design/react)
 

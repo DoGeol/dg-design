@@ -7,6 +7,7 @@ Storybook 정적 빌드를 Playwright로 스크린샷 비교하는 시각 회귀
 1. `apps/storybook/storybook-static`을 `vite preview`로 서빙 (`webServer`가 자동 기동)
 2. `storybook-static/index.json`에서 스토리를 **동적 열거** — 스토리 이름을 하드코딩하지 않는다
 3. 대상 × 라이트/다크 각각 `#storybook-root` 요소를 스크린샷해 기준 이미지와 비교
+4. 같은 화면의 dds 요소 색을 텍스트(`.txt`)로도 비교한다. body에 붙는 오버레이 포털까지 넣는다
 
 ### 스토리 선택 규칙
 
@@ -49,7 +50,7 @@ macOS와 Linux는 폰트 렌더링과 안티앨리어싱이 달라 로컬에서 
 ### 갱신 절차 (유일한 경로)
 
 1. GitHub Actions → **Visual Baseline** 워크플로 → **Run workflow** (`workflow_dispatch`)
-2. 워크플로가 ubuntu에서 `playwright test --update-snapshots`를 돌린다
+2. 워크플로가 ubuntu에서 기준을 쓰는 스펙(`stories.spec.ts`·`date-picker-visual.spec.ts`)만 `--update-snapshots=all`로 돌린다. 허용치 아래 변화도 다시 찍는다
 3. 변경된 기준 이미지를 `github-actions[bot]`이 커밋·푸시한다
 4. 그 커밋을 pull 받아 diff를 **눈으로 확인**한다 — 의도한 변화인지 판단하는 건 사람이다
 

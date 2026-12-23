@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  # main push의 검사는 release.yml이 불러서 돌린다 — 통과해야 게시로 넘어간다
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}

@@ -13,7 +13,8 @@ catalog:
 
 overrides:
   # Docgen 0.9 replaces the vulnerable glob/minimatch dependency chain.
-  "@storybook/react-vite@10.6.10>@joshwooding/vite-plugin-react-docgen-typescript": 0.9.1
+  # 버전을 붙이지 않는다 — 다음 패치로 올리면 조용히 풀린다. Storybook 11은 이 의존성이 없으니 그때 지운다.
+  "@storybook/react-vite>@joshwooding/vite-plugin-react-docgen-typescript": 0.9.1
 
 # 공급망 방어: 배포 3일(4320분) 미만 버전은 설치하지 않는다 (탈취 패키지 대응).
 # 주의: 의존성 range 하한이 3일 미만이면 백트래킹할 성숙 버전이 없어 설치가 실패한다

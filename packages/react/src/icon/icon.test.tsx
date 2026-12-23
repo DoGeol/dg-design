@@ -5,7 +5,9 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { Button } from "../button/Button";
+import * as Barrel from "../index";
 import { DotIcon } from "./dot-icon";
+import * as Icons from "./Icon";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
@@ -224,6 +226,28 @@ describe("Icon", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="복사"');
+  });
+
+  it("하위 경로에 공개한 아이콘은 모두 루트 배럴에도 있다", () => {
+    expect(Object.keys(Icons).filter((name) => !(name in Barrel))).toEqual([]);
+  });
+
+  it("길이 0인 선분이 없다(둥근 선 끝만 점으로 남는다)", () => {
+    for (const { name, Comp } of ALL_ICONS) {
+      const { container, unmount } = render(<Comp />);
+      for (const path of container.querySelectorAll("path")) {
+        expect(path.getAttribute("d"), name).not.toMatch(/[hv]0(?![\d.])/);
+      }
+      unmount();
+    }
+  });
+
+  it("ImageIcon의 산 끝은 테두리의 둥근 모서리를 넘지 않는다", () => {
+    const { container } = render(<ImageIcon />);
+    const points = container.querySelector("path")!.getAttribute("d")!.match(/-?[\d.]+/g)!.map(Number);
+    const sum = (offset: number) => points.filter((_, i) => i % 2 === offset).reduce((a, b) => a + b, 0);
+    // rect(3,4 18x16, rx 2)의 오른쪽 아래 호 중심은 (19, 18)이다.
+    expect(Math.hypot(sum(0) - 19, sum(1) - 18)).toBeLessThanOrEqual(2);
   });
 
   describe("부모 Button과의 상호작용 및 키보드 접근성", () => {

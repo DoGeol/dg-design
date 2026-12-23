@@ -1,13 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const INDEX_JSON = path.resolve(
-  HERE,
-  "../../storybook/storybook-static/index.json",
-);
+import { SLOW_MOTION } from "./motion-helpers";
 
 const DIALOG_DEMO = "dialog--functional-demo";
 const SHEET_DEMO = "sheet--functional-demo";
@@ -34,15 +27,6 @@ const TOOLTIP_DEMO = "tooltip--functional-demo";
  *      true/false가 되는가"일 뿐 — 우클릭 위치 지정은 그 이전 단계) 생략한다.
  */
 
-/** 대상 스토리는 병렬 작업이 만드는 중이라 로컬엔 아직 없을 수 있다 — 실패 대신 스킵. */
-function hasStory(id: string): boolean {
-  if (!existsSync(INDEX_JSON)) return false;
-  const { entries } = JSON.parse(readFileSync(INDEX_JSON, "utf8")) as {
-    entries: Record<string, unknown>;
-  };
-  return id in entries;
-}
-
 /**
  * playwright.config의 use.reducedMotion: "reduce"는 이 저장소에서 matchMedia에 실제로
  * 반영되지 않는 것으로 실측됐다(reduced-motion.spec.ts의 대조군 테스트가 이를 고정한다).
@@ -63,16 +47,41 @@ test.beforeEach(async ({ page }) => {
  * "그 컨테이너 노드 자신이 여전히 문서에 붙어 있는가(isConnected)"로 좁혀 무관한 DOM 변화에
  * 흔들리지 않게 한다.
  */
-async function portalContainerHandle(
-  locator: import("@playwright/test").Locator,
-) {
+async function portalContainerHandle(locator: Locator) {
   return locator.evaluateHandle((el) => el.parentElement as HTMLElement);
+}
+
+/**
+ * 스토리를 열고 퇴장(fast 150ms)을 1.5초로 늘린다. 바깥에서 폴링하면 바쁜 러너에서
+ * 닫힘을 한 번도 못 보고 지나쳐, 진짜 퇴장 회귀와 구분되지 않는다.
+ */
+async function openStory(page: Page, story: string) {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+  await page.addStyleTag({ content: SLOW_MOTION });
+}
+
+/**
+ * Escape를 듣는 리스너는 화면에 보인 뒤의 effect에서 붙는다. 보이자마자 누르면 키가 유실돼
+ * 끝까지 열려 있다. 포커스 이동은 그 등록보다 뒤 effect라, 포커스를 기다리면 등록도 끝난 것이다.
+ */
+async function pressEscape(page: Page, overlay: Locator) {
+  await expect
+    .poll(() => overlay.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+  await page.keyboard.press("Escape");
+}
+
+/**
+ * 닫힐 때 예약한 언마운트 타이머가 재열림 뒤에 남아 있으면 지금 발화시킨다.
+ * 가짜 시계는 재열림 전에 심어야 그 타이머를 잡는다.
+ */
+async function flushExitTimers(page: Page) {
+  await page.clock.runFor(3000);
 }
 
 test.describe("Dialog 퇴장·재열림 (모달 + 이중 애니메이션 대표)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!hasStory(DIALOG_DEMO), `스토리 없음: ${DIALOG_DEMO}`);
-    await page.goto(`/iframe.html?id=${DIALOG_DEMO}&viewMode=story`);
+    await openStory(page, DIALOG_DEMO);
   });
 
   test("ESC 직후 data-state=closed로 남아있다가 이후 사라짐(퇴장 구간 실재)", async ({
@@ -86,7 +95,7 @@ test.describe("Dialog 퇴장·재열림 (모달 + 이중 애니메이션 대표)
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, dialog);
     // 여기서 실패하면 exitDurationMs가 0으로 회귀해(애니메이션 잘림) 즉시 언마운트됐다는 뜻.
     await expect(dialog).toHaveAttribute("data-state", "closed");
     await expect(dialog).toBeVisible();
@@ -101,18 +110,22 @@ test.describe("Dialog 퇴장·재열림 (모달 + 이중 애니메이션 대표)
     await trigger.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    const opened = await dialog.elementHandle();
+    await page.clock.install();
 
-    await page.keyboard.press("Escape");
-    // 배경 inert는 present가 아니라 isOpen에 묶여 즉시 풀린다 — 애니메이션 도중에도 트리거는 클릭 가능.
+    await pressEscape(page, dialog);
+    // 배경 inert는 present가 아니라 isOpen에 묶여 즉시 풀린다 — 애니메이션 도중에도 트리거를 쓸 수 있다.
+    // 클릭 대신 키보드로 연다. 걷히는 중인 백드롭이 클릭을 가리면 Playwright가 퇴장이 끝날 때까지 기다린다.
     await expect(dialog).toHaveAttribute("data-state", "closed");
-    await trigger.click();
+    await trigger.press("Enter");
 
     await expect(dialog).toHaveAttribute("data-state", "open");
-    await expect(dialog).toBeVisible();
+    // 언마운트 뒤 새로 열린 것이 아니라 닫히던 그 노드여야 "퇴장 중" 재열림이다.
+    expect(await opened!.evaluate((el) => el.isConnected)).toBe(true);
 
-    // duration-base(200ms)+FALLBACK_MARGIN_MS(100ms)≈300ms를 넉넉히 넘겨, 첫 close에서 예약된
-    // 타이머가 뒤늦게 발화해 방금 재열린 다이얼로그를 죽이지 않는지 확인한다(cleanup 누락 회귀 포착).
-    await page.waitForTimeout(400);
+    // 첫 close에서 예약된 타이머가 뒤늦게 발화해 방금 재열린 다이얼로그를 죽이지 않는지
+    // 확인한다(cleanup 누락 회귀 포착).
+    await flushExitTimers(page);
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("data-state", "open");
     await expect(page.getByRole("dialog")).toHaveCount(1);
@@ -131,7 +144,7 @@ test.describe("Dialog 퇴장·재열림 (모달 + 이중 애니메이션 대표)
     const container = await portalContainerHandle(dialog);
     expect(await container.evaluate((el) => el.isConnected)).toBe(true); // 대조군: 열린 동안은 연결돼 있다
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, dialog);
     await expect(dialog).toBeHidden();
     await expect
       .poll(() => container.evaluate((el) => el.isConnected))
@@ -141,8 +154,7 @@ test.describe("Dialog 퇴장·재열림 (모달 + 이중 애니메이션 대표)
 
 test.describe("Sheet 퇴장 (Dialog와 대칭 compound — 가벼운 확인만)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!hasStory(SHEET_DEMO), `스토리 없음: ${SHEET_DEMO}`);
-    await page.goto(`/iframe.html?id=${SHEET_DEMO}&viewMode=story`);
+    await openStory(page, SHEET_DEMO);
   });
 
   // 퇴장 중 재열림은 생략한다 — Sheet는 Dialog와 동일한 usePresence + dialog-stack(모달)
@@ -162,7 +174,7 @@ test.describe("Sheet 퇴장 (Dialog와 대칭 compound — 가벼운 확인만)"
     await expect(sheet).toBeVisible();
     const container = await portalContainerHandle(sheet);
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, sheet);
     await expect(sheet).toHaveAttribute("data-state", "closed");
     await expect(sheet).toBeVisible();
     await expect(sheet).toBeHidden();
@@ -174,8 +186,7 @@ test.describe("Sheet 퇴장 (Dialog와 대칭 compound — 가벼운 확인만)"
 
 test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!hasStory(DROPDOWN_DEMO), `스토리 없음: ${DROPDOWN_DEMO}`);
-    await page.goto(`/iframe.html?id=${DROPDOWN_DEMO}&viewMode=story`);
+    await openStory(page, DROPDOWN_DEMO);
   });
 
   test("ESC 직후 data-state=closed로 남아있다가 이후 사라짐(퇴장 구간 실재)", async ({
@@ -189,7 +200,7 @@ test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", 
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, menu);
     await expect(menu).toHaveAttribute("data-state", "closed");
     await expect(menu).toBeVisible();
     await expect(menu).toBeHidden();
@@ -203,17 +214,19 @@ test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", 
     await trigger.click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
+    const opened = await menu.elementHandle();
+    await page.clock.install();
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, menu);
     await expect(menu).toHaveAttribute("data-state", "closed");
     await trigger.click();
 
     await expect(menu).toHaveAttribute("data-state", "open");
-    await expect(menu).toBeVisible();
+    // 언마운트 뒤 새로 열린 것이 아니라 닫히던 그 노드여야 "퇴장 중" 재열림이다.
+    expect(await opened!.evaluate((el) => el.isConnected)).toBe(true);
 
-    // duration-fast(150ms)+margin(100ms)≈250ms를 넉넉히 넘겨, 예약된 첫 close 타이머가
-    // 뒤늦게 발화해 재열린 메뉴를 죽이지 않는지 확인한다.
-    await page.waitForTimeout(350);
+    // 예약된 첫 close 타이머가 뒤늦게 발화해 재열린 메뉴를 죽이지 않는지 확인한다.
+    await flushExitTimers(page);
     await expect(menu).toBeVisible();
     await expect(page.getByRole("menu")).toHaveCount(1);
   });
@@ -230,7 +243,7 @@ test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", 
     await expect(menu).toBeVisible();
     const container = await portalContainerHandle(menu);
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, menu);
     await expect(menu).toBeHidden();
     await expect
       .poll(() => container.evaluate((el) => el.isConnected))
@@ -240,8 +253,7 @@ test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", 
 
 test.describe("Tooltip 퇴장 (hover 지연 스케줄 계열 대표)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!hasStory(TOOLTIP_DEMO), `스토리 없음: ${TOOLTIP_DEMO}`);
-    await page.goto(`/iframe.html?id=${TOOLTIP_DEMO}&viewMode=story`);
+    await openStory(page, TOOLTIP_DEMO);
   });
 
   // 퇴장 중 재열림은 생략한다 — Tooltip·HoverCard는 hover 재진입도 scheduleOpen의
@@ -284,8 +296,7 @@ const DIALOG_NESTED = "dialog--nested-demo";
  */
 test.describe("닫히는 오버레이의 inert (B5)", () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!hasStory(DIALOG_NESTED), `스토리 없음: ${DIALOG_NESTED}`);
-    await page.goto(`/iframe.html?id=${DIALOG_NESTED}&viewMode=story`);
+    await openStory(page, DIALOG_NESTED);
   });
 
   test("바깥 모달이 열린 채 안쪽을 닫아도 퇴장 중 inert가 걸리지 않는다", async ({
@@ -305,7 +316,7 @@ test.describe("닫히는 오버레이의 inert (B5)", () => {
 
     const innerContainer = await portalContainerHandle(inner);
 
-    await page.keyboard.press("Escape");
+    await pressEscape(page, inner);
     // 논리 상태는 닫힘인데 아직 마운트돼 있는 그 구간에서 관찰한다.
     await expect(inner).toHaveAttribute("data-state", "closed");
     expect(
@@ -336,7 +347,6 @@ test.describe("퇴장 길이는 fast, 입장은 base", () => {
 
   for (const { story, classes } of cases) {
     test(story, async ({ page }) => {
-      test.skip(!hasStory(story), `스토리 없음: ${story}`);
       await page.goto(`/iframe.html?id=${story}&viewMode=story`);
       // 컴포넌트 CSS는 스토리 모듈과 함께 로드된다 — 렌더를 기다린 뒤에 규칙을 읽는다.
       await expect(page.locator("#storybook-root > *").first()).toBeVisible();

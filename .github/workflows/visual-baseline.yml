@@ -63,8 +63,10 @@ jobs:
       - name: Install Playwright chromium
         run: pnpm --filter @dg-design/visual-regression exec playwright install --with-deps chromium
 
+      # 기준을 쓰는 스펙만 돌린다 — 기능 테스트가 실패해도 새 기준은 커밋된다(기능 검증은 CI 몫).
+      # 기본 모드(changed)는 허용치 아래 변화를 다시 찍지 않아 옛 기준이 남으므로 all로 준다
       - name: Update baselines
-        run: pnpm --filter @dg-design/visual-regression exec playwright test --update-snapshots
+        run: pnpm --filter @dg-design/visual-regression exec playwright test stories.spec.ts date-picker-visual.spec.ts --update-snapshots=all
 
       - name: Commit baselines
         run: |
