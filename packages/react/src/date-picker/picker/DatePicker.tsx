@@ -4,6 +4,7 @@ import { ZonedDateTime, toCalendarDate } from "@internationalized/date";
 import * as React from "react";
 
 import { Button } from "../../button/Button";
+import { FieldContext } from "../../field/field-context";
 import { Popover } from "../../popover/Popover";
 import { Sheet } from "../../sheet/Sheet";
 import { DatePickerCalendar, DateRangePickerCalendar } from "../calendar";
@@ -90,7 +91,9 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
     : isRange(committed)
       ? `${formatValue(committed.start, props.kind, locale, constraints.timeZone)} – ${formatValue(committed.end, props.kind, locale, constraints.timeZone)}`
       : formatValue(committed, props.kind, locale, constraints.timeZone);
+  // 창 안 입력이 바깥 Field에 자기 id를 등록하면 라벨이 닫힌 트리거 대신 창 안을 가리킨다.
   const panel = (
+    <FieldContext.Provider value={undefined}>
     <div className="dds-date-picker__body">
       <div className="dds-date-picker__scroll">
       <div className="dds-date-picker__fields" role={range ? "group" : undefined}
@@ -151,6 +154,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
         </>}
       </div>
     </div>
+    </FieldContext.Provider>
   );
   const trigger = <Button ref={triggerRef} type="button" id={triggerId} variant="weak" intent="neutral"
     className={`dds-date-picker__trigger${props.size && props.size !== "medium" ? ` dds-date-picker__trigger--size_${props.size}` : ""}`} disabled={props.disabled} aria-labelledby={`${labelId} ${triggerId}`}>

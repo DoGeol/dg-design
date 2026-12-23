@@ -30,6 +30,7 @@
 ## 접근성
 
 - `Field.Root` 안에 두면 라벨·설명·오류가 자동 연결된다. 밖에서는 `aria-label`.
+- 필수 입력은 `Field.Root required`로 표시한다. 라벨에 `*`가 붙고 textarea에 `required`가 전달된다.
 - 오류는 `Field.ErrorMessage`를 렌더하면 켜진다.
 - `showCount`의 글자 수는 보조 정보다. 제한 안내는 `Field.Description`에도 적는다.
 

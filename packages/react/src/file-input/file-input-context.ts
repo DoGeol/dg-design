@@ -5,13 +5,7 @@ export interface FileInputContextValue {
   /** Dropzone/Trigger가 클릭·Enter·Space에서 호출 — disabled면 내부에서 무시한다. */
   openFilePicker: () => void;
   /** 드롭으로 받은 FileList를 Root의 검증 파이프라인에 태운다(클릭 선택과 같은 경로). */
-  assignFiles: (fileList: FileList | File[]) => void;
-  /** Field.Root 안이면 등록된 Description·ErrorMessage id. */
-  describedBy: string | undefined;
-  /** Field.Label id. 조작 대상 자신의 이름과 함께 연결한다. */
-  labelId: string | undefined;
-  /** Field.ErrorMessage가 마운트돼 있으면 true. */
-  invalid: boolean;
+  assignFiles: (files: File[] | FileList, folders?: File[]) => void;
 }
 
 export const FileInputContext = React.createContext<FileInputContextValue | undefined>(undefined);

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Field } from "../field/Field";
@@ -119,5 +120,34 @@ describe("Slider", () => {
     await user.click(screen.getByRole("button", { name: "초기화" }));
     expect(slider.value).toBe("20");
     await waitFor(() => expect(slider.style.getPropertyValue("--dds-slider-fill")).toBe("20%"));
+  });
+
+  it("uncontrolled: max가 줄었다 돌아와도 채움이 input의 실제 값을 따른다", () => {
+    const view = (max: number) => <Slider defaultValue={80} max={max} aria-label="볼륨" />;
+    const { rerender } = render(view(100));
+    const slider = screen.getByRole<HTMLInputElement>("slider");
+    const fill = () => slider.style.getPropertyValue("--dds-slider-fill");
+    expect(fill()).toBe("80%");
+    // jsdom은 max가 줄어도 값을 고치지 않는다 — 브라우저가 할 일을 대신한다.
+    slider.value = "50";
+    rerender(view(50));
+    expect(fill()).toBe("100%");
+    rerender(view(100));
+    expect(fill()).toBe("50%");
+  });
+
+  it("Field 안에서 id를 직접 줘도 서버 첫 렌더부터 라벨이 맞고 required는 붙지 않는다", () => {
+    const html = document.createElement("div");
+    html.innerHTML = renderToString(
+      <Field.Root required>
+        <Field.Label>음량</Field.Label>
+        <Slider id="volume" defaultValue={30} />
+      </Field.Root>,
+    );
+    const input = html.querySelector("input")!;
+    expect(html.querySelector("label")!.htmlFor).toBe("volume");
+    expect(input.id).toBe("volume");
+    expect(input.required).toBe(false);
+    expect(input.style.getPropertyValue("--dds-slider-fill")).toBe("30%");
   });
 });

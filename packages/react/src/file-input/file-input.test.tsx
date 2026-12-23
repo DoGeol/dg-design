@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as React from "react";
@@ -13,6 +13,8 @@ function makeFile(name: string, type: string, sizeBytes = 10): File {
 }
 
 const dropzone = () => screen.getByRole("button");
+const fileDrag = { dataTransfer: { types: ["Files"], dropEffect: "copy" } };
+const fileInput = () => document.querySelector("input[type='file']") as HTMLInputElement;
 
 describe("FileInput accept 검증", () => {
   it("MIME 패턴에 맞는 파일은 통과, 안 맞는 파일은 type 사유로 거부된다", async () => {
@@ -169,12 +171,12 @@ describe("FileInput Dropzone 상호작용", () => {
     const zone = dropzone();
     const child = screen.getByTestId("child");
 
-    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(zone, fileDrag);
     expect(zone.hasAttribute("data-dragging")).toBe(true);
 
-    // 자식으로 진입할 때의 leave+enter 쌍 — 카운터가 0으로 안 떨어져야 유지된다.
+    // 브라우저는 자식의 enter를 먼저, 영역의 leave를 나중에 보낸다 — 카운터가 0으로 안 떨어져야 유지된다.
+    fireEvent.dragEnter(child, fileDrag);
     fireEvent.dragLeave(zone);
-    fireEvent.dragEnter(child);
     expect(zone.hasAttribute("data-dragging")).toBe(true);
 
     // 완전히 밖으로 나가는 마지막 leave만 끈다.
@@ -191,7 +193,7 @@ describe("FileInput Dropzone 상호작용", () => {
     );
 
     const zone = dropzone();
-    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(zone, fileDrag);
     expect(zone.hasAttribute("data-dragging")).toBe(true);
 
     fireEvent.drop(zone, { dataTransfer: { files: [makeFile("a.png", "image/png")] } });
@@ -199,7 +201,205 @@ describe("FileInput Dropzone 상호작용", () => {
   });
 });
 
+describe("FileInput Dropzone 드래그 대상", () => {
+  it("파일이 아닌 글자 드래그는 강조하지도 받지도 않는다", () => {
+    render(<FileInput.Root><FileInput.Dropzone /></FileInput.Root>);
+    const textDrag = { dataTransfer: { types: ["text/plain"] } };
+
+    // fireEvent는 preventDefault된 이벤트에 false를 돌려준다.
+    expect(fireEvent.dragEnter(dropzone(), textDrag)).toBe(true);
+    expect(fireEvent.dragOver(dropzone(), textDrag)).toBe(true);
+    expect(dropzone().hasAttribute("data-dragging")).toBe(false);
+  });
+
+  it("disabled여도 파일 드래그의 기본 동작을 막고 놓을 수 없다고 알린다", () => {
+    render(<FileInput.Root disabled><FileInput.Dropzone /></FileInput.Root>);
+    const over = createEvent.dragOver(dropzone(), fileDrag);
+
+    expect(fireEvent.dragEnter(dropzone(), fileDrag)).toBe(false);
+    expect(fireEvent(dropzone(), over)).toBe(false);
+    expect((over as DragEvent).dataTransfer?.dropEffect).toBe("none");
+    expect(dropzone().hasAttribute("data-dragging")).toBe(false);
+  });
+
+  it("폴더는 accept가 없어도 거부한다", () => {
+    const onFilesChange = vi.fn();
+    render(<FileInput.Root multiple onFilesChange={onFilesChange}><FileInput.Dropzone /></FileInput.Root>);
+    const folder = makeFile("photos", "");
+    const file = makeFile("a.png", "image/png");
+    const item = (isDirectory: boolean) => ({ kind: "file", webkitGetAsEntry: () => ({ isDirectory }) });
+
+    fireEvent.drop(dropzone(), {
+      dataTransfer: { files: [folder, file], items: [{ kind: "string" }, item(true), item(false)] },
+    });
+    expect(onFilesChange).toHaveBeenCalledWith([file], [{ file: folder, reason: "type" }]);
+  });
+});
+
+describe("FileInput Dropzone 안의 조작 요소", () => {
+  it("버튼은 마우스·키보드 모두 자기 일만 하고 파일 선택 창을 열지 않는다", async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    render(
+      <FileInput.Root>
+        <FileInput.Dropzone aria-label="업로드">
+          <span>a.png</span>
+          <button type="button" onClick={onRemove}><span>제거</span></button>
+        </FileInput.Dropzone>
+      </FileInput.Root>,
+    );
+    const open = vi.spyOn(fileInput(), "click");
+
+    await user.click(screen.getByText("제거"));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    await user.keyboard("{Enter}");
+    expect(onRemove).toHaveBeenCalledTimes(2);
+    expect(open).not.toHaveBeenCalled();
+
+    await user.click(screen.getByText("a.png"));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("안에 둔 Trigger는 파일 선택 창을 한 번만 연다", async () => {
+    const user = userEvent.setup();
+    render(
+      <FileInput.Root>
+        <FileInput.Dropzone aria-label="업로드"><FileInput.Trigger>찾기</FileInput.Trigger></FileInput.Dropzone>
+      </FileInput.Root>,
+    );
+    const open = vi.spyOn(fileInput(), "click");
+    await user.click(screen.getByRole("button", { name: "찾기" }));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FileInput 선택 교체와 초기화", () => {
+  const a = makeFile("a.png", "image/png");
+  const bad = makeFile("a.txt", "text/plain");
+
+  it("거부만 있으면 앞선 선택을 유지하고, 통과분이 있으면 교체한다", () => {
+    const onFilesChange = vi.fn();
+    render(<FileInput.Root accept="image/*" multiple onFilesChange={onFilesChange}><FileInput.Dropzone /></FileInput.Root>);
+    const drop = (files: File[]) => fireEvent.drop(dropzone(), { dataTransfer: { files } });
+
+    drop([a]);
+    drop([bad]);
+    expect(onFilesChange).toHaveBeenLastCalledWith([a], [{ file: bad, reason: "type" }]);
+
+    const b = makeFile("b.png", "image/png");
+    drop([b, bad]);
+    expect(onFilesChange).toHaveBeenLastCalledWith([b], [{ file: bad, reason: "type" }]);
+  });
+
+  it("resetKey나 form reset으로 비운 선택은 거부 뒤에 되살아나지 않는다", async () => {
+    const user = userEvent.setup();
+    const onFilesChange = vi.fn();
+    const view = (resetKey: number) => (
+      <form>
+        <FileInput.Root accept="image/*" resetKey={resetKey} onFilesChange={onFilesChange}><FileInput.Dropzone /></FileInput.Root>
+        <button type="reset">초기화</button>
+      </form>
+    );
+    const { rerender } = render(view(0));
+    const drop = (files: File[]) => fireEvent.drop(screen.getAllByRole("button")[0]!, { dataTransfer: { files } });
+
+    drop([a]);
+    rerender(view(1));
+    drop([bad]);
+    expect(onFilesChange).toHaveBeenLastCalledWith([], [{ file: bad, reason: "type" }]);
+
+    drop([a]);
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    await waitFor(() => expect(onFilesChange).toHaveBeenLastCalledWith([], []));
+    drop([bad]);
+    expect(onFilesChange).toHaveBeenLastCalledWith([], [{ file: bad, reason: "type" }]);
+  });
+
+  it("onReset이 전파를 막아도 form reset을 듣는다", async () => {
+    const user = userEvent.setup();
+    const onFilesChange = vi.fn();
+    render(
+      <form onReset={(event) => event.stopPropagation()}>
+        <FileInput.Root onFilesChange={onFilesChange}><FileInput.Dropzone /></FileInput.Root>
+        <button type="reset">초기화</button>
+      </form>,
+    );
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    await waitFor(() => expect(onFilesChange.mock.calls).toEqual([[[], []]]));
+  });
+
+  it("form reset이면 빈 선택을 알리고, 취소된 reset과 다른 폼의 reset은 무시한다", async () => {
+    const user = userEvent.setup();
+    const onFilesChange = vi.fn();
+    let cancel = true;
+    render(
+      <>
+        <form onReset={(event) => { if (cancel) event.preventDefault(); }}>
+          <FileInput.Root name="up" accept="image/*" onFilesChange={onFilesChange}><FileInput.Dropzone aria-label="업로드" /></FileInput.Root>
+          <button type="reset">초기화</button>
+        </form>
+        <form><button type="reset">다른 초기화</button></form>
+      </>,
+    );
+    await user.upload(fileInput(), a);
+    onFilesChange.mockClear();
+
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    await user.click(screen.getByRole("button", { name: "다른 초기화" }));
+    expect(onFilesChange).not.toHaveBeenCalled();
+
+    cancel = false;
+    await user.click(screen.getByRole("button", { name: "초기화" }));
+    await waitFor(() => expect(onFilesChange.mock.calls).toEqual([[[], []]]));
+  });
+});
+
 describe("FileInput disabled", () => {
+  it("disabled가 풀리면 소비자 effect에서 바로 Trigger에 초점을 줄 수 있다", async () => {
+    const user = userEvent.setup();
+    function Upload() {
+      const [busy, setBusy] = React.useState(true);
+      const trigger = React.useRef<HTMLButtonElement>(null);
+      React.useEffect(() => { if (!busy) trigger.current?.focus(); }, [busy]);
+      return (
+        <>
+          <FileInput.Root disabled={busy}><FileInput.Trigger ref={trigger}>파일 선택</FileInput.Trigger></FileInput.Root>
+          <button type="button" onClick={() => setBusy(false)}>완료</button>
+        </>
+      );
+    }
+    render(<Upload />);
+    await user.click(screen.getByRole("button", { name: "완료" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "파일 선택" }));
+  });
+
+  it("fieldset disabled를 따르고, 풀리면 되살아난다", async () => {
+    const onFilesChange = vi.fn();
+    const ui = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <fieldset>
+          <FileInput.Root onFilesChange={onFilesChange}><FileInput.Dropzone /></FileInput.Root>
+        </fieldset>
+      </fieldset>
+    );
+    const { rerender } = render(ui(true));
+    const drop = () => fireEvent.drop(dropzone(), { dataTransfer: { files: [makeFile("a.png", "image/png")] } });
+
+    expect(dropzone().getAttribute("aria-disabled")).toBe("true");
+    expect(dropzone().tabIndex).toBe(-1);
+    drop();
+    expect(onFilesChange).not.toHaveBeenCalled();
+
+    rerender(ui(false));
+    await waitFor(() => expect(dropzone().hasAttribute("aria-disabled")).toBe(false));
+    expect(dropzone().tabIndex).toBe(0);
+    drop();
+    expect(onFilesChange).toHaveBeenCalledTimes(1);
+
+    rerender(ui(true));
+    await waitFor(() => expect(dropzone().getAttribute("aria-disabled")).toBe("true"));
+  });
+
   it("disabled면 클릭·키보드·드롭이 전부 무시된다", async () => {
     const user = userEvent.setup();
     const onFilesChange = vi.fn();
@@ -316,6 +516,60 @@ describe("FileInput Field 연동", () => {
     expect(zone.getAttribute("aria-describedby")).toContain(desc.id);
     expect(zone.getAttribute("aria-describedby")).toContain(error.id);
     expect(zone.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("직접 준 aria-describedby를 Field 설명·오류와 합치고 aria-invalid는 직접 준 값이 이긴다", () => {
+    render(
+      <Field.Root>
+        <FileInput.Root>
+          <FileInput.Dropzone aria-label="놓기" aria-describedby="hint" aria-invalid={undefined} />
+          <FileInput.Trigger aria-describedby="hint" aria-invalid={false}>선택</FileInput.Trigger>
+          <FileInput.Trigger aria-describedby={undefined}>교체</FileInput.Trigger>
+        </FileInput.Root>
+        <Field.ErrorMessage id="error">형식 오류</Field.ErrorMessage>
+      </Field.Root>,
+    );
+    const zone = screen.getByRole("button", { name: "놓기" });
+    const trigger = screen.getByRole("button", { name: "선택" });
+    expect(zone.getAttribute("aria-describedby")).toBe("error hint");
+    expect(zone.getAttribute("aria-invalid")).toBe("true");
+    expect(trigger.getAttribute("aria-describedby")).toBe("error hint");
+    expect(trigger.hasAttribute("aria-invalid")).toBe(false);
+    expect(screen.getByRole("button", { name: "교체" }).getAttribute("aria-describedby")).toBe("error");
+  });
+
+  it("Field.Root required면 파일 입력이 네이티브 필수가 되고 탭 순서에는 들지 않는다", async () => {
+    const user = userEvent.setup();
+    const ui = (required: boolean) => (
+      <Field.Root required={required}>
+        <Field.Label>대표 이미지</Field.Label>
+        <FileInput.Root><FileInput.Dropzone>파일 놓기</FileInput.Dropzone></FileInput.Root>
+      </Field.Root>
+    );
+    const { rerender } = render(ui(false));
+    expect(fileInput().required).toBe(false);
+    expect(fileInput().hidden).toBe(true);
+
+    rerender(ui(true));
+    // hidden이면 브라우저가 안내 없이 제출만 막는다.
+    expect(fileInput().hidden).toBe(false);
+    expect(fileInput().validity.valueMissing).toBe(true);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "대표 이미지 파일 놓기" }));
+  });
+
+  it("Root에 직접 준 required가 Field보다 우선하고, Field 밖에서도 쓴다", () => {
+    const { rerender } = render(
+      <Field.Root required>
+        <Field.Label>대표 이미지</Field.Label>
+        <FileInput.Root required={false}><FileInput.Trigger>파일 선택</FileInput.Trigger></FileInput.Root>
+      </Field.Root>,
+    );
+    expect(fileInput().required).toBe(false);
+
+    rerender(<FileInput.Root required><FileInput.Trigger>파일 선택</FileInput.Trigger></FileInput.Root>);
+    expect(fileInput().required).toBe(true);
+    expect(fileInput().hidden).toBe(false);
   });
 
   it("name prop을 주면 hidden input에 name이 실린다", () => {

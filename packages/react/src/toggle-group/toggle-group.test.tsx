@@ -191,6 +191,30 @@ describe("ToggleGroup — Multiple 모드", () => {
     expect(onValueChange).toHaveBeenCalledWith(["guides", "labels"]);
   });
 
+  it("렌더되지 않은 항목이 값에 있어도 변경을 알리고 그 값을 뒤에 남긴다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const view = (props: { value?: string[]; defaultValue?: string[] }) => (
+      <ToggleGroup.Root type="multiple" onValueChange={onValueChange} aria-label="표시" {...props}>
+        <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+        <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+      </ToggleGroup.Root>
+    );
+    const { unmount } = render(view({ value: ["ghost", "a"] }));
+    await user.click(screen.getByRole("button", { name: "B" }));
+    expect(onValueChange).toHaveBeenLastCalledWith(["a", "b", "ghost"]);
+    await user.click(screen.getByRole("button", { name: "A" }));
+    expect(onValueChange).toHaveBeenLastCalledWith(["ghost"]);
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    unmount();
+
+    onValueChange.mockClear();
+    render(view({ defaultValue: ["ghost"] }));
+    await user.click(screen.getByRole("button", { name: "B" }));
+    expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-pressed")).toBe("true");
+    expect(onValueChange.mock.calls).toEqual([[["b", "ghost"]]]);
+  });
+
   it("multiple 모드에서 disallowEmptySelection=true면 마지막 남은 항목 해제를 차단한다", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

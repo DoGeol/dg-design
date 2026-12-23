@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext } from "../field/field-context";
+import { markFieldControl, useFieldControl } from "../field/field-context";
 import { CheckIcon } from "../icon/check-icon";
 import { MinusIcon } from "../icon/minus-icon";
 import { mergeRefs } from "../internal/merge-refs";
@@ -40,7 +40,10 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       indeterminate = false,
       motion = "auto",
       children,
+      style,
+      hidden,
       id,
+      required,
       onClick,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
@@ -56,15 +59,12 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       }
     }, [indeterminate]);
 
-    // Field.Root 안이면 context에서 id·invalid·describedby를 받는다. 단독 사용 시
-    // context가 없으니 자체 useId로 id를 만든다 (스펙: 단독 사용도 동작해야 함).
-    const fieldCtx = React.useContext(FieldContext);
-    const generatedId = React.useId();
-
-    const resolvedId = id ?? fieldCtx?.inputId ?? generatedId;
-    const resolvedDescribedBy =
-      [fieldCtx?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
-    const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
+    const field = useFieldControl({
+      id,
+      required,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+    });
 
     // 포인터로 누른 변경만 모션을 허용한다. label을 눌러도 결국 input click 하나로 도착하므로
     // (실측: PointerEvent detail=1) 여기 한 곳에서만 판단하면 label·input 클릭이 중복되지 않는다.
@@ -77,13 +77,14 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     };
 
     return (
-      <label className={clsx(checkbox({ size }), className)}>
+      <label className={clsx(checkbox({ size }), className)} style={style} hidden={hidden}>
         <input
           type="checkbox"
           ref={mergeRefs(ref, inputRef)}
-          id={resolvedId}
-          aria-describedby={resolvedDescribedBy}
-          aria-invalid={resolvedInvalid}
+          id={field.id}
+          required={field.required}
+          aria-describedby={field.describedBy}
+          aria-invalid={field.invalid}
           className="dds-checkbox__input"
           {...props}
           onClick={handleClick}
@@ -104,3 +105,4 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   },
 );
 Checkbox.displayName = "Checkbox";
+markFieldControl(Checkbox);

@@ -73,6 +73,8 @@ export interface FilterChipProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
 export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
   ({ pressed, defaultPressed = false, onPressedChange, size, onClick, className, children, ...props }, ref) => {
     const [on, setOn] = useControllableState({ value: pressed, defaultValue: defaultPressed, onChange: onPressedChange });
+    // 말줄임은 글자를 감싸야 된다. 아이콘·개수가 섞이면 감싸지 않는다 — button의 gap이 사이를 벌린다.
+    const textOnly = React.Children.toArray(children).every((child) => typeof child !== "object");
     return (
       <button
         ref={ref}
@@ -86,7 +88,7 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
         {...props}
       >
         {on && <CheckIcon size={16} className="dds-chip__check" />}
-        {children}
+        {textOnly ? <span className="dds-chip__label">{children}</span> : children}
       </button>
     );
   },

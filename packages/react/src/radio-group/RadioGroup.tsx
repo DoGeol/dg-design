@@ -4,11 +4,17 @@ import { cva } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext } from "../field/field-context";
+import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
+import { useFormReset } from "../internal/select-form";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useSelectionIndicator } from "../internal/use-selection-indicator";
 import { RadioGroupContext } from "./radio-group-context";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+/** 선택한 항목 옆으로 남겨 보이는 이웃 항목 폭(px) — 가로 휠이 없는 마우스로도 다음 항목을 누를 수 있다. */
+const PEEK = 32;
 
 const radioGroup = cva("dds-radio-group", {
   variants: {
@@ -73,6 +79,7 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
     "aria-describedby": ariaDescribedBy,
     "aria-invalid": ariaInvalid,
     "aria-labelledby": ariaLabelledBy,
+    "aria-required": ariaRequired,
     ...rest
   } = props;
 
@@ -135,13 +142,7 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
   // defaultValue로 돌린다. controlled는 부모 몫이라 건드리지 않는다.
   const rootRef = React.useRef<HTMLDivElement>(null);
   const isControlled = "value" in props;
-  React.useEffect(() => {
-    const form = rootRef.current?.closest("form");
-    if (isControlled || !form) return;
-    const reset = () => setCurrent(defaultValue);
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [isControlled, defaultValue, setCurrent]);
+  useFormReset(rootRef, isControlled ? undefined : () => setCurrent(defaultValue));
 
   const segmented = variant === "segmented";
   const indicator = useSelectionIndicator<HTMLDivElement>({
@@ -150,10 +151,32 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
     animateNextRef,
   });
 
+  // 좁은 폭에서 가로로 스크롤될 때 선택한 항목을 보이게 한다. scrollIntoView는 바깥 페이지까지 움직인다.
+  // 선택이 바뀌거나 선택한 항목이 늦게 도착하면 Item이 부른다. 첫 렌더와 폭 변화는 아래 effect가 맡는다.
+  const reveal = React.useCallback(() => {
+    const root = rootRef.current;
+    const item = root?.querySelector<HTMLElement>('.dds-radio[data-state="checked"]:not([hidden])');
+    if (!root || !item) return;
+    const start = item.offsetLeft - PEEK;
+    const end = item.offsetLeft + item.offsetWidth + PEEK;
+    if (start < root.scrollLeft) root.scrollLeft = start;
+    else if (end > root.scrollLeft + root.clientWidth) root.scrollLeft = Math.min(start, end - root.clientWidth);
+  }, []);
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!segmented || !root) return;
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [segmented, reveal]);
+
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
-      if (event.defaultPrevented) return;
+      // 항목 옆에 둔 입력 칸의 커서 이동은 막지 않는다. React 이벤트는 그룹 안에서 연 portal에서도 올라온다.
+      if (event.defaultPrevented || (event.target as HTMLInputElement).type !== "radio") return;
       const crossAxisKeys =
         resolvedOrientation === "horizontal" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
       if (crossAxisKeys.includes(event.key)) event.preventDefault();
@@ -163,21 +186,17 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
 
   // Field.Root 안이면 context에서 id·invalid·describedby를 받는다. 개별 radio가 아니라
   // 그룹이 받는다 — 오류 설명이 걸릴 대상도, 라벨이 가리킬 대상도 그룹이다.
-  // 단독 사용 시 context가 없으니 자체 useId로 id를 만든다.
-  const fieldCtx = React.useContext(FieldContext);
-  const generatedId = React.useId();
-  const resolvedId = id ?? fieldCtx?.inputId ?? generatedId;
-  const resolvedDescribedBy =
-    [fieldCtx?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
-  const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
+  const field = useFieldControl({ id, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid });
+  const { required } = field;
   // `<label for>`는 labelable 요소만 연결하므로 div인 그룹에는 안 걸린다 — Field.Label의
   // id를 직접 참조해야 접근 이름이 생긴다.
-  const resolvedLabelledBy = ariaLabelledBy ?? fieldCtx?.labelId;
+  const resolvedLabelledBy = ariaLabelledBy ?? field.labelId;
 
   const containerRef = segmented ? indicator.containerRef : undefined;
   const setRootRef = React.useMemo(() => mergeRefs(ref, rootRef, containerRef), [ref, containerRef]);
 
   const registerItem = segmented ? indicator.registerItem : undefined;
+  const revealSelected = segmented ? reveal : undefined;
   const contextValue = React.useMemo(
     () => ({
       value: current,
@@ -185,8 +204,10 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
       name: name ?? generatedName,
       orientation: resolvedOrientation,
       disabled,
+      required,
       variant,
       registerItem,
+      revealSelected,
     }),
     [
       current,
@@ -195,8 +216,10 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
       generatedName,
       resolvedOrientation,
       disabled,
+      required,
       variant,
       registerItem,
+      revealSelected,
     ],
   );
 
@@ -206,11 +229,12 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
         {...rest}
         ref={setRootRef}
         role="radiogroup"
-        id={resolvedId}
+        id={field.id}
         aria-orientation={resolvedOrientation}
         aria-labelledby={resolvedLabelledBy}
-        aria-describedby={resolvedDescribedBy}
-        aria-invalid={resolvedInvalid}
+        aria-describedby={field.describedBy}
+        aria-invalid={field.invalid}
+        aria-required={ariaRequired ?? required}
         className={clsx(
           radioGroup({
             variant,
@@ -235,6 +259,7 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
   );
 });
 RadioGroupRoot.displayName = "RadioGroup.Root";
+markFieldControl(RadioGroupRoot);
 
 export interface RadioGroupItemProps
   extends Omit<
@@ -245,7 +270,7 @@ export interface RadioGroupItemProps
 }
 
 export const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemProps>(
-  ({ className, value, disabled: itemDisabled, children, ...props }, ref) => {
+  ({ className, style, hidden, value, disabled: itemDisabled, children, ...props }, ref) => {
     const ctx = React.useContext(RadioGroupContext);
     if (!ctx) throw new Error("RadioGroup.Item must be used within RadioGroup.Root");
 
@@ -253,16 +278,22 @@ export const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemP
     const isChecked = ctx.value === value;
 
     // segmented 배경이 따라갈 대상. value가 바뀌면 콜백 정체성이 바뀌어 옛 등록이 먼저 해제된다.
-    const { registerItem } = ctx;
+    // 숨은 항목은 등록하지 않는다 — 크기가 0이라 배경이 옛 자리에 남아 다른 항목이 선택된 것처럼 보인다.
+    const { registerItem, revealSelected } = ctx;
     const labelRef = React.useCallback(
-      (node: HTMLLabelElement | null) => registerItem?.(value, node),
-      [registerItem, value],
+      (node: HTMLLabelElement | null) => registerItem?.(value, hidden ? null : node),
+      [registerItem, value, hidden],
     );
+    useIsomorphicLayoutEffect(() => {
+      if (isChecked && !hidden) revealSelected?.();
+    }, [isChecked, hidden, revealSelected]);
 
     return (
       <label
         ref={labelRef}
         className={clsx("dds-radio", className)}
+        style={style}
+        hidden={hidden}
         data-state={isChecked ? "checked" : "unchecked"}
       >
         <input
@@ -272,6 +303,7 @@ export const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemP
           value={value}
           checked={isChecked}
           disabled={disabled}
+          required={ctx.required}
           onChange={() => ctx.setValue(value)}
           className="dds-radio__input"
           {...props}

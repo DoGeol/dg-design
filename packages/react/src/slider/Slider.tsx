@@ -4,8 +4,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext } from "../field/field-context";
+import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 const slider = cva("dds-slider", {
   variants: {
@@ -54,26 +56,26 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
     const maxVal = Number(max);
 
     const isControlled = value !== undefined;
-    const [uncontrolledValue, setUncontrolledValue] = React.useState<number>(() => {
-      if (defaultValue !== undefined) return Number(defaultValue);
-      return (minVal + maxVal) / 2;
-    });
+    const [inputValue, setInputValue] = React.useState<number>(() =>
+      Number(value ?? defaultValue ?? (minVal + maxVal) / 2),
+    );
 
     // 브라우저는 값을 step·범위에 맞춰 고치고(defaultValue 7·step 5 → 5) form reset으로도 되돌린다 —
     // 채움은 prop이 아니라 input의 실제 값을 따른다.
     const innerRef = React.useRef<HTMLInputElement>(null);
     const setRef = React.useMemo(() => mergeRefs(ref, innerRef), [ref]);
+    // 그리기 전에 맞춘다 — controlled 값이 바뀔 때 채움이 엄지보다 한 프레임 늦지 않게.
+    useIsomorphicLayoutEffect(() => {
+      if (innerRef.current) setInputValue(innerRef.current.valueAsNumber);
+    }, [value, min, max, step]);
     React.useEffect(() => {
       const input = innerRef.current;
-      if (isControlled || !input) return;
-      const sync = () => setUncontrolledValue(input.valueAsNumber);
-      sync();
-      const form = input.form;
-      if (!form) return;
+      const form = input?.form;
+      if (isControlled || !form) return;
       // reset 이벤트는 값이 되돌려지기 전에 온다 — 한 틱 뒤에 읽는다.
       let timer: ReturnType<typeof setTimeout> | undefined;
       const reset = () => {
-        timer = setTimeout(sync);
+        timer = setTimeout(() => setInputValue(input.valueAsNumber));
       };
       form.addEventListener("reset", reset);
       return () => {
@@ -82,31 +84,24 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
       };
     }, [isControlled]);
 
-    const currentValue = isControlled ? Number(value) : uncontrolledValue;
-    const fillPercent = calculateFillPercent(currentValue, minVal, maxVal);
+    const fillPercent = calculateFillPercent(inputValue, minVal, maxVal);
 
     const handleInput: React.InputEventHandler<HTMLInputElement> = (event) => {
       onInput?.(event);
       if (!isControlled) {
-        setUncontrolledValue(Number(event.currentTarget.value));
+        setInputValue(Number(event.currentTarget.value));
       }
     };
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       onChange?.(event);
       if (!isControlled) {
-        setUncontrolledValue(Number(event.currentTarget.value));
+        setInputValue(Number(event.currentTarget.value));
       }
     };
 
-    // Field.Root 안이면 context에서 id·invalid·describedby를 받는다.
-    const fieldCtx = React.useContext(FieldContext);
-    const generatedId = React.useId();
-
-    const resolvedId = id ?? fieldCtx?.inputId ?? generatedId;
-    const resolvedDescribedBy =
-      [fieldCtx?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
-    const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
+    // range에는 required가 없다 — Field.Root의 required도 읽지 않는다.
+    const field = useFieldControl({ id, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid });
 
     const mergedStyle: React.CSSProperties = {
       ...style,
@@ -117,14 +112,14 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
       <input
         type="range"
         ref={setRef}
-        id={resolvedId}
+        id={field.id}
         min={min}
         max={max}
         step={step}
         value={value}
         defaultValue={defaultValue}
-        aria-describedby={resolvedDescribedBy}
-        aria-invalid={resolvedInvalid}
+        aria-describedby={field.describedBy}
+        aria-invalid={field.invalid}
         className={clsx(slider({ size }), className)}
         style={mergedStyle}
         onInput={handleInput}
@@ -135,3 +130,4 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
   },
 );
 Slider.displayName = "Slider";
+markFieldControl(Slider);

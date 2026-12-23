@@ -174,6 +174,10 @@ export function useOverlay({
       if (!target) return;
       if (contentRef.current?.contains(target)) return;
       if (triggerNode?.contains(target)) return;
+      // 라벨을 누르면 브라우저가 트리거를 대신 누른다 — 여기서 닫으면 그 클릭이 곧바로 다시 연다.
+      const control = triggerNode?.querySelector('[role="combobox"]') ?? triggerNode;
+      const labels = (control as HTMLButtonElement | null)?.labels;
+      if (labels && Array.from(labels).some((label) => label.contains(target))) return;
       if (isInsideStackedAbove(container, target)) return;
       close();
     };

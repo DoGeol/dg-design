@@ -139,6 +139,10 @@
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }
+  /* 가로 스크롤 영역은 바깥 링을 자른다. 루트를 넓히면 화면 끝에 붙은 그룹이 페이지를 가로로 밀어 링을 안쪽에 그린다. */
+  .dds-toggle-group--orientation_horizontal:not(.dds-toggle-group--wrap) .dds-toggle-group-item:focus-visible {
+    outline-offset: calc(var(--dds-dimension-x0_5) * -1);
+  }
 
   /* 비활성 3중 매칭 */
   .dds-toggle-group-item:is(:disabled, [disabled], [data-disabled]) {
@@ -157,6 +161,12 @@
     min-height: var(--dds-dimension-x10);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
+  }
+
+  /* 보이는 40 위아래로 2씩 나온 44 조작 영역이 스크롤 영역에 잘리지 않게 안쪽을 넓히고 같은 만큼 되당긴다. */
+  [data-dds-density="mobile"] .dds-toggle-group--orientation_horizontal:not(.dds-toggle-group--wrap) {
+    padding-block: var(--dds-dimension-x0_5);
+    margin-block: calc(var(--dds-dimension-x0_5) * -1);
   }
 
   [data-dds-density="mobile"] .dds-toggle-group-item::before {

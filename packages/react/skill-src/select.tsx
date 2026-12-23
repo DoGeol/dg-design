@@ -19,9 +19,9 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `Select.Root` | `value`·`defaultValue`·`onValueChange`·`name`·`disabled`·`presentation` | `presentation`: `popover`(기본)·`sheet`·`auto`(루트 `data-dds-density="mobile"`이면 Sheet) |
+ * | `Select.Root` | `value`·`defaultValue`·`onValueChange`·`name`·`disabled`·`required`·`presentation` | `disabled`는 트리거를 끄고 값도 폼 제출에서 뺀다. `required`는 값 없이 폼이 제출되지 않게 한다(안 주면 `Field.Root`의 `required`를 따른다). `presentation`: `popover`(기본)·`sheet`·`auto`(루트 `data-dds-density="mobile"`이면 Sheet) |
  * | `Select.Trigger` | `placeholder`·`variant`(`field` 기본·`chip`)·`size`·`active` | 선택 값의 표시 이름을 보여 준다. `size`는 variant마다 다르다 — `field`: `xsmall`(28, 모바일 밀도에서는 `medium`)·`medium` 기본·`large`, `chip`: `small`(20, 모바일은 `medium`)·`medium` 기본 |
- * | `Select.Content` | `title` | `title`은 Sheet 표시일 때 보이는 제목 |
+ * | `Select.Content` | `title`·`emptyText` | `title`은 Sheet 표시일 때 보이는 제목, `emptyText`는 옵션이 하나도 없을 때(불러오는 중 등) 보일 문구 |
  * | `Select.Option` | `value`·`disabled`·`label`·`textValue` | `label`: 트리거에 보일 이름(children이 풍부할 때), `textValue`: 타이핑 검색용 |
  * | `Select.Group` · `Select.Label` | — | 옵션 묶음과 묶음 제목 |
  *
@@ -102,6 +102,31 @@ export function MobileSheet() {
         <Select.Content title="정렬">
           <Select.Option value="recent">최근 수정</Select.Option>
           <Select.Option value="name">이름</Select.Option>
+        </Select.Content>
+      </Select.Root>
+    </Field.Root>
+  );
+}
+
+/** 열 때 옵션을 불러오는 필수 Select — 도착할 때까지 emptyText가 보인다 */
+export function LoadOnOpen({ load }: { load: () => Promise<{ id: string; name: string }[]> }) {
+  const [cities, setCities] = React.useState<{ id: string; name: string }[]>([]);
+  return (
+    <Field.Root required>
+      <Field.Label>도시</Field.Label>
+      <Select.Root
+        name="city"
+        onOpenChange={(open) => {
+          if (open && cities.length === 0) void load().then(setCities);
+        }}
+      >
+        <Select.Trigger placeholder="선택하세요" />
+        <Select.Content emptyText="불러오는 중…">
+          {cities.map((city) => (
+            <Select.Option key={city.id} value={city.id}>
+              {city.name}
+            </Select.Option>
+          ))}
         </Select.Content>
       </Select.Root>
     </Field.Root>

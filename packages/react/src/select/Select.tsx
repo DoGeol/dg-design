@@ -7,12 +7,13 @@ import clsx from "clsx";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { FieldContext } from "../field/field-context";
+import { FieldContext, markFieldControl, useFieldControl } from "../field/field-context";
 import { CheckIcon } from "../icon/check-icon";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { mergeRefs } from "../internal/merge-refs";
-import { focusItem, getItems } from "../internal/roving-focus";
 import {
+  closeOnTab,
+  focusSelectedOption,
   handleOpenKeyDown,
   isTypeaheadKey,
   matchOption,
@@ -26,6 +27,7 @@ import {
   type OptionEntry,
 } from "../internal/select-core";
 import { useControllableState } from "../internal/use-controllable-state";
+import { SelectFormValue, useFormReset } from "../internal/select-form";
 import { SelectSheet } from "../internal/select-sheet";
 import { useOverlay } from "../internal/use-overlay";
 import { useSheetPresentation, type Presentation } from "../internal/use-sheet-presentation";
@@ -47,6 +49,10 @@ export interface SelectRootProps {
   placement?: Placement;
   /** 주면 같은 값의 hidden input을 렌더해 네이티브 폼 제출에 실린다. */
   name?: string;
+  /** 트리거를 끄고 값도 폼 제출에서 뺀다. */
+  disabled?: boolean;
+  /** 값 없이는 폼이 제출되지 않는다. 안 주면 Field.Root의 `required`를 따른다. */
+  required?: boolean;
   /** ESC로 닫히는지. */
   closeOnEscape?: boolean;
   /** 바깥 클릭으로 닫히는지. */
@@ -72,26 +78,31 @@ export function SelectRoot(props: SelectRootProps) {
     closeOnOutsideClick = true,
     presentation = "popover",
     name,
+    disabled = false,
+    required: requiredProp,
     children,
   } = props;
   const sheet = useSheetPresentation(presentation);
 
   // `undefined`가 "선택 없음"이라 값이 아니라 prop 존재 여부로 controlled를 가른다.
-  const [selectedValue, setValue] = useControllableState<string | undefined>({
+  const controlled = "value" in props;
+  const [selectedValue, setSelectedValue] = useControllableState<string | undefined>({
     value,
-    controlled: "value" in props,
+    controlled,
     defaultValue,
-    onChange: onValueChange as ((next: string | undefined) => void) | undefined,
+    onChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
   });
+  // 네이티브 select처럼 이미 고른 값을 다시 고르면 알리지 않는다.
+  const setValue = React.useCallback(
+    (next: string | undefined) => {
+      if (next !== selectedValue) setSelectedValue(next);
+    },
+    [selectedValue, setSelectedValue],
+  );
 
   const { options, registerOption } = useOptionRegistry(children, SelectOption);
-
-  // 열릴 때는 선택된 옵션으로 들어간다(없으면 첫 옵션) — 네이티브 select와 같은 자리.
-  const focusSelectedOption = (content: HTMLElement) => {
-    const items = getItems(content, OPTION_ROLE);
-    const index = items.findIndex((item) => item.getAttribute(VALUE_ATTR) === selectedValue);
-    focusItem(items, index === -1 ? 0 : index);
-  };
 
   const overlay = useOverlay({
     open,
@@ -101,7 +112,7 @@ export function SelectRoot(props: SelectRootProps) {
     matchTriggerWidth: true,
     closeOnEscape,
     closeOnOutsideClick,
-    onOpenFocus: focusSelectedOption,
+    onOpenFocus: (content) => focusSelectedOption(content, (item) => item === selectedValue),
     positioned: !sheet,
     modal: sheet,
   });
@@ -111,16 +122,20 @@ export function SelectRoot(props: SelectRootProps) {
   const triggerId = fieldCtx?.inputId ?? generatedId;
   const contentId = `${generatedId}-content`;
   const typeahead = useTypeahead();
+  const required = requiredProp ?? fieldCtx?.required;
+  const [triggerDisabled, setTriggerDisabled] = React.useState(false);
+  useFormReset(overlay.triggerNode, controlled ? undefined : () => setValue(defaultValue));
 
   const context = React.useMemo<SelectContextValue>(
     () => ({
       ...overlay,
       triggerId,
       contentId,
-      describedBy: fieldCtx?.describedBy,
-      invalid: fieldCtx?.invalid ?? false,
+      disabled,
+      setTriggerDisabled,
+      required,
       value: selectedValue,
-      setValue: setValue as (next: string) => void,
+      setValue,
       options,
       registerOption,
       typeahead,
@@ -133,8 +148,8 @@ export function SelectRoot(props: SelectRootProps) {
       overlay,
       triggerId,
       contentId,
-      fieldCtx?.describedBy,
-      fieldCtx?.invalid,
+      disabled,
+      required,
       selectedValue,
       setValue,
       options,
@@ -146,7 +161,13 @@ export function SelectRoot(props: SelectRootProps) {
   return (
     <SelectContext.Provider value={context}>
       {children}
-      {name === undefined ? null : <input type="hidden" name={name} value={selectedValue ?? ""} />}
+      <SelectFormValue
+        name={name}
+        values={[selectedValue ?? ""]}
+        disabled={disabled || triggerDisabled}
+        required={required}
+        focusTarget={overlay.triggerNode}
+      />
     </SelectContext.Provider>
   );
 }
@@ -170,8 +191,36 @@ export type SelectTriggerProps = SelectTriggerBaseProps &
   );
 
 export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  ({ className, size, variant, active, placeholder, children, id, onClick, onKeyDown, ...props }, ref) => {
+  (
+    {
+      className,
+      size,
+      variant,
+      active,
+      placeholder,
+      children,
+      id,
+      disabled = false,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+      onClick,
+      onKeyDown,
+      ...props
+    },
+    ref,
+  ) => {
     const context = useSelectContext("Select.Trigger");
+    const field = useFieldControl({
+      id,
+      required: context.required,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+    });
+    const { setTriggerDisabled } = context;
+    React.useEffect(() => {
+      setTriggerDisabled(disabled);
+      return () => setTriggerDisabled(false);
+    }, [disabled, setTriggerDisabled]);
     const setRef = React.useMemo(
       () => mergeRefs(ref, context.setTriggerNode as React.Ref<HTMLButtonElement>),
       [ref, context.setTriggerNode],
@@ -187,8 +236,10 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
         aria-haspopup="listbox"
         aria-controls={context.open ? context.contentId : undefined}
         aria-expanded={context.open}
-        aria-invalid={context.invalid}
-        aria-describedby={context.describedBy}
+        aria-invalid={field.invalid}
+        aria-describedby={field.describedBy}
+        aria-required={field.required}
+        disabled={context.disabled || disabled}
         data-state={context.open ? "open" : "closed"}
         data-active={variant === "chip" && active ? "" : undefined}
         // 칩은 필드 size 축 대신 Chip 높이를 쓴다. small만 클래스로 더한다.
@@ -234,14 +285,17 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
   },
 );
 SelectTrigger.displayName = "Select.Trigger";
+markFieldControl(SelectTrigger);
 
 export interface SelectContentProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Sheet 표시일 때 위에 보일 제목. 없으면 Field 라벨이 dialog 이름이 된다. 팝오버에서는 쓰지 않는다. */
   title?: React.ReactNode;
+  /** 옵션이 하나도 없을 때(불러오는 중 등) 목록에 보일 문구. */
+  emptyText?: React.ReactNode;
 }
 
 export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
-  ({ className, onKeyDown, title, ...props }, ref) => {
+  ({ className, onKeyDown, title, emptyText, children, "aria-describedby": ariaDescribedBy, ...props }, ref) => {
     const context = useSelectContext("Select.Content");
     const setRef = React.useMemo(
       () =>
@@ -261,14 +315,21 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
         ),
       [context.contentRef, context.setContentNode],
     );
+    const emptyId = React.useId();
     if (!context.present || !context.container) return null;
+
+    // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
+    const triggerId = context.triggerNode?.id || context.triggerId;
+    const empty = emptyText != null && context.options.length === 0;
 
     const listbox = (
       <div
         ref={context.sheet ? ref : setRef}
         id={context.contentId}
         role="listbox"
-        aria-labelledby={context.triggerId}
+        tabIndex={-1}
+        aria-labelledby={triggerId}
+        aria-describedby={[empty && emptyId, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
         data-state={context.open ? "open" : "closed"}
         // 칩 트리거는 좁아서 트리거 폭을 따르면 선택지가 잘린다 — 패널 최소 폭을 따로 준다.
         className={clsx(
@@ -281,6 +342,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
         onKeyDown={(event) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
+          closeOnTab(event, context.setOpen);
           const handled = handleOpenKeyDown(
             event,
             context.contentRef.current,
@@ -290,7 +352,14 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
           if (handled) event.preventDefault();
         }}
         {...props}
-      />
+      >
+        {children}
+        {empty ? (
+          <div id={emptyId} className="dds-select__empty">
+            {emptyText}
+          </div>
+        ) : null}
+      </div>
     );
 
     return createPortal(
@@ -299,7 +368,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
           ref={sheetRef}
           open={context.open}
           title={title}
-          labelledBy={context.labelledBy ?? context.triggerId}
+          labelledBy={context.labelledBy ?? triggerId}
         >
           {listbox}
         </SelectSheet>

@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { focusItem, getItems, moveFocus } from "./roving-focus";
 
@@ -67,6 +68,11 @@ export function nodeToText(node: React.ReactNode): string {
   return "";
 }
 
+/** 서버 컴포넌트가 넘긴 엘리먼트는 타입이 lazy 래퍼라 `===`로 알아볼 수 없다. */
+function isLazy(type: unknown): boolean {
+  return (type as { $$typeof?: symbol } | null)?.$$typeof === Symbol.for("react.lazy");
+}
+
 /**
  * Root의 children 트리를 훑어 value → 라벨 표를 만든다.
  *
@@ -93,7 +99,10 @@ export function collectOptions(
         disabled?: boolean;
         children?: React.ReactNode;
       };
-      if (child.type === optionType && typeof props.value === "string") {
+      // lazy는 안을 볼 수 없으니 문자열 value와 표시 내용이 있으면 옵션으로 본다.
+      const isOption =
+        child.type === optionType || (isLazy(child.type) && (props.label ?? props.children) != null);
+      if (isOption && typeof props.value === "string") {
         entries.push({ value: props.value, ...optionLabel(props), disabled: props.disabled === true });
         return;
       }
@@ -103,6 +112,13 @@ export function collectOptions(
 
   walk(children);
   return entries;
+}
+
+const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+/** 한글 음절을 초성으로 바꾼다. 버튼에는 IME 조합이 없어 한글 키가 낱자로 온다. */
+function toChoseong(text: string): string {
+  return text.replace(/[가-힣]/g, (char) => CHOSEONG.charAt(Math.floor((char.charCodeAt(0) - 0xac00) / 588)));
 }
 
 /**
@@ -127,7 +143,8 @@ export function matchOption(
   for (let step = 0; step < options.length; step += 1) {
     const option = options[(start + step) % options.length];
     if (!option || option.disabled) continue;
-    if (option.text.toLowerCase().startsWith(query)) return option;
+    const text = option.text.toLowerCase();
+    if (text.startsWith(query) || toChoseong(text).startsWith(query)) return option;
   }
   return undefined;
 }
@@ -167,6 +184,32 @@ export function useTypeahead(): Typeahead {
 /** 문자 키인지. 조합 키가 눌린 상태는 단축키이므로 typeahead가 아니다. */
 export function isTypeaheadKey(event: React.KeyboardEvent): boolean {
   return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+}
+
+/**
+ * 열릴 때 선택된 옵션(없으면 첫 옵션)에 포커스한다 — 네이티브 select와 같은 자리.
+ * 옵션이 아직 없으면 listbox가 받아, 나중에 도착해도 화살표·typeahead가 이어진다.
+ */
+export function focusSelectedOption(
+  content: HTMLElement,
+  isSelected: (value: string) => boolean,
+): void {
+  const items = getItems(content, OPTION_ROLE);
+  if (items.length === 0) {
+    // Sheet 표시에서는 content가 dialog라 키보드를 듣는 listbox를 찾아 들어간다.
+    (content.querySelector<HTMLElement>('[role="listbox"]') ?? content).focus();
+    return;
+  }
+  const index = items.findIndex((item) => isSelected(item.getAttribute(VALUE_ATTR) ?? ""));
+  focusItem(items, Math.max(index, 0));
+}
+
+/**
+ * Tab이면 목록을 닫는다. 기본 동작은 막지 않는다 — 동기로 닫으면 useOverlay가 트리거로 포커스를
+ * 돌려놓고, 브라우저가 거기서부터 다음(Shift는 이전) 요소로 옮긴다.
+ */
+export function closeOnTab(event: React.KeyboardEvent, setOpen: (next: boolean) => void): void {
+  if (event.key === "Tab") flushSync(() => setOpen(false));
 }
 
 /**
@@ -223,15 +266,25 @@ export function useOptionRegistry(
 ): {
   options: OptionEntry[];
   registerOption: (entry: OptionEntry) => () => void;
+  /** 마지막으로 본 라벨. 서버 검색처럼 옵션이 목록에서 빠진 뒤에도 고른 값의 이름을 보일 때 쓴다. */
+  labelOf: (value: string) => React.ReactNode;
 } {
   const scanned = React.useMemo(() => collectOptions(children, optionType), [children, optionType]);
   const [registered, setRegistered] = React.useState<ReadonlyMap<string, OptionEntry>>(new Map());
   const everScannedRef = React.useRef<Set<string>>(new Set());
+  const labelsRef = React.useRef<Map<string, React.ReactNode>>(new Map());
 
   const registerOption = React.useCallback((entry: OptionEntry) => {
+    // 스캔된 옵션의 등록분은 아래 병합에서 어차피 버려진다 — 옵션 수만큼 Map을 복사하지 않는다.
+    if (everScannedRef.current.has(entry.value)) return () => {};
     setRegistered((prev) => {
       const existing = prev.get(entry.value);
-      if (existing && existing.label === entry.label && existing.disabled === entry.disabled) {
+      if (
+        existing &&
+        existing.label === entry.label &&
+        existing.text === entry.text &&
+        existing.disabled === entry.disabled
+      ) {
         return prev;
       }
       return new Map(prev).set(entry.value, entry);
@@ -252,8 +305,11 @@ export function useOptionRegistry(
       if (everScanned.has(entry.value)) continue;
       merged.push(entry);
     }
+    for (const entry of merged) labelsRef.current.set(entry.value, entry.label);
     return merged;
   }, [scanned, registered]);
 
-  return { options, registerOption };
+  const labelOf = React.useCallback((value: string) => labelsRef.current.get(value), []);
+
+  return { options, registerOption, labelOf };
 }

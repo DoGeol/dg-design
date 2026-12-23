@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext } from "../field/field-context";
+import { markFieldControl, useFieldControl } from "../field/field-context";
 
 const switchRoot = cva("dds-switch", {
   variants: {
@@ -35,32 +35,37 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
       size,
       labelPlacement,
       children,
+      style,
+      hidden,
       id,
+      required,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
       ...props
     },
     ref,
   ) => {
-    // Field.Root 안이면 context에서 id·invalid·describedby를 받는다. 단독 사용 시
-    // context가 없으니 자체 useId로 id를 만든다 (스펙: 단독 사용도 동작해야 함).
-    const fieldCtx = React.useContext(FieldContext);
-    const generatedId = React.useId();
-
-    const resolvedId = id ?? fieldCtx?.inputId ?? generatedId;
-    const resolvedDescribedBy =
-      [fieldCtx?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined;
-    const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
+    const field = useFieldControl({
+      id,
+      required,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+    });
 
     return (
-      <label className={clsx(switchRoot({ size, labelPlacement }), className)}>
+      <label
+        className={clsx(switchRoot({ size, labelPlacement }), className)}
+        style={style}
+        hidden={hidden}
+      >
         <input
           type="checkbox"
           role="switch"
           ref={ref}
-          id={resolvedId}
-          aria-describedby={resolvedDescribedBy}
-          aria-invalid={resolvedInvalid}
+          id={field.id}
+          required={field.required}
+          aria-describedby={field.describedBy}
+          aria-invalid={field.invalid}
           className="dds-switch__input"
           {...props}
         />
@@ -73,3 +78,4 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
   },
 );
 Switch.displayName = "Switch";
+markFieldControl(Switch);

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { Field } from "../field/Field";
@@ -208,5 +209,46 @@ describe("Checkbox Field 연동", () => {
 
     expect(input.id).toBeTruthy();
     expect(input.getAttribute("aria-invalid")).toBe("false");
+  });
+});
+
+describe("Checkbox 바깥 label과 필수", () => {
+  it("className·style·hidden은 보이는 label에 붙는다", () => {
+    render(
+      <Checkbox className="c" style={{ marginTop: 8 }} hidden>
+        알림
+      </Checkbox>,
+    );
+    const input = screen.getByRole("checkbox", { hidden: true });
+    const label = input.closest("label")!;
+    expect(label.classList.contains("c")).toBe(true);
+    expect(label.style.marginTop).toBe("8px");
+    expect(label.hidden).toBe(true);
+    expect(input.getAttribute("style")).toBeNull();
+  });
+
+  it("Field.Root의 required를 받고 직접 준 false가 우선한다", () => {
+    const view = (required?: boolean) => (
+      <Field.Root required>
+        <Field.Label>동의</Field.Label>
+        <Checkbox required={required} />
+      </Field.Root>
+    );
+    const { rerender } = render(view());
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "동의" }).required).toBe(true);
+    rerender(view(false));
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "동의" }).required).toBe(false);
+  });
+
+  it("id를 직접 줘도 서버 첫 렌더부터 Field.Label이 그 id를 가리킨다", () => {
+    const html = document.createElement("div");
+    html.innerHTML = renderToString(
+      <Field.Root>
+        <Field.Label>동의</Field.Label>
+        <Checkbox id="agree" />
+      </Field.Root>,
+    );
+    expect(html.querySelector("input")!.id).toBe("agree");
+    expect(html.querySelector<HTMLLabelElement>(".dds-field__label")!.htmlFor).toBe("agree");
   });
 });

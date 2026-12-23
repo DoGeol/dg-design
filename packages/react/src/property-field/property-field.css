@@ -11,9 +11,9 @@
   }
 
   .dds-property-field > .dds-field__label {
-    display: flex;
-    align-items: center;
-    min-height: var(--dds-size-setting-row-height);
+    /* 말줄임표는 flex 안의 맨 글자에 붙지 않아 위아래 여백으로 가운데를 맞춘다. */
+    display: block;
+    padding-block: calc((var(--dds-size-setting-row-height) - var(--dds-line-height-body)) / 2);
     padding-inline: var(--dds-space-field-inset) var(--dds-dimension-x2);
     overflow: hidden;
     color: var(--dds-color-fg-neutral-weak);
@@ -22,6 +22,14 @@
     line-height: var(--dds-line-height-body);
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* 아이콘·Badge가 든 라벨: block이면 줄 상자가 커져 행이 고정 높이인 트리거·표면보다 높아진다. */
+  .dds-property-field > .dds-field__label:has(> :not(.dds-field__required)) {
+    display: flex;
+    align-items: center;
+    min-height: var(--dds-size-setting-row-height);
+    padding-block: 0;
   }
 
   .dds-property-field > :is(.dds-field__description, .dds-field__error-message) {
@@ -137,7 +145,9 @@
   }
 
   [data-dds-density="mobile"] .dds-property-field {
-    grid-template-columns: auto minmax(0, 1fr);
+    /* 라벨이 먼저 자리를 갖되 값 열은 0이 되지 않는다. 40px는 값 열의 간격·화살표·끝 여백이고 나머지가 글자 자리다.
+       비율로 자르면 값 쪽이 비어도 라벨이 잘린다. */
+    grid-template-columns: minmax(0, max-content) minmax(calc(40px + 2.75rem), 1fr);
   }
 
   [data-dds-density="mobile"] .dds-property-field-group > .dds-property-field + .dds-property-field::before {

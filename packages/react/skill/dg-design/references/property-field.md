@@ -21,7 +21,7 @@
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
 | `PropertyField.Group` | `aria-label` 또는 `aria-labelledby`(필수) | 행 묶음. `role="group"` |
-| `PropertyField.Root` | `Field.Root`와 동일 | 한 행. Field context를 쓴다 |
+| `PropertyField.Root` | `Field.Root`와 동일(`required` 포함) | 한 행. Field context를 쓴다 |
 | `PropertyField.Label` · `Description` · `ErrorMessage` | Field와 동일 | |
 | `PropertyField.Trigger` | `placeholder` | Popover·Sheet용 트리거. `Popover.Trigger asChild`에 끼운다. children이 현재 값 |
 

@@ -8,8 +8,12 @@ export interface SelectContextValue extends Overlay {
   triggerId: string;
   /** Content의 안정적 id — 트리거의 aria-controls가 가리킨다. */
   contentId: string;
-  describedBy: string | undefined;
-  invalid: boolean;
+  /** Root의 disabled. */
+  disabled: boolean;
+  /** Trigger에만 준 disabled를 Root가 알아 폼 값에서도 뺀다. */
+  setTriggerDisabled: (disabled: boolean) => void;
+  /** Root의 required ?? Field의 required. */
+  required: boolean | undefined;
   value: string | undefined;
   setValue: (next: string) => void;
   /** children 트리 스캔 + 마운트 등록의 병합 목록. 닫혀 있어도 유효하다. */

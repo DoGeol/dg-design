@@ -2,6 +2,7 @@ import { CalendarDate, CalendarDateTime, parseZonedDateTime } from "@internation
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Field } from "../../field/Field";
 import { DatePicker, DateRangePicker } from "./DatePicker";
 
 describe("DatePicker", () => {
@@ -18,6 +19,16 @@ describe("DatePicker", () => {
     expect(onValueChange).toHaveBeenCalledWith(new CalendarDate(2026, 9, 27));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("창 안 날짜 입력은 바깥 Field의 라벨·required를 가져가지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<Field.Root required><Field.Label>마감</Field.Label><DatePicker kind="date" label="Appointment" defaultValue={null} /></Field.Root>);
+    const label = screen.getByText<HTMLLabelElement>("마감");
+    const before = label.htmlFor;
+    await user.click(screen.getByRole("button", { name: /Appointment/ }));
+    expect(screen.getByRole<HTMLInputElement>("textbox").required).toBe(false);
+    expect(label.htmlFor).toBe(before);
   });
 
   it("size puts a size class on the trigger only when it is not medium", () => {

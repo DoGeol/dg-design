@@ -9,6 +9,12 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    --dds-slider-direction: to right;
+  }
+  /* :dir(rtl)은 앱의 번들러(Vite 기본)가 :lang() 목록으로 바꿔 dir 속성을 못 본다. */
+  .dds-slider[dir="rtl"],
+  [dir="rtl"] .dds-slider:not([dir="ltr"]) {
+    --dds-slider-direction: to left;
   }
 
   /* 렌더 크기(트랙·썸)는 유지하고 히트박스(height)만 조작 영역(데스크톱 24 = WCAG 2.5.8 최소, 모바일 44)으로 키운다.
@@ -32,7 +38,7 @@
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
     background: linear-gradient(
-      to right,
+      var(--dds-slider-direction),
       var(--dds-color-bg-brand-solid) 0%,
       var(--dds-color-bg-brand-solid) var(--dds-slider-fill, 0%),
       var(--dds-color-stroke-neutral) var(--dds-slider-fill, 0%),
@@ -47,7 +53,7 @@
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
     background: linear-gradient(
-      to right,
+      var(--dds-slider-direction),
       var(--dds-color-bg-brand-solid) 0%,
       var(--dds-color-bg-brand-solid) var(--dds-slider-fill, 0%),
       var(--dds-color-stroke-neutral) var(--dds-slider-fill, 0%),
@@ -89,6 +95,14 @@
 
   .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):hover::-moz-range-thumb {
     box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak);
+  }
+
+  /* 오류: 벤더 선택자는 한 규칙으로 묶으면 모르는 브라우저가 통째로 버린다. */
+  .dds-slider[aria-invalid="true"]:not(:is(:disabled, [disabled], [data-disabled]))::-webkit-slider-thumb {
+    border-color: var(--dds-color-stroke-critical);
+  }
+  .dds-slider[aria-invalid="true"]:not(:is(:disabled, [disabled], [data-disabled]))::-moz-range-thumb {
+    border-color: var(--dds-color-stroke-critical);
   }
 
   /* Focus visible */

@@ -19,14 +19,16 @@
 
 | 부품 | 메모 |
 | --- | --- |
-| `Field.Root` | 컨트롤 id·라벨 id·describedby를 context로 전파. `invalid` prop은 없다 |
-| `Field.Label` | 안의 컨트롤에 연결되는 `<label>` |
+| `Field.Root` | 컨트롤 id·라벨 id·describedby를 context로 전파. `invalid` prop은 없다. `required`를 주면 라벨 옆에 `*`가 붙고 컨트롤이 필수가 된다(컨트롤에 직접 준 `required`가 우선) |
+| `Field.Label` | 안의 컨트롤에 연결되는 `<label>`. 컨트롤에 `id`를 직접 줘도 그 id를 따라간다 |
 | `Field.Description` | 도움말. 렌더되면 컨트롤의 `aria-describedby`에 들어간다 |
-| `Field.ErrorMessage` | **렌더하는 순간** 컨트롤이 `aria-invalid`가 되고 오류 스타일이 켜진다. 오류가 없으면 아예 렌더하지 않는다 |
+| `Field.ErrorMessage` | **렌더하는 순간** 컨트롤이 `aria-invalid`가 되고 오류 스타일이 켜진다. 내용이 비면(`undefined`·`""`·`false`) 렌더되지 않고 오류로 치지 않는다. 여러 개를 함께 둘 수 있다 |
 
 ## 접근성
 
 - 한 Field.Root에는 컨트롤 하나. 같은 id를 공유하므로 둘 이상 넣지 않는다.
+- Checkbox 여러 개를 묶은 Field에는 `required`를 주지 않는다. 모두 켜야 제출된다.
+- `*`는 보조 기술에서 숨긴다. 라벨 글자에 `*`나 "(필수)"를 직접 붙이지 말고 `required`를 쓴다.
 - 실제로 렌더된 Description·ErrorMessage만 `aria-describedby`에 포함된다.
 - 오류 문구는 "무엇이 잘못됐고 어떻게 고치는지"를 적는다. 색만으로 오류를 알리지 않는다.
 
@@ -58,6 +60,16 @@ export function WithValidation() {
       <Field.Label>이름</Field.Label>
       <TextField value={name} onChange={(e) => setName(e.target.value)} onBlur={() => setTouched(true)} />
       {error ? <Field.ErrorMessage>{error}</Field.ErrorMessage> : null}
+    </Field.Root>
+  );
+}
+
+/** 필수 입력 — 표시와 컨트롤의 required를 한 번에 */
+export function Required() {
+  return (
+    <Field.Root required>
+      <Field.Label>이메일</Field.Label>
+      <TextField type="email" name="email" />
     </Field.Root>
   );
 }

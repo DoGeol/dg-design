@@ -1,15 +1,16 @@
 @layer dds {
-  /* 칩 높이·제거 원은 지역 변수로 둔다 — small과 모바일 밀도가 변수만 바꾼다. */
+  /* 칩 높이·제거 원·좌우 여백은 지역 변수로 둔다 — small과 모바일 밀도가 변수만 바꾼다. */
   .dds-chip {
     --dds-chip-height: var(--dds-size-chip-height);
     --dds-chip-plate: var(--dds-dimension-x4_5);
+    --dds-chip-padding: var(--dds-dimension-x2);
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: var(--dds-dimension-x1);
     max-width: 100%;
     min-height: var(--dds-chip-height);
-    padding-inline: var(--dds-dimension-x2);
+    padding-inline: var(--dds-chip-padding);
     border-radius: var(--dds-radius-chip);
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral);
@@ -115,7 +116,7 @@
     background-color: var(--dds-color-bg-transparent-pressed);
   }
 
-  .dds-chip--filter[aria-pressed="true"] {
+  .dds-chip--filter[aria-pressed="true"]:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-brand-weak);
     box-shadow: none;
     color: var(--dds-color-fg-brand);
@@ -127,6 +128,11 @@
 
   .dds-chip--filter[aria-pressed="true"]:active:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-brand-weak-pressed);
+  }
+
+  /* 꺼짐일 때 체크 자리(14 − 2 + 간격 4 = 16)를 좌우로 나눠 비워 둔다 — 켜고 꺼도 폭이 같아 옆 칩이 밀리지 않는다. */
+  .dds-chip--filter[aria-pressed="false"] {
+    padding-inline: calc(var(--dds-chip-padding) + var(--dds-dimension-x2));
   }
 
   .dds-chip--filter:focus-visible {
@@ -143,7 +149,7 @@
   .dds-chip--size_small {
     --dds-chip-height: var(--dds-dimension-x5);
     --dds-chip-plate: var(--dds-dimension-x3_5);
-    padding-inline: var(--dds-dimension-x1_5);
+    --dds-chip-padding: var(--dds-dimension-x1_5);
     font-size: var(--dds-font-size-t1);
     line-height: var(--dds-line-height-t1);
   }
@@ -160,13 +166,9 @@
   [data-dds-density="mobile"] .dds-chip {
     --dds-chip-height: var(--dds-size-chip-height);
     --dds-chip-plate: var(--dds-dimension-x5);
-    padding-inline: var(--dds-dimension-x3);
+    --dds-chip-padding: var(--dds-dimension-x3);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
-  }
-
-  [data-dds-density="mobile"] .dds-chip:has(> .dds-chip__remove) {
-    padding-inline-end: 0;
   }
 
   /* 모바일 조작 영역 44 — 보이는 크기는 그대로 두고 투명 영역을 넓힌다.

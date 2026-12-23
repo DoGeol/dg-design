@@ -6,10 +6,15 @@
     display: inline-flex;
     align-items: flex-start;
     gap: var(--dds-dimension-x2);
+    max-width: 100%;
     box-sizing: border-box;
     font-family: inherit;
     cursor: pointer;
     user-select: none;
+  }
+
+  .dds-checkbox[hidden] {
+    display: none;
   }
 
   .dds-checkbox:has(.dds-checkbox__input:is(:disabled, [disabled], [data-disabled])) {
@@ -138,6 +143,9 @@
 
   .dds-checkbox__label {
     color: var(--dds-color-fg-neutral);
+    /* anywhere가 아닌 이유: 옆 요소와 한 줄에 놓였을 때 최소 폭이 줄어 짧은 라벨이 단어 중간에서 꺾인다. */
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .dds-checkbox__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-checkbox__label {
     color: var(--dds-color-fg-disabled);
@@ -151,7 +159,22 @@
     inset: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
 
+  /* 모바일은 라벨이 있는 행 자체가 touch-target 높이다. 박스가 첫 줄 옆에 남도록 min-height 대신 여백으로 키운다. */
+  [data-dds-density="mobile"] .dds-checkbox:has(> .dds-checkbox__label) {
+    padding-block: max(0px, calc((var(--dds-size-touch-target) - var(--dds-checkbox-line)) / 2));
+  }
+
   /* size: 치수는 스펙 위임 — 기존 dimension/radius 토큰에서 선택 */
+  .dds-checkbox--size_small {
+    --dds-checkbox-line: var(--dds-line-height-t3);
+  }
+  .dds-checkbox--size_medium {
+    --dds-checkbox-line: var(--dds-line-height-t4);
+  }
+  .dds-checkbox--size_large {
+    --dds-checkbox-line: var(--dds-line-height-t6);
+  }
+
   .dds-checkbox--size_small .dds-checkbox__box {
     width: var(--dds-dimension-x3_5);
     height: var(--dds-dimension-x3_5);

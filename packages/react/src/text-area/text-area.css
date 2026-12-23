@@ -21,8 +21,17 @@
   }
 
   /* hover: TextField와 동일 — 별도 hover 토큰이 없어 stroke-neutral보다 진한 fg-neutral로 대체 */
-  .dds-text-area:not(:is(:disabled, [disabled], [data-disabled])):not(:read-only):hover {
+  /* 제외 조건은 :where()로 감싼다 — 명시도가 올라가면 뒤의 포커스·오류 테두리를 이긴다. 읽기 전용도 같다. */
+  .dds-text-area:where(:not(:disabled, [disabled], [data-disabled], :read-only)):hover {
     border-color: var(--dds-color-fg-neutral);
+  }
+
+  /* readonly: disabled와 구분되는 자체 스타일 — bg-neutral-weak 계열 (TextField 동일) */
+  .dds-text-area:read-only:where(:not(:disabled, [disabled], [data-disabled])) {
+    cursor: default;
+    resize: none;
+    background-color: var(--dds-color-bg-neutral-weak);
+    border-color: var(--dds-color-stroke-neutral-weak);
   }
 
   /* focus: 입력류는 바깥 링 없이 테두리로만 표시한다 — 2px 테두리 위 링이 실제 화면에서 너무 두꺼워 보였다.
@@ -47,14 +56,6 @@
     border-color: var(--dds-color-stroke-neutral-weak);
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
-  }
-
-  /* readonly: disabled와 구분되는 자체 스타일 — bg-neutral-weak 계열 (TextField 동일) */
-  .dds-text-area:read-only:not(:is(:disabled, [disabled], [data-disabled])) {
-    cursor: default;
-    resize: none;
-    background-color: var(--dds-color-bg-neutral-weak);
-    border-color: var(--dds-color-stroke-neutral-weak);
   }
 
   /* resizable: 세로만. 아래 auto-resize·비활성·읽기 전용·모바일 line 규칙이 이긴다(손잡이 없음). */

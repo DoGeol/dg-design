@@ -20,12 +20,14 @@
  * | --- | --- | --- |
  * | `RadioGroup.Root` | `value`·`defaultValue`·`onValueChange`·`name`·`disabled` | `value`가 있으면 controlled |
  * | `RadioGroup.Root` | `orientation`(`vertical` 기본·`horizontal`)·`variant`(`default`·`segmented`)·`size`(`xsmall` 24·`small` 28·`medium` 36·`large` 44)·`motion`(`auto`·`none`) | `size`는 segmented에만 적용. segmented는 항상 horizontal |
- * | `RadioGroup.Item` | `value`(필수)·`disabled`·`children` | children이 라벨 |
+ * | `RadioGroup.Item` | `value`(필수)·`disabled`·`children` | children이 라벨. `className`·`style`·`hidden`은 라벨까지 감싼 바깥 요소에 붙는다 |
+ *
+ * 가로 기본형은 좁으면 다음 줄로 넘어간다. `TextField`처럼 폭을 다 차지하는 입력과 flex 한 줄에 두면 자리가 있어도 눌려 접히므로 Root에 `style={{ flexShrink: 0 }}`을 준다. segmented는 넘치면 안에서 가로로 스크롤되고 선택한 항목이 보이게 따라간다 — 앱에서 스크롤 래퍼를 따로 만들지 않는다.
  *
  * ## 접근성
  *
- * - Root가 `role="radiogroup"`이다. `Field.Root` 안에 두면 `Field.Label`이 그룹 이름이 된다. 밖이면 `aria-label`을 준다.
- * - 방향키로 항목 사이를 이동한다(네이티브 radio 동작).
+ * - Root가 `role="radiogroup"`이다. `Field.Root` 안에 두면 `Field.Label`이 그룹 이름이 된다. 밖이면 `aria-label`을 준다. `Field.Root`의 `required`는 그룹과 각 항목에 걸린다.
+ * - 방향키로 항목 사이를 이동한다(네이티브 radio 동작). "기타" 옆에 둔 입력 칸의 방향키는 막지 않는다.
  * - 항목마다 보이는 라벨(`children`)을 둔다.
  */
 import { Field } from "@dg-design/react/field";

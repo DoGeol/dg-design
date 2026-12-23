@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -343,6 +343,67 @@ describe("RadioGroup Field 연동", () => {
   });
 });
 
+describe("RadioGroup 필수", () => {
+  const view = (rootProps?: Partial<React.ComponentProps<typeof RadioGroup.Root>>) => (
+    <Field.Root required>
+      <Field.Label>배송 방법</Field.Label>
+      <Basic aria-label={undefined} {...rootProps} />
+    </Field.Root>
+  );
+
+  it("Field.Root의 required가 그룹과 각 radio에 걸린다", () => {
+    render(view());
+    const group = screen.getByRole("radiogroup", { name: "배송 방법" });
+    expect(group.getAttribute("aria-required")).toBe("true");
+    for (const radio of screen.getAllByRole<HTMLInputElement>("radio")) expect(radio.required).toBe(true);
+  });
+
+  it("Field 밖에서는 필수가 아니고 직접 준 aria-required는 그대로 남는다", () => {
+    const { rerender } = render(<Basic />);
+    expect(screen.getByRole("radiogroup").getAttribute("aria-required")).toBeNull();
+    expect(screen.getAllByRole<HTMLInputElement>("radio")[0]!.required).toBe(false);
+    rerender(<Basic aria-required />);
+    expect(screen.getByRole("radiogroup").getAttribute("aria-required")).toBe("true");
+  });
+
+  it("id를 직접 줘도 Field.Label이 그 id를 가리킨다", () => {
+    render(view({ id: "shipping" }));
+    expect(screen.getByRole("radiogroup", { name: "배송 방법" }).id).toBe("shipping");
+    expect(screen.getByText("배송 방법").getAttribute("for")).toBe("shipping");
+  });
+});
+
+describe("RadioGroup.Item", () => {
+  it("className·style·hidden은 보이는 label에 붙는다", () => {
+    render(
+      <RadioGroup.Root aria-label="배송 방법">
+        <RadioGroup.Item value="a" className="c" style={{ marginTop: 8 }} hidden>
+          A
+        </RadioGroup.Item>
+      </RadioGroup.Root>,
+    );
+    const input = screen.getByRole("radio", { hidden: true });
+    const label = input.closest("label")!;
+    expect(label.classList.contains("c")).toBe(true);
+    expect(label.style.marginTop).toBe("8px");
+    expect(label.hidden).toBe(true);
+    expect(input.getAttribute("style")).toBeNull();
+  });
+
+  it("그룹 안 텍스트 입력에서는 방향키로 커서를 옮길 수 있다", async () => {
+    const user = userEvent.setup();
+    render(
+      <RadioGroup.Root aria-label="사유">
+        <RadioGroup.Item value="etc">기타</RadioGroup.Item>
+        <input aria-label="직접 입력" />
+      </RadioGroup.Root>,
+    );
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "직접 입력" });
+    await user.type(input, "abc{ArrowLeft}{ArrowLeft}X");
+    expect(input.value).toBe("aXbc");
+  });
+});
+
 describe("RadioGroup segmented variant", () => {
   function Segmented(props: Partial<React.ComponentProps<typeof RadioGroup.Root>>) {
     return (
@@ -413,6 +474,35 @@ describe("RadioGroup segmented variant", () => {
     expect(group.hasAttribute("data-indicator")).toBe(false);
   });
 
+  it("선택된 항목이 hidden이면 선택 배경을 감추고, 다시 보이면 되살린다", () => {
+    // jsdom은 레이아웃이 없어 모든 rect가 0이다 — 배경이 자리를 잡도록 크기만 대신 준다.
+    const rect = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockReturnValue({ left: 0, top: 0, width: 60, height: 32 } as DOMRect);
+    const tree = (value: string, hidden: boolean) => (
+      <RadioGroup.Root variant="segmented" aria-label="테마 선택" value={value}>
+        <RadioGroup.Item value="light">라이트</RadioGroup.Item>
+        <RadioGroup.Item value="dark" hidden={hidden}>
+          다크
+        </RadioGroup.Item>
+      </RadioGroup.Root>
+    );
+    const { container, rerender } = render(tree("dark", false));
+    const indicator = container.querySelector<HTMLElement>(".dds-radio-group__indicator")!;
+    const steps = [
+      ["dark", true, "0"],
+      ["dark", false, "1"],
+      ["light", true, "1"],
+      ["dark", true, "0"],
+    ] as const;
+    expect(indicator.style.opacity).toBe("1");
+    for (const [value, hidden, opacity] of steps) {
+      rerender(tree(value, hidden));
+      expect(indicator.style.opacity).toBe(opacity);
+    }
+    rect.mockRestore();
+  });
+
   it("default variant에는 선택 배경 요소가 없다", () => {
     render(<Basic defaultValue="standard" />);
     expect(
@@ -459,5 +549,17 @@ describe("RadioGroup segmented variant", () => {
     rerender(tree(2));
     expect(standard.checked).toBe(true);
     expect(express.checked).toBe(false);
+  });
+
+  it("reset과 함께 defaultValue가 바뀌면 새 값으로 돌아간다 — React 19 form action이 저장한 값을 잃지 않는다", async () => {
+    const tree = (saved: string) => (
+      <form data-testid="form">
+        <Basic defaultValue={saved} />
+      </form>
+    );
+    const { rerender } = render(tree("standard"));
+    screen.getByTestId<HTMLFormElement>("form").reset();
+    rerender(tree("express"));
+    await waitFor(() => expect(screen.getByRole<HTMLInputElement>("radio", { name: "빠른배송" }).checked).toBe(true));
   });
 });

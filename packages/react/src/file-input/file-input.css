@@ -1,10 +1,49 @@
 @layer dds {
+  /* 부품만 있을 때 세로로 쌓고 간격을 둔다. 다른 요소를 직접 두면 손대지 않아 Trigger와 버튼·글자가 한 줄에 남는다.
+     margin이 아니라 gap이라 Root를 flex로 바꾼 소비자의 간격에 더해지지 않는다.
+     칸은 100%여야 한다 — auto는 긴 파일명이 밀고, minmax(0, 1fr)은 최소 폭을 0으로 만들어 flex 행에서 옆 요소와 겹친다. */
+  :where(
+    .dds-file-input:has(> :is(.dds-file-input__dropzone, .dds-file-input__preview, .dds-file-input__actions)):not(
+        :has(> :not(input, .dds-file-input__dropzone, .dds-file-input__preview, .dds-file-input__actions, .dds-file-input__trigger))
+      )
+  ) {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: var(--dds-dimension-x2);
+  }
+
+  .dds-file-input[hidden] {
+    display: none;
+  }
+
+  /* 비어 있는 슬롯은 간격도 차지하지 않는다. display: none이면 소비자가 준 aria-live가 죽어 흐름에서만 뺀다.
+     클래스나 style을 받은 슬롯은 크기를 가질 수 있어(배경 이미지 미리보기) 그대로 둔다. */
+  .dds-file-input > :is([class="dds-file-input__preview"], [class="dds-file-input__actions"]):empty:not([style]) {
+    position: absolute;
+  }
+
+  /* 필수면 브라우저가 제출을 막고 이 입력에 안내를 띄운다 — display: none이면 안내 없이 막기만 한다. */
+  .dds-file-input:has(> input[type="file"]:not([hidden])) {
+    position: relative;
+  }
+  .dds-file-input > input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
   .dds-file-input__dropzone {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    min-width: 0;
     gap: var(--dds-dimension-x2);
     padding: var(--dds-dimension-x6) var(--dds-dimension-x4);
     /* 낮은 중성 표면 위에서도 놓을 자리가 보이게 경계는 한 단계 진한 stroke-neutral */
@@ -13,8 +52,11 @@
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral-weak);
     text-align: center;
+    overflow-wrap: anywhere;
     cursor: pointer;
     font-family: inherit;
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
     /* 끌어온 파일이 영역 위에 들어온 순간을 색으로 알린다 — 뚝 바뀌면 들어왔다 나갔다가 깜빡임이 된다. */
     transition:
       background-color var(--dds-duration-fast) var(--dds-easing-out),
@@ -29,7 +71,8 @@
     background-color: var(--dds-color-bg-neutral-weak-pressed);
   }
 
-  .dds-file-input__dropzone:focus-visible {
+  .dds-file-input__dropzone:focus-visible,
+  .dds-file-input:has(> input:focus-visible) .dds-file-input__dropzone {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }
@@ -50,7 +93,8 @@
     background-color: var(--dds-color-bg-disabled);
   }
 
-  .dds-file-input__trigger {
+  /* 기본 외관은 :where로 명시도를 없앤다 — asChild로 씌운 Button의 외관이 import 순서와 무관하게 이긴다. */
+  :where(.dds-file-input__trigger) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -59,10 +103,12 @@
     border: 1px solid var(--dds-color-stroke-neutral-weak);
     /* Button과 같은 역할 반경(데스크톱 6·모바일 12) */
     border-radius: var(--dds-radius-button);
-    padding: var(--dds-dimension-x2) var(--dds-dimension-x4);
+    padding-inline: var(--dds-dimension-x4);
     background-color: transparent;
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
     font-weight: var(--dds-font-weight-bold);
     cursor: pointer;
     transition:
@@ -70,14 +116,31 @@
       border-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  .dds-file-input__trigger:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]) {
+  /* Root를 flex로 바꾼 소비자에게는 아무 일도 하지 않도록 align-self가 아니라 justify-self로 늘어남을 막는다. */
+  .dds-file-input > .dds-file-input__trigger {
+    justify-self: start;
+  }
+
+  /* Button은 높이를 height로 정하고 위아래 여백은 두지 않아 아래 둘을 스스로 덮지 못한다.
+     높이 40(모바일은 조작 영역)은 여백으로 만든다 — min-height면 소비자가 정한 더 작은 height를 무시한다. */
+  :where(.dds-file-input__trigger:not(.dds-button)) {
+    max-width: 100%;
+    padding-block: max(
+      var(--dds-dimension-x2),
+      calc((max(var(--dds-dimension-x10), var(--dds-size-touch-target)) - var(--dds-line-height-t4) - 2px) / 2)
+    );
+    overflow-wrap: break-word;
+  }
+
+  :where(.dds-file-input__trigger:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover])) {
     background-color: var(--dds-color-bg-transparent-hover);
   }
-  .dds-file-input__trigger:not(:is(:disabled, [disabled], [data-disabled])):is(:active, [data-pressed]) {
+  :where(.dds-file-input__trigger:not(:is(:disabled, [disabled], [data-disabled])):is(:active, [data-pressed])) {
     background-color: var(--dds-color-bg-transparent-pressed);
   }
 
-  .dds-file-input__trigger:focus-visible {
+  :where(.dds-file-input__trigger:focus-visible),
+  .dds-file-input:has(> input:focus-visible) .dds-file-input__trigger {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }
@@ -95,7 +158,11 @@
   .dds-file-input__preview {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     gap: var(--dds-dimension-x2);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+    overflow-wrap: anywhere;
   }
 
   .dds-file-input__actions {

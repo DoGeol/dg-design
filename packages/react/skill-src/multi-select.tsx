@@ -18,10 +18,11 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `MultiSelect.Root` | `value`·`defaultValue`·`onValueChange`(`string[]`)·`name`·`presentation` | `name`을 주면 선택 수만큼 hidden input이 제출에 실린다 |
- * | `MultiSelect.Root` | `search`(`trigger`·`content`)·`filter`·`onCreate`·`createLabel` | `filter={null}`은 서버 검색. `onCreate`는 Promise로 새 옵션 `{ value, label }`을 돌려준다. 만들기 문구는 소비자가 쓴다 |
- * | `MultiSelect.Trigger` | `placeholder`·`formatCount`·`size`(`xsmall`·`medium` 기본·`large`) | 2개 이상 선택 요약 문구. `size`는 Select 필드와 같다. `search="trigger"` + `xsmall`이면 안의 칩이 `small`이 된다 |
- * | `MultiSelect.Content` | `title` | Sheet 표시일 때 제목 |
+ * | `MultiSelect.Root` | `value`·`defaultValue`·`onValueChange`(`string[]`)·`name`·`disabled`·`required`·`presentation` | `name`을 주면 선택 수만큼 hidden input이 제출에 실린다. `disabled`면 제출에서 빠지고, `required`(안 주면 `Field.Root`를 따른다)면 하나는 골라야 제출된다. 폼을 reset하면 `defaultValue`로 돌아간다 |
+ * | `MultiSelect.Root` | `search`(`trigger`·`content`)·`filter`·`onCreate`·`createLabel` | `filter={null}`은 서버 검색. `onCreate`는 앞뒤 공백을 뗀 이름을 받아 Promise로 새 옵션 `{ value, label }`을 돌려준다. 만들기 문구는 소비자가 쓴다 |
+ * | `MultiSelect.Root` | `searchValue`·`onSearchChange`·`searchProps` | 검색어는 목록을 닫으면(`trigger`는 고를 때도) 비워진다. `searchProps`의 핸들러는 내부 동작보다 먼저 불린다 |
+ * | `MultiSelect.Trigger` | `placeholder`·`formatCount`·`size`(`xsmall`·`medium` 기본·`large`) | 2개 이상 선택 요약 문구. `size`는 Select 필드와 같다. `search="trigger"` + `xsmall`이면 안의 칩이 `small`이 된다. `search="trigger"`면 `ref`·`id`·`aria-*`는 안쪽 입력에, `className`은 바깥 상자에 붙는다 |
+ * | `MultiSelect.Content` | `title`·`emptyText` | Sheet 표시일 때 제목. 보일 옵션이 없을 때의 문구(검색을 쓰면 기본 "검색 결과가 없습니다.") |
  * | `MultiSelect.Option` | `value`·`disabled`·`label`·`textValue` | `Select.Option`과 같은 규칙 |
  * | `MultiSelect.Group` · `MultiSelect.Label` | — | 묶음 |
  *
@@ -30,6 +31,7 @@
  * - `Field.Root` 안에 두면 `Field.Label`이 트리거 이름이 된다. 밖이면 `aria-label`.
  * - `search="trigger"`에서 칩 제거 버튼 이름은 `formatRemoveLabel`로 앱 언어에 맞춘다.
  * - 키보드 동작은 컴포넌트가 처리한다. 한글 조합 중 Enter는 글자 확정에만 쓰이고, 다음 Enter가 항목을 고른다. 열림 상태는 닫힌 채로 시작한다.
+ * - Tab은 목록을 닫고 다음 칸으로 간다. Sheet 표시에서는 아래 "완료" 버튼으로 가고, 그 버튼이나 Escape로 닫는다.
  */
 import { Field } from "@dg-design/react/field";
 import { MultiSelect } from "@dg-design/react/multi-select";
@@ -74,7 +76,7 @@ export function SearchAndCreate() {
         createLabel={(query) => `"${query}" 만들기`}
       >
         <MultiSelect.Trigger />
-        <MultiSelect.Content>
+        <MultiSelect.Content emptyText="맞는 라벨이 없습니다.">
           {options.map((o) => (
             <MultiSelect.Option key={o.value} value={o.value}>
               {o.label}

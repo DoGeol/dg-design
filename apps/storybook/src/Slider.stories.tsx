@@ -84,3 +84,9 @@ export const StateMatrix: Story = {
     </div>
   ),
 };
+
+/** step에 안 맞는 controlled 값. 브라우저가 60으로 맞추므로 채움도 60이어야 한다. */
+export const OffStepDemo: Story = {
+  name: "Off-step demo",
+  render: () => <Slider value={50} step={20} onChange={() => {}} aria-label="단계" />,
+};

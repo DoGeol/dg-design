@@ -59,6 +59,8 @@ export interface FileValidationOptions {
   maxSize?: number;
   maxFiles?: number;
   multiple?: boolean;
+  /** 드롭한 항목 중 폴더. 브라우저가 파일처럼 넘기지만 읽을 수 없어 "type"으로 거부한다. */
+  folders?: File[];
 }
 
 export interface FileValidationResult {
@@ -74,7 +76,7 @@ export interface FileValidationResult {
  */
 export function validateFiles(
   fileList: FileList | File[],
-  { accept, maxSize, maxFiles, multiple }: FileValidationOptions,
+  { accept, maxSize, maxFiles, multiple, folders }: FileValidationOptions,
 ): FileValidationResult {
   const patterns = accept
     ? accept
@@ -87,7 +89,7 @@ export function validateFiles(
   const rejected: RejectedFile[] = [];
 
   for (const file of Array.from(fileList)) {
-    if (!fileMatchesAccept(file, patterns)) {
+    if (folders?.includes(file) || !fileMatchesAccept(file, patterns)) {
       rejected.push({ file, reason: "type" });
       continue;
     }

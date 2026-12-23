@@ -1,5 +1,6 @@
 @layer dds {
-  .dds-collapsible__trigger {
+  /* 기본 외관은 :where로 명시도를 없앤다 — asChild로 씌운 Button이나 Accordion·목차 트리거의 외관이 import 순서와 무관하게 이긴다. */
+  :where(.dds-collapsible__trigger) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -12,22 +13,27 @@
 
   /* hover·pressed 배경과 focus 링이 글자에 붙지 않게 4×8 여백을 둔다. 작은 문구 트리거라 모바일에서는 조작 영역(44)까지 키운다.
      Accordion 트리거도 이 클래스를 받지만 행 전체를 채우는 배경이라 여백·radius 모두 제외한다. */
-  .dds-collapsible__trigger:not(.dds-accordion__trigger) {
-    min-height: var(--dds-size-touch-target);
+  :where(.dds-collapsible__trigger:not(.dds-accordion__trigger)) {
     gap: var(--dds-dimension-x1);
     border-radius: var(--dds-radius-r1);
-    padding: var(--dds-dimension-x1) var(--dds-dimension-x2);
+    padding-inline: var(--dds-dimension-x2);
   }
 
-  .dds-collapsible__trigger:hover:not(:is(:disabled, [disabled], [data-disabled])) {
+  /* Button은 높이를 height로 정하고 위아래 여백은 두지 않아 아래 둘을 스스로 덮지 못한다. */
+  :where(.dds-collapsible__trigger:not(:is(.dds-accordion__trigger, .dds-button))) {
+    min-height: var(--dds-size-touch-target);
+    padding-block: var(--dds-dimension-x1);
+  }
+
+  :where(.dds-collapsible__trigger:hover:not(:is(:disabled, [disabled], [data-disabled]))) {
     background-color: var(--dds-color-bg-transparent-hover);
   }
 
-  .dds-collapsible__trigger:active:not(:is(:disabled, [disabled], [data-disabled])) {
+  :where(.dds-collapsible__trigger:active:not(:is(:disabled, [disabled], [data-disabled]))) {
     background-color: var(--dds-color-bg-transparent-pressed);
   }
 
-  .dds-collapsible__trigger:focus-visible {
+  :where(.dds-collapsible__trigger:focus-visible) {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }
