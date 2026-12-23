@@ -95,7 +95,7 @@ SheetTrigger.displayName = "Sheet.Trigger";
 export interface SheetOverlayProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const SheetOverlay = React.forwardRef<HTMLDivElement, SheetOverlayProps>(
-  ({ className, onPointerDown, onClick, ...props }, ref) => {
+  ({ className, onPointerDown, onMouseDown, onClick, ...props }, ref) => {
     const context = useSheetContext("Sheet.Overlay");
     if (!context.present || !context.container) return null;
 
@@ -107,6 +107,10 @@ export const SheetOverlay = React.forwardRef<HTMLDivElement, SheetOverlayProps>(
         onPointerDown={(event) => {
           onPointerDown?.(event);
           context.onOverlayPointerDown();
+        }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          context.onOverlayMouseDown(event);
         }}
         onClick={(event) => {
           onClick?.(event);

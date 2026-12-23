@@ -52,7 +52,7 @@ DialogTrigger.displayName = "Dialog.Trigger";
 export interface DialogOverlayProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps>(
-  ({ className, onPointerDown, onClick, ...props }, ref) => {
+  ({ className, onPointerDown, onMouseDown, onClick, ...props }, ref) => {
     const context = useDialogContext("Dialog.Overlay");
     if (!context.present || !context.container) return null;
 
@@ -64,6 +64,10 @@ export const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps
         onPointerDown={(event) => {
           onPointerDown?.(event);
           context.onOverlayPointerDown();
+        }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          context.onOverlayMouseDown(event);
         }}
         onClick={(event) => {
           onClick?.(event);

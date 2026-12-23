@@ -17,7 +17,7 @@ export interface ModalRootOptions {
   initialFocusRef?: React.RefObject<HTMLElement | null>;
   /** ESC로 닫히는지. 중첩이면 최상단 하나에만 적용된다. */
   closeOnEscape?: boolean;
-  /** Overlay 클릭으로 닫히는지. */
+  /** Overlay 클릭으로 닫히는지. 기본은 `true`이고, Content가 `role="alertdialog"`면 `false`다. */
   closeOnOverlayClick?: boolean;
 }
 
@@ -29,7 +29,7 @@ export interface ModalRoot {
   setOpen: (next: boolean) => void;
   /** 실제 마운트 여부(퇴장 애니메이션 포함). */
   present: boolean;
-  /** body 직속 portal 컨테이너. 마운트 전에는 null. */
+  /** portal 컨테이너. 마운트 전에는 null. */
   container: HTMLElement | null;
   /** presence가 퇴장 완료를 기다릴 요소 — Content가 붙인다. */
   contentRef: React.RefObject<HTMLElement | null>;
@@ -45,6 +45,7 @@ export interface ModalRoot {
   /** 실제로 쓴 id를 등록하고 해제 함수를 돌려준다 (Field.Root와 같은 관습). */
   register: (kind: ModalPartKind, id: string) => () => void;
   onOverlayPointerDown: () => void;
+  onOverlayMouseDown: (event: React.MouseEvent) => void;
   onOverlayClick: () => void;
 }
 
@@ -55,7 +56,7 @@ export function useModalRoot({
   onOpenChange,
   initialFocusRef,
   closeOnEscape = true,
-  closeOnOverlayClick = true,
+  closeOnOverlayClick,
 }: ModalRootOptions): ModalRoot {
   const [isOpen, setOpen] = useControllableState({
     value: open,
@@ -112,11 +113,23 @@ export function useModalRoot({
   const onOverlayPointerDown = React.useCallback(() => {
     coveredRef.current = getDialogStack().at(-1)?.container !== container;
   }, [container]);
+  const closesOnPress = React.useCallback(
+    () =>
+      !coveredRef.current && (closeOnOverlayClick ?? contentRef.current?.getAttribute("role") !== "alertdialog"),
+    [closeOnOverlayClick, contentRef],
+  );
+  // 닫히지 않는 누름은 포커스를 body로 빼앗지 않는다. 닫히는 누름까지 막으면 입력의 blur(값 확정)보다
+  // 닫힘이 먼저 와서 마지막 입력을 잃는다.
+  const onOverlayMouseDown = React.useCallback(
+    (event: React.MouseEvent) => {
+      if (!closesOnPress()) event.preventDefault();
+    },
+    [closesOnPress],
+  );
   const onOverlayClick = React.useCallback(() => {
-    const covered = coveredRef.current;
+    if (closesOnPress()) setOpen(false);
     coveredRef.current = false;
-    if (closeOnOverlayClick && !covered) setOpen(false);
-  }, [closeOnOverlayClick, setOpen]);
+  }, [closesOnPress, setOpen]);
 
   return React.useMemo(
     () => ({
@@ -132,6 +145,7 @@ export function useModalRoot({
       describedBy,
       register,
       onOverlayPointerDown,
+      onOverlayMouseDown,
       onOverlayClick,
     }),
     [
@@ -146,6 +160,7 @@ export function useModalRoot({
       describedBy,
       register,
       onOverlayPointerDown,
+      onOverlayMouseDown,
       onOverlayClick,
     ],
   );

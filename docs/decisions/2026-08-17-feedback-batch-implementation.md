@@ -39,6 +39,7 @@
 1. **Button `asChild` 파손(회귀)** — `{isLoading && <Spinner/>}{children}`은 `isLoading`이 false여도 자식 배열이 2개라 Slot의 `React.Children.only`가 실패한다. `asChild` 테스트 2건이 잡았다. 삼항으로 갈라 loading일 때만 Fragment로 감쌌다
 2. **CSS 텍스트 검사 테스트 + `node:fs` 타입 shim 제거** — reduced-motion을 유닛 테스트에서 CSS 원문 정규식으로 확인하고 있었다. 포맷만 바뀌어도 깨지면서 적용 여부는 증명하지 못하고, 브라우저 라이브러리에 node 타입 shim이 들어간다. Playwright의 `emulateMedia`로 옮겨 실제 computed style을 본다
 3. **`process.env.NODE_ENV` 타입 의존 제거** — 브라우저 라이브러리에 node 타입이 없다. shim을 또 만드는 대신 항상 경고하기로 했다. `asChild`+`loading`은 언제나 사용 실수라 프로덕션에서도 보이는 편이 낫다
+   - 개정(2026-12-24): 운영 빌드에서는 경고하지 않는다. `internal/dev-warning.ts`가 `NODE_ENV`를 본다
 
 ## 부수 발견 — VR 설정의 `reducedMotion`이 무효
 

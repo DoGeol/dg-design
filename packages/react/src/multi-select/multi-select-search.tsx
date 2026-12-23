@@ -5,44 +5,36 @@ import * as React from "react";
 import { Chip } from "../chip/Chip";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { mergeRefs } from "../internal/merge-refs";
-import { getItems, moveFocus } from "../internal/roving-focus";
+import { moveFocus } from "../internal/roving-focus";
 import {
   closeOnTab,
   nodeToText,
   OPTION_ROLE,
   selectTrigger,
-  VALUE_ATTR,
   type OptionEntry,
 } from "../internal/select-core";
-import { useControllableState } from "../internal/use-controllable-state";
+import {
+  CREATE_VALUE,
+  isComposing,
+  normalize,
+  SelectSearchInput,
+  SelectSearchStatus,
+  useSelectSearch,
+  type SelectSearchFilter,
+  type SelectSearchInputProps,
+  type SelectSearchState,
+} from "../internal/select-search";
 import { useLatestRef } from "../internal/use-latest-ref";
 import { Spinner } from "../spinner/Spinner";
 import { useMultiSelectContext } from "./multi-select-context";
 
-/** 목록 맨 아래 "만들기" 항목의 내부 값. 실제 옵션 값과 겹칠 수 없는 제어 문자로 시작한다. */
-export const CREATE_VALUE = "\u0000dds-create";
-
 export type MultiSelectFilterOption = OptionEntry;
-export type MultiSelectFilter = (option: MultiSelectFilterOption, query: string) => boolean;
+export type MultiSelectFilter = SelectSearchFilter;
 export type MultiSelectCreate = (
   query: string,
 ) => Promise<{ value: string; label: React.ReactNode } | void>;
 
-/** 값·역할·disabled는 컴포넌트가 쥔다 — 검색어는 `searchValue`, 끄기는 Root의 `disabled`로 준다. */
-export type MultiSelectSearchInputProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "defaultValue" | "role" | "disabled"
->;
-
-/** 기본 필터·정확 일치 판정이 공유하는 정규화 — 소비자의 태그 이름 규칙과 같은 NFKC 소문자. */
-function normalize(text: string): string {
-  return text.normalize("NFKC").toLowerCase().trim();
-}
-
-export const defaultFilter: MultiSelectFilter = (option, query) =>
-  normalize(option.text).includes(normalize(query));
-
-const NO_HIDDEN: ReadonlySet<string> = new Set();
+export type MultiSelectSearchInputProps = SelectSearchInputProps;
 
 export interface MultiSelectSearchOptions {
   /** 없으면 검색을 쓰지 않는다. 훅 순서 때문에 부르기만 하고 아무 일도 하지 않는다. */
@@ -66,23 +58,10 @@ export interface MultiSelectSearchOptions {
   toggleValue: (value: string) => void;
 }
 
-export interface MultiSelectSearchState {
+export interface MultiSelectSearchState extends SelectSearchState {
   mode: "trigger" | "content" | undefined;
-  query: string;
-  setQuery: (value: string) => void;
-  clearQuery: () => void;
-  /** 필터에서 떨어진 값 — Option이 언마운트 대신 hidden으로 숨는다. */
-  hidden: ReadonlySet<string>;
-  /** 열린 목록에 보이는 항목(만들기 포함)이 하나도 없다. */
-  empty: boolean;
-  /** 옵션이 붙거나 떨어졌다고 알린다 — 옵션을 감싼 컴포넌트만 다시 렌더되면 Root는 모른다. */
-  optionsChanged: () => void;
-  activeValue: string | undefined;
-  /** 방향키 이동. 만들기 항목까지 한 바퀴 순환한다. */
-  moveActive: (delta: 1 | -1) => void;
   /** Enter·클릭 확정. 만들기 항목이면 생성 흐름을 탄다. */
   activate: (value: string) => void;
-  optionId: (value: string) => string;
   showCreate: boolean;
   createNode: React.ReactNode;
   createPending: boolean;
@@ -94,18 +73,13 @@ export interface MultiSelectSearchState {
 
 const NO_SEARCH_PROPS: MultiSelectSearchInputProps = {};
 
-/** 활성 표시가 옮겨 다닐 값들. 등록 목록에는 이미 사라진 옵션도 남아 있어 실제 DOM을 읽는다. */
-function candidatesIn(content: HTMLElement | null): string[] {
-  return getItems(content, OPTION_ROLE).map((item) => item.getAttribute(VALUE_ATTR) ?? CREATE_VALUE);
-}
-
 /** 검색·생성 상태 전부. */
 export function useMultiSelectSearch({
   mode,
   searchValue,
-  defaultSearchValue = "",
+  defaultSearchValue,
   onSearchChange,
-  filter = defaultFilter,
+  filter,
   onCreate,
   createLabel,
   createErrorLabel,
@@ -119,27 +93,24 @@ export function useMultiSelectSearch({
   addValue,
   toggleValue,
 }: MultiSelectSearchOptions): MultiSelectSearchState {
-  const [query, setQuery] = useControllableState({
-    value: searchValue,
-    defaultValue: defaultSearchValue,
-    onChange: onSearchChange,
+  const search = useSelectSearch({
+    enabled: mode !== undefined,
+    activeDescendant: mode === "trigger",
+    searchValue,
+    defaultSearchValue,
+    onSearchChange,
+    filter,
+    options,
+    contentId,
+    contentRef,
+    open,
+    present,
   });
+  const { query, clearQuery, hidden } = search;
   const queryRef = useLatestRef(query);
-  const [activeValue, setActiveValue] = React.useState<string | undefined>(undefined);
-  const [empty, setEmpty] = React.useState(false);
-  const [, optionsChanged] = React.useReducer((count: number) => count + 1, 0);
   const [createPending, setCreatePending] = React.useState(false);
   const [createError, setCreateError] = React.useState<{ error: unknown; name: string } | null>(null);
   const [createdOptions, setCreatedOptions] = React.useState<OptionEntry[]>([]);
-
-  const hidden = React.useMemo(() => {
-    if (mode === undefined || filter === null) return NO_HIDDEN;
-    const next = new Set<string>();
-    for (const option of options) {
-      if (!filter(option, query)) next.add(option.value);
-    }
-    return next;
-  }, [mode, filter, options, query]);
 
   const name = query.trim();
   const isSameName = (option: OptionEntry) => normalize(option.text) === normalize(name);
@@ -151,61 +122,7 @@ export function useMultiSelectSearch({
     // 만든 직후에는 소비자가 목록에 넣기 전이라 칩으로만 보인다 — 같은 이름을 또 만들지 않는다.
     !createdOptions.some((option) => isSelected(option.value) && isSameName(option));
 
-  // 활성 항목은 화면의 후보를 따라간다. 사라진 항목을 가리킨 채 남으면 Enter가 엉뚱한 것을 고른다.
-  // "만들기"는 검색어나 후보가 바뀌면 놓는다 — 결과가 늦게 와도 Enter가 새로 만들지 않게.
-  // 그대로면 부모가 다시 렌더돼도 유지한다. 렌더마다 읽고, 값이 같으면 React가 다시 렌더하지 않는다.
-  const candidatesKeyRef = React.useRef("");
-  React.useEffect(() => {
-    if (mode === undefined) return;
-    const content = open ? contentRef.current : null;
-    setEmpty(content !== null && !content.querySelector(`[role="${OPTION_ROLE}"]:not([hidden])`));
-    if (mode !== "trigger") return;
-    const candidates = candidatesIn(content);
-    const key = JSON.stringify([query, candidates]);
-    const changed = key !== candidatesKeyRef.current;
-    candidatesKeyRef.current = key;
-    setActiveValue((prev) =>
-      prev !== undefined && candidates.includes(prev) && !(changed && prev === CREATE_VALUE)
-        ? prev
-        : candidates[0],
-    );
-  });
-
   React.useEffect(() => setCreateError(null), [query]);
-
-  const clearQuery = React.useCallback(() => {
-    if (queryRef.current !== "") setQuery("");
-  }, [queryRef, setQuery]);
-
-  // 닫으면 검색어를 비운다 — 남으면 칩 옆에서 값처럼 보인다. 퇴장 중에 비우면 사라지는 목록이 다시 늘어난다.
-  const wasPresentRef = React.useRef(present);
-  React.useEffect(() => {
-    if (wasPresentRef.current && !present) clearQuery();
-    wasPresentRef.current = present;
-  }, [present, clearQuery]);
-
-  const optionId = React.useCallback(
-    (value: string) => `${contentId}-opt-${encodeURIComponent(value)}`,
-    [contentId],
-  );
-
-  React.useEffect(() => {
-    if (!open || activeValue === undefined) return;
-    document.getElementById(optionId(activeValue))?.scrollIntoView?.({ block: "nearest" });
-  }, [open, activeValue, optionId]);
-
-  const moveActive = React.useCallback(
-    (delta: 1 | -1) => {
-      const list = candidatesIn(contentRef.current);
-      if (list.length === 0) return;
-      setActiveValue((current) => {
-        const index = current === undefined ? -1 : list.indexOf(current);
-        if (index === -1) return delta === 1 ? list[0] : list[list.length - 1];
-        return list[(index + delta + list.length) % list.length];
-      });
-    },
-    [contentRef],
-  );
 
   const runCreate = React.useCallback(async () => {
     if (!onCreate || createPending) return;
@@ -253,17 +170,9 @@ export function useMultiSelectSearch({
   );
 
   return {
+    ...search,
     mode,
-    query,
-    setQuery,
-    clearQuery,
-    hidden,
-    empty,
-    optionsChanged,
-    activeValue,
-    moveActive,
     activate,
-    optionId,
     showCreate,
     createNode: showCreate && createLabel ? createLabel(name) : null,
     createPending,
@@ -274,11 +183,6 @@ export function useMultiSelectSearch({
     createdOptions,
     searchProps,
   };
-}
-
-/** Safari는 조합을 확정하는 Enter를 isComposing=false로 보내 keyCode 229까지 본다. */
-function isComposing(event: React.KeyboardEvent): boolean {
-  return event.nativeEvent.isComposing || event.keyCode === 229;
 }
 
 export function MultiSelectCaret() {
@@ -342,7 +246,8 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
         className={clsx(selectTrigger({ size }), "dds-multi-select__trigger--search", className)}
         onClick={(event) => {
           onClick?.(event);
-          if (event.defaultPrevented || disabled) return;
+          // disabled prop만 보면 바깥 fieldset이 끈 것을 모른다.
+          if (event.defaultPrevented || inputRef.current?.matches(":disabled")) return;
           const target = event.target as HTMLElement;
           if (target.closest("button")) return;
           // 입력은 열기만 하고 빈 자리만 토글이다 — 입력을 누를 때 닫히면 타이핑이 안 된다.
@@ -430,37 +335,19 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
 );
 MultiSelectSearchTrigger.displayName = "MultiSelect.Trigger";
 
-/** search="content"의 검색 입력. 목록(listbox) 위에 자동 렌더돼 목록만 스크롤된다. */
+/** search="content"의 검색 입력. ↓로 목록에 들어간다. */
 export function MultiSelectContentSearch() {
   const context = useMultiSelectContext("MultiSelect.Content");
-  const search = context.search as MultiSelectSearchState;
-  const { searchProps } = search;
 
   return (
-    <input
-      type="text"
-      autoComplete="off"
-      {...searchProps}
-      role="searchbox"
-      data-dds-search=""
+    <SelectSearchInput
+      search={context.search as MultiSelectSearchState}
+      sheet={context.sheet}
+      setOpen={context.setOpen}
       aria-controls={context.contentId}
-      className={clsx(
-        "dds-multi-select__search dds-multi-select__search--content",
-        searchProps.className,
-      )}
-      value={search.query}
-      onChange={(event) => {
-        searchProps.onChange?.(event);
-        search.setQuery(event.target.value);
-      }}
-      onKeyDown={(event) => {
-        // React 이벤트는 portal 밖 조상(메뉴 등)까지 올라간다 — 타이핑이 그쪽 typeahead에 걸리지 않게 끊는다.
-        if (event.key !== "Escape") event.stopPropagation();
-        searchProps.onKeyDown?.(event);
-        if (event.defaultPrevented) return;
-        // Sheet에서는 Tab이 "완료" 버튼으로 간다. 조합 중 Tab은 트리거 검색과 같다.
-        if (!context.sheet && event.keyCode !== 229) closeOnTab(event, context.setOpen);
-        if (isComposing(event) || event.key !== "ArrowDown") return;
+      className="dds-multi-select__search dds-multi-select__search--content"
+      onNavigate={(event) => {
+        if (event.key !== "ArrowDown") return;
         event.preventDefault();
         moveFocus(context.contentRef.current, OPTION_ROLE, "ArrowDown");
       }}
@@ -507,15 +394,14 @@ export function MultiSelectCreateItem() {
   );
 }
 
-/** 결과 없음과 만들기 실패 안내. listbox에는 옵션만 둘 수 있어 목록 아래에 둔다. */
-export function MultiSelectSearchFeedback({ emptyText }: { emptyText: React.ReactNode }) {
+/** 결과 없음과 만들기 실패 안내. */
+export function MultiSelectSearchFeedback({ emptyText }: { emptyText?: React.ReactNode }) {
   const search = useMultiSelectContext("MultiSelect.Content").search as MultiSelectSearchState;
   return (
     <>
-      {/* 문구가 들어오기 전부터 있어야 스크린리더가 읽는다. */}
-      <div role="status" className="dds-multi-select__status">
-        {search.empty && emptyText != null ? <div className="dds-select__empty">{emptyText}</div> : null}
-      </div>
+      <SelectSearchStatus className="dds-multi-select__status" empty={search.empty}>
+        {emptyText}
+      </SelectSearchStatus>
       {search.createErrorNode === null ? null : (
         <span role="alert" className="dds-multi-select__create-error">
           {search.createErrorNode}

@@ -29,7 +29,24 @@ function findControl(node: unknown): { id?: string } | undefined {
   }
   if (!React.isValidElement<{ id?: string; children?: unknown }>(node)) return undefined;
   if (isFieldControl(node.type)) return node.props;
-  return node.type === FieldRoot ? undefined : findControl(node.props.children);
+  // 안쪽 묶음의 컨트롤은 그 묶음의 것이다 — 등록도 가장 가까운 묶음으로 간다.
+  return node.type === FieldRoot || node.type === FieldSet ? undefined : findControl(node.props.children);
+}
+
+/** 안쪽 부품의 id 등록. 실제로 마운트된 것만 담는다(렌더 안 된 것은 aria-describedby에 안 나감). */
+function useFieldParts() {
+  const [parts, setParts] = React.useState<ReadonlyArray<{ id: string; kind: FieldPartKind }>>([]);
+
+  const register = React.useCallback((id: string, kind: FieldPartKind) => {
+    const part = { id, kind };
+    setParts((prev) => [...prev, part]);
+    return () => setParts((prev) => prev.filter((other) => other !== part));
+  }, []);
+
+  const describedBy =
+    parts.filter((part) => part.kind !== "control").map((part) => part.id).join(" ") || undefined;
+
+  return { parts, register, describedBy };
 }
 
 export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -45,17 +62,7 @@ export const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
     const [customLabelId, setCustomLabelId] = React.useState<string>();
     const labelId = customLabelId ?? findLabelId(children) ?? defaultLabelId;
 
-    // 실제로 마운트된 것만 담는다 (렌더 안 된 것은 aria-describedby에 안 나감).
-    const [parts, setParts] = React.useState<ReadonlyArray<{ id: string; kind: FieldPartKind }>>([]);
-
-    const register = React.useCallback((id: string, kind: FieldPartKind) => {
-      const part = { id, kind };
-      setParts((prev) => [...prev, part]);
-      return () => setParts((prev) => prev.filter((other) => other !== part));
-    }, []);
-
-    const describedBy =
-      parts.filter((part) => part.kind !== "control").map((part) => part.id).join(" ") || undefined;
+    const { parts, register, describedBy } = useFieldParts();
     const invalid = parts.some((part) => part.kind === "error");
     // 등록은 effect라 서버 렌더에 없다 — children에 보이는 컨트롤은 바로 읽고, 감싼 컴포넌트 안의 것만 등록에 기댄다.
     const control = findControl(children) ?? parts.find((part) => part.kind === "control");
@@ -164,15 +171,55 @@ export const FieldErrorMessage = React.forwardRef<HTMLParagraphElement, FieldErr
 );
 FieldErrorMessage.displayName = "Field.ErrorMessage";
 
+export interface FieldSetProps extends React.FieldsetHTMLAttributes<HTMLFieldSetElement> {}
+
+/**
+ * 컨트롤 여러 개의 묶음. 이름(Field.Legend)과 비활성 전파는 네이티브 fieldset이 한다.
+ * context로는 등록만 받는다 — 컨트롤이 여럿이라 id·라벨·invalid·required를 하나로 내려줄 수 없다.
+ */
+export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(
+  ({ className, "aria-describedby": ariaDescribedBy, ...props }, ref) => {
+    const { register, describedBy } = useFieldParts();
+    const value = React.useMemo<FieldContextValue>(
+      () => ({ describedBy: undefined, invalid: false, required: undefined, register }),
+      [register],
+    );
+
+    return (
+      <FieldContext.Provider value={value}>
+        <fieldset
+          ref={ref}
+          className={clsx("dds-field-set", className)}
+          aria-describedby={[describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
+          {...props}
+        />
+      </FieldContext.Provider>
+    );
+  },
+);
+FieldSet.displayName = "Field.Set";
+
+export interface FieldLegendProps extends React.HTMLAttributes<HTMLLegendElement> {}
+
+/** 묶음의 이름. Field.Set의 직계 자식이어야 네이티브가 이름으로 쓴다. */
+export const FieldLegend = React.forwardRef<HTMLLegendElement, FieldLegendProps>(
+  ({ className, ...props }, ref) => (
+    <legend ref={ref} className={clsx("dds-field-set__legend", className)} {...props} />
+  ),
+);
+FieldLegend.displayName = "Field.Legend";
+
 /**
  * compound: Field.Root/Label/Description/ErrorMessage.
  * Root가 id·invalid·describedby를 context로 전파 — 실제 렌더된 서브컴포넌트만
  * aria-describedby에 반영된다. role="alert"는 표준 관행(암묵적 aria-live=assertive)이라
- * 별도 aria-live를 얹지 않는다.
+ * 별도 aria-live를 얹지 않는다. Field.Set/Legend는 컨트롤 여러 개의 묶음이다.
  */
 export const Field = {
   Root: FieldRoot,
   Label: FieldLabel,
   Description: FieldDescription,
   ErrorMessage: FieldErrorMessage,
+  Set: FieldSet,
+  Legend: FieldLegend,
 };

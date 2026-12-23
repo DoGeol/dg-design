@@ -228,12 +228,13 @@
   /* xsmall(28)은 표 행·툴바·본문 안 작은 행동용. 반경은 밀도와 무관하게 6 — 모바일 역할 반경 12면 28 높이에서 알약이 된다. */
   /* 높이는 height로 고정하고 줄바꿈·글자 확대로 내용이 넘칠 때만 자란다 — 높이를 비우면 flex·grid의 stretch에 늘어난다. */
   :is(.dds-button--size_xsmall, .dds-button--size_small, .dds-button--size_medium, .dds-button--size_large) {
+    height: var(--dds-button-height);
     min-height: min-content;
     padding-block: var(--dds-dimension-x0_5);
     padding-inline: var(--dds-button-inset);
   }
   .dds-button--size_xsmall {
-    height: var(--dds-dimension-x7);
+    --dds-button-height: var(--dds-dimension-x7);
     gap: var(--dds-dimension-x1);
     border-radius: var(--dds-radius-r1_5);
     font-size: var(--dds-font-size-t2);
@@ -241,21 +242,21 @@
     --dds-button-inset: var(--dds-dimension-x2);
   }
   .dds-button--size_small {
-    height: var(--dds-dimension-x9);
+    --dds-button-height: var(--dds-dimension-x9);
     border-radius: var(--dds-radius-button);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
     --dds-button-inset: var(--dds-dimension-x3);
   }
   .dds-button--size_medium {
-    height: var(--dds-dimension-x10);
+    --dds-button-height: var(--dds-dimension-x10);
     border-radius: var(--dds-radius-button);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
     --dds-button-inset: var(--dds-dimension-x4);
   }
   .dds-button--size_large {
-    height: var(--dds-dimension-x13);
+    --dds-button-height: var(--dds-dimension-x13);
     border-radius: var(--dds-radius-r3);
     font-size: var(--dds-font-size-t6);
     line-height: var(--dds-line-height-t6);
@@ -287,6 +288,71 @@
     position: absolute;
     inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
     inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+
+  .dds-button-group {
+    display: inline-flex;
+    /* 묶음이 flex·grid의 stretch로 늘어나면 안의 버튼까지 늘어난다. */
+    height: fit-content;
+    max-width: 100%;
+    /* 포커스된 버튼의 z-index를 가둔다. */
+    isolation: isolate;
+  }
+  .dds-button-group[hidden] {
+    display: none;
+  }
+
+  /* 라벨이 두 줄이 되면 옆 버튼도 같이 자라도록 고정 높이를 최소 높이로 바꾼다. */
+  .dds-button-group > .dds-button {
+    height: auto;
+    min-height: var(--dds-button-height);
+  }
+  /* 줄바꿈하지 못하는 asChild를 누르면 라벨이 옆 버튼에 가려진다. */
+  .dds-button-group > .dds-button:has(> [data-layer="content"]) {
+    min-width: 0;
+  }
+  .dds-button-group > .dds-button--icon-only {
+    flex: none;
+  }
+
+  /* 이음매는 1px 틈 — 뒤 표면이 비쳐 색·다크·비활성마다 선 색을 고르지 않는다. */
+  .dds-button-group > .dds-button:not(:first-child) {
+    margin-inline-start: 1px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .dds-button-group > .dds-button:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  /* outline은 두 테두리를 겹쳐 선 하나로 만든다. 뒤 버튼이 비활성이면 테두리가 없어 틈으로 남긴다. */
+  .dds-button-group > .dds-button--variant_outline:not(:first-child, :disabled, [disabled], [data-disabled], [data-loading]) {
+    margin-inline-start: -1px;
+  }
+  /* ghost는 배경이 없어 틈이 보이지 않는다. */
+  .dds-button-group > .dds-button--variant_ghost:not(:first-child) {
+    margin-inline-start: 0;
+    border-inline-start: 1px solid var(--dds-color-stroke-neutral-weak);
+  }
+
+  .dds-button-group > .dds-button:focus-visible {
+    z-index: 1;
+  }
+
+  /* 반쪽만 줄면 이음매가 벌어진다. 누름 색은 남는다. */
+  .dds-button-group > .dds-button:not([data-loading]):active {
+    scale: none;
+  }
+
+  /* 넓힌 조작 영역이 이웃을 덮으면 엉뚱한 버튼이 눌린다. 이웃 쪽은 넓히지 않고 모자란 폭을 바깥쪽으로 낸다. */
+  .dds-button-group > .dds-button:not(:first-child)::before {
+    inset-inline: 0 min(0px, calc(100% - var(--dds-size-touch-target)));
+  }
+  .dds-button-group > .dds-button:not(:last-child)::before {
+    inset-inline: min(0px, calc(100% - var(--dds-size-touch-target))) 0;
+  }
+  .dds-button-group > .dds-button:not(:first-child, :last-child)::before {
+    inset-inline: 0;
   }
 
   /* 고대비: 배경으로만 그린 solid·weak의 경계가 사라진다. ghost는 원래 경계가 없다. */

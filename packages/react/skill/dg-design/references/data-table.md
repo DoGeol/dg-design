@@ -9,11 +9,11 @@
 - 이미 불러온 행 데이터를 정렬하고 걸러서 보여 줄 때(관리 화면의 목록).
 - 체크박스로 여러 행을 골라 일괄 작업을 할 때(`selectable`).
 - 행이 많아 스크롤 가상화가 필요할 때(`virtual`).
+- 서버가 정렬·필터·쪽 나누기를 하는 목록(`manual`, 아래 `ServerData` 예제). 쪽 번호는 `Pagination`으로 표 밖에 둔다.
 
 ## 쓰지 말 때
 
 - 정적인 표나 셀을 자유롭게 짜야 하면 `Table`.
-- 서버 쪽 정렬·페이지가 필요하면 DataTable은 불러온 행만 처리한다 — `sort`·`filters`를 controlled로 두고 직접 요청하거나 `Table` + `Pagination`.
 - 제목 + 메타 + 행 동작의 객체 목록은 `List`.
 
 ## 필터를 어디에 둘까
@@ -21,6 +21,25 @@
 - **머리글 필터**(열의 `filter`): 행을 훑어보다가 한두 열로 좁히는 관리 화면. 코드가 필요 없고 자리를 차지하지 않는다. 깔때기 버튼을 누르면 창이 열린다.
 - **표 위 막대**(`FilterToolbox`, 아래 `FilterBarAbove` 예제): 찾는 일이 화면의 주된 목적이거나, 여러 열을 한 번에 검색하거나, 걸린 조건이 늘 보여야 할 때. 거르는 코드는 앱이 갖고 `data`에 걸러 낸 행을 넘긴다. 열에는 `filter`를 주지 않는다 — 같은 조건이 두 곳에 생긴다.
 - 가로로 스크롤되는 표에서는 화면 밖 열에 걸린 머리글 필터를 놓치기 쉽다. 표 위 막대를 쓰거나, `filters`를 직접 들고 표 위에 "필터 모두 지우기" 버튼을 둔다(`setFilters({})`, 아래 `ClearAllFilters` 예제).
+
+## 서버 데이터
+
+- `manual`을 켜고 서버가 정렬·필터한 현재 페이지를 `data`로 준다. 표는 받은 순서 그대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. 켜지 않으면 받은 행을 표가 다시 정렬하고 걸러 행이 사라질 수 있다.
+- 요청·늦추기·취소, 정렬이나 필터를 바꿀 때 첫 페이지로 돌리기, 오류 화면은 앱이 한다. 서버가 정렬을 지원하지 않는 열은 `sortable`을 뺀다.
+- `filters`는 바로 갱신하고 **요청만** 늦춘다. `filters`를 늦추면 입력칸이 글자를 되돌려 한글 조합이 끊긴다.
+- `loading`은 조건이 바뀐 그 렌더부터 켠다. effect에서 켜면 한 번 늦어, 새 필터에 이전 건수를 붙여 알린다.
+- `manual`에서 `sortable` 비교 함수·`filterValue`·`locale`은 쓰이지 않는다. 계산 열은 타입 때문에 자리만 채운다(`sortable: () => 0`).
+- 선택은 키 목록이라 쪽을 넘겨도 남고, 머리글 체크박스는 현재 페이지의 행만 켜고 끈다.
+
+## 불러오는 중의 두 모양
+
+| `loading` | 행이 있을 때 | 행이 없을 때 |
+| --- | --- | --- |
+| `true` | 이전 행을 두고 표 위쪽에 얇은 진행 막대 | Skeleton |
+| `"skeleton"` | Skeleton | Skeleton |
+
+- **기본은 `true`다.** 정렬·필터·쪽 이동처럼 같은 목록을 다시 불러올 때 쓴다. 표 높이가 그대로고 읽던 자리와 행의 포커스가 남는다. 응답이 올 때까지 이전 행이 보인다.
+- **`"skeleton"`은 이전 행을 보이면 안 될 때 쓴다.** 다른 팀·다른 탭처럼 목록의 대상이 바뀌어 이전 행을 새 결과로 오해하거나 잘못 누를 수 있는 경우다. Skeleton은 5줄(가상 스크롤은 높이만큼)이라 표 높이가 바뀔 수 있고, 행 안의 포커스가 사라지고, 가상 스크롤은 맨 위로 간다.
 
 ## 핵심 API
 
@@ -33,7 +52,9 @@
 | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
 | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |
 | `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | 걸린 열만 담긴다. 모두 지우려면 `{}` |
-| `loading` | boolean | 행 자리에 Skeleton을 그리고 표에 `aria-busy`를 단다. 갖고 있던 행도 가리니, 이전 행을 남기는 재조회에는 주지 않는다 |
+| `manual` | boolean | `data`가 이미 정렬·필터된 현재 페이지다. 표가 다시 정렬·필터하지 않는다 |
+| `totalCount` | number | `manual`일 때 현재 필터에 맞는 전체 건수. 생략하면 건수를 보이지도 알리지도 않는다 |
+| `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
 | `emptyText` | ReactNode | 보여 줄 행이 없을 때의 문구 |
 | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
 | `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`scroll` |
@@ -50,24 +71,27 @@
 `sort`·`filters`·`selectedKeys`에 `undefined`를 넘기면 안 준 것과 같아 표가 스스로 상태를 든다. 값을 넘기다가 `undefined`로 바꾸면 비워진다. "없음"을 부모가 들려면 `null`·`{}`·`[]`를 준다.
 서버에서 그리면서 정렬하면(`sort`·`defaultSort`) `locale`을 준다 — 안 주면 서버와 브라우저의 언어가 다를 때 행 순서가 달라져 hydration이 어긋난다.
 행이 많으면 `columns`를 컴포넌트 밖이나 `useMemo`에 둔다. 정렬 비교 함수·`filterValue`를 렌더마다 새로 만들면 그때마다 모든 행을 다시 정렬·필터한다.
-가상 스크롤은 행 순서(`rowKey`)·정렬·필터가 바뀌거나 `loading`이 바뀔 때 맨 위로 간다. 행 내용만 바뀌면 위치를 지킨다.
+가상 스크롤은 행 순서(`rowKey`)·정렬·필터가 바뀌거나 Skeleton이 나타나고 사라질 때 맨 위로 간다. 행 내용만 바뀌거나 이전 행을 둔 `loading`이면 위치를 지킨다.
 
 ## 접근성
 
 - `caption`이 표 이름이 된다. 스크롤 영역은(`virtual`이거나 내용이 넘칠 때) `"{caption} 스크롤"` region으로 키보드 포커스를 받는다.
 - 정렬 가능한 머리글은 `"{header} 정렬"` 버튼이며 `aria-sort`가 반영된다. 필터 버튼은 `"{header} 필터"`이고 걸리면 `"{header} 필터: {값}"`이 된다.
-- 필터가 걸리면 `role="status"`로 결과 건수를 알린다. 열린 필터 창에도 같은 문구가 보인다. 이 이름과 문구는 모두 `labels`로 바꾼다.
+- 필터가 걸리면 `role="status"`로 결과 건수를 알린다. `loading` 동안 비웠다가 끝나면 다시 알린다. 열린 필터 창에도 같은 문구가 보인다. 이 이름과 문구는 모두 `labels`로 바꾼다.
 - 행 선택 체크박스 이름은 `"{caption} {rowKey} 선택"`이라 `rowKey`는 사람이 읽을 수 있는 값이 좋다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
 
 ## 예제
 
 ```tsx
+import { Alert } from "@dg-design/react/alert";
 import { Badge } from "@dg-design/react/badge";
 import { Button } from "@dg-design/react/button";
-import { type DataColumn, DataTable, type DataTableFilters } from "@dg-design/react/data-table";
+import { type DataColumn, DataTable, type DataTableFilters, type DataTableSort } from "@dg-design/react/data-table";
 import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { SearchIcon } from "@dg-design/react/icon";
+import { Pagination } from "@dg-design/react/pagination";
 import { Select } from "@dg-design/react/select";
+import { StatePanel } from "@dg-design/react/state-panel";
 import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
@@ -206,6 +230,154 @@ export function Selectable() {
         onSelectedKeysChange={setSelected}
       />
       <p role="status">{selected.length}개 선택됨</p>
+    </div>
+  );
+}
+
+type Query = { page: number; sort: DataTableSort; filters: DataTableFilters; wait: number };
+/** rows가 null이면 아직 한 번도 받지 못했다 */
+type Result = { query: Query; page: number; rows: Project[] | null; total: number; failed: boolean };
+
+const PAGE_SIZE = 2;
+
+/** 서버를 흉내 낸다. 앱에서는 `fetch(url, { signal })`로 바꾸고, 응답이 실패면 던진다 */
+async function fetchProjects({ page, sort, filters }: Query, signal: AbortSignal) {
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  signal.throwIfAborted();
+  const found = projects.filter((row) => row.name.includes(filters.name ?? ""));
+  if (sort) found.sort((a, b) => (sort.direction === "asc" ? 1 : -1) * a.name.localeCompare(b.name, "ko"));
+  return { rows: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: found.length };
+}
+
+/** 서버 데이터 — 요청 늦추기·취소, 쪽 이동, 실패 안내까지 앱이 갖는다 */
+export function ServerData() {
+  const [query, setQuery] = React.useState<Query>({ page: 1, sort: null, filters: {}, wait: 0 });
+  const [result, setResult] = React.useState<Result | null>(null);
+  const [selected, setSelected] = React.useState<readonly React.Key[]>([]);
+  const statusRef = React.useRef<HTMLParagraphElement>(null);
+  // 받은 결과의 조건과 지금 조건을 견준다. 조건이 바뀐 그 렌더부터 참이 된다.
+  const loading = result?.query !== query;
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetchProjects(query, controller.signal).then(
+        (data) => setResult({ ...data, query, page: query.page, failed: false }),
+        () => {
+          if (controller.signal.aborted) return;
+          // 이전 행은 남기고 실패만 표시한다.
+          setResult((last) => ({ page: 1, rows: null, total: 0, ...last, query, failed: true }));
+        },
+      );
+    }, query.wait);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const rows = result?.rows ?? [];
+  const total = result?.total ?? 0;
+  const failed = !loading && result?.failed === true;
+  const last = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const change = (next: Partial<Query>) => setQuery({ ...query, wait: 0, ...next });
+  const retry = (
+    <Button
+      size="small"
+      intent="neutral"
+      variant="outline"
+      onClick={() => {
+        // 이 버튼은 곧 사라진다. 포커스를 남는 곳으로 옮긴다.
+        statusRef.current?.focus();
+        change({});
+      }}
+    >
+      다시 시도
+    </Button>
+  );
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dds-dimension-x3)" }}>
+      {failed && result?.rows ? (
+        <Alert intent="critical" title="목록을 새로 불러오지 못했어요" description="아래는 이전 결과입니다." actions={retry} />
+      ) : null}
+      {failed && !result?.rows ? (
+        <StatePanel.Root role="alert" minHeight={240}>
+          <StatePanel.Title>목록을 불러오지 못했어요</StatePanel.Title>
+          <StatePanel.Actions>{retry}</StatePanel.Actions>
+        </StatePanel.Root>
+      ) : (
+        <DataTable
+          manual
+          data={rows}
+          // 실패하면 이전 건수가 새 필터의 결과로 읽히지 않게 뺀다.
+          totalCount={failed ? undefined : total}
+          loading={loading}
+          rowKey="id"
+          caption="서버 프로젝트"
+          columns={[
+            { field: "name", header: "이름", sortable: true, filter: "text" },
+            { field: "owner", header: "담당" },
+          ]}
+          sort={query.sort}
+          onSortChange={(sort) => change({ sort, page: 1 })}
+          filters={query.filters}
+          // 글자마다 요청하지 않는다. 조건은 바로 바꾸고 요청만 늦춘다.
+          onFiltersChange={(filters) => change({ filters, page: 1, wait: 250 })}
+          selectable
+          selectedKeys={selected}
+          onSelectedKeysChange={setSelected}
+        />
+      )}
+      <Pagination.Root aria-label="프로젝트 페이지네이션">
+        <Pagination.List>
+          <Pagination.Item>
+            <Pagination.Previous asChild disabled={query.page === 1}>
+              <button type="button" onClick={() => change({ page: query.page - 1 })} />
+            </Pagination.Previous>
+          </Pagination.Item>
+          {Array.from({ length: last }, (_, index) => index + 1).map((page) => (
+            <Pagination.Item key={page}>
+              <Pagination.Link asChild isActive={page === query.page}>
+                <button type="button" onClick={() => change({ page })}>
+                  {page}
+                </button>
+              </Pagination.Link>
+            </Pagination.Item>
+          ))}
+          <Pagination.Item>
+            <Pagination.Next asChild disabled={query.page >= last}>
+              <button type="button" onClick={() => change({ page: query.page + 1 })} />
+            </Pagination.Next>
+          </Pagination.Item>
+        </Pagination.List>
+      </Pagination.Root>
+      {/* 쪽 이동 버튼에 포커스가 남아 있으므로 바뀐 쪽을 알린다. 건수는 표가 알린다. */}
+      <p ref={statusRef} role="status" tabIndex={-1}>
+        {result && rows.length > 0
+          ? `${result.page}페이지, ${(result.page - 1) * PAGE_SIZE + 1}–${(result.page - 1) * PAGE_SIZE + rows.length}번째`
+          : null}
+      </p>
+    </div>
+  );
+}
+
+const teamProjects = { 디자인: projects.slice(0, 2), 개발: projects.slice(2) };
+
+/** 목록의 대상이 바뀔 때 — 이전 팀의 행이 새 팀의 것으로 읽히지 않게 Skeleton으로 바꾼다 */
+export function SkeletonOnSwitch() {
+  const [team, setTeam] = React.useState<keyof typeof teamProjects>("디자인");
+  const [loaded, setLoaded] = React.useState(team);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setLoaded(team), 400);
+    return () => clearTimeout(timer);
+  }, [team]);
+  return (
+    <div style={{ display: "grid", gap: "var(--dds-dimension-x2)", justifyItems: "start" }}>
+      <Button size="small" intent="neutral" variant="weak" onClick={() => setTeam(team === "디자인" ? "개발" : "디자인")}>
+        다른 팀 보기
+      </Button>
+      <DataTable data={teamProjects[loaded]} loading={loaded !== team && "skeleton"} rowKey="id" caption={`${team} 팀 프로젝트`} columns={columns} />
     </div>
   );
 }

@@ -33,6 +33,8 @@
 ## 접근성
 
 - Dialog와 같다 — `Sheet.Title` 필수, 모달이라 배경 inert, Esc로 닫고 포커스는 트리거로 복귀.
+- `Sheet.Content role="alertdialog"`는 Dialog처럼 바깥을 눌러도 닫히지 않는다. 확인 창에는 `Sheet.Handle`을
+  넣지 않는다 — 끌면 닫힌다.
 - 고정 portal 노드에 띄우는 외부 목록은 Dialog와 같이 그 노드에 `data-dds-inert-exempt`를 단다.
 - `Sheet.Handle`은 포인터 전용이다. 손잡이를 두더라도 Esc와 닫기 버튼은 그대로 있어야 한다.
 - 서버 컴포넌트 파일에서는 named export(`SheetContent`)를 쓴다.

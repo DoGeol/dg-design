@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -350,5 +350,94 @@ describe("MultiSelect i18n", () => {
       </MultiSelect.Root>,
     );
     expect(summary()).toBe("2 selected");
+  });
+});
+
+describe("MultiSelect 검색 공용 규칙", () => {
+  const Searchable = (props: React.ComponentProps<typeof MultiSelect.Root>) => (
+    <MultiSelect.Root searchProps={{ "aria-label": "검색" }} {...props}>
+      <MultiSelect.Trigger placeholder="담당자" />
+      <MultiSelect.Content>
+        <MultiSelect.Option value="kim">김철수</MultiSelect.Option>
+        <MultiSelect.Option value="lee">이영희</MultiSelect.Option>
+      </MultiSelect.Content>
+    </MultiSelect.Root>
+  );
+
+  it.each(["기", "김ㅊ", "김처"])("조합 중간 글자 %s로도 김철수가 보인다", async (query) => {
+    const user = userEvent.setup();
+    render(<Searchable search="content" defaultOpen />);
+    await user.type(screen.getByRole("searchbox"), query);
+    expect(screen.getAllByRole("option").map((node) => node.textContent)).toEqual(["김철수"]);
+  });
+
+  it('search="trigger": 최대 개수를 채워 나머지가 꺼져도 활성 옵션으로 스크롤을 되돌리지 않는다', async () => {
+    function MaxTwo() {
+      const [value, setValue] = React.useState<string[]>([]);
+      return (
+        <MultiSelect.Root search="trigger" value={value} onValueChange={setValue}>
+          <MultiSelect.Trigger aria-label="과일" />
+          <MultiSelect.Content>
+            {["a", "b", "c", "d"].map((item) => (
+              <MultiSelect.Option key={item} value={item} disabled={value.length === 2 && !value.includes(item)}>
+                {item}
+              </MultiSelect.Option>
+            ))}
+          </MultiSelect.Content>
+        </MultiSelect.Root>
+      );
+    }
+    // jsdom에는 scrollIntoView가 없다.
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      const user = userEvent.setup();
+      render(<MaxTwo />);
+      await user.click(screen.getByRole("combobox"));
+      await user.click(screen.getByRole("option", { name: "a" }));
+      scrollIntoView.mockClear();
+      await user.click(screen.getByRole("option", { name: "d" }));
+      expect((screen.getByRole("option", { name: "b" }) as HTMLButtonElement).disabled).toBe(true);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    }
+  });
+
+  it('search="trigger": 퇴장 중에 이어서 친 글자는 지우지 않고, 화살표로 다시 열면 검색어를 비운다', async () => {
+    const user = userEvent.setup();
+    render(
+      <MultiSelect.Root search="trigger">
+        <MultiSelect.Trigger aria-label="담당자" />
+        <MultiSelect.Content style={{ animationDuration: "10s" }}>
+          <MultiSelect.Option value="kim">김철수</MultiSelect.Option>
+          <MultiSelect.Option value="lee">이영희</MultiSelect.Option>
+        </MultiSelect.Content>
+      </MultiSelect.Root>,
+    );
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    await user.type(input, "김{Escape}철");
+    expect(input.value).toBe("김철");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}{ArrowDown}");
+    expect(input.value).toBe("");
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+  });
+
+  it('바깥 fieldset이 꺼지면 search="trigger"의 빈 자리를 눌러도 열리지 않는다', async () => {
+    const user = userEvent.setup();
+    const ui = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <Searchable search="trigger" />
+      </fieldset>
+    );
+    const { rerender } = render(ui(true));
+    const box = screen.getByRole("combobox").parentElement as HTMLElement;
+    // 브라우저는 꺼진 fieldset 안의 div에도 클릭을 보내지만 user-event는 보내지 않는다.
+    fireEvent.click(box);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    rerender(ui(false));
+    await user.click(box);
+    expect(screen.getByRole("listbox")).toBeTruthy();
   });
 });

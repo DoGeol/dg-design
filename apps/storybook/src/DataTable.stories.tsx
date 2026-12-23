@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar } from "@dg-design/react/avatar";
 import { Badge } from "@dg-design/react/badge";
 import { Button } from "@dg-design/react/button";
-import { DataTable, type DataColumn, type DataTableFilters } from "@dg-design/react/data-table";
+import { DataTable, type DataColumn, type DataTableFilters, type DataTableSort } from "@dg-design/react/data-table";
+import { Checkbox } from "@dg-design/react/checkbox";
 import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { SearchIcon } from "@dg-design/react/icon";
+import { Pagination } from "@dg-design/react/pagination";
 import { Select } from "@dg-design/react/select";
 import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
@@ -165,7 +167,7 @@ export const LongContent: StoryObj<typeof meta> = {
   ),
 };
 
-/** 불러오는 중 — 행 자리에 Skeleton을 그린다. */
+/** 첫 요청 — 아직 받은 행이 없어 Skeleton을 그린다. */
 export const Loading: StoryObj<typeof meta> = {
   name: "Loading",
   render: () => (
@@ -306,6 +308,116 @@ export const FilterBar: StoryObj<typeof meta> = {
             { field: "status", header: "상태", width: 140 },
           ]}
         />
+      </div>
+    );
+  },
+};
+
+const LOADING = { 끝: false, "이전 행 + 막대": true, Skeleton: "skeleton" } as const;
+
+/** 다시 불러오는 두 모양. 왼쪽은 가로로 넘치는 표, 오른쪽은 고정 머리글로 세로 스크롤하는 표다. */
+export const LoadingShapes: StoryObj<typeof meta> = {
+  name: "Loading shapes",
+  render: function LoadingShapesStory() {
+    const [shape, setShape] = React.useState<keyof typeof LOADING>("끝");
+    return (
+      <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
+        <div role="group" aria-label="불러오기" style={{ display: "flex", gap: 8 }}>
+          {(Object.keys(LOADING) as (keyof typeof LOADING)[]).map((name) => (
+            <Button key={name} size="small" intent="neutral" variant={name === shape ? "solid" : "weak"} aria-pressed={name === shape} onClick={() => setShape(name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 24, maxWidth: "100%" }}>
+          <div style={{ width: 380, maxWidth: "100%" }}>
+            <DataTable data={users} rowKey="id" caption="사용자 목록" columns={columns} selectable loading={LOADING[shape]} />
+          </div>
+          <div style={{ width: 380, maxWidth: "100%" }}>
+            <DataTable
+              data={manyUsers}
+              rowKey="id"
+              caption="긴 사용자 목록"
+              columns={columns}
+              selectable
+              loading={LOADING[shape]}
+              virtual={{ height: 320, rowHeight: 44 }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  },
+};
+
+type ServerQuery = { page: number; sort: DataTableSort; filters: DataTableFilters };
+const SERVER_PAGE = 20;
+const FIRST_QUERY: ServerQuery = { page: 1, sort: null, filters: {} };
+
+/** 서버를 흉내 낸다. 정렬은 이름의 숫자 순서라 표가 스스로 정렬한 결과와 다르다. */
+function answer({ page, sort, filters }: ServerQuery) {
+  const found = manyUsers.filter(
+    (user) => user.name.includes(filters.name ?? "") && (!filters.status || user.status === filters.status),
+  );
+  if (sort) found.sort((a, b) => (sort.direction === "asc" ? 1 : -1) * (Number(a.id.slice(2)) - Number(b.id.slice(2))));
+  return { page, total: found.length, rows: found.slice((page - 1) * SERVER_PAGE, page * SERVER_PAGE) };
+}
+
+/** 정렬·필터·쪽 나누기를 서버가 한다. "응답 붙잡기"를 켜면 요청 중인 모습이 멈춰 있다. */
+export const Server: StoryObj<typeof meta> = {
+  name: "Server data",
+  render: function ServerStory() {
+    const [query, setQuery] = React.useState(FIRST_QUERY);
+    const [held, setHeld] = React.useState(false);
+    const [skeleton, setSkeleton] = React.useState(false);
+    const [selected, setSelected] = React.useState<readonly React.Key[]>([]);
+    const [result, setResult] = React.useState(() => ({ query: FIRST_QUERY, ...answer(FIRST_QUERY) }));
+    const loading = result.query !== query;
+
+    React.useEffect(() => {
+      if (held || !loading) return;
+      const timer = setTimeout(() => setResult({ query, ...answer(query) }), 400);
+      return () => clearTimeout(timer);
+    }, [query, held, loading]);
+
+    const last = Math.max(1, Math.ceil(result.total / SERVER_PAGE));
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, maxWidth: 660 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+          <Checkbox checked={held} onChange={(event) => setHeld(event.target.checked)}>응답 붙잡기</Checkbox>
+          <Checkbox checked={skeleton} onChange={(event) => setSkeleton(event.target.checked)}>요청마다 Skeleton</Checkbox>
+        </div>
+        <DataTable
+          manual
+          data={result.rows}
+          totalCount={result.total}
+          loading={loading && (skeleton ? "skeleton" : true)}
+          rowKey="id"
+          caption="서버 사용자 목록"
+          columns={columns}
+          sort={query.sort}
+          onSortChange={(sort) => setQuery({ ...query, sort, page: 1 })}
+          filters={query.filters}
+          onFiltersChange={(filters) => setQuery({ ...query, filters, page: 1 })}
+          selectable
+          selectedKeys={selected}
+          onSelectedKeysChange={setSelected}
+        />
+        <Pagination.Root>
+          <Pagination.List>
+            <Pagination.Item>
+              <Pagination.Previous asChild disabled={query.page === 1}>
+                <button type="button" onClick={() => setQuery({ ...query, page: query.page - 1 })} />
+              </Pagination.Previous>
+            </Pagination.Item>
+            <Pagination.Item>
+              <Pagination.Next asChild disabled={query.page >= last}>
+                <button type="button" onClick={() => setQuery({ ...query, page: query.page + 1 })} />
+              </Pagination.Next>
+            </Pagination.Item>
+          </Pagination.List>
+        </Pagination.Root>
+        <p role="status" style={{ margin: 0 }}>{`${result.page}/${last}페이지 · ${selected.length}개 선택됨`}</p>
       </div>
     );
   },

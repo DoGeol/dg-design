@@ -37,6 +37,28 @@ function flipPadding(floating: HTMLElement) {
 }
 
 /**
+ * 좌우로 여는 패널(하위 메뉴)이 양옆 어디에도 들어가지 않으면 트리거 아래로 연다. flip의 대체 순서에
+ * 위아래를 더하면 화면보다 긴 목록은 거기서도 넘친 것으로 계산돼 화면 밖인 옆자리를 다시 고른다.
+ */
+function sideOrBelow(placement: Placement, reference: ReferenceElement, floating: HTMLElement): Placement {
+  if (!placement.startsWith("left") && !placement.startsWith("right")) return placement;
+  const { left, right } = reference.getBoundingClientRect();
+  const room = Math.max(left, document.documentElement.clientWidth - right) - GAP - VIEWPORT_PADDING;
+  return floating.offsetWidth > room ? "bottom-start" : placement;
+}
+
+/**
+ * 열린 패널과 그 배치를 다시 계산하는 함수. 패널이 가려지면 그 안에서 연 패널도 함께 가려야 하는데,
+ * 안쪽 패널의 계산은 바깥 패널의 clip-path를 보지 못하고 바깥보다 먼저 끝날 수도 있다.
+ */
+const openPanels = new Map<HTMLElement, () => void>();
+
+function isInCoveredPanel(reference: ReferenceElement) {
+  if (!(reference instanceof Element)) return false;
+  return Array.from(openPanels.keys()).some((panel) => panel.style.clipPath && panel.contains(reference));
+}
+
+/**
  * 트리거 기준으로 패널을 배치하고 스크롤·리사이즈를 따라간다.
  * strategy는 fixed — portal 컨테이너가 body 직속이라 문서 스크롤 오프셋을 다시 더할 필요가 없다.
  *
@@ -68,13 +90,14 @@ export function useOverlayPosition(
 
     let positioned = false;
 
-    return autoUpdate(reference, floating, () => {
+    const update = () => {
       /** MIN_HEIGHT를 지키느라 트리거 쪽으로 밀어 넣을 거리. */
       let overlap = 0;
 
       void computePosition(reference, floating, {
         strategy: "fixed",
-        placement,
+        // 화살표가 있는 패널은 여는 쪽을 앱이 정한 것이라 그대로 둔다.
+        placement: arrowElement ? placement : sideOrBelow(placement, reference, floating),
         middleware: [
           offset(GAP),
           arrowElement ? flip() : flip(() => ({ padding: flipPadding(floating) })),
@@ -97,16 +120,21 @@ export function useOverlayPosition(
       }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
         // 크기 없는 커서 기준점은 영역 모서리에 닿기만 해도 가려진 것으로 나온다.
         const { width, height } = reference.getBoundingClientRect();
-        const covered = width > 0 && height > 0 && middlewareData.hide?.referenceHidden;
+        const covered =
+          (width > 0 && height > 0 && middlewareData.hide?.referenceHidden) || isInCoveredPanel(reference);
+        const coveredChanged = covered !== Boolean(floating.style.clipPath);
         // visibility로 숨기면 브라우저가 안쪽 포커스를 버려, 되돌아와도 키보드 위치가 사라진다.
         floating.style.clipPath = covered ? "inset(100%)" : "";
+        if (coveredChanged) openPanels.forEach((updatePanel, panel) => panel !== floating && updatePanel());
         floating.style.left = `${x}px`;
         floating.style.top = `${y + (finalPlacement.startsWith("top") ? overlap : -overlap)}px`;
 
         // 열릴 때의 포커스·활성 표시는 높이를 줄이기 전에 스크롤됐다 — 줄어든 목록 안으로 다시 맞춘다.
         if (!positioned) {
           positioned = true;
-          floating.querySelector(":focus, .dds-select__option[data-active]")?.scrollIntoView?.({ block: "nearest" });
+          // 검색 입력이 포커스를 갖는 목록에서는 입력이 아니라 활성 옵션이 보여야 한다.
+          const target = floating.querySelector(".dds-select__option[data-active]") ?? floating.querySelector(":focus");
+          target?.scrollIntoView?.({ block: "nearest" });
         }
 
         if (!arrowElement || !middlewareData.arrow) return;
@@ -125,6 +153,13 @@ export function useOverlayPosition(
           [staticSide]: `${-arrowElement.offsetWidth / 2 - border}px`,
         });
       });
-    });
+    };
+
+    openPanels.set(floating, update);
+    const stop = autoUpdate(reference, floating, update);
+    return () => {
+      stop();
+      openPanels.delete(floating);
+    };
   }, [reference, floating, enabled, placement, matchTriggerWidth, arrowElement]);
 }

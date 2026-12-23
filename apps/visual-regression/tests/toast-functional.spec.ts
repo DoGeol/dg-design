@@ -34,7 +34,7 @@ test.describe("Toast 기능", () => {
 
     // 트리거된 토스트는 positive intent라 role="status" — Dialog 자체(role="dialog")와
     // 겹치지 않아 안전하게 구분된다.
-    const toast = page.getByRole("status");
+    const toast = page.locator(".dds-toast");
     await expect(toast).toBeVisible();
 
     // dialog-stack의 알림 레이어 inert 면제가 없다면 이 클릭은 actionability 체크(요소가
@@ -51,7 +51,7 @@ test.describe("Toast 기능", () => {
     const root = page.locator("#storybook-root");
     await root.getByRole("button", { name: "brand 토스트" }).click();
 
-    const toast = page.getByRole("status");
+    const toast = page.locator(".dds-toast");
     await expect(toast).toBeVisible();
 
     // 고정 sleep 대신 확장된 폴링 타임아웃(기본 자동 닫힘 지속시간보다 여유 있게)으로 대기한다.

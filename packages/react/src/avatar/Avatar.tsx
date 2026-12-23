@@ -5,6 +5,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { mergeRefs } from "../internal/merge-refs";
+import type { NamedGroupProps } from "../internal/named-group-props";
 
 type LoadingState = "loading" | "loaded" | "error";
 
@@ -225,6 +226,40 @@ const Badge = React.forwardRef<HTMLDivElement, AvatarBadgeProps>(({ className, .
 });
 Badge.displayName = "Avatar.Badge";
 
-export const Avatar = { Root, Image, Fallback, Badge };
+/** 묶음 이름에는 전체 인원을 적는다("참여자 15명"). */
+export type AvatarGroupProps = NamedGroupProps;
 
-export { Root as AvatarRoot, Image as AvatarImage, Fallback as AvatarFallback, Badge as AvatarBadge };
+/** 겹쳐 놓은 아바타 묶음. 직계 자식만 겹치고, 뒤에 오는 원이 위에 놓인다. */
+const Group = React.forwardRef<HTMLDivElement, AvatarGroupProps>(({ className, ...props }, ref) => (
+  <div ref={ref} role="group" className={clsx("dds-avatar-group", className)} {...props} />
+));
+Group.displayName = "Avatar.Group";
+
+export interface AvatarCountProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof root> {}
+
+/** 보이지 않는 나머지 인원(`+12`). Avatar.Group의 마지막에 두고 크기는 옆 Avatar.Root와 맞춘다. */
+const Count = React.forwardRef<HTMLDivElement, AvatarCountProps>(
+  ({ className, size, children, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={clsx(root({ size }), "dds-avatar--count", className)}
+      {...props}
+      role={props.role ?? (props["aria-label"] || props["aria-labelledby"] ? "img" : undefined)}
+    >
+      {/* bdi가 없으면 RTL에서 "12+"로 뒤집힌다. */}
+      <bdi className="dds-avatar__count">{children}</bdi>
+    </div>
+  ),
+);
+Count.displayName = "Avatar.Count";
+
+export const Avatar = { Root, Image, Fallback, Badge, Group, Count };
+
+export {
+  Root as AvatarRoot,
+  Image as AvatarImage,
+  Fallback as AvatarFallback,
+  Badge as AvatarBadge,
+  Group as AvatarGroup,
+  Count as AvatarCount,
+};

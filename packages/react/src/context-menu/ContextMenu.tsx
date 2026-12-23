@@ -24,6 +24,7 @@ import {
   MENU_ITEM_ROLES,
 } from "../dropdown-menu/menu-choice-items";
 import { MenuItem, type MenuItemProps } from "../dropdown-menu/menu-item";
+import { DropdownMenuSubContent, DropdownMenuSubTrigger, MenuSub } from "../dropdown-menu/menu-sub";
 import {
   ContextMenuContext,
   useContextMenuContext,
@@ -288,8 +289,26 @@ export const ContextMenuCheckboxItem = DropdownMenuCheckboxItem;
 export const ContextMenuRadioGroup = DropdownMenuRadioGroup;
 export const ContextMenuRadioItem = DropdownMenuRadioItem;
 
+export interface ContextMenuSubProps {
+  children?: React.ReactNode;
+}
+
+/** 항목에서 여는 하위 메뉴. 여닫힘만 갖고 DOM은 만들지 않는다. */
+export function ContextMenuSub({ children }: ContextMenuSubProps) {
+  return <MenuSub menu={useContextMenuContext("ContextMenu.Sub")}>{children}</MenuSub>;
+}
+ContextMenuSub.displayName = "ContextMenu.Sub";
+
+/** 여닫힘은 Sub가 넘긴 메뉴 context로 정해져 DropdownMenu의 것을 그대로 쓴다. */
+export const ContextMenuSubTrigger = DropdownMenuSubTrigger;
+export const ContextMenuSubContent = DropdownMenuSubContent;
+export type {
+  DropdownMenuSubContentProps as ContextMenuSubContentProps,
+  DropdownMenuSubTriggerProps as ContextMenuSubTriggerProps,
+} from "../dropdown-menu/menu-sub";
+
 /**
- * compound: ContextMenu.Root/Trigger(asChild)/Content/Item/CheckboxItem/RadioGroup/RadioItem/Separator/Label/Shortcut — DropdownMenu 대칭.
+ * compound: ContextMenu.Root/Trigger(asChild)/Content/Item/CheckboxItem/RadioGroup/RadioItem/Sub/SubTrigger/SubContent/Separator/Label/Shortcut — DropdownMenu 대칭.
  * 여는 경로만 마우스 우클릭 전용이고, 연 뒤 키보드(roving 화살표·Enter·ESC)는 DropdownMenu와
  * 동일한 `internal/roving-focus`·`internal/dialog-stack`을 그대로 쓴다. 패널·항목 CSS도
  * dropdown-menu.css를 그대로 재사용해 신규 토큰이 없다.
@@ -302,6 +321,9 @@ export const ContextMenu = {
   CheckboxItem: ContextMenuCheckboxItem,
   RadioGroup: ContextMenuRadioGroup,
   RadioItem: ContextMenuRadioItem,
+  Sub: ContextMenuSub,
+  SubTrigger: ContextMenuSubTrigger,
+  SubContent: ContextMenuSubContent,
   Separator: ContextMenuSeparator,
   Label: ContextMenuLabel,
   Shortcut: ContextMenuShortcut,

@@ -1,5 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Checkbox, Dialog, Field, Popover, Select, TextField } from "@dg-design/react";
+import {
+  Button,
+  Checkbox,
+  ContextMenu,
+  DatePicker,
+  Dialog,
+  DropdownMenu,
+  Field,
+  HoverCard,
+  MultiSelect,
+  Popover,
+  Select,
+  Sheet,
+  TextField,
+  Tooltip,
+} from "@dg-design/react";
 import * as React from "react";
 
 import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
@@ -310,4 +325,189 @@ export const TitledFormDemo: StoryObj<typeof meta> = {
       </div>
     );
   },
+};
+
+/**
+ * 삭제 확인. `role="alertdialog"`만으로 바깥을 눌러도 닫히지 않는다. 기능 테스트가
+ * `dialog--confirm-demo`로 바깥을 누른 뒤의 포커스와, 위에 열린 Select만 닫히는지 본다.
+ */
+export const ConfirmDemo: StoryObj<typeof meta> = {
+  name: "Confirm demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button intent="critical" variant="weak">
+            프로젝트 삭제
+          </Button>
+        </Dialog.Trigger>
+        <Dialog.Overlay />
+        <Dialog.Content role="alertdialog">
+          <Dialog.Title>프로젝트를 삭제할까요?</Dialog.Title>
+          <Dialog.Description>삭제하면 되돌릴 수 없습니다.</Dialog.Description>
+          <Select.Root>
+            <Select.Trigger aria-label="삭제 이유" placeholder="이유를 고르세요" />
+            <Select.Content>
+              <Select.Option value="done">끝난 프로젝트</Select.Option>
+              <Select.Option value="mistake">잘못 만듦</Select.Option>
+            </Select.Content>
+          </Select.Root>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <Dialog.Close asChild>
+              <Button autoFocus variant="weak" intent="neutral">
+                취소
+              </Button>
+            </Dialog.Close>
+            <Dialog.Close asChild>
+              <Button intent="critical">삭제</Button>
+            </Dialog.Close>
+          </div>
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
+  ),
+};
+
+/** 모든 오버레이를 하나씩. 어디서 열어도 그 자리에서 보이고 눌려야 한다. */
+function OverlaySet() {
+  return (
+    <div
+      data-testid="overlays"
+      data-dds-theme="dark"
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        padding: 16,
+        background: "var(--dds-color-bg-layer-default)",
+        color: "var(--dds-color-fg-neutral)",
+      }}
+    >
+      <Select.Root>
+        <Select.Trigger aria-label="상태" placeholder="Select" />
+        <Select.Content>
+          <Select.Option value="draft">초안</Select.Option>
+          <Select.Option value="done">완료</Select.Option>
+        </Select.Content>
+      </Select.Root>
+      <MultiSelect.Root>
+        <MultiSelect.Trigger aria-label="태그" placeholder="MultiSelect" />
+        <MultiSelect.Content>
+          <MultiSelect.Option value="design">디자인</MultiSelect.Option>
+          <MultiSelect.Option value="dev">개발</MultiSelect.Option>
+        </MultiSelect.Content>
+      </MultiSelect.Root>
+      <DatePicker kind="date" locale="ko-KR" label="마감일" />
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button variant="weak">DropdownMenu</Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>복제</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger asChild>
+          <Button variant="weak">ContextMenu</Button>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <ContextMenu.Item>이름 바꾸기</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+      <Tooltip.Root openDelay={0}>
+        <Tooltip.Trigger asChild>
+          <Button variant="weak">Tooltip</Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>도움말</Tooltip.Content>
+      </Tooltip.Root>
+      <HoverCard.Root openDelay={0}>
+        <HoverCard.Trigger href="#card">HoverCard</HoverCard.Trigger>
+        <HoverCard.Content>미리보기</HoverCard.Content>
+      </HoverCard.Root>
+      <Popover.Root>
+        <Popover.Trigger asChild>
+          <Button variant="weak">Popover</Button>
+        </Popover.Trigger>
+        <Popover.Content aria-label="빠른 작업">
+          <Dialog.Root>
+            <Dialog.Trigger asChild>
+              <Button variant="weak">Popover 안 Dialog</Button>
+            </Dialog.Trigger>
+            <Dialog.Overlay />
+            <Dialog.Content>
+              <Dialog.Title>겹친 창</Dialog.Title>
+              <Select.Root>
+                <Select.Trigger aria-label="담당자" placeholder="고르세요" />
+                <Select.Content>
+                  <Select.Option value="kim">김하나</Select.Option>
+                </Select.Content>
+              </Select.Root>
+            </Dialog.Content>
+          </Dialog.Root>
+        </Popover.Content>
+      </Popover.Root>
+      <Sheet.Root>
+        <Sheet.Trigger asChild>
+          <Button variant="weak">Sheet</Button>
+        </Sheet.Trigger>
+        <Sheet.Overlay />
+        <Sheet.Content>
+          <Sheet.Title>옆 패널</Sheet.Title>
+          <Sheet.Close asChild>
+            <Button variant="weak">닫기</Button>
+          </Sheet.Close>
+        </Sheet.Content>
+      </Sheet.Root>
+    </div>
+  );
+}
+
+function ContainerDemoContent() {
+  const editorRef = React.useRef<HTMLDivElement>(null);
+  const nativeRef = React.useRef<HTMLDialogElement>(null);
+  const toggle = () =>
+    void (document.fullscreenElement ? document.exitFullscreen() : editorRef.current?.requestFullscreen());
+
+  return (
+    <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
+      <div
+        ref={editorRef}
+        data-testid="editor"
+        // 목록을 연 채로 켜고 끄려면 단축키가 필요하다 — 버튼을 누르면 목록이 먼저 닫힌다.
+        onKeyDown={(event) => {
+          if (event.key === "F2") toggle();
+        }}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          padding: 24,
+          background: "var(--dds-color-bg-layer-default)",
+          border: "1px solid var(--dds-color-stroke-neutral-weak)",
+        }}
+      >
+        <Button onClick={toggle}>전체 화면 (F2)</Button>
+        <OverlaySet />
+      </div>
+      <Button variant="weak" onClick={() => nativeRef.current?.showModal()}>
+        네이티브 dialog 열기
+      </Button>
+      <dialog
+        ref={nativeRef}
+        aria-label="네이티브 창"
+        style={{ width: 560, padding: 24 }}
+      >
+        <OverlaySet />
+      </dialog>
+    </div>
+  );
+}
+
+/**
+ * 전체 화면 요소와 네이티브 `<dialog>` 안에서 연 오버레이. 기능 테스트(`overlay-container.spec.ts`)가
+ * `dialog--container-demo`로 패널이 그 안에 붙어 보이고 눌리는지 본다.
+ */
+export const ContainerDemo: StoryObj<typeof meta> = {
+  name: "Container demo",
+  render: () => <ContainerDemoContent />,
 };

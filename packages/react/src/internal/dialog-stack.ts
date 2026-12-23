@@ -2,8 +2,8 @@
  * 열린 오버레이의 모듈 레벨 싱글턴 스택.
  *
  * 여기서만 하는 일: ESC를 최상단 하나로 라우팅, 스크롤 잠금 refcount,
- * 배경(= body 자식 중 최상단 모달의 컨테이너가 아닌 것 전부) inert 부여·복원.
- * 중첩 시 "스택상 이전 다이얼로그"도 body 자식이라 같은 규칙에 자동으로 걸린다.
+ * 배경(= 최상단 모달의 컨테이너와 그 조상을 뺀 전부) inert 부여·복원.
+ * 중첩 시 "스택상 이전 다이얼로그"도 형제라 같은 규칙에 자동으로 걸린다.
  *
  * ESC 라우팅은 모달·비모달이 함께 쓰지만, inert와 스크롤 잠금은 모달 엔트리만 만든다 —
  * DropdownMenu 같은 비모달은 배경을 죽이지 않고 ESC 순서에만 끼어든다.
@@ -13,7 +13,7 @@
  */
 
 export interface DialogStackEntry {
-  /** 이 오버레이의 portal 컨테이너. body 직속 자식이어야 한다. */
+  /** 이 오버레이의 portal 컨테이너. 평소에는 body 직속, 전체 화면 요소·네이티브 dialog 안에서는 그 요소의 자식이다. */
   container: HTMLElement;
   /** 이 오버레이가 최상단일 때 ESC가 호출한다. 무시하고 싶으면 아무것도 하지 않으면 된다. */
   onEscape: () => void;
@@ -147,10 +147,15 @@ function onKeyDown(event: KeyboardEvent) {
   // 앱이 이미 쓴 Escape(검색어 지우기 등)와 한글 조합 취소는 닫기가 아니다.
   // Safari는 조합을 끝내는 키를 isComposing=false로 보내 keyCode 229까지 본다.
   if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
-  stack[stack.length - 1]?.onEscape();
+  const top = stack[stack.length - 1];
+  if (!top) return;
+  // 막지 않으면 같은 Escape로 감싼 네이티브 dialog까지 닫힌다.
+  if (top.container.closest("dialog[open]")) event.preventDefault();
+  top.onEscape();
 }
 
-function syncInert() {
+/** 스택이 그대로여도 컨테이너가 옮겨지면(전체 화면 전환) 다시 불러야 한다. */
+export function syncInert() {
   for (const element of inerted) element.removeAttribute("inert");
   inerted.clear();
   // 퇴장이 끝나 DOM에서 빠진 것은 더 들고 있을 이유가 없다(분리된 노드 잔류 방지).
@@ -168,9 +173,18 @@ function syncInert() {
   // 최상단 모달 위에 쌓인 비모달(모달 안에서 연 메뉴)도 면제한다 — 그것까지 inert면
   // 다이얼로그 안 메뉴가 열리자마자 조작 불가가 된다.
   const exempt = new Set(stack.slice(topModal).map((entry) => entry.container));
-  for (const child of Array.from(document.body.children)) {
+  inertOutside(document.body, exempt);
+}
+
+function inertOutside(parent: Element, exempt: Set<HTMLElement>) {
+  for (const child of Array.from(parent.children)) {
     if (!(child instanceof HTMLElement)) continue;
     if (exempt.has(child) || notificationLayers.has(child) || leaving.has(child)) continue;
+    // 앱의 전체 화면 요소·dialog 안에 붙은 오버레이는 조상을 막으면 자기도 막힌다 — 한 단계 내려가 형제만 막는다.
+    if (Array.from(exempt).some((container) => child.contains(container))) {
+      inertOutside(child, exempt);
+      continue;
+    }
     if (child.hasAttribute("inert") || child.hasAttribute(INERT_EXEMPT)) continue;
     child.setAttribute("inert", "");
     inerted.add(child);

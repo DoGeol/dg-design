@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
-import { Button, Card, Checkbox, Sheet, TextField } from "@dg-design/react";
+import { Button, Card, Checkbox, Field, Sheet, TextField } from "@dg-design/react";
 
 import { MockupPage, MockupSection, MockupSpec, MockupState } from "../MockupKit";
 import { CloseIcon, FilterIcon, ShareIcon } from "./icons";
@@ -45,18 +45,18 @@ function ExampleSheet({ side, trigger }: { side: Side; trigger?: React.ReactElem
         <Sheet.Content>
           <Header title="필터" closeRef={closeRef} />
           <Sheet.Description>조건에 맞는 프로젝트만 목록에 보입니다.</Sheet.Description>
-          <fieldset style={{ border: 0, padding: 0, margin: "8px 0 0", display: "flex", flexDirection: "column", gap: 12 }}>
-            <legend style={{ fontWeight: "var(--dds-font-weight-bold)", marginBottom: 12 }}>상태</legend>
+          <Field.Set>
+            <Field.Legend>상태</Field.Legend>
             <Checkbox defaultChecked>진행 중</Checkbox>
             <Checkbox defaultChecked>검토 대기</Checkbox>
             <Checkbox>완료</Checkbox>
             <Checkbox disabled>보관됨 (권한 없음)</Checkbox>
-          </fieldset>
-          <fieldset style={{ border: 0, padding: 0, margin: "8px 0 0", display: "flex", flexDirection: "column", gap: 12 }}>
-            <legend style={{ fontWeight: "var(--dds-font-weight-bold)", marginBottom: 12 }}>공개 범위</legend>
+          </Field.Set>
+          <Field.Set>
+            <Field.Legend>공개 범위</Field.Legend>
             <Checkbox defaultChecked>공개</Checkbox>
             <Checkbox>비공개</Checkbox>
-          </fieldset>
+          </Field.Set>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: "auto", paddingTop: 16, borderTop: "1px solid var(--dds-color-stroke-neutral-weak)" }}>
             <Button intent="neutral" variant="weak">초기화</Button>
             <Button>적용</Button>

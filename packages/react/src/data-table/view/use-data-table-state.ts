@@ -23,12 +23,13 @@ function nextSort(current: DataTableSort, id: string): DataTableSort {
 
 /** 필터·정렬 결과. 결과를 바꾸는 값이 그대로면 같은 배열을 돌려준다(useMemo는 의존성 개수가 변할 수 없다). */
 function useProcessedRows<T>(
-  { data, locale }: DataTableProps<T>,
+  { data, locale, manual }: DataTableProps<T>,
   columns: readonly DataColumn<T>[],
   sort: DataTableSort,
   filters: DataTableFilters,
 ): readonly T[] {
   const cache = React.useRef<{ deps: readonly unknown[]; rows: readonly T[] } | null>(null);
+  if (manual) return data;
   const deps = [data, locale, JSON.stringify([sort, filters]), ...rowDependencies(columns, sort, filters)];
   const previous = cache.current;
   if (previous && previous.deps.length === deps.length && deps.every((dep, index) => Object.is(dep, previous.deps[index]))) {
@@ -60,7 +61,7 @@ function useTableState<S>(
   ];
 }
 
-export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly DataColumn<T>[]) {
+export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly DataColumn<T>[], skeleton: boolean) {
   const [sort, setSort] = useTableState<DataTableSort>(props.sort, props.defaultSort, null, props.onSortChange);
   const [filters, setFilters] = useTableState(props.filters, props.defaultFilters, EMPTY_FILTERS, props.onFiltersChange);
   const [selectedKeys, setSelectedKeys] = useTableState(
@@ -72,7 +73,7 @@ export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly
   const effectiveFilters = filters ?? EMPTY_FILTERS;
   const effectiveSelectedKeys = selectedKeys ?? EMPTY_SELECTION;
   const processedRows = useProcessedRows(props, columns, sort, effectiveFilters);
-  const rows: readonly T[] = props.loading ? NO_ROWS : processedRows;
+  const rows: readonly T[] = skeleton ? NO_ROWS : processedRows;
   const selectedSet = React.useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys]);
   const selectedCount = React.useMemo(() => {
     if (!props.selectable) return 0;

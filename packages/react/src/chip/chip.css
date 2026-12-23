@@ -77,6 +77,8 @@
     outline-offset: calc(var(--dds-dimension-x0_5) * -1);
   }
 
+  /* fieldset disabled는 data-disabled 없이 제거 버튼만 끈다. */
+  .dds-chip:has(> .dds-chip__remove:disabled),
   .dds-chip:is([data-disabled]),
   .dds-chip--filter:is(:disabled, [disabled], [data-disabled]) {
     background-color: var(--dds-color-bg-disabled);

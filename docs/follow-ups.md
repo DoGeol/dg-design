@@ -49,7 +49,6 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
-| Button·Accordion·CodeBlock·TableOfContents·ToggleGroup 개발 경고 | `console.warn`이 렌더마다, 운영 빌드에서도 나온다 | 경고 정책을 정할 때 |
 | DataTable 선택 칸 이름 | `"{caption} {rowKey} 선택"` — rowKey가 내부 id면 그대로 읽힌다 | 행 이름 열 지정 API가 필요해지면 |
 | DatePicker 기본 locale | `en-US` | 소비자 기본값 요구가 생기면 |
 
@@ -74,10 +73,13 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
 | 화면 키보드와 Sheet·Dialog | iOS Safari·Android Chrome에서 `sheet--long-form-demo`와 `dialog--titled-form-demo`의 입력에 초점을 준 뒤 저장 버튼과 입력 칸이 키보드 위에 보이는지, 키보드를 내리면 패널이 돌아오는지 미확인 | 실기기 QA 때. 가려지면 `visualViewport` 처리를 정한다 |
-| 전체 화면·네이티브 `<dialog>` 안의 목록 | 오버레이가 `body`에 붙어 그 안에서 연 목록이 가려진다. Root마다 `body` 직속 `div`를 두는 결정을 바꿔야 한다 | 사용처가 생기거나 결정을 바꿀 때 |
 | Dialog·Popover·Sheet 안의 표 | 본문이 `overflow-wrap: anywhere`라 칸이 한 글자 폭까지 눌리고 가로 스크롤이 생기지 않는다 | Table을 손볼 때. 칸에 `overflow-wrap: normal` |
 | Accordion.SuffixIcon 기본 아이콘 | 아이콘 내용은 소비자가 준다는 결정을 유지했다 | 기본 화살표를 두기로 정하면 |
 | 가로로 든 휴대폰의 좌우 노치 | Sheet·Dialog full에 `safe-area-inset-left`·`right`가 없다 | 가로 화면 지원 요구가 생기면 |
+| 전체 화면·네이티브 `<dialog>` 안의 Toast | viewport를 마운트 때 `body`에 한 번 만들어 그 안에서 띄운 토스트가 가려진다. 다른 오버레이는 고쳤다 | 사용처가 생기면. 띄우는 순간 붙일 곳을 정한다 |
+| Safari의 `filter`가 걸린 네이티브 `<dialog>` | `filter`·`backdrop-filter`가 dialog 자체에 있으면 목록이 dialog 위치만큼 어긋난다. floating-ui가 WebKit에서 두 속성을 배치 기준으로 보지 않는다 | floating-ui가 고치거나 사용처에서 보고되면 |
+| Safari RTL 표의 진행 막대 | 가로로 스크롤하면 막대가 표와 함께 밀린다 | RTL 표를 쓰게 되면 |
+| 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결 | 실기기 QA 때 |
 
 ## 알아두면 첫 시도에서 안 틀리는 것
 

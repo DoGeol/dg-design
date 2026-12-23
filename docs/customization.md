@@ -62,7 +62,7 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 
 `tokens.css`는 `:root`(라이트 기본값) 외에 `[data-dds-theme="light"]`·`[data-dds-theme="dark"]` 두 블록이 semantic 색을 전부 재정의한다. palette·스케일은 모드 무관이라 스코프 블록에 없다. 세 블록은 `color-scheme`도 함께 정해서 네이티브 날짜 입력·스크롤바·자동완성 배경이 테마를 따른다(tokens 0.14.0부터). 앱이 `color-scheme`을 직접 정하려면 `tokens.css` 뒤에서 `@layer` 밖의 `:root`나 `[data-dds-theme="…"]` 규칙으로 적는다. `html { … }`은 명시도가 낮고 Tailwind `scheme-*` 유틸은 레이어 안이라 둘 다 진다.
 
-Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 DatePicker 팝오버는 `body`에 붙지만 트리거가 속한 구역의 테마를 따른다. Dialog·Sheet는 문서 테마를 따른다. 구역 테마가 필요하면 `Content`에 `data-dds-theme`를 직접 준다.
+Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 DatePicker 팝오버는 `body`에 붙지만 트리거가 속한 구역의 테마를 따른다. Dialog·Sheet는 문서 테마를 따른다. 전체 화면 요소나 네이티브 `<dialog>` 안에서 연 오버레이는 `body` 대신 그 안에 붙지만 테마 규칙은 같다. 구역 테마가 필요하면 `Content`에 `data-dds-theme`를 직접 준다.
 
 면은 두 층이다. 페이지·카드는 `--dds-color-bg-layer-default`, 그 위에 떠 있는 면은 `--dds-color-bg-layer-floating`이다. 라이트에서는 둘 다 흰색이고 다크에서는 떠 있는 면이 한 단계 밝다. 앱이 직접 만드는 팝업에도 뒤의 것을 쓴다.
 

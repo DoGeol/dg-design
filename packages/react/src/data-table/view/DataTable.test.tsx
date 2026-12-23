@@ -298,9 +298,9 @@ describe("DataTable", () => {
     expect(order()).toEqual(["c", "b", "a"]);
   });
 
-  it("loading이면 빈 문구 대신 Skeleton 행을 그리고 aria-busy를 단다", () => {
+  it("행 없이 loading이면 빈 문구 대신 Skeleton 행을 그리고 aria-busy를 단다", () => {
     const table = (props: { loading?: boolean; virtual?: { height: number; rowHeight: number } }) => (
-      <DataTable data={people} rowKey="id" caption="사람" columns={columns} selectable {...props} />
+      <DataTable data={props.loading ? [] : people} rowKey="id" caption="사람" columns={columns} selectable {...props} />
     );
     const { container, rerender } = render(table({ loading: true }));
     expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true");

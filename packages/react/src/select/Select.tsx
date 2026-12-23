@@ -5,16 +5,13 @@ import type { Placement } from "@floating-ui/dom";
 import type { VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
-import { createPortal } from "react-dom";
 
 import { FieldContext, markFieldControl, useFieldControl } from "../field/field-context";
 import { CheckIcon } from "../icon/check-icon";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { mergeRefs } from "../internal/merge-refs";
 import {
-  closeOnTab,
   focusSelectedOption,
-  handleOpenKeyDown,
   isTypeaheadKey,
   matchOption,
   optionLabel,
@@ -28,9 +25,14 @@ import {
 } from "../internal/select-core";
 import { useControllableState } from "../internal/use-controllable-state";
 import { SelectFormValue, useFormReset } from "../internal/select-form";
-import { SelectSheet } from "../internal/select-sheet";
+import {
+  useSelectSearch,
+  type SelectSearchFilter,
+  type SelectSearchInputProps,
+} from "../internal/select-search";
 import { useOverlay } from "../internal/use-overlay";
 import { useSheetPresentation, type Presentation } from "../internal/use-sheet-presentation";
+import { SelectContent } from "./select-content";
 import {
   SelectContext,
   SelectGroupContext,
@@ -62,8 +64,18 @@ export interface SelectRootProps {
    * `data-dds-density="mobile"`이면 Sheet다 — 밀도는 앱이 정하고 Select는 따른다.
    */
   presentation?: Presentation;
+  /** `"content"`면 목록 위에 검색 입력을 둔다. 기본은 검색 없음. */
+  search?: "content";
+  /** 기본은 옵션 텍스트의 소문자 포함 비교(조합 중인 한글도 맞는다). `null`이면 거르지 않는다(서버 검색). */
+  filter?: SelectSearchFilter | null;
+  /** 검색어가 바뀔 때. 목록을 닫으면서 비울 때도 `""`로 부른다. */
+  onSearchChange?: (value: string) => void;
+  /** 검색 입력에 얹을 속성. 핸들러는 내부 동작보다 먼저 불리고, onKeyDown에서 preventDefault하면 내부 동작을 건너뛴다. */
+  searchProps?: SelectSearchInputProps;
   children?: React.ReactNode;
 }
+
+const NO_SEARCH_PROPS: SelectSearchInputProps = {};
 
 export function SelectRoot(props: SelectRootProps) {
   const {
@@ -80,6 +92,10 @@ export function SelectRoot(props: SelectRootProps) {
     name,
     disabled = false,
     required: requiredProp,
+    search,
+    filter,
+    onSearchChange,
+    searchProps = NO_SEARCH_PROPS,
     children,
   } = props;
   const sheet = useSheetPresentation(presentation);
@@ -102,7 +118,7 @@ export function SelectRoot(props: SelectRootProps) {
     [selectedValue, setSelectedValue],
   );
 
-  const { options, registerOption } = useOptionRegistry(children, SelectOption);
+  const { options, registerOption, labelOf } = useOptionRegistry(children, SelectOption);
 
   const overlay = useOverlay({
     open,
@@ -112,7 +128,10 @@ export function SelectRoot(props: SelectRootProps) {
     matchTriggerWidth: true,
     closeOnEscape,
     closeOnOutsideClick,
-    onOpenFocus: (content) => focusSelectedOption(content, (item) => item === selectedValue),
+    onOpenFocus: (content) => {
+      if (search) content.querySelector<HTMLElement>("[data-dds-search]")?.focus();
+      else focusSelectedOption(content, (item) => item === selectedValue);
+    },
     positioned: !sheet,
     modal: sheet,
   });
@@ -124,6 +143,21 @@ export function SelectRoot(props: SelectRootProps) {
   const typeahead = useTypeahead();
   const required = requiredProp ?? fieldCtx?.required;
   const [triggerDisabled, setTriggerDisabled] = React.useState(false);
+  const searchState = useSelectSearch({
+    enabled: search !== undefined,
+    activeDescendant: true,
+    preferredValue: (query) => (query === "" ? selectedValue : undefined),
+    onSearchChange,
+    filter,
+    options,
+    contentId,
+    contentRef: overlay.contentRef,
+    open: overlay.open,
+    present: overlay.present,
+  });
+  // 검색 상태는 렌더마다 새 객체다 — 검색이 없으면 context 메모가 깨지지 않게 넣지 않는다.
+  const activeSearch = search === undefined ? undefined : { ...searchState, searchProps };
+
   useFormReset(overlay.triggerNode, controlled ? undefined : () => setValue(defaultValue));
 
   const context = React.useMemo<SelectContextValue>(
@@ -137,13 +171,16 @@ export function SelectRoot(props: SelectRootProps) {
       value: selectedValue,
       setValue,
       options,
+      labelOf,
       registerOption,
       typeahead,
       sheet,
+      search: activeSearch,
       labelledBy: fieldCtx?.labelId,
     }),
     [
       sheet,
+      activeSearch,
       fieldCtx?.labelId,
       overlay,
       triggerId,
@@ -153,6 +190,7 @@ export function SelectRoot(props: SelectRootProps) {
       selectedValue,
       setValue,
       options,
+      labelOf,
       registerOption,
       typeahead,
     ],
@@ -226,6 +264,9 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
       [ref, context.setTriggerNode],
     );
     const selected = context.options.find((option) => option.value === context.value);
+    // 서버 검색은 고른 옵션을 목록에서 빼기도 한다 — 마지막으로 본 이름을 남긴다.
+    const missing =
+      context.search && context.value && !selected ? (context.labelOf(context.value) ?? context.value) : undefined;
 
     return (
       <button
@@ -264,6 +305,12 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
           }
           // 닫힌 상태의 문자 키만 값을 직접 바꾼다(네이티브 관례). Space는 열기 쪽이다.
           if (!isTypeaheadKey(event) || event.key === " ") return;
+          // 검색이 있으면 열기만 한다. 막지 않으면 이 글자가 방금 포커스를 받은 검색 입력에 들어간다.
+          if (context.search) {
+            event.preventDefault();
+            context.setOpen(true);
+            return;
+          }
           const match = matchOption(
             context.options,
             context.typeahead.push(event.key),
@@ -276,8 +323,8 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
         }}
         {...props}
       >
-        <span className="dds-select__value" data-placeholder={selected ? undefined : ""}>
-          {children ?? selected?.label ?? placeholder}
+        <span className="dds-select__value" data-placeholder={selected || missing ? undefined : ""}>
+          {children ?? selected?.label ?? missing ?? placeholder}
         </span>
         <ChevronDownIcon size={16} className="dds-select__caret" />
       </button>
@@ -286,100 +333,6 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
 );
 SelectTrigger.displayName = "Select.Trigger";
 markFieldControl(SelectTrigger);
-
-export interface SelectContentProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Sheet 표시일 때 위에 보일 제목. 없으면 Field 라벨이 dialog 이름이 된다. 팝오버에서는 쓰지 않는다. */
-  title?: React.ReactNode;
-  /** 옵션이 하나도 없을 때(불러오는 중 등) 목록에 보일 문구. */
-  emptyText?: React.ReactNode;
-}
-
-export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
-  ({ className, onKeyDown, title, emptyText, children, "aria-describedby": ariaDescribedBy, ...props }, ref) => {
-    const context = useSelectContext("Select.Content");
-    const setRef = React.useMemo(
-      () =>
-        mergeRefs(
-          ref,
-          context.contentRef as React.RefObject<HTMLDivElement | null>,
-          context.setContentNode as React.Ref<HTMLDivElement>,
-        ),
-      [ref, context.contentRef, context.setContentNode],
-    );
-    // Sheet 표시에서는 패널(dialog)이 presence·포커스·바깥 클릭 기준이다.
-    const sheetRef = React.useMemo(
-      () =>
-        mergeRefs(
-          context.contentRef as React.RefObject<HTMLDivElement | null>,
-          context.setContentNode as React.Ref<HTMLDivElement>,
-        ),
-      [context.contentRef, context.setContentNode],
-    );
-    const emptyId = React.useId();
-    if (!context.present || !context.container) return null;
-
-    // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
-    const triggerId = context.triggerNode?.id || context.triggerId;
-    const empty = emptyText != null && context.options.length === 0;
-
-    const listbox = (
-      <div
-        ref={context.sheet ? ref : setRef}
-        id={context.contentId}
-        role="listbox"
-        tabIndex={-1}
-        aria-labelledby={triggerId}
-        aria-describedby={[empty && emptyId, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
-        data-state={context.open ? "open" : "closed"}
-        // 칩 트리거는 좁아서 트리거 폭을 따르면 선택지가 잘린다 — 패널 최소 폭을 따로 준다.
-        className={clsx(
-          context.sheet ? "dds-select__listbox" : "dds-select__content",
-          !context.sheet &&
-            context.triggerNode?.classList.contains("dds-select__trigger--variant_chip") &&
-            "dds-select__content--chip",
-          className,
-        )}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.defaultPrevented) return;
-          closeOnTab(event, context.setOpen);
-          const handled = handleOpenKeyDown(
-            event,
-            context.contentRef.current,
-            context.options,
-            context.typeahead,
-          );
-          if (handled) event.preventDefault();
-        }}
-        {...props}
-      >
-        {children}
-        {empty ? (
-          <div id={emptyId} className="dds-select__empty">
-            {emptyText}
-          </div>
-        ) : null}
-      </div>
-    );
-
-    return createPortal(
-      context.sheet ? (
-        <SelectSheet
-          ref={sheetRef}
-          open={context.open}
-          title={title}
-          labelledBy={context.labelledBy ?? triggerId}
-        >
-          {listbox}
-        </SelectSheet>
-      ) : (
-        listbox
-      ),
-      context.container,
-    );
-  },
-);
-SelectContent.displayName = "Select.Content";
 
 export interface SelectOptionProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value">,
@@ -391,12 +344,17 @@ export const SelectOption = React.forwardRef<HTMLButtonElement, SelectOptionProp
   ({ className, value, label, textValue, children, onClick, ...props }, ref) => {
     const context = useSelectContext("Select.Option");
     const selected = context.value === value;
-    const { registerOption } = context;
+    const { registerOption, search } = context;
     const disabled = (props as { disabled?: boolean }).disabled === true;
     React.useEffect(
       () => registerOption({ value, ...optionLabel({ label, textValue, children }), disabled }),
       [registerOption, value, label, textValue, children, disabled],
     );
+    const optionsChanged = search?.optionsChanged;
+    React.useEffect(() => {
+      optionsChanged?.();
+      return optionsChanged;
+    }, [optionsChanged, value, disabled]);
 
     return (
       <button
@@ -414,6 +372,12 @@ export const SelectOption = React.forwardRef<HTMLButtonElement, SelectOptionProp
           context.setOpen(false);
         }}
         {...props}
+        // 입력의 aria-activedescendant가 가리키므로 id는 소비자 것보다 우선한다.
+        {...(search && {
+          id: search.optionId(value),
+          hidden: props.hidden || search.hidden.has(value),
+          "data-active": search.activeValue === value ? "" : undefined,
+        })}
       >
         <CheckIcon size={16} className="dds-select__check" />
         <span className="dds-select__option-label">{children}</span>
@@ -461,6 +425,8 @@ export const SelectLabel = React.forwardRef<HTMLDivElement, SelectLabelProps>(
   },
 );
 SelectLabel.displayName = "Select.Label";
+
+export { SelectContent, type SelectContentProps } from "./select-content";
 
 /**
  * compound: Select.Root/Trigger/Content/Option/Group/Label.

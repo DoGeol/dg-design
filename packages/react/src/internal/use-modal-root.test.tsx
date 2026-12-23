@@ -158,6 +158,102 @@ describe.each([
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("alertdialog는 바깥을 눌러도 닫히지 않고 취소 버튼이 포커스를 지키며, 직접 준 값이 이긴다", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onMouseDown = vi.fn();
+    const onDelete = vi.fn();
+    const tree = (props?: { closeOnOverlayClick: boolean }) => (
+      <Modal.Root defaultOpen onOpenChange={onOpenChange} {...props}>
+        <Modal.Overlay data-testid="overlay" onMouseDown={onMouseDown} />
+        <Modal.Content role="alertdialog">
+          <Modal.Title>삭제할까요?</Modal.Title>
+          <Modal.Description>되돌릴 수 없습니다.</Modal.Description>
+          <Modal.Close autoFocus>취소</Modal.Close>
+          <Modal.Close onClick={onDelete}>삭제</Modal.Close>
+        </Modal.Content>
+      </Modal.Root>
+    );
+    const { unmount } = render(tree());
+    expect(screen.getByRole("alertdialog", { name: "삭제할까요?", description: "되돌릴 수 없습니다." })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "취소" }));
+    await user.click(screen.getByTestId("overlay"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "취소" }));
+    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    unmount();
+
+    const escaped = render(tree());
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onDelete).not.toHaveBeenCalled();
+    escaped.unmount();
+
+    render(tree({ closeOnOverlayClick: true }));
+    await user.click(screen.getByTestId("overlay"));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("일반 창도 closeOnOverlayClick={false}면 남고, 안쪽 포커스를 빼앗지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Modal.Root defaultOpen closeOnOverlayClick={false}>
+        <Modal.Overlay data-testid="overlay" />
+        <Modal.Content aria-label="창">
+          <input aria-label="이름" autoFocus />
+        </Modal.Content>
+      </Modal.Root>,
+    );
+    await user.click(screen.getByTestId("overlay"));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("textbox"));
+  });
+
+  it("닫히는 누름에서는 입력의 blur가 닫힘보다 먼저 온다", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <Modal.Root defaultOpen onOpenChange={(open) => calls.push(`open:${open}`)}>
+        <Modal.Overlay data-testid="overlay" />
+        <Modal.Content aria-label="창">
+          <input aria-label="이름" autoFocus onBlur={(event) => calls.push(`blur:${event.target.value}`)} />
+        </Modal.Content>
+      </Modal.Root>,
+    );
+    await user.keyboard("가나");
+    await user.click(screen.getByTestId("overlay"));
+    expect(calls).toEqual(["blur:가나", "open:false"]);
+  });
+
+  it("DropdownMenu 항목에서 연 확인 창을 닫으면 메뉴 트리거로 돌아간다", async () => {
+    const user = userEvent.setup();
+    function Demo() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger>더보기</DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item onClick={() => setOpen(true)}>삭제</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+          <Modal.Root open={open} onOpenChange={setOpen}>
+            <Modal.Content role="alertdialog" aria-label="삭제할까요?">
+              <Modal.Close autoFocus>취소</Modal.Close>
+            </Modal.Content>
+          </Modal.Root>
+        </>
+      );
+    }
+    render(<Demo />);
+    await user.click(screen.getByRole("button", { name: "더보기" }));
+    await user.click(screen.getByRole("menuitem", { name: "삭제" }));
+    await user.click(screen.getByRole("button", { name: "취소" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "더보기" }));
+  });
+
   it("닫히는 동안 배경을 또 눌러도 닫힘은 한 번만 알린다", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

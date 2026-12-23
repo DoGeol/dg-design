@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Collapsible } from "../collapsible/Collapsible";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
+import { devWarn } from "../internal/dev-warning";
 import { useControllableState } from "../internal/use-controllable-state";
 import {
   useTableOfContentsActiveId,
@@ -84,14 +85,14 @@ function processItems(rawItems: readonly TableOfContentsItem[] | undefined): {
     const label = typeof item?.label === "string" ? item.label.trim() : "";
 
     if (!id || !label) {
-      console.warn(
+      devWarn(
         `[TableOfContents] 항목의 id 또는 label이 비어 있어 제외되었습니다: id="${item?.id}", label="${item?.label}"`,
       );
       continue;
     }
 
     if (seenIds.has(id)) {
-      console.warn(
+      devWarn(
         `[TableOfContents] 중복된 id("${id}")가 감지되어 첫 번째 항목만 유지됩니다.`,
       );
       continue;

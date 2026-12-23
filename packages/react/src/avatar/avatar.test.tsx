@@ -1,5 +1,6 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import * as React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { Avatar } from "./Avatar";
@@ -380,5 +381,46 @@ describe("Avatar.Image ref", () => {
     rerender(tree("b"));
     rerender(tree("c"));
     expect(ref).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Avatar.Group", () => {
+  const tree = (
+    <Avatar.Group aria-label="참여자 15명" className="mine">
+      <Avatar.Root aria-label="김하늘"><Avatar.Fallback>김</Avatar.Fallback></Avatar.Root>
+      <Avatar.Root aria-label="이서준"><Avatar.Fallback>이</Avatar.Fallback></Avatar.Root>
+      <Avatar.Count size="small" aria-label="외 13명">+13</Avatar.Count>
+    </Avatar.Group>
+  );
+
+  it("이름 있는 group 안에서 사람과 나머지 수가 순서대로 읽힌다", () => {
+    render(tree);
+    const group = screen.getByRole("group", { name: "참여자 15명" });
+    expect(group.className).toBe("dds-avatar-group mine");
+    expect(within(group).getAllByRole("img").map((el) => el.getAttribute("aria-label"))).toEqual([
+      "김하늘",
+      "이서준",
+      "외 13명",
+    ]);
+  });
+
+  it("Count는 Root와 같은 크기 클래스를 쓰고, 이름이 없으면 글자로 읽힌다", () => {
+    render(<Avatar.Count size="large" data-testid="count">+3</Avatar.Count>);
+    const count = screen.getByTestId("count");
+    expect(count.classList.contains("dds-avatar--size_large")).toBe(true);
+    expect(count.hasAttribute("role")).toBe(false);
+    expect(count.querySelector("bdi")?.textContent).toBe("+3");
+  });
+
+  it("서버와 클라이언트 출력이 같다", () => {
+    const html = renderToString(tree);
+    const { container } = render(tree);
+    expect(html).toBe(container.innerHTML);
+  });
+
+  it("이름 없는 묶음은 타입 오류다", () => {
+    // @ts-expect-error aria-label 또는 aria-labelledby가 필요하다
+    render(<Avatar.Group data-testid="unnamed" />);
+    expect(screen.getByTestId("unnamed")).toBeTruthy();
   });
 });

@@ -68,6 +68,11 @@
     }
   }
 
+  /* 열려 있는 동안 어느 항목의 하위 메뉴인지 보인다. */
+  .dds-dropdown-menu__sub-trigger[aria-expanded="true"] {
+    background-color: var(--dds-color-bg-transparent-hover);
+  }
+
   .dds-dropdown-menu__item:active:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-transparent-pressed);
   }
@@ -124,6 +129,18 @@
   }
   .dds-dropdown-menu__item[aria-checked="true"] > .dds-dropdown-menu__indicator {
     visibility: visible;
+  }
+
+  .dds-dropdown-menu__sub-chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  [dir="rtl"] .dds-dropdown-menu__sub-chevron {
+    transform: scaleX(-1);
+  }
+  .dds-dropdown-menu__item:is(:disabled, [disabled]) > .dds-dropdown-menu__sub-chevron {
+    color: inherit;
   }
 
   .dds-dropdown-menu__shortcut {

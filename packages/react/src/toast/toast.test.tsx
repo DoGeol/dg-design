@@ -379,7 +379,13 @@ describe("Toast.View", () => {
 
     expect(screen.getByRole("status").textContent).toContain("저장했다");
     expect(screen.getByRole("alert").textContent).toContain("실패");
-    expect(screen.getByRole("status").classList.contains("dds-toast--intent_neutral")).toBe(true);
+    expect(screen.getByRole("status").closest(".dds-toast")!.classList.contains("dds-toast--intent_neutral")).toBe(true);
+  });
+
+  it("소비자가 준 role은 바깥 요소에 남고 live region을 대신한다", () => {
+    render(<Toast.View role="group" aria-label="예시" intent="critical" title="실패" />);
+    expect(screen.getByRole("group", { name: "예시" }).classList.contains("dds-toast")).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("onClose가 있을 때만 닫기 버튼을 그리고 클릭하면 호출한다", async () => {
@@ -423,7 +429,7 @@ describe("Toast action", () => {
     renderWithProvider(<Trigger options={{ title: "옮겼다", action: { label: "되돌리기", onClick: undo } }} />);
     await user.click(screen.getByRole("button", { name: "띄우기" }));
     // jsdom에는 토스트 CSS가 없어 퇴장이 0ms다 — 실제처럼 잠시 남게 한다.
-    screen.getByRole("status").style.animationDuration = "150ms";
+    screen.getByRole("status").closest<HTMLElement>(".dds-toast")!.style.animationDuration = "150ms";
     await user.dblClick(screen.getByRole("button", { name: "되돌리기" }));
 
     expect(undo).toHaveBeenCalledTimes(1);

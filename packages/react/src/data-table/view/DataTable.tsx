@@ -5,6 +5,7 @@ import "./data-table.css";
 
 import * as React from "react";
 
+import { Progress } from "../../progress/Progress";
 import {
   columnId,
   type DataColumn,
@@ -29,8 +30,16 @@ type DataTableBaseProps<T> = {
   caption: string;
   virtual?: DataTableVirtual;
   selectable?: boolean;
-  /** 데이터를 불러오는 중. 행 자리에 Skeleton을 그리고 표에 `aria-busy`를 단다. */
-  loading?: boolean;
+  /** `data`가 이미 정렬·필터된 현재 페이지다. 받은 순서대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. */
+  manual?: boolean;
+  /** `manual`일 때 현재 필터에 맞는 전체 건수. 결과 건수 문구에 쓴다. 생략하면 건수를 내지 않는다. */
+  totalCount?: number;
+  /**
+   * 데이터를 불러오는 중. 표에 `aria-busy`를 단다.
+   * - `true`: `data`에 행이 있으면 그대로 두고 표 위쪽에 진행 막대를 겹친다. 비었으면 Skeleton을 그린다.
+   * - `"skeleton"`: 행이 있어도 Skeleton으로 바꾼다.
+   */
+  loading?: boolean | "skeleton";
   /** 보여 줄 행이 없을 때의 문구. */
   emptyText?: React.ReactNode;
   /** 정렬·필터 비교 언어(BCP 47). 생략하면 실행 환경의 언어라 서버와 브라우저의 행 순서가 다를 수 있다. */
@@ -79,8 +88,9 @@ const DEFAULT_LABELS: DataTableLabels = {
 };
 
 /** undefined로 넘긴 항목은 기본값을 지우지 않는다. */
-function resolveLabels(labels: Partial<DataTableLabels> = {}): DataTableLabels {
-  return { ...DEFAULT_LABELS, ...Object.fromEntries(Object.entries(labels).filter(([, value]) => value !== undefined)) };
+function resolveLabels(labels: Partial<DataTableLabels> = {}, manual: boolean): DataTableLabels {
+  const defaults = manual ? { ...DEFAULT_LABELS, selectAll: (caption: string) => `${caption} 현재 페이지 전체 선택` } : DEFAULT_LABELS;
+  return { ...defaults, ...Object.fromEntries(Object.entries(labels).filter(([, value]) => value !== undefined)) };
 }
 
 function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolean) {
@@ -111,8 +121,9 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
 const DEFAULT_COLUMN_WIDTH = 120;
 
 export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
-  const { rowKey, caption, selectable = false, virtual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
-  const labels = resolveLabels(props.labels);
+  const { rowKey, caption, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
+  const labels = resolveLabels(props.labels, manual);
+  const skeleton = loading === "skeleton" || (loading && props.data.length === 0);
   const columns = React.useMemo(
     () => resolveColumns(props.columns ?? columnsFromChildren(props.children)),
     [props.columns, props.children],
@@ -125,11 +136,11 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     ],
     [columns],
   );
-  const state = useDataTableState(props, orderedColumns);
+  const state = useDataTableState(props, orderedColumns, skeleton);
   const pinnedWidth = orderedColumns.reduce((sum, column) => (column.pin ? sum + column.width : sum), selectable ? 44 : 0);
   // 고정 열 옆에 열 하나도 못 보일 만큼 좁으면 고정을 푼다 — 고정 열이 가운데 열을 덮어 볼 방법이 없어진다.
   const viewport = useVirtualViewport(virtual, state.rows, orderedColumns, {
-    data: props.data, rowKey, loading, sort: state.sort, filters: state.filters,
+    data: props.data, rowKey, loading: skeleton, sort: state.sort, filters: state.filters,
   }, pinnedWidth + DEFAULT_COLUMN_WIDTH);
   const isVirtual = virtual !== false;
   const span = orderedColumns.length + (selectable ? 1 : 0);
@@ -143,7 +154,8 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), selectable ? 44 : 0)
     : undefined;
   const filterable = orderedColumns.some((column) => column.filter);
-  const filterResult = loading ? null : labels.filterResult(state.rows.length);
+  const count = manual ? props.totalCount : state.rows.length;
+  const filterResult = loading || count === undefined ? null : labels.filterResult(count);
   const filtered = orderedColumns.some((column) => column.filter && state.filters[columnId(column)]);
 
   return (
@@ -159,11 +171,13 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     >
       {/* 필터 결과는 포커스 밖에서 바뀐다. 내용이 바뀌기 전부터 있어야 읽히므로 필터가 없을 때도 빈 채로 둔다. */}
       {filterable ? <span role="status" className="dds-data-table__sr-only">{filtered ? filterResult : null}</span> : null}
+      {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
+      {loading && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
         className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
-        aria-busy={loading || undefined}
-        aria-rowcount={virtual ? loading ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
+        aria-busy={loading ? true : undefined}
+        aria-rowcount={virtual ? skeleton ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
       >
         <caption className="dds-table__caption">{caption}</caption>
         <colgroup>
@@ -193,7 +207,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           rowKey={rowKey}
           caption={caption}
           labels={labels}
-          loading={loading}
+          loading={skeleton}
           emptyText={emptyText}
           selectable={selectable}
           selectedSet={state.selectedSet}

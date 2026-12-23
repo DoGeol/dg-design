@@ -5,6 +5,18 @@
     isolation: isolate;
   }
 
+  /* 높이 0인 상자라 표가 밀리지 않는다. 막대는 caption과 머리글 칸의 위 여백에 들어가 글자를 덮지 않는다. */
+  .dds-data-table__progress {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline: 0;
+    /* 고정 머리글의 고정 칸(3)보다 위 */
+    z-index: 4;
+    height: 0;
+    /* 막대 밑으로 넓힌 정렬·필터 버튼의 누르는 영역을 가리지 않는다. */
+    pointer-events: none;
+  }
+
   .dds-data-table {
     border-collapse: separate;
     border-spacing: 0;

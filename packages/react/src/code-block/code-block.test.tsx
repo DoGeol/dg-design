@@ -130,10 +130,35 @@ describe("CodeBlock 컴포넌트", () => {
     expect(statusRegion.textContent).toBe(
       "복사하지 못했습니다. 코드를 선택해 직접 복사하십시오.",
     );
-    // 실패 시 버튼은 기본 라벨 유지
-    expect(button.getAttribute("aria-label")).toBe("코드 복사");
+    // 화면에도 실패가 보이고, 보이는 글자가 이름이다
+    expect(button.textContent).toBe("복사 실패");
+    expect(button.getAttribute("aria-label")).toBe("복사 실패");
 
     writeTextSpy.mockRestore();
+  });
+
+  it("실패 표시는 4초 뒤 돌아오고 아이콘도 바뀐다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("거부"));
+    try {
+      const user = userEvent.setup({ delay: null, advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+      render(<CopyButton text="x" />);
+      const button = screen.getByRole("button", { name: "코드 복사" });
+      const icon = () => button.querySelector("svg")!.innerHTML;
+      const copyIcon = icon();
+
+      await user.click(button);
+      expect(icon()).not.toBe(copyIcon);
+      act(() => void vi.advanceTimersByTime(3500));
+      expect(button.textContent).toBe("복사 실패");
+      act(() => void vi.advanceTimersByTime(600));
+      expect(button.textContent).toBe("복사");
+      expect(button.getAttribute("aria-label")).toBe("코드 복사");
+      expect(icon()).toBe(copyIcon);
+    } finally {
+      writeText.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("copyText 미지정 시 단일 문자열 children에서 텍스트를 자동 추출하여 복사한다", async () => {
@@ -260,6 +285,18 @@ describe("CopyButton 이름과 콜백", () => {
     await user.click(button);
     expect(screen.getByRole("status").textContent).toBe("코드를 복사했습니다.");
     expect(screen.getByRole("button", { name: "명령 복사" })).toBe(button);
+    writeText.mockRestore();
+  });
+
+  it("글자를 바꿔 넣으면 실패해도 그 글자가 남고 아이콘으로 알린다", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("거부"));
+    render(<CopyButton text="x">명령 복사</CopyButton>);
+    const button = screen.getByRole("button", { name: "명령 복사" });
+    const copyIcon = button.querySelector("svg")!.innerHTML;
+    await user.click(button);
+    expect(button.textContent).toBe("명령 복사");
+    expect(button.querySelector("svg")!.innerHTML).not.toBe(copyIcon);
     writeText.mockRestore();
   });
 

@@ -32,6 +32,10 @@ export {
   type AvatarImageProps,
   type AvatarFallbackProps,
   type AvatarBadgeProps,
+  AvatarGroup,
+  AvatarCount,
+  type AvatarGroupProps,
+  type AvatarCountProps,
 } from "./avatar/Avatar";
 export { Badge, type BadgeProps } from "./badge/Badge";
 export {
@@ -49,7 +53,7 @@ export {
   type BreadcrumbPageProps,
   type BreadcrumbSeparatorProps,
 } from "./breadcrumb/Breadcrumb";
-export { Button, type ButtonProps } from "./button/Button";
+export { Button, ButtonGroup, type ButtonProps, type ButtonGroupProps } from "./button/Button";
 export { Card, type CardProps } from "./card/Card";
 export { Checkbox, type CheckboxProps } from "./checkbox/Checkbox";
 export { Chip, FilterChip, type ChipProps, type FilterChipProps } from "./chip/Chip";
@@ -88,6 +92,12 @@ export {
   type ContextMenuSeparatorProps,
   type ContextMenuLabelProps,
   type ContextMenuShortcutProps,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+  type ContextMenuSubProps,
+  type ContextMenuSubTriggerProps,
+  type ContextMenuSubContentProps,
 } from "./context-menu/ContextMenu";
 export {
   DataTable,
@@ -159,6 +169,12 @@ export {
   type DropdownMenuCheckboxItemProps,
   type DropdownMenuRadioGroupProps,
   type DropdownMenuRadioItemProps,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  type DropdownMenuSubProps,
+  type DropdownMenuSubTriggerProps,
+  type DropdownMenuSubContentProps,
 } from "./dropdown-menu/DropdownMenu";
 export {
   FileInput,
@@ -185,6 +201,10 @@ export {
   type FieldLabelProps,
   type FieldDescriptionProps,
   type FieldErrorMessageProps,
+  FieldSet,
+  FieldLegend,
+  type FieldSetProps,
+  type FieldLegendProps,
 } from "./field/Field";
 export {
   FilterToolbox,
@@ -456,6 +476,7 @@ export {
   type ToastOptions,
   type ToastViewProps,
   type ToastProviderProps,
+  type ToastHandle,
 } from "./toast/Toast";
 export {
   ToggleGroup,

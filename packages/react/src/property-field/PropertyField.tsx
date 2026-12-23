@@ -3,12 +3,12 @@ import * as React from "react";
 
 import { FieldDescription, FieldErrorMessage, FieldLabel, FieldRoot, type FieldRootProps } from "../field/Field";
 import { FieldContext, markFieldControl } from "../field/field-context";
+import type { NamedGroupProps } from "../internal/named-group-props";
 // Field 뒤에 둔다 — .dds-field와 명시도가 같아 나중에 실린 쪽이 display를 정한다.
 import "./property-field.css";
 
 /** 묶음 이름은 필수다 — 모바일에서 한 표면 안의 행들이 무엇의 설정인지 읽혀야 한다. */
-export type PropertyFieldGroupProps = Omit<React.HTMLAttributes<HTMLDivElement>, "role" | "aria-label" | "aria-labelledby"> &
-  ({ "aria-label": string; "aria-labelledby"?: undefined } | { "aria-labelledby": string; "aria-label"?: undefined });
+export type PropertyFieldGroupProps = NamedGroupProps;
 
 /** 속성 행 묶음. 데스크톱은 표면 없이 쌓고, 모바일은 약한 중성 표면 하나에 행을 쌓는다. */
 export const PropertyFieldGroup = React.forwardRef<HTMLDivElement, PropertyFieldGroupProps>(
@@ -52,7 +52,7 @@ export const PropertyFieldTrigger = React.forwardRef<HTMLButtonElement, Property
         // Popover.Trigger asChild가 자기 id를 내려보내도 라벨 for가 닿게 Field id가 이긴다.
         // 소비자가 직접 준 id는 Field.Root가 읽어 라벨 for가 이미 가리키므로 그대로 쓴다.
         id={id && id === field?.controlId ? id : (field?.inputId ?? id)}
-        aria-labelledby={field ? `${field.labelId} ${valueId}` : undefined}
+        aria-labelledby={field?.labelId ? `${field.labelId} ${valueId}` : undefined}
         aria-invalid={field?.invalid || undefined}
         aria-describedby={[field?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
         className={clsx("dds-property-field__trigger", className)}
