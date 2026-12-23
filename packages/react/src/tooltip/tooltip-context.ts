@@ -13,15 +13,18 @@ export interface TooltipContextValue {
   /** floating 기준 요소. */
   triggerNode: HTMLElement | null;
   setTriggerNode: (node: HTMLElement | null) => void;
+  /** Content가 그려진 동안만 있다 — 빈 내용이면 null이다. */
+  contentNode: HTMLElement | null;
   setContentNode: (node: HTMLElement | null) => void;
   setArrowNode: (node: HTMLElement | null) => void;
-  triggerId: string;
   contentId: string;
   placement: Placement;
   /** hover/focus 진입. openDelay(그룹 스킵 시 즉시) 뒤 연다. */
   scheduleOpen: () => void;
   /** hover 이탈. closeDelay 뒤 닫는다. */
   scheduleClose: () => void;
+  /** 콘텐츠 진입. 대기 중인 닫힘만 취소한다. */
+  cancelClose: () => void;
   /** blur·ESC. 지연 없이 즉시 닫는다. */
   closeImmediate: () => void;
 }

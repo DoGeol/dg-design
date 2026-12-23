@@ -14,7 +14,6 @@ export interface HoverCardContextValue {
   setTriggerNode: (node: HTMLElement | null) => void;
   setContentNode: (node: HTMLElement | null) => void;
   setArrowNode: (node: HTMLElement | null) => void;
-  triggerId: string;
   contentId: string;
   scheduleOpen: () => void;
   scheduleClose: () => void;

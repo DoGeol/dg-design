@@ -11,7 +11,7 @@
 
 ## 쓰지 말 때
 
-- **마우스 전용**이다 — 키보드(Shift+F10)·터치 long-press로는 열리지 않는다. 같은 행동이 화면의 버튼이나 `DropdownMenu`로도 닿아야 한다.
+- **마우스 전용**이다 — 브라우저가 `contextmenu` 이벤트를 내면 메뉴 키로도 열리지만, 키보드·터치 long-press로 열린다고 보장하지 않는다. 같은 행동이 화면의 버튼이나 `DropdownMenu`로도 닿아야 한다(`RowMenuWithMore` 예제).
 - 버튼으로 여는 메뉴 — `DropdownMenu`.
 - 값 고르기 — `Select`.
 
@@ -21,20 +21,22 @@
 | --- | --- | --- |
 | `ContextMenu.Root` | `open`·`defaultOpen`·`onOpenChange` | |
 | `ContextMenu.Trigger` | `asChild` | 우클릭을 받을 영역. 기본 `<div>` |
-| `ContextMenu.Content` | — | `role="menu"`, 우클릭 지점 기준 배치 |
-| `ContextMenu.Item` | `onSelect`·`intent`·`disabled` | 선택하면 메뉴가 항상 닫힌다 |
+| `ContextMenu.Content` | `aria-label` | `role="menu"`, 우클릭 지점 기준 배치. 이름 기본값은 "메뉴". 우클릭한 요소가 스크롤로 움직이면 닫힌다 |
+| `ContextMenu.Item` | `onSelect`·`intent`·`disabled`·`asChild` | 선택하면 메뉴가 항상 닫힌다. 이동하는 항목은 `asChild`로 링크를 감싼다 |
 | `ContextMenu.CheckboxItem` · `RadioGroup` · `RadioItem` | DropdownMenu와 같다 | 닫히지 않는다 |
 | `ContextMenu.Separator` · `Label` · `Shortcut` | — | |
 
 ## 접근성
 
-- 연 뒤의 키보드(화살표·Enter·Esc)는 DropdownMenu와 같다.
-- 열리는 경로가 우클릭뿐이라 메뉴의 행동을 다른 UI로도 제공한다.
+- 연 뒤의 키보드(화살표·Enter·Esc·Tab)는 DropdownMenu와 같다.
+- 우클릭 말고는 여는 경로를 보장하지 않으니 메뉴의 행동을 다른 UI로도 제공한다.
+- `ContextMenu.Content`에 `aria-label`로 무엇의 메뉴인지 적는다.
 - 서버 컴포넌트 파일에서는 named export(`ContextMenuItem`)를 쓴다.
 
 ## 예제
 
 ```tsx
+import { Button } from "@dg-design/react/button";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -44,6 +46,8 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@dg-design/react/context-menu";
+import { DropdownMenu } from "@dg-design/react/dropdown-menu";
+import { MoreIcon } from "@dg-design/react/icon";
 
 /** 카드 우클릭 메뉴 */
 export function CardMenu({ onDelete }: { onDelete?: () => void }) {
@@ -86,6 +90,42 @@ export function RowMenu() {
         <ContextMenu.CheckboxItem defaultChecked>즐겨찾기</ContextMenu.CheckboxItem>
       </ContextMenu.Content>
     </ContextMenu.Root>
+  );
+}
+
+/** 같은 행동을 더 보기 버튼으로도 준다 — 터치·키보드 사용자는 이쪽으로 닿는다 */
+export function RowMenuWithMore({ onDelete }: { onDelete?: () => void }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: "var(--dds-dimension-x2)" }}>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger asChild>
+          <a href="/reports/2024">2024년 보고서</a>
+        </ContextMenu.Trigger>
+        <ContextMenu.Content aria-label="2024년 보고서 메뉴">
+          <ContextMenu.Item asChild>
+            <a href="/reports/2024/edit">편집</a>
+          </ContextMenu.Item>
+          <ContextMenu.Item intent="critical" onSelect={onDelete}>
+            삭제
+          </ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button intent="neutral" variant="ghost" size="small" iconOnly aria-label="2024년 보고서 더 보기">
+            <MoreIcon size={16} />
+          </Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item asChild>
+            <a href="/reports/2024/edit">편집</a>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item intent="critical" onSelect={onDelete}>
+            삭제
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </div>
   );
 }
 ```

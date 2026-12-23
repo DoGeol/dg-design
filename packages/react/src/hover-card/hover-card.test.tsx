@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Field } from "../field/Field";
+import { TextField } from "../text-field/TextField";
 import { HoverCard } from "./HoverCard";
 
 function Basic(props: Partial<React.ComponentProps<typeof HoverCard.Root>> = {}) {
@@ -121,5 +123,58 @@ describe("HoverCard arrow", () => {
     await waitFor(() =>
       expect(contentEl().querySelector(".dds-hover-card__arrow")?.getAttribute("data-side")).toBe("left"),
     );
+  });
+});
+
+describe("HoverCard 터치", () => {
+  // jsdom의 user-event는 탭 뒤 브라우저가 흉내 내는 mouseenter를 만들지 않아 순서를 직접 낸다.
+  it("탭이 흉내 낸 mouseenter로는 열리지 않고, 이어진 마우스 hover로는 열린다", () => {
+    vi.useFakeTimers();
+    render(<Basic openDelay={0} />);
+    fireEvent.pointerEnter(trigger(), { pointerType: "touch" });
+    fireEvent.mouseEnter(trigger());
+    advance(1000);
+    expect(content()).toBeNull();
+
+    fireEvent.mouseLeave(trigger());
+    fireEvent.pointerEnter(trigger(), { pointerType: "mouse" });
+    fireEvent.mouseEnter(trigger());
+    expect(content()).toBeTruthy();
+  });
+});
+
+describe("HoverCard 트리거 연결", () => {
+  it("감싼 입력의 Field 라벨이 끊기지 않는다", () => {
+    render(
+      <Field.Root>
+        <Field.Label>이름</Field.Label>
+        <HoverCard.Root>
+          <HoverCard.Trigger asChild>
+            <TextField />
+          </HoverCard.Trigger>
+          <HoverCard.Content>프리뷰</HoverCard.Content>
+        </HoverCard.Root>
+      </Field.Root>,
+    );
+    expect(screen.getByLabelText("이름").tagName).toBe("INPUT");
+  });
+});
+
+describe("HoverCard onOpenChange", () => {
+  it("열린 적이 없으면 닫힘을 알리지 않는다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onOpenChange = vi.fn();
+    render(<Basic openDelay={700} onOpenChange={onOpenChange} />);
+    await user.hover(trigger());
+    await user.unhover(trigger());
+    advance(2000);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.hover(trigger());
+    advance(700);
+    await user.unhover(trigger());
+    advance(300);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 });

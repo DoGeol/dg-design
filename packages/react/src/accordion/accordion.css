@@ -4,6 +4,39 @@
     flex-direction: column;
     width: 100%;
     font-family: inherit;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    /* 펼친 본문이 제목 시작선에 맞도록 prefix 폭을 변수로 고정한다. 아이콘이 이보다 넓으면
+       Root나 항목에서 덮어쓴다. */
+    --dds-accordion-prefix-size: var(--dds-dimension-x6);
+  }
+
+  /* 크기는 후손 선택자가 아니라 변수로 내린다 — 본문에 든 다른 Accordion이 자기 크기로 덮어쓴다. */
+  .dds-accordion--size_small {
+    --dds-accordion-trigger-padding-block: var(--dds-dimension-x3);
+    --dds-accordion-title-font-size: var(--dds-font-size-t4);
+    --dds-accordion-title-line-height: var(--dds-line-height-t4);
+    --dds-accordion-description-font-size: var(--dds-font-size-t2);
+    --dds-accordion-description-line-height: var(--dds-line-height-t2);
+    --dds-accordion-content-padding-bottom: var(--dds-dimension-x3);
+  }
+
+  .dds-accordion--size_medium {
+    --dds-accordion-trigger-padding-block: var(--dds-dimension-x4);
+    --dds-accordion-title-font-size: var(--dds-font-size-t5);
+    --dds-accordion-title-line-height: var(--dds-line-height-t5);
+    --dds-accordion-description-font-size: var(--dds-font-size-t3);
+    --dds-accordion-description-line-height: var(--dds-line-height-t3);
+    --dds-accordion-content-padding-bottom: var(--dds-dimension-x4);
+  }
+
+  .dds-accordion--size_large {
+    --dds-accordion-trigger-padding-block: var(--dds-dimension-x5);
+    --dds-accordion-title-font-size: var(--dds-font-size-t7);
+    --dds-accordion-title-line-height: var(--dds-line-height-t7);
+    --dds-accordion-description-font-size: var(--dds-font-size-t5);
+    --dds-accordion-description-line-height: var(--dds-line-height-t5);
+    --dds-accordion-content-padding-bottom: var(--dds-dimension-x5);
   }
 
   .dds-accordion--variant_separated.dds-accordion--size_small {
@@ -64,10 +97,13 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
+    transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  .dds-accordion__trigger:hover:not(:is(:disabled, [disabled], [data-disabled])) {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-accordion__trigger:hover:not(:is(:disabled, [disabled], [data-disabled])) {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   .dds-accordion__trigger:active:not(:is(:disabled, [disabled], [data-disabled])) {
@@ -84,29 +120,11 @@
     cursor: not-allowed;
   }
 
-  .dds-accordion--size_small .dds-accordion__trigger {
-    --dds-accordion-trigger-padding-block: var(--dds-dimension-x3);
-  }
-
-  .dds-accordion--size_medium .dds-accordion__trigger {
-    --dds-accordion-trigger-padding-block: var(--dds-dimension-x4);
-  }
-
-  .dds-accordion--size_large .dds-accordion__trigger {
-    --dds-accordion-trigger-padding-block: var(--dds-dimension-x5);
-  }
-
   .dds-accordion__prefix,
   .dds-accordion__suffix-icon {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-  }
-
-  /* 펼친 본문이 제목 시작선에 맞도록 prefix 폭을 변수로 고정한다. 아이콘이 이보다 넓으면
-     항목(또는 Root)에서 --dds-accordion-prefix-size를 덮어쓴다. */
-  .dds-accordion__item {
-    --dds-accordion-prefix-size: var(--dds-dimension-x6);
   }
 
   .dds-accordion__prefix {
@@ -125,41 +143,15 @@
 
   .dds-accordion__title {
     color: var(--dds-color-fg-neutral);
+    font-size: var(--dds-accordion-title-font-size);
     font-weight: var(--dds-font-weight-bold);
+    line-height: var(--dds-accordion-title-line-height);
   }
 
   .dds-accordion__description {
     color: var(--dds-color-fg-neutral-weak);
-  }
-
-  .dds-accordion--size_small .dds-accordion__title {
-    font-size: var(--dds-font-size-t4);
-    line-height: var(--dds-line-height-t4);
-  }
-
-  .dds-accordion--size_small .dds-accordion__description {
-    font-size: var(--dds-font-size-t2);
-    line-height: var(--dds-line-height-t2);
-  }
-
-  .dds-accordion--size_medium .dds-accordion__title {
-    font-size: var(--dds-font-size-t5);
-    line-height: var(--dds-line-height-t5);
-  }
-
-  .dds-accordion--size_medium .dds-accordion__description {
-    font-size: var(--dds-font-size-t3);
-    line-height: var(--dds-line-height-t3);
-  }
-
-  .dds-accordion--size_large .dds-accordion__title {
-    font-size: var(--dds-font-size-t7);
-    line-height: var(--dds-line-height-t7);
-  }
-
-  .dds-accordion--size_large .dds-accordion__description {
-    font-size: var(--dds-font-size-t5);
-    line-height: var(--dds-line-height-t5);
+    font-size: var(--dds-accordion-description-font-size);
+    line-height: var(--dds-accordion-description-line-height);
   }
 
   .dds-accordion__suffix-icon {
@@ -168,7 +160,7 @@
     transition: transform var(--dds-duration-base) var(--dds-easing-out);
   }
 
-  .dds-accordion__item[data-state="open"] .dds-accordion__suffix-icon {
+  .dds-accordion__trigger[aria-expanded="true"] .dds-accordion__suffix-icon {
     transform: rotate(180deg);
   }
 
@@ -177,25 +169,17 @@
   }
 
   .dds-accordion__content > .dds-accordion__body {
-    padding: 0 var(--dds-dimension-x4) var(--dds-dimension-x4);
+    padding: 0 var(--dds-dimension-x4) var(--dds-accordion-content-padding-bottom);
   }
 
-  .dds-accordion__item:has(.dds-accordion__prefix) .dds-accordion__content > .dds-accordion__body {
+  .dds-accordion__item:has(> .dds-accordion__header .dds-accordion__prefix) > .dds-accordion__content > .dds-accordion__body {
     padding-left: calc(var(--dds-dimension-x4) + var(--dds-accordion-prefix-size) + var(--dds-dimension-x3));
   }
 
-  .dds-accordion--size_small .dds-accordion__content > .dds-accordion__body {
-    padding-bottom: var(--dds-dimension-x3);
-  }
-
-  .dds-accordion--size_large .dds-accordion__content > .dds-accordion__body {
-    padding-bottom: var(--dds-dimension-x5);
-  }
-
-  .dds-accordion__item[data-disabled] .dds-accordion__prefix,
-  .dds-accordion__item[data-disabled] .dds-accordion__title,
-  .dds-accordion__item[data-disabled] .dds-accordion__description,
-  .dds-accordion__item[data-disabled] .dds-accordion__suffix-icon {
+  .dds-accordion__trigger[data-disabled] .dds-accordion__prefix,
+  .dds-accordion__trigger[data-disabled] .dds-accordion__title,
+  .dds-accordion__trigger[data-disabled] .dds-accordion__description,
+  .dds-accordion__trigger[data-disabled] .dds-accordion__suffix-icon {
     color: var(--dds-color-fg-disabled);
   }
 

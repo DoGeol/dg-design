@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DropdownMenu } from "../dropdown-menu/DropdownMenu";
+import { Field } from "../field/Field";
+import { TextField } from "../text-field/TextField";
 import { Tooltip } from "./Tooltip";
 
 function Basic(props: Partial<React.ComponentProps<typeof Tooltip.Root>> = {}) {
@@ -285,6 +288,167 @@ describe("Tooltip 트리거", () => {
     expect(tooltip()).toBeTruthy();
 
     await user.keyboard("{Escape}");
+    expect(tooltip()).toBeNull();
+  });
+});
+
+describe("Tooltip 콘텐츠 hover", () => {
+  it("포인터가 툴팁 위에 있는 동안 유지되고, 벗어나면 closeDelay 뒤 닫힌다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<Basic openDelay={0} closeDelay={150} />);
+
+    await user.hover(trigger());
+    await user.hover(tooltip()!);
+    advance(1000);
+    expect(tooltip()).toBeTruthy();
+
+    await user.unhover(tooltip()!);
+    advance(150);
+    expect(tooltip()).toBeNull();
+  });
+});
+
+describe("Tooltip 트리거 비활성", () => {
+  function Save({ openDelay = 0 }: { openDelay?: number }) {
+    const [pending, setPending] = React.useState(false);
+    return (
+      <Tooltip.Root openDelay={openDelay}>
+        <Tooltip.Trigger asChild>
+          <button disabled={pending} onClick={() => setPending(true)}>
+            저장
+          </button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>도움말</Tooltip.Content>
+      </Tooltip.Root>
+    );
+  }
+
+  it("열린 동안 트리거가 disabled가 되면 닫힌다", async () => {
+    const user = userEvent.setup();
+    render(<Save />);
+    await user.tab();
+    expect(tooltip()).toBeTruthy();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(tooltip()).toBeNull());
+  });
+
+  it("열리기 전에 disabled가 되면 뒤늦게 열리지 않는다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<Save openDelay={700} />);
+    await user.tab();
+    await user.keyboard("{Enter}");
+    advance(1500);
+    expect(tooltip()).toBeNull();
+  });
+});
+
+describe("Tooltip 빈 내용", () => {
+  it.each([["빈 문자열", ""], ["null", null], ["false", false]])("%s이면 상자도 aria-describedby도 없다", async (_, value) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Tooltip.Root openDelay={0} onOpenChange={onOpenChange}>
+        <Tooltip.Trigger>버튼</Tooltip.Trigger>
+        <Tooltip.Content>{value}</Tooltip.Content>
+      </Tooltip.Root>,
+    );
+    await user.hover(trigger());
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(tooltip()).toBeNull();
+    expect(trigger().hasAttribute("aria-describedby")).toBe(false);
+  });
+});
+
+describe("Tooltip 연결", () => {
+  it("Content에 id를 직접 줘도 aria-describedby가 그 요소를 가리킨다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip.Root openDelay={0}>
+        <Tooltip.Trigger>버튼</Tooltip.Trigger>
+        <Tooltip.Content id="help">도움말</Tooltip.Content>
+      </Tooltip.Root>,
+    );
+    await user.hover(trigger());
+    expect(trigger().getAttribute("aria-describedby")).toBe("help");
+  });
+
+  it("감싼 DropdownMenu의 메뉴 이름이 끊기지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu.Root>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            <DropdownMenu.Trigger aria-label="더 보기" />
+          </Tooltip.Trigger>
+          <Tooltip.Content>더 보기</Tooltip.Content>
+        </Tooltip.Root>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>복사</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>,
+    );
+    await user.click(trigger("더 보기"));
+    const menu = screen.getByRole("menu");
+    expect(menu.getAttribute("aria-labelledby")).toBe(trigger("더 보기").id);
+  });
+
+  it("감싼 입력의 Field 라벨과 오류 설명이 남는다", () => {
+    render(
+      <Field.Root>
+        <Field.Label>이름</Field.Label>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            <TextField />
+          </Tooltip.Trigger>
+          <Tooltip.Content>실명</Tooltip.Content>
+        </Tooltip.Root>
+        <Field.ErrorMessage id="error">필수입니다.</Field.ErrorMessage>
+      </Field.Root>,
+    );
+    expect(screen.getByLabelText("이름").getAttribute("aria-describedby")).toBe("error");
+  });
+});
+
+describe("Tooltip onOpenChange", () => {
+  it("열린 적이 없으면 닫힘을 알리지 않는다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onOpenChange = vi.fn();
+    render(<Basic openDelay={700} onOpenChange={onOpenChange} />);
+    await user.hover(trigger());
+    await user.unhover(trigger());
+    advance(2000);
+    await user.tab();
+    await user.tab();
+    advance(2000);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.hover(trigger());
+    advance(700);
+    await user.unhover(trigger());
+    advance(150);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("부모가 닫힘을 거절한 뒤에도 다음 닫기를 다시 알린다", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Basic open onOpenChange={onOpenChange} />);
+    await user.keyboard("{Escape}{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
+  });
+
+  it("열기가 화면에 반영되기 전의 닫기도 버리지 않는다", () => {
+    vi.useFakeTimers();
+    render(<Basic openDelay={700} />);
+    act(() => trigger().focus());
+    // 한 act 안에서 타이머의 열기 요청과 blur가 이어져 그 사이에 커밋이 없다.
+    act(() => {
+      vi.advanceTimersByTime(700);
+      trigger().blur();
+    });
     expect(tooltip()).toBeNull();
   });
 });

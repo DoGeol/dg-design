@@ -147,6 +147,94 @@ describe("Accordion 키보드와 접근성", () => {
     expect(document.activeElement).toBe(trigger("셋째"));
   });
 
+  it("화살표로 옮긴 뒤에도 모든 머리글이 Tab으로 닿고 본문 요소는 건드리지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Accordion.Root defaultValues={["첫째"]}>
+          <Accordion.Item value="첫째">
+            <Accordion.Header>
+              <Accordion.Trigger>머리글 1</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content>
+              <div role="button" tabIndex={0}>
+                본문 동작
+              </div>
+            </Accordion.Content>
+          </Accordion.Item>
+          <Accordion.Item value="둘째">
+            <Accordion.Header>
+              <Accordion.Trigger>머리글 2</Accordion.Trigger>
+            </Accordion.Header>
+          </Accordion.Item>
+          <Accordion.Item value="셋째">
+            <Accordion.Header>
+              <Accordion.Trigger>머리글 3</Accordion.Trigger>
+            </Accordion.Header>
+          </Accordion.Item>
+        </Accordion.Root>
+        <button type="button">바깥</button>
+      </>,
+    );
+    const focused = () => document.activeElement?.textContent;
+
+    await user.click(screen.getByRole("button", { name: "머리글 1" }));
+    await user.click(screen.getByRole("button", { name: "머리글 1" }));
+    await user.keyboard("{ArrowDown}");
+    expect(focused()).toBe("머리글 2");
+
+    const order = [];
+    for (let step = 0; step < 2; step++) {
+      await user.tab();
+      order.push(focused());
+    }
+    for (let step = 0; step < 4; step++) {
+      await user.tab({ shift: true });
+      order.push(focused());
+    }
+    expect(order).toEqual(["머리글 3", "바깥", "머리글 3", "머리글 2", "본문 동작", "머리글 1"]);
+  });
+
+  it("중첩하면 화살표는 자기 Root의 머리글 사이에서만 움직인다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Accordion.Root>
+        <Accordion.Item value="바깥1">
+          <Accordion.Header>
+            <Accordion.Trigger>바깥 1</Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Content>
+            <Accordion.Root>
+              {["안쪽 1", "안쪽 2"].map((name) => (
+                <Accordion.Item key={name} value={name}>
+                  <Accordion.Header>
+                    <Accordion.Trigger>{name}</Accordion.Trigger>
+                  </Accordion.Header>
+                </Accordion.Item>
+              ))}
+            </Accordion.Root>
+          </Accordion.Content>
+        </Accordion.Item>
+        <Accordion.Item value="바깥2">
+          <Accordion.Header>
+            <Accordion.Trigger>바깥 2</Accordion.Trigger>
+          </Accordion.Header>
+        </Accordion.Item>
+      </Accordion.Root>,
+    );
+    const focused = () => document.activeElement?.textContent;
+
+    screen.getByRole("button", { name: "바깥 1" }).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(focused()).toBe("바깥 2");
+    await user.keyboard("{ArrowDown}{Enter}");
+    screen.getByRole("button", { name: "안쪽 2" }).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(focused()).toBe("안쪽 1");
+    await user.keyboard("{End}");
+    expect(focused()).toBe("안쪽 2");
+  });
+
   it("Enter와 Space는 기본 button 동작으로 토글한다", async () => {
     const user = userEvent.setup();
     render(<Basic />);

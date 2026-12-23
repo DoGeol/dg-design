@@ -8,7 +8,8 @@
  * ESC 라우팅은 모달·비모달이 함께 쓰지만, inert와 스크롤 잠금은 모달 엔트리만 만든다 —
  * DropdownMenu 같은 비모달은 배경을 죽이지 않고 ESC 순서에만 끼어든다.
  *
- * 예외로 `registerNotificationLayer`로 등록한 컨테이너는 스택과 무관하게 inert에서 빠진다.
+ * 예외로 `registerNotificationLayer`로 등록한 컨테이너와 앱이 `data-dds-inert-exempt`를 단 노드는
+ * 스택과 무관하게 inert에서 빠진다.
  */
 
 export interface DialogStackEntry {
@@ -37,8 +38,9 @@ const notificationLayers = new Set<HTMLElement>();
  * (다이얼로그 안 메뉴를 ESC로 닫는 흔한 경우). 연결이 끊기면 자동으로 정리된다.
  */
 const leaving = new Set<HTMLElement>();
-let restoreOverflow: string | null = null;
-let restorePaddingRight: string | null = null;
+/** 앱이 미리 둔 portal 노드(외부 자동완성 목록 등)를 모달 안에서 쓰게 하는 공개 속성. body 직속 노드에 단다. */
+const INERT_EXEMPT = "data-dds-inert-exempt";
+let unlockScroll: (() => void) | null = null;
 
 /** 테스트·디버깅용 읽기 전용 뷰. */
 export function getDialogStack(): readonly DialogStackEntry[] {
@@ -49,25 +51,59 @@ function modalCount(): number {
   return stack.reduce((count, entry) => count + (entry.modal ? 1 : 0), 0);
 }
 
+/**
+ * 우리보다 나중에 스택에 오른 오버레이 안인지. 자손 패널은 각자 body 직속 portal이라 DOM상 우리 content
+ * 바깥이다: 이 확인이 없으면 자손 안을 누르거나 거기서 또 열 때마다 조상이 스스로 닫힌다.
+ */
+export function isInsideStackedAbove(container: HTMLElement | null, target: Node): boolean {
+  const index = stack.findIndex((entry) => entry.container === container);
+  if (index === -1) return false;
+  return stack.slice(index + 1).some((above) => above.container.contains(target));
+}
+
+/** 알림(Toast) 안인지 — 비모달 패널은 그 안을 눌러도 바깥 클릭으로 보지 않는다. */
+export function isInNotificationLayer(target: Node): boolean {
+  return Array.from(notificationLayers).some((layer) => layer.contains(target));
+}
+
+function lockScroll(): () => void {
+  const { body, documentElement: root } = document;
+  const rootStyle = getComputedStyle(root);
+  // html에 overflow가 있으면 body의 값은 뷰포트로 전파되지 않아 html을 잠가야 한다. 그때 body까지
+  // 잠그면 body가 따로 스크롤 상자가 되어 높이를 고정한 페이지가 잘린다.
+  const propagates = [rootStyle.overflowX, rootStyle.overflowY].every((value) => !value || value === "visible");
+  const { style } = propagates ? body : root;
+  const { overflow, overflowX, overflowY } = style;
+  const { paddingRight } = body.style;
+
+  // 잠금으로 스크롤바가 사라지면 그 폭만큼 페이지가 좌우로 덜컹인다 — 폭을 보정한다.
+  // 루트가 scrollbar-gutter: stable이면 잠근 뒤에도 자리가 남아 보정하면 오히려 밀린다.
+  // 이 속성을 모르는 브라우저는 undefined를 돌려준다.
+  const gutterKept = rootStyle.scrollbarGutter?.startsWith("stable");
+  const scrollbarWidth = window.innerWidth - root.clientWidth;
+  if (scrollbarWidth > 0 && !gutterKept) {
+    const current = parseFloat(getComputedStyle(body).paddingRight) || 0;
+    body.style.paddingRight = `${current + scrollbarWidth}px`;
+  }
+  style.overflow = "hidden";
+
+  return () => {
+    style.overflow = overflow;
+    // 한 축만 인라인으로 준 앱은 shorthand가 빈 값이라 따로 되돌린다.
+    if (!overflow) {
+      style.overflowX = overflowX;
+      style.overflowY = overflowY;
+    }
+    body.style.paddingRight = paddingRight;
+  };
+}
+
 export function pushDialog(entry: DialogStackEntry): () => void {
   // 퇴장 중 재열림 — 다시 스택에 들어왔으니 떠나는 중이 아니다.
   leaving.delete(entry.container);
   stack.push(entry);
   if (stack.length === 1) document.addEventListener("keydown", onKeyDown);
-  if (entry.modal && modalCount() === 1) {
-    restoreOverflow = document.body.style.overflow;
-    restorePaddingRight = document.body.style.paddingRight;
-    // 잠금으로 스크롤바가 사라지면 그 폭만큼 페이지가 좌우로 덜컹인다 — 폭을 보정한다.
-    // 루트가 scrollbar-gutter: stable이면 잠근 뒤에도 자리가 남아 보정하면 오히려 밀린다.
-    // 이 속성을 모르는 브라우저는 undefined를 돌려준다.
-    const gutterKept = getComputedStyle(document.documentElement).scrollbarGutter?.startsWith("stable");
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    if (scrollbarWidth > 0 && !gutterKept) {
-      const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-      document.body.style.paddingRight = `${current + scrollbarWidth}px`;
-    }
-    document.body.style.overflow = "hidden";
-  }
+  if (entry.modal && modalCount() === 1) unlockScroll = lockScroll();
   syncInert();
 
   let popped = false;
@@ -82,10 +118,8 @@ export function pushDialog(entry: DialogStackEntry): () => void {
 
     if (stack.length === 0) document.removeEventListener("keydown", onKeyDown);
     if (entry.modal && modalCount() === 0) {
-      document.body.style.overflow = restoreOverflow ?? "";
-      document.body.style.paddingRight = restorePaddingRight ?? "";
-      restoreOverflow = null;
-      restorePaddingRight = null;
+      unlockScroll?.();
+      unlockScroll = null;
     }
     syncInert();
   };
@@ -110,7 +144,9 @@ export function registerNotificationLayer(container: HTMLElement): () => void {
 }
 
 function onKeyDown(event: KeyboardEvent) {
-  if (event.key !== "Escape") return;
+  // 앱이 이미 쓴 Escape(검색어 지우기 등)와 한글 조합 취소는 닫기가 아니다.
+  // Safari는 조합을 끝내는 키를 isComposing=false로 보내 keyCode 229까지 본다.
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
   stack[stack.length - 1]?.onEscape();
 }
 
@@ -135,7 +171,7 @@ function syncInert() {
   for (const child of Array.from(document.body.children)) {
     if (!(child instanceof HTMLElement)) continue;
     if (exempt.has(child) || notificationLayers.has(child) || leaving.has(child)) continue;
-    if (child.hasAttribute("inert")) continue;
+    if (child.hasAttribute("inert") || child.hasAttribute(INERT_EXEMPT)) continue;
     child.setAttribute("inert", "");
     inerted.add(child);
   }

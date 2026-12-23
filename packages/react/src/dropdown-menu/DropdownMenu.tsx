@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 
 import { mergeRefs } from "../internal/merge-refs";
 import { focusItem, getItems, moveFocus } from "../internal/roving-focus";
+import { closeOnTab } from "../internal/select-core";
 import { useOverlay } from "../internal/use-overlay";
 import {
   DropdownMenuCheckboxItem,
@@ -16,14 +17,12 @@ import {
   DropdownMenuRadioItem,
   MENU_ITEM_ROLES,
 } from "./menu-choice-items";
+import { MenuItem, type MenuItemProps } from "./menu-item";
 import {
   DropdownMenuContext,
   useDropdownMenuContext,
   type DropdownMenuContextValue,
 } from "./dropdown-menu-context";
-
-/** 일반 항목의 role. roving 조회는 체크·라디오 항목까지 `MENU_ITEM_ROLES`로 훑는다. */
-const ITEM_ROLE = "menuitem";
 
 export interface DropdownMenuRootProps {
   /** controlled 모드. 넘기면 `onOpenChange`로만 상태가 바뀐다. */
@@ -143,12 +142,15 @@ export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenu
         ref={setRef}
         id={context.contentId}
         role="menu"
-        aria-labelledby={context.triggerId}
+        // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
+        aria-labelledby={context.triggerNode?.id || context.triggerId}
         data-state={context.open ? "open" : "closed"}
         className={clsx("dds-dropdown-menu__content", className)}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented) return;
+          // 메뉴 안에서 연 Popover·Dialog의 키도 React 트리를 타고 온다.
+          if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+          closeOnTab(event, context.setOpen);
           if (moveFocus(context.contentRef.current, MENU_ITEM_ROLES, event.key)) event.preventDefault();
         }}
         {...props}
@@ -159,38 +161,12 @@ export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenu
 );
 DropdownMenuContent.displayName = "DropdownMenu.Content";
 
-export interface DropdownMenuItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** 선택됐을 때 호출된다. 호출 뒤 메뉴는 항상 닫힌다. */
-  onSelect?: () => void;
-  /** critical은 삭제 같은 파괴적 동작 — 글자·하이라이트가 critical 색을 쓴다. */
-  intent?: "neutral" | "critical";
-}
+export interface DropdownMenuItemProps extends MenuItemProps {}
 
-export const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemProps>(
-  ({ className, intent = "neutral", onSelect, onClick, ...props }, ref) => {
-    const context = useDropdownMenuContext("DropdownMenu.Item");
-    return (
-      <button
-        ref={ref}
-        type="button"
-        role={ITEM_ROLE}
-        tabIndex={-1}
-        className={clsx(
-          "dds-dropdown-menu__item",
-          intent === "critical" && "dds-dropdown-menu__item--intent_critical",
-          className,
-        )}
-        onClick={(event) => {
-          onClick?.(event);
-          if (event.defaultPrevented) return;
-          onSelect?.();
-          context.setOpen(false);
-        }}
-        {...props}
-      />
-    );
-  },
-);
+export const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemProps>((props, ref) => {
+  const context = useDropdownMenuContext("DropdownMenu.Item");
+  return <MenuItem ref={ref} {...props} close={() => context.setOpen(false)} />;
+});
 DropdownMenuItem.displayName = "DropdownMenu.Item";
 
 export interface DropdownMenuSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {}

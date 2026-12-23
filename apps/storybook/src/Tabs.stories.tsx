@@ -144,7 +144,7 @@ export const StateMatrix: StoryObj<typeof meta> = {
 export const Responsive: StoryObj<typeof meta> = {
   name: "Responsive",
   render: () => (
-    <div style={{ padding: 24, width: "100%", maxWidth: 800 }}>
+    <div style={{ padding: 24, width: "100%", maxWidth: 800, boxSizing: "border-box" }}>
       <p style={{ marginBottom: 12, fontSize: 13, color: "var(--dds-color-fg-neutral-weak)" }}>
         화면 너비 600px 이상에서 탭 목록이 숨겨지고 모든 패널이 나란히 표시됩니다.
       </p>

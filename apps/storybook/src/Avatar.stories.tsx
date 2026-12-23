@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar } from "@dg-design/react";
+import { Avatar, NotificationBadge } from "@dg-design/react";
 import * as React from "react";
 
 const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
@@ -151,4 +151,68 @@ function MotionDemoView() {
 export const MotionDemo: StoryObj<typeof meta> = {
   name: "Motion demo",
   render: () => <MotionDemoView />,
+};
+
+const CUSTOM_BADGE = {
+  width: 18,
+  height: 18,
+  borderRadius: 9,
+  fontSize: 11,
+  backgroundColor: "var(--dds-color-bg-critical-solid)",
+  color: "var(--dds-color-fg-critical-contrast)",
+} satisfies React.CSSProperties;
+
+/**
+ * 이니셜 길이·배지 위치·lazy 이미지. lazy 경로는 storybook-static에 없어 평소에는 이니셜로 끝난다 —
+ * 브라우저 테스트가 요청을 가로챈다.
+ */
+export const InitialsDemo: StoryObj<typeof meta> = {
+  name: "Initials demo",
+  render: () => (
+    <div style={{ display: "grid", justifyItems: "start", gap: 16, padding: 24 }}>
+      {["김", "김도", "DG", "홍길동"].map((initials) => (
+        <div key={initials} data-testid={`initials-${initials}`} style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          {SIZES.map((size) => (
+            <Avatar.Root key={size} size={size}>
+              <Avatar.Fallback>{initials}</Avatar.Fallback>
+            </Avatar.Root>
+          ))}
+        </div>
+      ))}
+      <div data-testid="notification" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        {SIZES.map((size) => (
+          <Avatar.Root key={size} size={size}>
+            <Avatar.Fallback>김</Avatar.Fallback>
+            <Avatar.Badge>
+              <NotificationBadge />
+            </Avatar.Badge>
+          </Avatar.Root>
+        ))}
+        <Avatar.Root size="large">
+          <Avatar.Fallback>김</Avatar.Fallback>
+          <Avatar.Badge>
+            <NotificationBadge count={120} />
+          </Avatar.Badge>
+        </Avatar.Root>
+      </div>
+      <div data-testid="custom-badge" style={{ display: "flex", gap: 16 }}>
+        <Avatar.Root size="large">
+          <Avatar.Fallback>김</Avatar.Fallback>
+          <Avatar.Badge style={{ ...CUSTOM_BADGE, lineHeight: "18px", textAlign: "center" }}>
+            <span>3</span>
+          </Avatar.Badge>
+        </Avatar.Root>
+        <Avatar.Root size="large">
+          <Avatar.Fallback>김</Avatar.Fallback>
+          <Avatar.Badge style={CUSTOM_BADGE}>
+            <span style={{ display: "block", height: "100%", borderRadius: "inherit", backgroundColor: "var(--dds-color-bg-positive-solid)" }} />
+          </Avatar.Badge>
+        </Avatar.Root>
+      </div>
+      <Avatar.Root size="large" data-testid="lazy">
+        <Avatar.Image src="./avatar-lazy.svg" alt="지연 로드 프로필" loading="lazy" />
+        <Avatar.Fallback>김</Avatar.Fallback>
+      </Avatar.Root>
+    </div>
+  ),
 };

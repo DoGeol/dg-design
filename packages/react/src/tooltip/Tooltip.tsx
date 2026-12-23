@@ -9,6 +9,9 @@ import { createPortal } from "react-dom";
 
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useNodeRef } from "../internal/use-node-ref";
+import { useOverlayPosition } from "../internal/use-overlay-position";
+import { usePortalContainer } from "../internal/use-portal-container";
 import { usePresence } from "../internal/use-presence";
 import { TooltipContext, useTooltipContext, type TooltipContextValue } from "./tooltip-context";
 import {
@@ -16,7 +19,6 @@ import {
   useTooltipGroup,
   type TooltipGroupContextValue,
 } from "./tooltip-group-context";
-import { useTooltipPosition } from "./use-tooltip-position";
 import { useTooltipSchedule } from "./use-tooltip-schedule";
 
 const DEFAULT_OPEN_DELAY = 700;
@@ -97,26 +99,16 @@ export function TooltipRoot({
   });
   const { present, ref: contentRef } = usePresence(isOpen);
 
-  const [triggerNode, setTriggerNode] = React.useState<HTMLElement | null>(null);
+  const [triggerNode, setTriggerNode, triggerRef] = useNodeRef();
   const [contentNode, setContentNode] = React.useState<HTMLElement | null>(null);
   const [arrowNode, setArrowNode] = React.useState<HTMLElement | null>(null);
 
-  const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    if (!present) return;
-    const element = document.createElement("div");
-    document.body.appendChild(element);
-    setContainer(element);
-    return () => {
-      element.remove();
-      setContainer(null);
-    };
-  }, [present]);
+  const container = usePortalContainer(present, triggerRef);
 
-  useTooltipPosition(triggerNode, contentNode, arrowNode, isOpen, placement);
+  useOverlayPosition(triggerNode, contentNode, isOpen, placement, false, arrowNode);
 
   const group = useTooltipGroup();
-  const { scheduleOpen, scheduleClose, closeImmediate } = useTooltipSchedule(
+  const { scheduleOpen, scheduleClose, cancelClose, closeImmediate } = useTooltipSchedule(
     isOpen,
     setOpen,
     openDelay,
@@ -129,13 +121,24 @@ export function TooltipRoot({
   React.useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeImmediate();
+      // 한글 조합을 취소하는 Escape는 툴팁을 닫으려는 것이 아니다.
+      if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) closeImmediate();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isOpen, closeImmediate]);
 
-  const triggerId = React.useId();
+  // 비활성이 된 버튼에는 blur도 mouseleave도 오지 않을 수 있어(Safari에서 탭한 경우) 툴팁이 남는다.
+  // 열리기 전에 비활성이 되면 대기 중인 열기도 취소해야 해서 닫혀 있을 때도 지켜본다.
+  React.useEffect(() => {
+    if (!triggerNode) return;
+    const observer = new MutationObserver(() => {
+      if (triggerNode.matches(":disabled")) closeImmediate();
+    });
+    observer.observe(triggerNode, { attributeFilter: ["disabled"] });
+    return () => observer.disconnect();
+  }, [triggerNode, closeImmediate]);
+
   const contentId = React.useId();
 
   const value = React.useMemo<TooltipContextValue>(
@@ -146,13 +149,14 @@ export function TooltipRoot({
       contentRef,
       triggerNode,
       setTriggerNode,
+      contentNode,
       setContentNode,
       setArrowNode,
-      triggerId,
       contentId,
       placement,
       scheduleOpen,
       scheduleClose,
+      cancelClose,
       closeImmediate,
     }),
     [
@@ -161,11 +165,12 @@ export function TooltipRoot({
       container,
       contentRef,
       triggerNode,
-      triggerId,
+      contentNode,
       contentId,
       placement,
       scheduleOpen,
       scheduleClose,
+      cancelClose,
       closeImmediate,
     ],
   );
@@ -187,13 +192,14 @@ export const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTrigger
       [ref, context.setTriggerNode],
     );
     const Comp = asChild ? Slot : "button";
+    // 열려 있을 때만 연결한다(Radix 관례) — 닫힌 트리거나 빈 툴팁이 존재하지 않는 콘텐츠를 참조하지 않도록.
+    const describedBy = context.open && context.contentNode?.id;
     return (
       <Comp
         ref={setRef}
-        id={context.triggerId}
         type={asChild ? undefined : "button"}
-        // 열려 있을 때만 연결한다(Radix 관례) — 닫힌 트리거가 존재하지 않는 콘텐츠를 참조하지 않도록.
-        aria-describedby={context.open ? context.contentId : undefined}
+        // undefined로 넘기면 자식 컴포넌트가 스스로 붙이는 설명(Field 오류 등)을 지운다.
+        {...(describedBy && { "aria-describedby": describedBy })}
         onMouseEnter={(event: React.MouseEvent<HTMLButtonElement>) => {
           onMouseEnter?.(event);
           if (!event.defaultPrevented) context.scheduleOpen();
@@ -222,7 +228,7 @@ export interface TooltipContentProps extends React.HTMLAttributes<HTMLDivElement
 
 /** 안에 포커스 가능한 요소를 넣지 않는다 — 비인터랙티브 전제다. 상호작용 콘텐츠는 Popover를 쓴다. */
 export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, onMouseEnter, onMouseLeave, children, ...props }, ref) => {
     const context = useTooltipContext("Tooltip.Content");
     const setRef = React.useMemo(
       () =>
@@ -234,6 +240,8 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
       [ref, context.contentRef, context.setContentNode],
     );
     if (!context.present || !context.container) return null;
+    // 빈 내용이면 글자 없는 상자만 남는다.
+    if (children == null || typeof children === "boolean" || children === "") return null;
 
     return createPortal(
       <div
@@ -242,6 +250,18 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
         role="tooltip"
         data-state={context.open ? "open" : "closed"}
         className={clsx("dds-tooltip__content", className)}
+        // 포인터를 툴팁 위로 옮겨 읽는 동안 유지한다(WCAG 1.4.13).
+        onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
+          onMouseEnter?.(event);
+          if (!event.defaultPrevented) context.cancelClose();
+        }}
+        onMouseLeave={(event: React.MouseEvent<HTMLDivElement>) => {
+          onMouseLeave?.(event);
+          // 키보드 포커스로 읽는 중이면 지나간 포인터가 닫지 않는다(WCAG 1.4.13) — 닫기는 blur가 맡는다.
+          // 마우스로 눌러 얻은 포커스까지 보면 벗어나도 계속 남는다.
+          if (event.defaultPrevented || context.triggerNode?.matches(":focus-visible")) return;
+          context.scheduleClose();
+        }}
         {...props}
       >
         {children}
@@ -256,8 +276,8 @@ TooltipContent.displayName = "Tooltip.Content";
 /**
  * compound: Tooltip.Provider(지연 그룹)/Root/Trigger(asChild)/Content(+arrow).
  * hover(mouseenter/leave)와 focus(:focus)로 열리고, blur·ESC는 즉시·mouseleave는
- * closeDelay 뒤 닫힌다. 위치는 floating-ui, 클릭 중심인 `internal/use-overlay`와는
- * 배선이 달라 이 폴더 안에서 자체 훅으로 뒀다.
+ * closeDelay 뒤 닫힌다. 포인터가 Content 위에 있는 동안은 유지한다. 클릭 중심인
+ * `internal/use-overlay`와는 배선이 달라 지연 스케줄만 이 폴더 안에 자체 훅으로 뒀다.
  */
 export const Tooltip = {
   Provider: TooltipProvider,

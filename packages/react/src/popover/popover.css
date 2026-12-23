@@ -15,7 +15,7 @@
     /* 한국어가 좁은 패널에서 "않습/니다"처럼 음절 단위로 쪼개지지 않게 어절 단위로 줄바꿈한다 */
     word-break: keep-all;
     overflow-wrap: anywhere;
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
@@ -29,6 +29,8 @@
 
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다. */
   .dds-popover__content[data-state="closed"] {
+    /* Dialog와 같은 이유 — 닫히는 동안 또 눌리지 않게 한다. */
+    pointer-events: none;
     animation-name: dds-overlay-pop-out;
     animation-fill-mode: forwards;
   }
@@ -43,7 +45,7 @@
     box-sizing: border-box;
     width: var(--dds-dimension-x2);
     height: var(--dds-dimension-x2);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
     transform: rotate(45deg);
   }
 

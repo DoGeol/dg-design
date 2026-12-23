@@ -24,19 +24,20 @@
 | `Accordion.Header` | `asChild` | 제목 요소(heading) 래퍼. Trigger를 감싼다 |
 | `Accordion.Trigger` | `asChild` | 펼침 버튼 |
 | `Accordion.Content` | — | 본문 영역. 안에 `Accordion.Body`를 둔다 |
-| `Accordion.Body` · `Title` · `Description` · `Prefix` · `SuffixIcon` | — | 트리거 안의 텍스트·아이콘 슬롯 |
+| `Accordion.Body` · `Title` · `Description` · `Prefix` · `SuffixIcon` | — | 트리거 안의 텍스트·아이콘 슬롯. `SuffixIcon`에는 `ChevronDownIcon size={16}`을 넣고(기본 아이콘 없음), 펼치면 180도 돈다 |
 
 ## 접근성
 
 - 구조는 `Item > Header > Trigger`와 `Item > Content`다. Header가 heading이라 문서 개요에 들어간다.
-- Content는 `role="region"`으로 Trigger 이름을 받는다. 꾸미는 아이콘에는 `aria-hidden`.
-- 위아래 화살표·Home·End 키보드 이동은 컴포넌트가 처리한다.
+- Content는 `role="region"`으로 Trigger 이름을 받는다. 꾸미는 글자·이미지에는 `aria-hidden`(DDS 아이콘은 이미 숨겨져 있다).
+- 모든 제목 줄은 Tab으로 닿고, 위아래 화살표·Home·End 이동은 컴포넌트가 처리한다. 본문에 다른 Accordion을 넣으면 각자 자기 항목 안에서만 움직인다.
 - `Item` 값은 Root 안에서 유일하게 둔다.
 
 ## 예제
 
 ```tsx
 import { Accordion } from "@dg-design/react/accordion";
+import { ChevronDownIcon } from "@dg-design/react/icon";
 import * as React from "react";
 
 function Entry({ value, title, description, children }: { value: string; title: string; description?: string; children: React.ReactNode }) {
@@ -48,7 +49,9 @@ function Entry({ value, title, description, children }: { value: string; title: 
             <Accordion.Title>{title}</Accordion.Title>
             {description ? <Accordion.Description>{description}</Accordion.Description> : null}
           </Accordion.Body>
-          <Accordion.SuffixIcon aria-hidden>⌄</Accordion.SuffixIcon>
+          <Accordion.SuffixIcon>
+            <ChevronDownIcon size={16} />
+          </Accordion.SuffixIcon>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content>

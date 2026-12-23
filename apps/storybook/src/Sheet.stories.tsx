@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, Button, List, Sheet } from "@dg-design/react";
+import { Avatar, Button, Field, List, Select, Sheet, TextField } from "@dg-design/react";
 
 import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
 
@@ -211,6 +211,48 @@ export const MemberListDemo: StoryObj<typeof meta> = {
           </Sheet.Body>
         </Sheet.Content>
       </Sheet.Root>
+    </div>
+  ),
+};
+
+/** 입력이 화면보다 긴 폼. 한 열에서 Tab으로 옮겨도 고정된 Toolbar·Footer 뒤에 입력이 숨지 않아야 한다. */
+export const LongFormDemo: StoryObj<typeof meta> = {
+  name: "Long form demo",
+  render: () => (
+    <div style={{ display: "flex", gap: 8, padding: 24 }}>
+      {SIDES.map((side) => (
+        <Sheet.Root key={side} side={side}>
+          <Sheet.Trigger asChild>
+            <Button>{side} 폼 열기</Button>
+          </Sheet.Trigger>
+          <Sheet.Overlay />
+          <Sheet.Content size="tall">
+            <Sheet.Toolbar>
+              <Sheet.Title>배송지 입력</Sheet.Title>
+              <CloseButton kind="sheet" />
+            </Sheet.Toolbar>
+            <Sheet.Body>
+              {Array.from({ length: 14 }, (_, i) => (
+                <Field.Root key={i}>
+                  <Field.Label>항목 {i + 1}</Field.Label>
+                  <TextField />
+                </Field.Root>
+              ))}
+              <Field.Root>
+                <Field.Label>배송 방법</Field.Label>
+                <Select.Root>
+                  <Select.Trigger placeholder="고르기" />
+                  <Select.Content>
+                    <Select.Option value="parcel">택배</Select.Option>
+                    <Select.Option value="pickup">방문 수령</Select.Option>
+                  </Select.Content>
+                </Select.Root>
+              </Field.Root>
+            </Sheet.Body>
+            <WorkFooter Footer={Sheet.Footer} />
+          </Sheet.Content>
+        </Sheet.Root>
+      ))}
     </div>
   ),
 };

@@ -89,14 +89,25 @@ export function useSelectionIndicator<T extends HTMLElement = HTMLElement>({
     // 측정 불가(SSR 이후 첫 렌더 전·display:none·jsdom) — fallback을 유지한다.
     if (itemRect.width === 0 || itemRect.height === 0) return;
 
+    // 선택 항목이 비활성이면 배경도 비활성 톤 — 자리가 그대로여도 상태는 바뀔 수 있어 먼저 맞춘다.
+    const input = item.querySelector("input");
+    indicator.toggleAttribute("data-disabled", input instanceof HTMLInputElement && input.disabled);
+
+    // rect는 열림 애니메이션처럼 조상이 확대·축소되는 중이면 그 배율이 섞인 값이라 되돌린다.
+    // offsetWidth는 정수로 반올림되므로 1px 안쪽 차이는 배율로 보지 않는다.
+    const layoutWidth = container.offsetWidth;
+    const scale =
+      layoutWidth === 0 || Math.abs(containerRect.width - layoutWidth) < 1 ? 1 : containerRect.width / layoutWidth;
+
     // 컨테이닝 블록은 컨테이너의 패딩 박스라 테두리를 빼고, 스크롤된 만큼 되돌린다.
     const style = getComputedStyle(container);
     const next: Rect = {
       left:
-        itemRect.left - containerRect.left - Number.parseFloat(style.borderLeftWidth) + container.scrollLeft,
-      top: itemRect.top - containerRect.top - Number.parseFloat(style.borderTopWidth) + container.scrollTop,
-      width: itemRect.width,
-      height: itemRect.height,
+        (itemRect.left - containerRect.left) / scale - Number.parseFloat(style.borderLeftWidth) + container.scrollLeft,
+      top:
+        (itemRect.top - containerRect.top) / scale - Number.parseFloat(style.borderTopWidth) + container.scrollTop,
+      width: itemRect.width / scale,
+      height: itemRect.height / scale,
     };
 
     const placed = placedRef.current;
@@ -121,9 +132,6 @@ export function useSelectionIndicator<T extends HTMLElement = HTMLElement>({
     indicator.style.width = `${next.width}px`;
     indicator.style.height = `${next.height}px`;
     indicator.style.opacity = "1";
-    // 선택 항목이 비활성이면 배경도 비활성 톤 — 기존 segmented 정착값을 그대로 쓴다.
-    const input = item.querySelector("input");
-    indicator.toggleAttribute("data-disabled", input instanceof HTMLInputElement && input.disabled);
     placedRef.current = next;
     setMeasured(true);
 
@@ -131,8 +139,8 @@ export function useSelectionIndicator<T extends HTMLElement = HTMLElement>({
 
     const to = indicator.getBoundingClientRect();
     const horizontal = axisRef.current === "horizontal";
-    const dx = from.left - to.left;
-    const dy = horizontal ? 0 : from.top - to.top;
+    const dx = (from.left - to.left) / scale;
+    const dy = horizontal ? 0 : (from.top - to.top) / scale;
     const sx = to.width === 0 ? 1 : from.width / to.width;
     const sy = horizontal || to.height === 0 ? 1 : from.height / to.height;
     if (dx === 0 && dy === 0 && sx === 1 && sy === 1) return;

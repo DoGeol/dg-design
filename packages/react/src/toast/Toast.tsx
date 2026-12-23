@@ -6,6 +6,10 @@ import clsx from "clsx";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { CriticalIcon } from "../icon/critical-icon";
+import { InfoIcon } from "../icon/info-icon";
+import { PositiveIcon } from "../icon/positive-icon";
+import { WarningIcon } from "../icon/warning-icon";
 import { registerNotificationLayer } from "../internal/dialog-stack";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
@@ -27,8 +31,21 @@ const toastItem = cva("dds-toast", {
 
 export type ToastIntent = NonNullable<VariantProps<typeof toastItem>["intent"]>;
 
+/** 색만으로는 적록색약에서 갈리지 않는 상태 4종. brand·neutral은 상태가 아니라 아이콘이 없다. */
+const STATUS_ICON: Partial<Record<ToastIntent, React.ReactNode>> = {
+  critical: <CriticalIcon />,
+  positive: <PositiveIcon />,
+  warning: <WarningIcon />,
+  informative: <InfoIcon />,
+};
+
 export interface ToastOptions {
   intent?: ToastIntent;
+  /**
+   * 제목 앞 아이콘. 생략하면 상태 intent(critical·positive·warning·informative)의 아이콘, `null`이면 없다.
+   * 장식이라 스크린리더는 읽지 않는다.
+   */
+  icon?: React.ReactNode;
   title: string;
   description?: string;
   /**
@@ -56,6 +73,27 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+function subscribeVisibility(onChange: () => void): () => void {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+/** 닫기 전부터 누르고 있던 Enter의 반복 입력을 새로 누를 때까지 버린다. */
+function ignoreKeyRepeat(event: KeyboardEvent) {
+  if (event.repeat) {
+    event.preventDefault();
+    event.stopPropagation();
+  } else {
+    document.removeEventListener("keydown", ignoreKeyRepeat, true);
+  }
+}
+
+/** Tabs는 포커스만 받아도 탭을 바꾼다 — 떠난 탭이 더는 선택이 아니면 지금 선택된 탭으로 간다. */
+function selectedTabOr(target: HTMLElement | null): HTMLElement | null | undefined {
+  if (!target?.matches('[role="tab"][aria-selected="false"]')) return target;
+  return target.closest('[role="tablist"]')?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+}
+
 interface ToastEntry extends ToastOptions {
   id: number;
   /** false면 논리적으로 닫힌 상태 — 퇴장 애니메이션이 끝날 때까지만 배열에 남는다. */
@@ -76,7 +114,10 @@ export function useToast(): (options: ToastOptions) => void {
 export interface ToastProviderProps {
   /** 닫기 버튼의 접근 이름. 앱 언어에 맞춰 한 번만 지정한다. */
   closeLabel?: string;
-  /** 동시에 보일 최대 개수. 넘치면 오래된 것부터 밀려난다. */
+  /**
+   * 동시에 보일 최대 개수. 넘치면 오래된 것부터 밀려난다. 포인터나 포커스가 올라간 토스트는
+   * 건너뛰므로 그동안은 이보다 많이 보일 수 있다.
+   */
   max?: number;
   children?: React.ReactNode;
 }
@@ -84,6 +125,10 @@ export interface ToastProviderProps {
 export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, children }: ToastProviderProps) {
   const [entries, setEntries] = React.useState<ToastEntry[]>([]);
   const [viewport, setViewport] = React.useState<HTMLElement | null>(null);
+  /** 사용자가 붙잡고 있는(hover·포커스·끌기) 토스트. 개수 초과로 밀어내지 않는다. */
+  const heldRef = React.useRef(new Set<number>());
+  /** 토스트로 들어오기 전에 포커스가 있던 요소. 포커스가 토스트를 떠나면 비운다. */
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
 
   // 다른 오버레이 6곳은 "열릴 때 만들고 닫히면 없앤다"지만 viewport는 마운트 시 1회만 만든다 —
   // 토스트가 0개인 순간에 사라지면 다음 토스트가 새 컨테이너를 얻어 스택이 끊긴다.
@@ -120,7 +165,9 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
       const excess = open.length - max;
       if (excess <= 0) return next;
       // 초과분은 오래된 것부터 밀어낸다. 즉시 제거하지 않는 이유는 퇴장 애니메이션을 태우기 위함.
-      const doomed = new Set(open.slice(0, excess).map((e) => e.id));
+      // 나머지가 모두 붙잡혀 있어도 방금 온 것은 남긴다 — 한 번도 못 본 채 사라지면 안 된다.
+      const evictable = open.filter((e) => e.id !== id && !heldRef.current.has(e.id));
+      const doomed = new Set(evictable.slice(0, excess).map((e) => e.id));
       return next.map((e) => (doomed.has(e.id) ? { ...e, open: false } : e));
     });
   }, [max]);
@@ -135,6 +182,8 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
               key={entry.id}
               entry={entry}
               closeLabel={closeLabel}
+              heldRef={heldRef}
+              returnFocusRef={returnFocusRef}
               onClose={close}
               onExited={remove}
             />
@@ -149,16 +198,25 @@ ToastProvider.displayName = "Toast.Provider";
 interface ToastItemProps {
   entry: ToastEntry;
   closeLabel: string;
+  heldRef: React.RefObject<Set<number>>;
+  returnFocusRef: React.RefObject<HTMLElement | null>;
   onClose: (id: number) => void;
   onExited: (id: number) => void;
 }
 
-function ToastItem({ entry, closeLabel, onClose, onExited }: ToastItemProps) {
+function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExited }: ToastItemProps) {
   const { present, ref } = usePresence(entry.open);
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   /** 끌어서 해제했는지. 퇴장이 끌 때 남긴 인라인 위치·투명도에서 이어진다. */
   const [swipedOut, setSwipedOut] = React.useState(false);
+  /** action은 한 번만. 퇴장하는 동안에도 버튼이 남아 있어 더블클릭이 두 번 들어온다. */
+  const actedRef = React.useRef(false);
+  const pageHidden = React.useSyncExternalStore(
+    subscribeVisibility,
+    () => document.hidden,
+    () => false,
+  );
 
   // 끄는 동안 위치는 React 상태가 아니라 인라인 스타일로 쓴다 — 포인터마다 다시 렌더하지 않는다.
   const paint = (offset: number) => {
@@ -194,7 +252,38 @@ function ToastItem({ entry, closeLabel, onClose, onExited }: ToastItemProps) {
     },
   });
 
-  const paused = hovered || focused || dragging;
+  const held = hovered || focused || dragging;
+  // 다른 탭을 보는 동안에도 멈춘다. held와 나눈 이유는 그 사이 쌓인 토스트는 밀려나야 하기 때문이다.
+  const paused = held || pageHidden;
+
+  React.useEffect(() => {
+    if (!held) return;
+    const ids = heldRef.current;
+    ids.add(entry.id);
+    return () => void ids.delete(entry.id);
+  }, [held, entry.id, heldRef]);
+
+  // 키보드로 닫으면 포커스가 body로 떨어져 위치를 잃는다. 마우스는 옮기지 않는다 —
+  // 포커스를 받은 요소의 툴팁·스크롤이 엉뚱한 때에 일어나고, 남은 토스트는 자동 닫힘이 멈춘다.
+  React.useEffect(() => {
+    const node = ref.current;
+    const active = document.activeElement;
+    if (entry.open || !active || !node?.contains(active)) return;
+    if (!active.matches(":focus-visible")) {
+      returnFocusRef.current = null;
+      return;
+    }
+    document.addEventListener("keydown", ignoreKeyRepeat, true);
+    const sibling = node.parentElement?.querySelector<HTMLElement>('[data-state="open"] > .dds-toast__close');
+    if (sibling) {
+      sibling.focus();
+      return;
+    }
+    const target = selectedTabOr(returnFocusRef.current);
+    returnFocusRef.current = null;
+    // action이 화면을 옮겼을 수 있다 — 되돌아가는 포커스가 그 스크롤을 되감으면 안 된다.
+    target?.focus({ preventScroll: actedRef.current });
+  }, [entry.open, ref, returnFocusRef]);
 
   React.useEffect(() => {
     if (!present) onExited(entry.id);
@@ -218,6 +307,7 @@ function ToastItem({ entry, closeLabel, onClose, onExited }: ToastItemProps) {
       data-swipe-out={swipedOut ? "" : undefined}
       {...handlers}
       intent={entry.intent}
+      icon={entry.icon}
       title={entry.title}
       description={entry.description}
       action={
@@ -226,7 +316,10 @@ function ToastItem({ entry, closeLabel, onClose, onExited }: ToastItemProps) {
             type="button"
             className="dds-toast__action-button"
             onClick={() => {
+              if (actedRef.current) return;
               entry.action?.onClick();
+              // 예외로 끝났으면 토스트가 남으므로 다시 누를 수 있어야 한다.
+              actedRef.current = true;
               onClose(entry.id);
             }}
           >
@@ -236,16 +329,35 @@ function ToastItem({ entry, closeLabel, onClose, onExited }: ToastItemProps) {
       }
       closeLabel={closeLabel}
       onClose={() => onClose(entry.id)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      // 마우스 이벤트가 아닌 이유: 터치 탭은 mouseenter만 흉내 내고 mouseleave를 안 보내 멈춘 채 남는다.
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        setFocused(true);
+        const from = event.relatedTarget as HTMLElement | null;
+        if (from && !event.currentTarget.parentElement?.contains(from)) returnFocusRef.current = from;
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        // 창을 바꿀 때도 blur가 오지만 그때는 activeElement가 그대로다 — 돌아와 이어서 쓰므로 비우지 않는다.
+        if (
+          event.target !== document.activeElement &&
+          !event.currentTarget.parentElement?.contains(event.relatedTarget)
+        ) {
+          returnFocusRef.current = null;
+        }
+      }}
     />
   );
 }
 
 export interface ToastViewProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   intent?: ToastIntent;
+  /**
+   * 제목 앞 아이콘. 생략하면 상태 intent(critical·positive·warning·informative)의 아이콘, `null`이면 없다.
+   * 장식이라 스크린리더는 읽지 않는다.
+   */
+  icon?: React.ReactNode;
   title: React.ReactNode;
   description?: React.ReactNode;
   /** 본문 아래에 놓이는 액션 슬롯(링크·버튼). */
@@ -263,7 +375,18 @@ export interface ToastViewProps extends Omit<React.HTMLAttributes<HTMLDivElement
  */
 export const ToastView = React.forwardRef<HTMLDivElement, ToastViewProps>(
   (
-    { intent, title, description, action, onClose, closeLabel = "닫기", live = true, className, ...props },
+    {
+      intent = "neutral",
+      icon = STATUS_ICON[intent],
+      title,
+      description,
+      action,
+      onClose,
+      closeLabel = "닫기",
+      live = true,
+      className,
+      ...props
+    },
     ref,
   ) => (
     <div
@@ -274,6 +397,11 @@ export const ToastView = React.forwardRef<HTMLDivElement, ToastViewProps>(
       {...props}
       className={clsx(toastItem({ intent }), className)}
     >
+      {icon ? (
+        <span className="dds-toast__icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
       <div className="dds-toast__body">
         <p className="dds-toast__title">{title}</p>
         {description ? <p className="dds-toast__description">{description}</p> : null}

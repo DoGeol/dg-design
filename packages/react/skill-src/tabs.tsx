@@ -23,14 +23,17 @@
  * | `Tabs.Trigger` | `value`(필수) · `disabled` | 같은 `value`의 Content와 짝 |
  * | `Tabs.Content` | `value`(필수) | `role="tabpanel"`. 비활성은 `hidden` |
  *
+ * `onValueChange`는 선택이 바뀔 때 한 번 불린다. 이미 선택된 탭을 다시 누르면 불리지 않는다.
+ *
  * 탭이 많아 넘치면 목록만 가로로 스크롤되고 선택한 탭이 보이게 따라간다. 앱에서 스크롤 래퍼를 따로 만들지 않는다.
  *
  * ## 접근성
  *
  * - 자동 활성화: 방향키(좌우)·Home·End로 포커스를 옮기면 그 탭이 바로 선택된다. 선택 후 별도 Enter가 필요 없다.
+ * - 좌우 키는 보이는 방향으로 움직인다. `dir="rtl"` 안에서는 왼쪽 키가 다음 탭이다.
  * - 탭 목록에는 `aria-label`을 준다. Trigger와 Content는 `value`로 `aria-controls`/`aria-labelledby`가 자동 연결된다.
- * - 선택 값이 없으면 모든 탭이 초점을 받고, 하나가 선택되면 선택된 탭만 Tab 정지점이다.
- * - `responsive`로 넓은 화면에서 List가 숨겨지면 패널 role이 빠진다.
+ * - 선택된 탭 하나만 Tab 정지점이다. 선택 값이 없거나 선택된 탭이 비활성이면 첫 활성 탭이 맡는다.
+ * - `responsive`로 넓은 화면에서 List가 숨겨지면 패널 role과 이름이 함께 빠진다. 패널마다 제목을 안에 직접 넣는다.
  */
 import { Tabs } from "@dg-design/react/tabs";
 import * as React from "react";
@@ -68,7 +71,7 @@ export function ControlledTabs() {
   );
 }
 
-/** 넓은 화면(768px 이상)에서는 모든 패널을 펼치고, 좁으면 탭으로 */
+/** 넓은 화면(768px 이상)에서는 모든 패널을 펼치고, 좁으면 탭으로. 펼치면 탭 이름이 사라지므로 패널마다 제목을 둔다 */
 export function ResponsiveTabs() {
   return (
     <Tabs.Root defaultValue="a" responsive={768} motion="none">
@@ -76,8 +79,14 @@ export function ResponsiveTabs() {
         <Tabs.Trigger value="a">개요</Tabs.Trigger>
         <Tabs.Trigger value="b">세부</Tabs.Trigger>
       </Tabs.List>
-      <Tabs.Content value="a">개요 내용</Tabs.Content>
-      <Tabs.Content value="b">세부 내용</Tabs.Content>
+      <Tabs.Content value="a">
+        <h3>개요</h3>
+        <p>개요 내용</p>
+      </Tabs.Content>
+      <Tabs.Content value="b">
+        <h3>세부</h3>
+        <p>세부 내용</p>
+      </Tabs.Content>
     </Tabs.Root>
   );
 }

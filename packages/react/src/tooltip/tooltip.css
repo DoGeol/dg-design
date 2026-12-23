@@ -27,7 +27,7 @@
     animation-fill-mode: forwards;
   }
 
-  /* 회전 사각형 arrow. JS(use-tooltip-position)가 left/top과 트리거 쪽 변을 잡아준다. */
+  /* 회전 사각형 arrow. JS(use-overlay-position)가 left/top과 트리거 쪽 변을 잡아준다. */
   .dds-tooltip__arrow {
     position: absolute;
     width: var(--dds-dimension-x2);

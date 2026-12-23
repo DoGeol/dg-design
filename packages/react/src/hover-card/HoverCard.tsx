@@ -10,7 +10,9 @@ import { createPortal } from "react-dom";
 import { pushDialog } from "../internal/dialog-stack";
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useNodeRef } from "../internal/use-node-ref";
 import { useOverlayPosition } from "../internal/use-overlay-position";
+import { usePortalContainer } from "../internal/use-portal-container";
 import { usePresence } from "../internal/use-presence";
 import {
   HoverCardContext,
@@ -54,21 +56,11 @@ export function HoverCardRoot({
   });
   const { present, ref: contentRef } = usePresence(isOpen);
 
-  const [triggerNode, setTriggerNode] = React.useState<HTMLElement | null>(null);
+  const [triggerNode, setTriggerNode, triggerRef] = useNodeRef();
   const [contentNode, setContentNode] = React.useState<HTMLElement | null>(null);
   const [arrowNode, setArrowNode] = React.useState<HTMLElement | null>(null);
 
-  const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    if (!present) return;
-    const element = document.createElement("div");
-    document.body.appendChild(element);
-    setContainer(element);
-    return () => {
-      element.remove();
-      setContainer(null);
-    };
-  }, [present]);
+  const container = usePortalContainer(present, triggerRef);
 
   // internal/use-overlay-position은 클릭 중심 useOverlay 밖에서도 그대로 쓸 수 있는 일반
   // floating 배치+arrow 훅이라(수정 없이) 그대로 재사용한다 — position만 필요하고 클릭
@@ -76,6 +68,7 @@ export function HoverCardRoot({
   useOverlayPosition(triggerNode, contentNode, isOpen, placement, false, arrowNode);
 
   const { scheduleOpen, scheduleClose, cancelClose, closeImmediate } = useHoverCardSchedule(
+    isOpen,
     setOpen,
     openDelay,
     closeDelay,
@@ -88,7 +81,6 @@ export function HoverCardRoot({
     return pushDialog({ container, onEscape: closeImmediate, modal: false });
   }, [isOpen, container, closeImmediate]);
 
-  const triggerId = React.useId();
   const contentId = React.useId();
 
   const value = React.useMemo<HoverCardContextValue>(
@@ -101,7 +93,6 @@ export function HoverCardRoot({
       setTriggerNode,
       setContentNode,
       setArrowNode,
-      triggerId,
       contentId,
       scheduleOpen,
       scheduleClose,
@@ -114,7 +105,6 @@ export function HoverCardRoot({
       container,
       contentRef,
       triggerNode,
-      triggerId,
       contentId,
       scheduleOpen,
       scheduleClose,
@@ -139,20 +129,25 @@ export interface HoverCardTriggerProps extends React.AnchorHTMLAttributes<HTMLAn
  * 한다 — HoverCard는 그 경로에 곁들이는 프리뷰일 뿐, 유일한 경로가 되면 안 된다.
  */
 export const HoverCardTrigger = React.forwardRef<HTMLAnchorElement, HoverCardTriggerProps>(
-  ({ asChild, onMouseEnter, onMouseLeave, ...props }, ref) => {
+  ({ asChild, onPointerEnter, onMouseEnter, onMouseLeave, ...props }, ref) => {
     const context = useHoverCardContext("HoverCard.Trigger");
     const setRef = React.useMemo(
       () => mergeRefs(ref, context.setTriggerNode as React.Ref<HTMLAnchorElement>),
       [ref, context.setTriggerNode],
     );
+    // 브라우저는 탭 뒤에도 mouseenter를 흉내 내 보낸다 — 앞서 온 pointerenter로 터치를 가려낸다.
+    const touchRef = React.useRef(false);
     const Comp = asChild ? Slot : "a";
     return (
       <Comp
         ref={setRef}
-        id={context.triggerId}
+        onPointerEnter={(event: React.PointerEvent<HTMLAnchorElement>) => {
+          onPointerEnter?.(event);
+          touchRef.current = event.pointerType === "touch";
+        }}
         onMouseEnter={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onMouseEnter?.(event);
-          if (!event.defaultPrevented) context.scheduleOpen();
+          if (!event.defaultPrevented && !touchRef.current) context.scheduleOpen();
         }}
         onMouseLeave={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onMouseLeave?.(event);
@@ -169,7 +164,7 @@ export interface HoverCardContentProps extends React.HTMLAttributes<HTMLDivEleme
 
 /**
  * 포인터가 트리거→콘텐츠로 넘어오면(closeDelay 안에 진입) mouseenter가 대기 중인 닫힘을
- * 취소해 열림을 유지한다 — 이게 Tooltip과 정확히 갈라지는 지점(콘텐츠가 인터랙티브해도 된다).
+ * 취소해 열림을 유지한다. Tooltip도 그렇지만, 여기는 콘텐츠가 인터랙티브해도 되고 포커스로는 열리지 않는다.
  * autoFocus 없음 — 포커스를 옮기지 않는다(hover 시맨틱을 지키기 위해 의도적으로 뺐다).
  */
 export const HoverCardContent = React.forwardRef<HTMLDivElement, HoverCardContentProps>(

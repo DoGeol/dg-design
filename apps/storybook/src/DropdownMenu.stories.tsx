@@ -132,6 +132,38 @@ export const LongListDemo: StoryObj<typeof meta> = {
 };
 
 /**
+ * 링크 항목(asChild)과 긴 이름. 기능 테스트가 `dropdownmenu--link-item-demo`로 새 탭 열기·Tab 이동·
+ * 메뉴 폭 상한을 본다. 닫힌 상태로 시작.
+ */
+export const LinkItemDemo: StoryObj<typeof meta> = {
+  name: "Link item demo",
+  render: () => (
+    <div style={{ padding: 24, display: "flex", gap: 8 }}>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button>문서 메뉴</Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item asChild>
+            <a href="#detail">상세로 이동</a>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild disabled>
+            <a href="#locked">권한 설정</a>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item>
+            2026년 상반기 전사 마케팅 캠페인 성과 분석과 하반기 예산 재배분 제안서 최종 검토본 복제
+            <DropdownMenu.Shortcut>⌘D</DropdownMenu.Shortcut>
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <Button intent="neutral" variant="weak">
+        다음 버튼
+      </Button>
+    </div>
+  ),
+};
+
+/**
  * VR용 열림 고정 스토리. 메뉴는 body 직속 portal이라 `#storybook-root` 스크린샷 안에 들어오도록
  * 래퍼를 뷰포트 높이로 채운다(Dialog StateMatrixStory와 같은 이유).
  */

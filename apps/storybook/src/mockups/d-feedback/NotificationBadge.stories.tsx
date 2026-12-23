@@ -108,7 +108,7 @@ export const Overview: StoryObj = {
         ["brand 배경 / 글자", "#1550A9 / #FFFFFF", "--dds-color-bg-brand-solid / fg-brand-contrast"],
         ["max", "기본 99, 초과 시 \"99+\"", "—"],
         ["배치 (아이콘 버튼 36px)", "count는 위 −4px · 오른쪽 −6px, dot은 위·오른쪽 6px (소비 앱이 position: absolute)", "—"],
-        ["배치 (아바타)", "Avatar.Badge 슬롯 · 오른쪽 아래, 18% 바깥으로", "—"],
+        ["배치 (아바타)", "Avatar.Badge 슬롯 · 오른쪽 아래, 45도 지점에 중심", "—"],
         ["접근성", "개수를 버튼 접근 이름에 넣고 배지는 aria-hidden, 단독이면 aria-label", "—"],
       ]} />
     </MockupPage>

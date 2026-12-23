@@ -8,15 +8,21 @@
   }
 
   .dds-sheet__content {
+    /* 노치·홈 표시줄이 덮는 위아래 폭. 화면 끝에 닿는 변만 side·size 규칙이 채운다. */
+    --_safe-top: 0px;
+    --_safe-bottom: 0px;
+    /* 손잡이 높이. 부품이 없으면 Content 여백 대신 패널 끝까지 차지해 터치 크기(44)를 채운다. */
+    --_handle: max(var(--dds-size-touch-target), calc(var(--dds-space-sheet-inset) + var(--dds-dimension-x5)));
     position: fixed;
     z-index: var(--dds-z-overlay);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--dds-dimension-x3);
-    padding: var(--dds-space-sheet-inset);
+    padding: max(var(--dds-space-sheet-inset), var(--_safe-top)) var(--dds-space-sheet-inset)
+      max(var(--dds-space-sheet-inset), var(--_safe-bottom));
     overflow-y: auto;
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
@@ -36,6 +42,8 @@
      dialog.css의 min(32rem, calc(100% - x8)) 선례를 축 방향에 맞춰 따른다. */
   .dds-sheet--side_left,
   .dds-sheet--side_right {
+    --_safe-top: env(safe-area-inset-top);
+    --_safe-bottom: env(safe-area-inset-bottom);
     top: 0;
     height: 100%;
     width: min(24rem, calc(100% - var(--dds-dimension-x8)));
@@ -62,15 +70,15 @@
     height: min(20rem, calc(100% - var(--dds-dimension-x8)));
   }
   .dds-sheet--side_top {
+    --_safe-top: env(safe-area-inset-top);
     top: 0;
     border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
     border-radius: 0 0 var(--dds-radius-sheet) var(--dds-radius-sheet);
     animation-name: dds-sheet-content-in-top;
   }
-  /* 부품 없는 Content의 홈 표시줄 여백. 부품을 쓰면 panel-parts.css가 padding을 0으로 덮는다. */
   .dds-sheet--side_bottom {
+    --_safe-bottom: env(safe-area-inset-bottom);
     bottom: 0;
-    padding-block-end: max(var(--dds-space-sheet-inset), env(safe-area-inset-bottom));
     border-top: 1px solid var(--dds-color-stroke-neutral-weak);
     border-radius: var(--dds-radius-sheet) var(--dds-radius-sheet) 0 0;
     animation-name: dds-sheet-content-in-bottom;
@@ -89,6 +97,8 @@
     height: min(90dvh, calc(100% - var(--dds-dimension-x8)));
   }
   :is(.dds-sheet--side_top, .dds-sheet--side_bottom).dds-sheet--size_full {
+    --_safe-top: env(safe-area-inset-top);
+    --_safe-bottom: env(safe-area-inset-bottom);
     height: 100%;
     border-width: 0;
     border-radius: 0;
@@ -98,6 +108,10 @@
      base 위치로 스냅백해 사라지기 직전에 번쩍인다(dialog.css와 같은 함정). 퇴장은 입장(base)보다 짧은 fast. */
   :is(.dds-sheet__overlay, .dds-sheet__content)[data-state="closed"] {
     animation-duration: var(--dds-duration-fast);
+  }
+  /* Dialog와 같은 이유 — 닫히는 동안 패널은 또 눌리지 않고, 뒤 화면은 백드롭이 막는다. */
+  .dds-sheet__content[data-state="closed"] {
+    pointer-events: none;
   }
   .dds-sheet__overlay[data-state="closed"] {
     animation-name: dds-overlay-fade-out;
@@ -120,18 +134,45 @@
     animation-fill-mode: forwards;
   }
 
-  /* 끌어서 닫는 손잡이. 장식 막대 하나지만 누르는 영역은 그보다 넓다. */
+  /* 끌어서 닫는 손잡이. 장식 막대 하나지만 누르는 영역은 패널 끝까지다.
+     고정은 작업형(panel-parts.css)에서만 한다 — 부품이 없는 Content에서는 소비자가 직접 올린
+     닫기 버튼이나 고정 머리글을 덮는다. */
   .dds-sheet__handle {
     /* 작업형 격자(panel-parts.css)에서의 자리. 부품이 없는 Content는 flex라 영향이 없다. */
     grid-area: handle;
+    box-sizing: border-box;
     flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--dds-dimension-x2);
+    height: calc(var(--_handle) + var(--_safe-top));
+    padding-block-start: var(--_safe-top);
     /* 끌기는 우리가 쓴다 — 브라우저 스크롤에 넘기면 손가락을 따라가지 못한다. */
     touch-action: none;
     cursor: grab;
+  }
+
+  .dds-sheet__content:has(> .dds-sheet__handle) {
+    padding-block-start: 0;
+    /* 닫히는 반대쪽으로 끌면 이동량의 1/3만큼 화면 끝에서 떨어진다. 그 틈을 패널 색으로 메운다.
+       작은 패널에서도 이어지도록 그림자 셋으로 나눠 화면의 1/3까지 늘린다. */
+    box-shadow:
+      var(--_x, 0px) var(--_y, 0px) 0 0 var(--dds-color-bg-layer-floating),
+      calc(2 * var(--_x, 0px)) calc(2 * var(--_y, 0px)) 0 0 var(--dds-color-bg-layer-floating),
+      calc(3 * var(--_x, 0px)) calc(3 * var(--_y, 0px)) 0 0 var(--dds-color-bg-layer-floating),
+      var(--dds-shadow-overlay);
+  }
+  .dds-sheet--side_left {
+    --_x: -11.2vw;
+  }
+  .dds-sheet--side_right {
+    --_x: 11.2vw;
+  }
+  .dds-sheet--side_top {
+    --_y: -11.2vh;
+  }
+  .dds-sheet--side_bottom {
+    --_y: 11.2vh;
   }
 
   .dds-sheet__handle::before {
@@ -151,6 +192,12 @@
     order: 1;
     /* 작업형 격자에서는 Footer 아래 새 줄. */
     grid-area: footer-end / 1 / auto / -1;
+    height: calc(var(--_handle) + var(--_safe-bottom));
+    padding-block: 0 var(--_safe-bottom);
+    margin-block-start: auto;
+  }
+  .dds-sheet--side_top:has(> .dds-sheet__handle) {
+    padding-block: max(var(--dds-space-sheet-inset), var(--_safe-top)) 0;
   }
 
   /* 끌어서 닫은 시트는 멈춘 자리에서 이어 빠진다. side별 keyframes로 돌아가면 손을 떼는

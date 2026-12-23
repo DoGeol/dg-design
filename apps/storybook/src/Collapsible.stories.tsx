@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Button, Collapsible, TextField } from "@dg-design/react";
+import { Accordion, Button, Collapsible, Table, TextField } from "@dg-design/react";
 
 const meta = { title: "Collapsible" } satisfies Meta;
 
@@ -61,6 +61,54 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
       </div>
     );
   },
+};
+
+function OrderTable() {
+  return (
+    <Table.Root aria-label="주문">
+      <Table.Header>
+        <Table.Row>
+          <Table.Head>주문번호</Table.Head>
+          <Table.Head>고객사</Table.Head>
+          <Table.Head>담당자 이메일</Table.Head>
+          <Table.Head>금액</Table.Head>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>ORD-2026-00012</Table.Cell>
+          <Table.Cell>한빛소프트</Table.Cell>
+          <Table.Cell>operations@northwind.example</Table.Cell>
+          <Table.Cell>12,480,000</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Root>
+  );
+}
+
+/** 좁은 화면에서 본문의 표는 스스로 가로 스크롤하고, Root를 grid로 배치해도 페이지가 옆으로 늘어나지 않는다. */
+export const WideContentDemo: StoryObj<typeof meta> = {
+  name: "Wide content demo",
+  render: () => (
+    <div style={{ padding: 16 }}>
+      <Collapsible.Root style={{ display: "grid", gap: 8 }}>
+        <Collapsible.Trigger>주문 표</Collapsible.Trigger>
+        <Collapsible.Content>
+          <OrderTable />
+        </Collapsible.Content>
+      </Collapsible.Root>
+      <Accordion.Root>
+        <Accordion.Item value="orders">
+          <Accordion.Header>
+            <Accordion.Trigger>
+              <Accordion.Body><Accordion.Title>주문 내역</Accordion.Title></Accordion.Body>
+            </Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Content><Accordion.Body><OrderTable /></Accordion.Body></Accordion.Content>
+        </Accordion.Item>
+      </Accordion.Root>
+    </div>
+  ),
 };
 
 export const StateMatrix: StoryObj<typeof meta> = {

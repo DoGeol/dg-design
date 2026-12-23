@@ -38,13 +38,16 @@ export function useReorderFlip(container: HTMLElement | null, key: unknown) {
     const reduced = prefersReducedMotion();
 
     for (const child of Array.from(container.children)) {
-      const top = child.getBoundingClientRect().top;
+      // 되감는 중이면 rect에 남은 translate가 섞인다 — 빼야 배치 위치끼리 견준다.
+      const residual = parseFloat(getComputedStyle(child).translate?.split(" ")[1] ?? "") || 0;
+      const top = child.getBoundingClientRect().top - residual;
       next.set(child, top);
 
       const before = previous.get(child);
       if (before === undefined || reduced) continue;
-      const delta = before - top;
-      if (Math.abs(delta) < EPSILON_PX) continue;
+      // 배치가 그대로면 돌던 되감기를 끝까지 둔다.
+      if (Math.abs(before - top) < EPSILON_PX) continue;
+      const delta = before + residual - top;
 
       // transform이 아니라 개별 translate에 건다. 퇴장 중인 토스트의 CSS transform 애니메이션을
       // 덮어쓰지 않고 합성되게 하려는 것이다.

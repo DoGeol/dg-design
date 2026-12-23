@@ -1,16 +1,19 @@
 import type { Placement } from "@floating-ui/dom";
 import * as React from "react";
 
-import { getDialogStack, pushDialog } from "./dialog-stack";
+import { isInsideStackedAbove, pushDialog } from "./dialog-stack";
 import { useControllableState } from "./use-controllable-state";
 import { useLatestRef } from "./use-latest-ref";
+import { useOutsidePress } from "./use-outside-press";
 import { useOverlayPosition } from "./use-overlay-position";
+import { usePortalContainer } from "./use-portal-container";
 import { usePresence } from "./use-presence";
 
 interface OpenOverlay {
   close: () => void;
   /** 조상 판정 대상. 포털 이후에도 살아 있는 ref로 읽는다 — 값 복사는 리렌더에서 상한다. */
   content: React.RefObject<HTMLElement | null>;
+  container: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -25,24 +28,13 @@ function closeSiblingsOf(trigger: HTMLElement | null) {
   for (let i = openOverlays.length - 1; i >= 0; i -= 1) {
     const entry = openOverlays[i];
     if (!entry) continue;
+    // 뒤쪽 조건은 사이에 Dialog·Sheet가 낀 경우다 — 단일 열림에 끼지 않아 이 목록만으로는 조상인지 모른다.
     if (trigger && entry.content.current?.contains(trigger)) return;
+    if (trigger && isInsideStackedAbove(entry.container.current, trigger)) return;
     // close()가 부르는 상대 effect의 cleanup은 다음 커밋에나 돈다 — 여기서 먼저 빼야 순회가 정확하다.
     openOverlays.splice(i, 1);
     entry.close();
   }
-}
-
-/**
- * 우리보다 나중에 다이얼로그 스택에 오른 오버레이 안인지. 자손 패널은 각자 body 직속 portal이라
- * DOM상 우리 content 바깥이다: 이 확인이 없으면 자손 안을 클릭할 때마다 조상이 "바깥 클릭"으로
- * 판정해 스스로 닫는다. openOverlays가 아니라 다이얼로그 스택을 보는 이유 — Dialog·Sheet·
- * ContextMenu·HoverCard는 단일 열림에 끼지 않고 이 스택에만 오른다.
- */
-function isInsideStackedAbove(container: HTMLElement | null, target: Node): boolean {
-  const stack = getDialogStack();
-  const index = stack.findIndex((entry) => entry.container === container);
-  if (index === -1) return false;
-  return stack.slice(index + 1).some((above) => above.container.contains(target));
 }
 
 export interface UseOverlayOptions {
@@ -78,6 +70,8 @@ export interface Overlay {
   contentRef: React.RefObject<HTMLElement | null>;
   /** floating 기준 요소. 위치 계산 effect의 의존성이라 ref가 아니라 상태다. */
   triggerNode: HTMLElement | null;
+  /** 마운트된 패널. 트리거의 aria-controls가 소비자가 준 id까지 따르려면 노드를 봐야 한다. */
+  contentNode: HTMLElement | null;
   setTriggerNode: (node: HTMLElement | null) => void;
   setContentNode: (node: HTMLElement | null) => void;
   /** arrow 미들웨어가 위치를 계산할 대상(Popover). 등록 안 하면 arrow 계산은 그냥 스킵된다. */
@@ -119,17 +113,8 @@ export function useOverlay({
   const [contentNode, setContentNode] = React.useState<HTMLElement | null>(null);
   const [arrowNode, setArrowNode] = React.useState<HTMLElement | null>(null);
 
-  const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    if (!present) return;
-    const element = document.createElement("div");
-    document.body.appendChild(element);
-    setContainer(element);
-    return () => {
-      element.remove();
-      setContainer(null);
-    };
-  }, [present]);
+  const container = usePortalContainer(present, triggerRef);
+  const containerRef = useLatestRef(container);
 
   useOverlayPosition(triggerNode, positioned ? contentNode : null, isOpen, placement, matchTriggerWidth, arrowNode);
 
@@ -137,8 +122,8 @@ export function useOverlay({
   const close = React.useMemo(() => () => closeRef.current(), [closeRef]);
 
   const entry = React.useMemo<OpenOverlay>(
-    () => ({ close, content: contentRef }),
-    [close, contentRef],
+    () => ({ close, content: contentRef, container: containerRef }),
+    [close, contentRef, containerRef],
   );
 
   React.useEffect(() => {
@@ -151,6 +136,9 @@ export function useOverlay({
     };
   }, [isOpen, entry]);
 
+  /** 바깥을 눌러 닫는 중인지 — 포커스 복귀가 페이지를 움직여도 되는지 가른다. */
+  const pressedOutsideRef = React.useRef(false);
+
   // 기본은 비모달로 스택에 올라 ESC 순서에만 참여한다 — 배경 inert도, 스크롤 잠금도 만들지 않는다.
   // closeOnEscape가 false면 최상단 자리는 그대로 차지하되 아무 것도 하지 않는다(Dialog와 같은 관례) —
   // 그 아래 오버레이로 ESC가 흘러 내려가지는 않는다.
@@ -159,7 +147,9 @@ export function useOverlay({
     return pushDialog({
       container,
       onEscape: () => {
-        if (closeOnEscape) close();
+        if (!closeOnEscape) return;
+        pressedOutsideRef.current = false;
+        close();
       },
       modal,
     });
@@ -167,23 +157,21 @@ export function useOverlay({
 
   // 바깥 클릭 닫힘. mousedown 단계에서 판정하되 트리거는 제외한다 — 트리거에서 닫으면
   // 이어지는 click이 다시 열어 토글이 먹통이 된다. 트리거 재클릭은 Trigger의 토글이 처리한다.
-  React.useEffect(() => {
-    if (!isOpen || !closeOnOutsideClick) return;
-    const onMouseDown = (event: MouseEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (contentRef.current?.contains(target)) return;
-      if (triggerNode?.contains(target)) return;
+  useOutsidePress({
+    enabled: isOpen && closeOnOutsideClick,
+    container,
+    isInside: (target) => {
+      if (contentRef.current?.contains(target) || triggerNode?.contains(target)) return true;
       // 라벨을 누르면 브라우저가 트리거를 대신 누른다 — 여기서 닫으면 그 클릭이 곧바로 다시 연다.
       const control = triggerNode?.querySelector('[role="combobox"]') ?? triggerNode;
       const labels = (control as HTMLButtonElement | null)?.labels;
-      if (labels && Array.from(labels).some((label) => label.contains(target))) return;
-      if (isInsideStackedAbove(container, target)) return;
+      return labels ? Array.from(labels).some((label) => label.contains(target)) : false;
+    },
+    onOutside: () => {
+      pressedOutsideRef.current = true;
       close();
-    };
-    document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
-  }, [isOpen, closeOnOutsideClick, triggerNode, contentRef, close, container]);
+    },
+  });
 
   const focusRef = useLatestRef(onOpenFocus);
 
@@ -191,11 +179,21 @@ export function useOverlay({
   // 바깥 클릭처럼 포커스가 이미 다른 곳으로 옮겨간 경우는 뺏지 않는다.
   React.useEffect(() => {
     if (!isOpen || !contentNode) return;
+    pressedOutsideRef.current = false;
+    contentNode.removeAttribute("inert");
     focusRef.current(contentNode);
     return () => {
-      if (contentNode.contains(document.activeElement)) triggerNode?.focus();
+      if (contentNode.contains(document.activeElement)) {
+        // 바깥을 누른 순간 화면이 트리거로 튀면 mouseup이 다른 곳에 떨어져 그 클릭이 사라진다.
+        // 키보드로 닫을 때는 트리거가 보여야 한다.
+        triggerRef.current?.focus({ preventScroll: pressedOutsideRef.current });
+      }
+      // Tab으로 닫으면 브라우저의 Tab이 트리거에서 이어진다. 트리거가 페이지의 마지막 자리면 그다음은
+      // 문서 끝에서 사라지는 중인 이 패널이라, 들어갔다가 패널과 함께 포커스를 잃는다.
+      if ((window.event as KeyboardEvent | undefined)?.key === "Tab") contentNode.setAttribute("inert", "");
     };
-  }, [isOpen, contentNode, triggerNode, focusRef]);
+    // 트리거가 교체됐다고 다시 돌면 패널 안 입력의 포커스를 빼앗는다 — 그래서 ref로 읽는다.
+  }, [isOpen, contentNode, focusRef]);
 
   return React.useMemo(
     () => ({
@@ -205,10 +203,11 @@ export function useOverlay({
       container,
       contentRef,
       triggerNode,
+      contentNode,
       setTriggerNode,
       setContentNode,
       setArrowNode,
     }),
-    [isOpen, setOpen, present, container, contentRef, triggerNode],
+    [isOpen, setOpen, present, container, contentRef, triggerNode, contentNode],
   );
 }

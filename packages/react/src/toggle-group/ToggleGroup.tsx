@@ -267,13 +267,14 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
       [state, size, orientation, disabled, registerItem],
     );
 
+    const setRootRef = React.useMemo(() => mergeRefs(ref, rootRef), [ref]);
     const mergedProps = mergeProps(groupProps, { onKeyDownCapture: handleKeyDownCapture }, rest);
 
     return (
       <ToggleGroupContext.Provider value={contextValue}>
         <div
           {...mergedProps}
-          ref={mergeRefs(ref, rootRef)}
+          ref={setRootRef}
           data-orientation={orientation}
           data-size={size}
           className={clsx(
@@ -311,6 +312,7 @@ export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupIt
     }
 
     const buttonRef = React.useRef<HTMLButtonElement>(null);
+    const setButtonRef = React.useMemo(() => mergeRefs(ref, buttonRef), [ref]);
     const isDisabled = ctx.disabled || itemDisabled || false;
 
     const { registerItem } = ctx;
@@ -344,7 +346,7 @@ export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupIt
       <button
         type="button"
         {...mergedProps}
-        ref={mergeRefs(ref, buttonRef)}
+        ref={setButtonRef}
         disabled={isDisabled}
         aria-disabled={isDisabled ? true : undefined}
         data-disabled={isDisabled ? "" : undefined}

@@ -7,138 +7,18 @@ import clsx from "clsx";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { pushDialog } from "../internal/dialog-stack";
-import { useControllableState } from "../internal/use-controllable-state";
+import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
 import { createPanelParts } from "../internal/panel-parts";
-import { usePresence } from "../internal/use-presence";
-import { DialogContext, useDialogContext, type DialogContextValue } from "./dialog-context";
+import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
+import { DialogContext, useDialogContext } from "./dialog-context";
 
-export interface DialogRootProps {
-  /** controlled 모드. 넘기면 `onOpenChange`로만 상태가 바뀐다. */
-  open?: boolean;
-  /** uncontrolled 모드의 초기값. */
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  /** 열릴 때 포커스를 받을 요소. 없으면 Content가 받는다. */
-  initialFocusRef?: React.RefObject<HTMLElement | null>;
-  /** ESC로 닫히는지. 중첩이면 최상단 하나에만 적용된다. */
-  closeOnEscape?: boolean;
-  /** Overlay 클릭으로 닫히는지. */
-  closeOnOverlayClick?: boolean;
+export interface DialogRootProps extends ModalRootOptions {
   children?: React.ReactNode;
 }
 
-export function DialogRoot({
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  initialFocusRef,
-  closeOnEscape = true,
-  closeOnOverlayClick = true,
-  children,
-}: DialogRootProps) {
-  const [isOpen, setOpen] = useControllableState({
-    value: open,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
-  });
-  const { present, ref: contentRef } = usePresence(isOpen);
-
-  const baseId = React.useId();
-  const titleId = `${baseId}-title`;
-  const descriptionId = `${baseId}-description`;
-
-  // Field.Root와 같은 방식: 실제 마운트된 id만 담아 aria 연결을 렌더분으로 한정한다.
-  const [registeredIds, setRegisteredIds] = React.useState<ReadonlySet<string>>(() => new Set());
-  const register = React.useCallback((id: string) => {
-    setRegisteredIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-    return () => {
-      setRegisteredIds((prev) => {
-        if (!prev.has(id)) return prev;
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-    };
-  }, []);
-
-  // portal 컨테이너를 다이얼로그마다 하나씩 만든다 — 스택의 inert 판정이 body 자식 단위라,
-  // Overlay·Content를 body에 직접 꽂으면 자기 오버레이까지 inert 대상이 된다.
-  const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    if (!present) return;
-    const element = document.createElement("div");
-    document.body.appendChild(element);
-    setContainer(element);
-    return () => {
-      element.remove();
-      setContainer(null);
-    };
-  }, [present]);
-
-  const escapeRef = React.useRef<() => void>(() => {});
-  escapeRef.current = () => {
-    if (closeOnEscape) setOpen(false);
-  };
-
-  React.useEffect(() => {
-    if (!isOpen || !container) return;
-    return pushDialog({ container, onEscape: () => escapeRef.current(), modal: true });
-  }, [isOpen, container]);
-
-  // 열기 직전 포커스를 기억했다가 닫힐 때 되돌린다. 그 사이 대상이 사라졌으면(리스트에서
-  // 열고 항목 삭제) body로 폴백한다.
-  const previousFocusRef = React.useRef<Element | null>(null);
-  React.useEffect(() => {
-    if (!isOpen) return;
-    previousFocusRef.current = document.activeElement;
-    return () => {
-      const previous = previousFocusRef.current;
-      const target =
-        previous instanceof HTMLElement && previous.isConnected ? previous : document.body;
-      target.focus();
-    };
-  }, [isOpen]);
-
-  React.useEffect(() => {
-    if (!isOpen || !container) return;
-    (initialFocusRef?.current ?? contentRef.current)?.focus();
-  }, [isOpen, container, initialFocusRef, contentRef]);
-
-  const labelledBy = registeredIds.has(titleId) ? titleId : undefined;
-  const describedBy = registeredIds.has(descriptionId) ? descriptionId : undefined;
-
-  const value = React.useMemo<DialogContextValue>(
-    () => ({
-      open: isOpen,
-      present,
-      container,
-      contentRef,
-      titleId,
-      descriptionId,
-      labelledBy,
-      describedBy,
-      register,
-      setOpen,
-      closeOnOverlayClick,
-    }),
-    [
-      isOpen,
-      present,
-      container,
-      contentRef,
-      titleId,
-      descriptionId,
-      labelledBy,
-      describedBy,
-      register,
-      setOpen,
-      closeOnOverlayClick,
-    ],
-  );
-
-  return <DialogContext.Provider value={value}>{children}</DialogContext.Provider>;
+export function DialogRoot({ children, ...options }: DialogRootProps) {
+  return <DialogContext.Provider value={useModalRoot(options)}>{children}</DialogContext.Provider>;
 }
 DialogRoot.displayName = "Dialog.Root";
 
@@ -158,6 +38,7 @@ export const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerPr
         aria-haspopup="dialog"
         aria-expanded={context.open}
         onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+          context.triggerRef.current = event.currentTarget;
           onClick?.(event);
           if (!event.defaultPrevented) context.setOpen(true);
         }}
@@ -171,7 +52,7 @@ DialogTrigger.displayName = "Dialog.Trigger";
 export interface DialogOverlayProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps>(
-  ({ className, onClick, ...props }, ref) => {
+  ({ className, onPointerDown, onClick, ...props }, ref) => {
     const context = useDialogContext("Dialog.Overlay");
     if (!context.present || !context.container) return null;
 
@@ -180,9 +61,13 @@ export const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps
         ref={ref}
         data-state={context.open ? "open" : "closed"}
         className={clsx("dds-dialog__overlay", className)}
+        onPointerDown={(event) => {
+          onPointerDown?.(event);
+          context.onOverlayPointerDown();
+        }}
         onClick={(event) => {
           onClick?.(event);
-          if (!event.defaultPrevented && context.closeOnOverlayClick) context.setOpen(false);
+          if (!event.defaultPrevented) context.onOverlayClick();
         }}
         {...props}
       />,
@@ -212,20 +97,27 @@ export interface DialogContentProps extends React.HTMLAttributes<HTMLDivElement>
 export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   ({ className, size, ...props }, ref) => {
     const context = useDialogContext("Dialog.Content");
+    const setRef = React.useMemo(
+      () => mergeRefs(ref, context.contentRef as React.RefObject<HTMLDivElement | null>),
+      [ref, context.contentRef],
+    );
     if (!context.present || !context.container) return null;
 
     return createPortal(
-      <div
-        ref={mergeRefs(ref, context.contentRef as React.RefObject<HTMLDivElement | null>)}
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        aria-labelledby={context.labelledBy}
-        aria-describedby={context.describedBy}
-        data-state={context.open ? "open" : "closed"}
-        className={clsx(content({ size }), className)}
-        {...props}
-      />,
+      // 바깥 Field 안에서 열려도 안쪽 입력은 그 Field의 컨트롤이 아니다 — 라벨·필수·오류를 물려받지 않게 끊는다.
+      <FieldContext.Provider value={undefined}>
+        <div
+          ref={setRef}
+          role="dialog"
+          aria-modal="true"
+          tabIndex={-1}
+          aria-labelledby={context.labelledBy}
+          aria-describedby={context.describedBy}
+          data-state={context.open ? "open" : "closed"}
+          className={clsx(content({ size }), className)}
+          {...props}
+        />
+      </FieldContext.Provider>,
       context.container,
     );
   },
@@ -240,7 +132,7 @@ export const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps
     const resolvedId = id ?? context.titleId;
     const register = context.register;
 
-    React.useEffect(() => register(resolvedId), [register, resolvedId]);
+    React.useEffect(() => register("title", resolvedId), [register, resolvedId]);
 
     return (
       <h2 ref={ref} id={resolvedId} className={clsx("dds-dialog__title", className)} {...props} />
@@ -257,7 +149,7 @@ export const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDe
     const resolvedId = id ?? context.descriptionId;
     const register = context.register;
 
-    React.useEffect(() => register(resolvedId), [register, resolvedId]);
+    React.useEffect(() => register("description", resolvedId), [register, resolvedId]);
 
     return (
       <p
@@ -302,7 +194,7 @@ export const DialogFooter = parts.Footer;
 
 /**
  * compound: Dialog.Root/Trigger/Overlay/Content/Title/Description/Close + 작업형 Toolbar/Body/Aside/Footer.
- * 로직(상태·presence·스택·inert)은 같은 폴더의 훅 파일에 있고 여기는 조립과 스타일만 맡는다.
+ * 로직(상태·presence·스택·inert·포커스)은 Sheet와 공유하는 `internal/use-modal-root`에 있고 여기는 조립과 스타일만 맡는다.
  */
 export const Dialog = {
   Root: DialogRoot,

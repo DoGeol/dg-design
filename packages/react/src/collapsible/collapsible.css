@@ -9,6 +9,7 @@
     color: var(--dds-color-fg-neutral);
     font: inherit;
     cursor: pointer;
+    transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   /* hover·pressed 배경과 focus 링이 글자에 붙지 않게 4×8 여백을 둔다. 작은 문구 트리거라 모바일에서는 조작 영역(44)까지 키운다.
@@ -25,8 +26,10 @@
     padding-block: var(--dds-dimension-x1);
   }
 
-  :where(.dds-collapsible__trigger:hover:not(:is(:disabled, [disabled], [data-disabled]))) {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    :where(.dds-collapsible__trigger:hover:not(:is(:disabled, [disabled], [data-disabled]))) {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   :where(.dds-collapsible__trigger:active:not(:is(:disabled, [disabled], [data-disabled]))) {
@@ -44,16 +47,35 @@
   }
 
   .dds-collapsible__content {
+    /* 열리면 overflow: clip으로 바뀐다. clip은 자식의 바깥 여백을 가두지 않아 높이가 달라지므로 여기서 가둔다. */
+    display: flow-root;
+    /* clip은 hidden과 달리 스크롤 상자가 아니라서, Root가 grid·flex면 최소 크기가 내용만큼 커진다. */
+    min-width: 0;
+    min-height: 0;
     height: 0;
     overflow: hidden;
+    /* break-word면 본문 속 grid·flex가 긴 URL만큼 넓어져 뒷부분이 스크롤 없이 잘린다. */
+    overflow-wrap: anywhere;
     opacity: 0;
     transition:
       height var(--dds-duration-base) var(--dds-easing-out),
       opacity var(--dds-duration-fast) var(--dds-easing-out);
   }
 
+  /* anywhere는 칸의 최소 폭을 한 글자로 줄인다. 표는 단어 폭을 지키고 가로로 스크롤해야 한다. */
+  .dds-collapsible__content table {
+    overflow-wrap: break-word;
+  }
+
+  .dds-collapsible__content[hidden] {
+    display: none;
+  }
+
   .dds-collapsible__content[data-state="open"] {
     height: var(--dds-collapsible-content-height, auto);
+    /* 가장자리에 붙은 버튼의 포커스 링(간격 2 + 두께 2)이 잘리지 않을 만큼만 바깥을 보인다. */
+    overflow: clip;
+    overflow-clip-margin: var(--dds-dimension-x1);
     opacity: 1;
   }
 

@@ -23,12 +23,15 @@
  * | `Sheet.Trigger` · `Sheet.Close` | `asChild` | |
  * | `Sheet.Title` · `Sheet.Description` | — | aria 자동 연결 |
  * | `Sheet.Overlay` | — | 뒤 배경. Content와 형제로 Root 안에 둔다 |
- * | `Sheet.Handle` | — | 끌어서 닫는 손잡이. Content 맨 앞(상단 Sheet는 맨 뒤)에 둔다. 장식이라 `aria-hidden` |
- * | `Sheet.Toolbar` · `Body` · `Aside` · `Footer` | — | Content 직속 |
+ * | `Sheet.Handle` | — | 끌어서 닫는 손잡이. Content 맨 앞(상단 Sheet는 맨 뒤)에 둔다. 작업형 부품과 함께 쓰면 스크롤해도 제자리에 남는다. 장식이라 `aria-hidden` |
+ * | `Sheet.Toolbar` · `Body` · `Aside` · `Footer` | — | Content 직속. 폼은 `<form id>`를 Body 안에 두고 Footer 버튼에 `form`을 준다(Dialog 예제) |
+ *
+ * 화면 끝에 닿는 변은 노치와 홈 표시줄 자리(`safe-area-inset`)를 스스로 비운다. 앱이 `viewport-fit=cover`일 때만 값이 생긴다.
  *
  * ## 접근성
  *
  * - Dialog와 같다 — `Sheet.Title` 필수, 모달이라 배경 inert, Esc로 닫고 포커스는 트리거로 복귀.
+ * - 고정 portal 노드에 띄우는 외부 목록은 Dialog와 같이 그 노드에 `data-dds-inert-exempt`를 단다.
  * - `Sheet.Handle`은 포인터 전용이다. 손잡이를 두더라도 Esc와 닫기 버튼은 그대로 있어야 한다.
  * - 서버 컴포넌트 파일에서는 named export(`SheetContent`)를 쓴다.
  */

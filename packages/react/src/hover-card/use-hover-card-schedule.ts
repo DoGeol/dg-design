@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { useLatestRef } from "../internal/use-latest-ref";
+
 export interface HoverCardSchedule {
   /** hover 진입. openDelay(또는 즉시, delay<=0) 뒤 연다. */
   scheduleOpen: () => void;
@@ -14,16 +16,20 @@ export interface HoverCardSchedule {
 /**
  * tooltip/use-tooltip-schedule.ts를 hover-card용으로 정리한 복제본이다(원본 수정 금지).
  * HoverCard는 Provider 그룹(스킵 지연)이 없어(스펙: Provider 그룹 없음, YAGNI) 그 절반이 빠졌고,
- * 대신 콘텐츠로 포인터가 넘어왔을 때 "열림은 그대로 두고 닫힘만 취소"하는 cancelClose가 필요하다 —
- * Tooltip 콘텐츠는 비인터랙티브라 이 개념 자체가 없었다.
+ * 콘텐츠로 포인터가 넘어왔을 때 "열림은 그대로 두고 닫힘만 취소"하는 cancelClose는 같다.
  */
 export function useHoverCardSchedule(
+  open: boolean,
   setOpen: (next: boolean) => void,
   openDelay: number,
   closeDelay: number,
 ): HoverCardSchedule {
   const openTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const closeTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const openRef = useLatestRef(open);
+  // 마지막으로 요청한 값. 커밋되면 실제 열림 상태로 다시 맞춰진다.
+  const requestedRef = useLatestRef(open);
 
   React.useEffect(
     () => () => {
@@ -34,18 +40,25 @@ export function useHoverCardSchedule(
   );
 
   return React.useMemo(() => {
+    // 열린 적 없는데 닫힘을 알리지 않는다. 실제 상태만 보면 열기 요청이 커밋되기 전의 닫기가 버려진다.
+    const request = (next: boolean) => {
+      if (next === openRef.current && next === requestedRef.current) return;
+      requestedRef.current = next;
+      setOpen(next);
+    };
+
     const scheduleOpen = () => {
       clearTimeout(closeTimer.current);
       closeTimer.current = undefined;
       if (openTimer.current) return;
 
       if (openDelay <= 0) {
-        setOpen(true);
+        request(true);
         return;
       }
       openTimer.current = setTimeout(() => {
         openTimer.current = undefined;
-        setOpen(true);
+        request(true);
       }, openDelay);
     };
 
@@ -55,7 +68,7 @@ export function useHoverCardSchedule(
       clearTimeout(closeTimer.current);
       closeTimer.current = setTimeout(() => {
         closeTimer.current = undefined;
-        setOpen(false);
+        request(false);
       }, closeDelay);
     };
 
@@ -69,9 +82,9 @@ export function useHoverCardSchedule(
       clearTimeout(closeTimer.current);
       openTimer.current = undefined;
       closeTimer.current = undefined;
-      setOpen(false);
+      request(false);
     };
 
     return { scheduleOpen, scheduleClose, cancelClose, closeImmediate };
-  }, [setOpen, openDelay, closeDelay]);
+  }, [openRef, requestedRef, setOpen, openDelay, closeDelay]);
 }

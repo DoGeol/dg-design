@@ -11,9 +11,11 @@ export interface TabsContextValue {
   size?: "small" | "medium";
   /**
    * 포인터로 누른 선택인지. automatic 활성화는 focus에서 일어나 click보다 이르기 때문에
-   * pointerdown에서 기록하고, click·pointercancel·keydown에서 내린다.
+   * pointerdown에서 기록하고, click·pointercancel·keydown·목록 밖 pointerup에서 내린다. requested는 그 한 번에 이미 알린 값이다.
    */
-  pointerIntentRef?: React.MutableRefObject<boolean>;
+  pointerIntentRef: React.MutableRefObject<{ requested?: string } | null>;
+  /** 마지막으로 onValueChange에 알린 값. 반영되면 value와 같다. */
+  requestedRef: React.MutableRefObject<string | undefined>;
   /** 선택된 활성 탭이 없을 때 tab stop을 맡는 첫 활성 Trigger의 id — List가 DOM을 보고 정한다. */
   fallbackTabStopId?: string;
   setFallbackTabStopId?: (id: string | undefined) => void;

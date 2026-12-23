@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Checkbox, Dialog, Field, TextField } from "@dg-design/react";
+import { Button, Checkbox, Dialog, Field, Popover, Select, TextField } from "@dg-design/react";
 import * as React from "react";
 
 import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
@@ -82,6 +82,42 @@ export const NestedDemo: StoryObj<typeof meta> = {
           </Dialog.Close>
         </Dialog.Content>
       </Dialog.Root>
+    </div>
+  ),
+};
+
+/**
+ * Popover 안에서 연 Dialog 속 Select. 기능 테스트가 `dialog--overlay-stack-demo`로 Select를 열 때 조상이
+ * 살아 있는지, 배경을 눌렀을 때 맨 위 하나만 닫히는지 본다.
+ */
+export const OverlayStackDemo: StoryObj<typeof meta> = {
+  name: "Overlay stack demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Popover.Root>
+        <Popover.Trigger asChild>
+          <Button>빠른 작업</Button>
+        </Popover.Trigger>
+        <Popover.Content aria-label="빠른 작업">
+          <Dialog.Root>
+            <Dialog.Trigger asChild>
+              <Button variant="weak">담당자 바꾸기</Button>
+            </Dialog.Trigger>
+            <Dialog.Overlay />
+            <Dialog.Content>
+              <Dialog.Title>담당자 바꾸기</Dialog.Title>
+              <TextField aria-label="메모" />
+              <Select.Root>
+                <Select.Trigger aria-label="담당자" placeholder="고르세요" />
+                <Select.Content>
+                  <Select.Option value="kim">김하나</Select.Option>
+                  <Select.Option value="lee">이두리</Select.Option>
+                </Select.Content>
+              </Select.Root>
+            </Dialog.Content>
+          </Dialog.Root>
+        </Popover.Content>
+      </Popover.Root>
     </div>
   ),
 };
@@ -220,4 +256,58 @@ export const LongChecklistDemo: StoryObj<typeof meta> = {
       </Dialog.Root>
     </div>
   ),
+};
+
+/**
+ * Toolbar 없이 제목·설명을 Content에 바로 둔 폼. 폼은 Body 안에 두고 Footer의 저장 버튼은 `form`으로 잇는다 —
+ * Content 직속이 아닌 부품에는 작업형 배치가 걸리지 않는다.
+ */
+export const TitledFormDemo: StoryObj<typeof meta> = {
+  name: "Titled form demo",
+  render: () => {
+    function Demo({ size, label }: { size: "large" | "full"; label: string }) {
+      const [open, setOpen] = React.useState(false);
+      const formId = React.useId();
+      return (
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Trigger asChild>
+            <Button>{label}</Button>
+          </Dialog.Trigger>
+          <Dialog.Overlay />
+          <Dialog.Content size={size}>
+            <Dialog.Title>멤버 초대</Dialog.Title>
+            <Dialog.Description>초대 메일은 저장하면 바로 나갑니다.</Dialog.Description>
+            <Dialog.Body>
+              <form
+                id={formId}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setOpen(false);
+                }}
+                style={{ display: "grid", gap: 16 }}
+              >
+                {Array.from({ length: 14 }, (_, i) => (
+                  <Field.Root key={i}>
+                    <Field.Label>항목 {i + 1}</Field.Label>
+                    <TextField />
+                  </Field.Root>
+                ))}
+              </form>
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button type="submit" form={formId}>
+                저장
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Root>
+      );
+    }
+    return (
+      <div style={{ display: "flex", gap: 8, padding: 24 }}>
+        <Demo size="large" label="폼 열기" />
+        <Demo size="full" label="전체 화면 폼 열기" />
+      </div>
+    );
+  },
 };

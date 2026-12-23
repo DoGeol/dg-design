@@ -100,9 +100,12 @@
     inset-inline: 0;
   }
 
-  .dds-tabs__trigger:hover:not(:is(:disabled, [disabled], [data-disabled])) {
-    background-color: var(--dds-color-bg-transparent-hover);
-    color: var(--dds-color-fg-neutral);
+  /* 터치에서는 누른 뒤에도 :hover가 남는다. pressed 규칙보다 앞에 둔다. */
+  @media (hover: hover) {
+    .dds-tabs__trigger:hover:not(:is(:disabled, [disabled], [data-disabled])) {
+      background-color: var(--dds-color-bg-transparent-hover);
+      color: var(--dds-color-fg-neutral);
+    }
   }
 
   .dds-tabs__trigger:active:not(:is(:disabled, [disabled], [data-disabled])) {
@@ -161,6 +164,8 @@
   /* 탭 목록이 숨으면 목록과의 간격도 필요 없다. */
   .dds-tabs[data-responsive][data-wide] > .dds-tabs__content {
     padding-top: 0;
+    /* 긴 값을 끊어 열 폭을 고르게 둔다. minmax(0, 1fr)은 pre처럼 못 끊는 내용이 옆 패널을 덮는다. */
+    overflow-wrap: anywhere;
   }
 
   /* 고대비: 투명 테두리에도 색이 강제돼 모든 탭에 밑줄이 생긴다. 테두리를 없애고 그 두께는 안쪽 여백으로 채운다. */

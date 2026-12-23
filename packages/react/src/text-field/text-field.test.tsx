@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Field } from "../field/Field";
 import { TextField } from "./TextField";
@@ -178,5 +178,16 @@ describe("TextField prefix/suffix", () => {
     const line = screen.getByRole("textbox", { name: "line" });
     expect(line.className).not.toContain("variant");
     expect(line.parentElement?.className).toContain("dds-text-field--variant_line");
+  });
+});
+
+describe("TextField ref", () => {
+  it("고정된 ref 콜백은 다시 렌더해도 떼었다 붙이지 않는다", () => {
+    const ref = vi.fn();
+    const tree = (title: string) => <TextField ref={ref} aria-label="금액" prefix="₩" title={title} />;
+    const { rerender } = render(tree("a"));
+    rerender(tree("b"));
+    rerender(tree("c"));
+    expect(ref).toHaveBeenCalledTimes(1);
   });
 });

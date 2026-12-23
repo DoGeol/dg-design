@@ -37,6 +37,7 @@
 
 - 부품 4개: `Toolbar`(위, 아래 경계 1px, 세로 8·끝 12·시작 = 본문 여백) · `Body`(여기만 스크롤, 여백 `panel-inset`/Sheet는 `sheet-inset`) · `Aside`(`<aside>`, 16rem, 왼쪽 경계 1px, 여백 20) · `Footer`(Body 열 아래에만, 위 경계 1px, 세로 16, 행동 끝 정렬).
 - 부품이 하나라도 있으면 Content가 작업형 배치(padding 0·gap 0, grid — Toolbar 위 전체, Body·Footer 왼쪽 열, Aside 오른쪽 열)로 바뀐다(`:has()`). 부품이 없으면 지금 확인형 그대로(p24·gap12·전체 스크롤) — 기존 소비자 무변화.
+- 개정(2026-12-23): Content 바로 아래 둔 `Title`·`Description`도 본문 여백을 갖는다. 화면 끝에 닿는 변은 `safe-area-inset`만큼 여백을 더하고, 화면 폭 35rem 이하에서 Dialog 여백은 20px를 넘지 않는다.
 - 좁은 패널(좌우 Sheet, 화면 폭 35rem 미만): 한 열로 쌓여 Aside가 Body 뒤로 내려가 함께 스크롤되고 Toolbar·Footer는 sticky. 컨테이너 쿼리 대신 미디어 쿼리 — Content에 container를 걸면 크기 계산이 바뀐다.
 - Sheet: `Sheet.Toolbar·Body·Aside·Footer`는 같은 컴포넌트(별칭). 하단 Sheet의 Footer 아래 `max(16, env(safe-area-inset-bottom))`. 모바일 Footer 버튼은 폭을 나눠 채운다(`cta-height`).
 - export: 객체 속성 + `DialogToolbar` 등 named export.

@@ -18,6 +18,7 @@
 - hover·focus 모두 scheduleOpen(지연 경유), mouseleave는 closeDelay, **blur·ESC는 즉시 닫힘**
 - use-overlay 미재사용 — 자체 훅 2개(use-tooltip-position·use-tooltip-schedule), presence만 dialog에서 재사용. 스택 미등록(스펙 명시)
 - aria-describedby는 열려 있을 때만(Radix 관례), arrow는 Content 내장 회전 사각형 + dataset.side 노출
+- 개정(2026-12-23): `use-tooltip-position`을 지우고 공용 `use-overlay-position`을 쓴다. `data-side`는 화살표 요소에 붙는다
 - 시각: bg-neutral-solid + fg-neutral-contrast, t2, radius r1_5
 
 **Popover**

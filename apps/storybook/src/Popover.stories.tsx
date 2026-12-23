@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Popover } from "@dg-design/react";
+import { Button, Checkbox, Popover } from "@dg-design/react";
 import * as React from "react";
 
 // DropdownMenu와 같은 이유로 component를 지정하지 않는다 — barrel엔 Popover 객체 하나뿐이라
@@ -114,6 +114,42 @@ export const StateMatrixStory: StoryObj<typeof meta> = {
         <Popover.Content>
           <Popover.Arrow />
           <QuickNoteForm />
+        </Popover.Content>
+      </Popover.Root>
+    </div>
+  ),
+};
+
+/** 화면보다 긴 내용 — 소비자 래퍼가 `--dds-overlay-available-height`로 높이를 묶어 적용 버튼이 화면 안에 남는다. */
+export const LongContentDemo: StoryObj<typeof meta> = {
+  name: "Long content demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Popover.Root placement="bottom-start">
+        <Popover.Trigger asChild>
+          <Button>담당 부서</Button>
+        </Popover.Trigger>
+        <Popover.Content aria-label="담당 부서">
+          <Popover.Arrow />
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              maxHeight: "calc(var(--dds-overlay-available-height, 100vh) - 2 * var(--dds-dimension-x4) - 2px)",
+            }}
+          >
+            <div style={{ display: "grid", gap: 8, minHeight: 0, overflowY: "auto", padding: 4 }}>
+              {Array.from({ length: 30 }, (_, i) => (
+                <Checkbox key={i}>부서 {i + 1}</Checkbox>
+              ))}
+            </div>
+            <Popover.Close asChild>
+              <Button size="small" style={{ flex: "none" }}>
+              적용
+            </Button>
+            </Popover.Close>
+          </div>
         </Popover.Content>
       </Popover.Root>
     </div>

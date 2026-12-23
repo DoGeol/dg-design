@@ -10,7 +10,7 @@
  * ## 쓰지 말 때
  *
  * - 안에 버튼·링크·입력이 있다 — `Popover`(클릭) 또는 `HoverCard`(hover 미리보기). Tooltip은 포커스 가능한 요소를 넣지 않는다.
- * - 꼭 읽어야 하는 정보 — 화면에 직접 쓰거나 `Field.Description`·`Alert`. 툴팁은 터치에서 보이지 않는다.
+ * - 꼭 읽어야 하는 정보 — 화면에 직접 쓰거나 `Field.Description`·`Alert`. 터치에서는 버튼을 눌러야 뒤늦게 뜬다.
  * - 아이콘 버튼의 유일한 이름 — `aria-label`을 반드시 함께 준다. 툴팁은 보조다.
  *
  * ## 핵심 API
@@ -20,12 +20,13 @@
  * | `Tooltip.Provider` | `skipDelayDuration` | 선택. 그룹 지연 스킵(기본 300ms) |
  * | `Tooltip.Root` | `open`·`defaultOpen`·`onOpenChange`·`placement`·`openDelay`·`closeDelay` | `placement` 기본 `top`, `openDelay` 700ms |
  * | `Tooltip.Trigger` | `asChild` | hover·focus에서 열리고 blur·Esc는 즉시 닫는다 |
- * | `Tooltip.Content` | — | `role="tooltip"`. 화살표 자동 포함 |
+ * | `Tooltip.Content` | — | `role="tooltip"`. 화살표 자동 포함. 내용이 비면(`""`·`null`·`false`) 그리지 않는다 |
  *
  * ## 접근성
  *
  * - 열린 동안 트리거에 `aria-describedby`가 연결된다. 트리거의 접근 이름은 따로 `aria-label`로 둔다.
  * - 키보드 포커스로도 열린다. Esc로 닫는다.
+ * - 포인터를 툴팁 위로 옮겨도 닫히지 않는다. 트리거가 `disabled`가 되면 닫힌다.
  */
 import { Button } from "@dg-design/react/button";
 import { Tooltip } from "@dg-design/react/tooltip";

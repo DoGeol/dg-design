@@ -62,6 +62,8 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 
 `tokens.css`는 `:root`(라이트 기본값) 외에 `[data-dds-theme="light"]`·`[data-dds-theme="dark"]` 두 블록이 semantic 색을 전부 재정의한다. palette·스케일은 모드 무관이라 스코프 블록에 없다. 세 블록은 `color-scheme`도 함께 정해서 네이티브 날짜 입력·스크롤바·자동완성 배경이 테마를 따른다(tokens 0.14.0부터). 앱이 `color-scheme`을 직접 정하려면 `tokens.css` 뒤에서 `@layer` 밖의 `:root`나 `[data-dds-theme="…"]` 규칙으로 적는다. `html { … }`은 명시도가 낮고 Tailwind `scheme-*` 유틸은 레이어 안이라 둘 다 진다.
 
+Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 DatePicker 팝오버는 `body`에 붙지만 트리거가 속한 구역의 테마를 따른다. Dialog·Sheet는 문서 테마를 따른다. 구역 테마가 필요하면 `Content`에 `data-dds-theme`를 직접 준다.
+
 면은 두 층이다. 페이지·카드는 `--dds-color-bg-layer-default`, 그 위에 떠 있는 면은 `--dds-color-bg-layer-floating`이다. 라이트에서는 둘 다 흰색이고 다크에서는 떠 있는 면이 한 단계 밝다. 앱이 직접 만드는 팝업에도 뒤의 것을 쓴다.
 
 스코프가 먹는 조건 둘:
@@ -91,7 +93,7 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 | `--dds-radius-select-panel` · `option` · `menu` · `menu-item` · `chip` · `sheet` · `setting-row` | 12 · 4 · 12 · 6 · 6 · 0 · 14 | 같음 |
 | `--dds-font-size-field` · `body` / `--dds-line-height-body` | 14 · 14 / 19 | 16 · 16 / 24 |
 
-값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
+값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 화면 폭 35rem 이하에서는 밀도와 상관없이 20px를 넘지 않는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
 
 - **루트에만 붙인다.** 테마와 달리 하위 요소 중첩을 지원하지 않는다 — Dialog·Popover 같은 포털은 `body`에 붙어 하위 스코프를 벗어나므로, 화면 일부만 모바일로 두면 그 안에서 연 오버레이가 데스크톱 값으로 열린다.
 - **속성이 없어도 터치 기기(`pointer: coarse`)에서는 네 값이 모바일 값이 된다**: `--dds-size-touch-target`(44), `--dds-font-size-field`·`--dds-font-size-field-xsmall`(16), `--dds-line-height-field-xsmall`(24). iOS는 16px 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 입력 높이는 데스크톱 값 그대로다.
@@ -105,6 +107,7 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 | semantic 색 토큰 (`--dds-color-*`) | 이름이 안정적이다. `tokens.css` 로드 뒤 재정의하면 반영된다 |
 | 역할 토큰 (`--dds-space-*`·`--dds-size-*`·위 "밀도" 표의 radius·글자) | 이름이 안정적이다. 값은 밀도별로 바뀌고, 디자인 결정에 따라 minor에서 바뀔 수 있다 |
 | `data-dds-theme` · `data-dds-density` | 속성 이름과 값(`light`·`dark`, `mobile`) |
+| `data-dds-inert-exempt` | `body` 직속 노드에 달면 Dialog·Sheet가 열려도 그 노드를 `inert`로 만들지 않는다. 채팅 위젯이나 앱의 알림처럼 모달 위에서도 눌려야 하는 것에만 쓴다 |
 | `className` | 각 컴포넌트가 `clsx`로 자기 클래스 뒤에 이어붙인다(대체가 아니라 추가) |
 | `@layer dds` | 레이어 밖(어떤 `@layer`에도 안 든) 소비자 CSS는 항상 이긴다 — 아래 참고 |
 | 서브패스 import (`@dg-design/react/<kebab-case>`) | 배럴(`@dg-design/react`)과 별개로 안정 — 트리셰이킹용 |
