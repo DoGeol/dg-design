@@ -1,24 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const INDEX_JSON = path.resolve(HERE, "../../storybook/storybook-static/index.json");
+import { SLOW_MOTION } from "./motion-helpers";
 
 const SPINNER = "spinner--state-matrix";
 const PROGRESS = "progress--state-matrix";
 const SKELETON = "skeleton--state-matrix";
 const COLLAPSIBLE = "collapsible--state-matrix";
 
-/** 스토리가 아직 빌드에 없을 수 있다 — 실패 대신 스킵. */
-function hasStory(id: string): boolean {
-  if (!existsSync(INDEX_JSON)) return false;
-  const { entries } = JSON.parse(readFileSync(INDEX_JSON, "utf8")) as {
-    entries: Record<string, unknown>;
-  };
-  return id in entries;
-}
+const animationName = (locator: Locator, pseudo?: string) =>
+  locator.evaluate((el, target) => getComputedStyle(el, target).animationName, pseudo);
 
 /**
  * reduced-motion은 CSS 미디어쿼리라 jsdom이 원리적으로 못 본다. Playwright는 실제로
@@ -30,7 +20,6 @@ function hasStory(id: string): boolean {
  */
 test.describe("prefers-reduced-motion", () => {
   test("Spinner의 회전이 멈춘다", async ({ page }) => {
-    test.skip(!hasStory(SPINNER), `스토리 없음: ${SPINNER}`);
     await page.goto(`/iframe.html?id=${SPINNER}&viewMode=story`);
 
     const spinner = page.locator(".dds-spinner").first();
@@ -48,35 +37,36 @@ test.describe("prefers-reduced-motion", () => {
       .toBe("none");
   });
 
-  test("Progress의 애니메이션이 멈춘다", async ({ page }) => {
-    test.skip(!hasStory(PROGRESS), `스토리 없음: ${PROGRESS}`);
+  test("Progress의 막대 이동이 멈춘다", async ({ page }) => {
     await page.goto(`/iframe.html?id=${PROGRESS}&viewMode=story`);
 
-    const indicator = page.locator("[class*='dds-progress']").first();
-    await expect(indicator).toBeVisible();
+    // 애니메이션은 루트가 아니라 막대에 있다. 전환은 값이 있는 막대에만 걸린다.
+    const looping = page.locator(".dds-progress[data-indeterminate] .dds-progress__indicator").first();
+    const filled = page.locator(".dds-progress:not([data-indeterminate]) .dds-progress__indicator").first();
+    await expect(looping).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(() => animationName(looping)).toBe("dds-progress-indeterminate");
+    await expect(filled).not.toHaveCSS("transition-duration", "0s");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const { animationName, transitionDuration } = await indicator.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return { animationName: style.animationName, transitionDuration: style.transitionDuration };
-    });
-    expect(animationName).toBe("none");
-    expect(transitionDuration === "0s" || transitionDuration === "").toBe(true);
+    await expect.poll(() => animationName(looping)).not.toBe("dds-progress-indeterminate");
+    await expect(filled).toHaveCSS("transition-duration", "0s");
   });
 
   test("Skeleton shimmer가 멈춘다", async ({ page }) => {
-    test.skip(!hasStory(SKELETON), `스토리 없음: ${SKELETON}`);
     await page.goto(`/iframe.html?id=${SKELETON}&viewMode=story`);
     const skeleton = page.locator(".dds-skeleton").first();
+    await expect(skeleton).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(() => animationName(skeleton, "::after")).toBe("dds-skeleton-shimmer");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect
-      .poll(() => skeleton.evaluate((el) => getComputedStyle(el, "::after").animationName))
-      .toBe("none");
+    await expect.poll(() => animationName(skeleton, "::after")).toBe("none");
   });
 
   test("Collapsible은 높이 이동을 끄고 opacity 페이드만 남긴다", async ({ page }) => {
-    test.skip(!hasStory(COLLAPSIBLE), `스토리 없음: ${COLLAPSIBLE}`);
     await page.goto(`/iframe.html?id=${COLLAPSIBLE}&viewMode=story`);
     const content = page.locator(".dds-collapsible__content").first();
 
@@ -104,7 +94,6 @@ test.describe("prefers-reduced-motion", () => {
 
   for (const { story, cls, moving } of FADES) {
     test(`${cls.split(" ")[0]}는 reduce에서 opacity 페이드만 남는다`, async ({ page }) => {
-      test.skip(!hasStory(story), `스토리 없음: ${story}`);
       await page.goto(`/iframe.html?id=${story}&viewMode=story`);
       // 컴포넌트 CSS는 스토리 모듈과 함께 로드된다 — 렌더를 기다린 뒤에 규칙을 읽는다.
       await expect(page.locator("#storybook-root > *").first()).toBeVisible();
@@ -135,13 +124,14 @@ test.describe("prefers-reduced-motion", () => {
   }
 
   test("Dialog는 reduce에서도 닫힐 때 바로 사라지지 않고 페이드 뒤 언마운트된다", async ({ page }) => {
-    test.skip(!hasStory("dialog--functional-demo"), "스토리 없음: dialog--functional-demo");
     await page.goto("/iframe.html?id=dialog--functional-demo&viewMode=story");
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addStyleTag({ content: SLOW_MOTION });
 
     await page.locator("#storybook-root").getByRole("button").first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    // Escape 리스너는 포커스 이동과 같은 때 붙는다. 보이자마자 누르면 유실된다.
+    await expect(dialog).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveAttribute("data-state", "closed");

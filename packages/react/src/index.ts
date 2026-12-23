@@ -10,6 +10,16 @@ export {
   AccordionDescription,
   AccordionPrefix,
   AccordionSuffixIcon,
+  type AccordionRootProps,
+  type AccordionItemProps,
+  type AccordionHeaderProps,
+  type AccordionTriggerProps,
+  type AccordionContentProps,
+  type AccordionBodyProps,
+  type AccordionTitleProps,
+  type AccordionDescriptionProps,
+  type AccordionPrefixProps,
+  type AccordionSuffixIconProps,
 } from "./accordion/Accordion";
 export { Alert, type AlertProps } from "./alert/Alert";
 export {
@@ -18,6 +28,10 @@ export {
   AvatarImage,
   AvatarFallback,
   AvatarBadge,
+  type AvatarRootProps,
+  type AvatarImageProps,
+  type AvatarFallbackProps,
+  type AvatarBadgeProps,
 } from "./avatar/Avatar";
 export { Badge, type BadgeProps } from "./badge/Badge";
 export {
@@ -28,6 +42,12 @@ export {
   BreadcrumbLink,
   BreadcrumbPage,
   BreadcrumbSeparator,
+  type BreadcrumbRootProps,
+  type BreadcrumbListProps,
+  type BreadcrumbItemProps,
+  type BreadcrumbLinkProps,
+  type BreadcrumbPageProps,
+  type BreadcrumbSeparatorProps,
 } from "./breadcrumb/Breadcrumb";
 export { Button, type ButtonProps } from "./button/Button";
 export { Card, type CardProps } from "./card/Card";
@@ -45,6 +65,9 @@ export {
   CollapsibleRoot,
   CollapsibleTrigger,
   CollapsibleContent,
+  type CollapsibleRootProps,
+  type CollapsibleTriggerProps,
+  type CollapsibleContentProps,
 } from "./collapsible/Collapsible";
 export {
   ContextMenu,
@@ -58,6 +81,13 @@ export {
   ContextMenuSeparator,
   ContextMenuLabel,
   ContextMenuShortcut,
+  type ContextMenuRootProps,
+  type ContextMenuTriggerProps,
+  type ContextMenuContentProps,
+  type ContextMenuItemProps,
+  type ContextMenuSeparatorProps,
+  type ContextMenuLabelProps,
+  type ContextMenuShortcutProps,
 } from "./context-menu/ContextMenu";
 export {
   DataTable,
@@ -98,6 +128,12 @@ export {
   DialogAside,
   DialogFooter,
   type DialogContentProps,
+  type DialogRootProps,
+  type DialogTriggerProps,
+  type DialogOverlayProps,
+  type DialogTitleProps,
+  type DialogDescriptionProps,
+  type DialogCloseProps,
 } from "./dialog/Dialog";
 export {
   DropdownMenu,
@@ -112,6 +148,17 @@ export {
   DropdownMenuSeparator,
   DropdownMenuLabel,
   DropdownMenuShortcut,
+  type DropdownMenuRootProps,
+  type DropdownMenuTriggerProps,
+  type DropdownMenuContentProps,
+  type DropdownMenuItemProps,
+  type DropdownMenuSeparatorProps,
+  type DropdownMenuLabelProps,
+  type DropdownMenuShortcutProps,
+  type DropdownMenuItemIconProps,
+  type DropdownMenuCheckboxItemProps,
+  type DropdownMenuRadioGroupProps,
+  type DropdownMenuRadioItemProps,
 } from "./dropdown-menu/DropdownMenu";
 export {
   FileInput,
@@ -134,6 +181,10 @@ export {
   FieldLabel,
   FieldDescription,
   FieldErrorMessage,
+  type FieldRootProps,
+  type FieldLabelProps,
+  type FieldDescriptionProps,
+  type FieldErrorMessageProps,
 } from "./field/Field";
 export {
   FilterToolbox,
@@ -148,6 +199,9 @@ export {
   HoverCardRoot,
   HoverCardTrigger,
   HoverCardContent,
+  type HoverCardRootProps,
+  type HoverCardTriggerProps,
+  type HoverCardContentProps,
 } from "./hover-card/HoverCard";
 export {
   CheckIcon,
@@ -196,6 +250,11 @@ export {
   FitScreenIcon,
   ImageIcon,
   type IconProps,
+  AlertCircleIcon,
+  ArrowRightIcon,
+  BellIcon,
+  MoreVerticalIcon,
+  RefreshIcon,
 } from "./icon/Icon";
 export {
   List,
@@ -223,6 +282,10 @@ export {
   type MultiSelectFilter,
   type MultiSelectFilterOption,
   type MultiSelectCreate,
+  type MultiSelectRootProps,
+  type MultiSelectTriggerProps,
+  type MultiSelectContentProps,
+  type MultiSelectOptionProps,
 } from "./multi-select/MultiSelect";
 export { NotificationBadge, type NotificationBadgeProps } from "./notification-badge/NotificationBadge";
 export {
@@ -234,6 +297,13 @@ export {
   PaginationPrevious,
   PaginationNext,
   PaginationEllipsis,
+  type PaginationRootProps,
+  type PaginationListProps,
+  type PaginationItemProps,
+  type PaginationLinkProps,
+  type PaginationPreviousProps,
+  type PaginationNextProps,
+  type PaginationEllipsisProps,
 } from "./pagination/Pagination";
 export {
   Popover,
@@ -242,6 +312,11 @@ export {
   PopoverContent,
   PopoverArrow,
   PopoverClose,
+  type PopoverRootProps,
+  type PopoverTriggerProps,
+  type PopoverContentProps,
+  type PopoverArrowProps,
+  type PopoverCloseProps,
 } from "./popover/Popover";
 export { Progress, type ProgressProps } from "./progress/Progress";
 export {
@@ -255,7 +330,13 @@ export {
   type PropertyFieldGroupProps,
   type PropertyFieldTriggerProps,
 } from "./property-field/PropertyField";
-export { RadioGroup, RadioGroupRoot, RadioGroupItem } from "./radio-group/RadioGroup";
+export {
+  RadioGroup,
+  RadioGroupRoot,
+  RadioGroupItem,
+  type RadioGroupRootProps,
+  type RadioGroupItemProps,
+} from "./radio-group/RadioGroup";
 export {
   ResizeHandle,
   useResizeHandle,
@@ -272,6 +353,12 @@ export {
   SelectOption,
   SelectGroup,
   SelectLabel,
+  type SelectRootProps,
+  type SelectTriggerProps,
+  type SelectContentProps,
+  type SelectOptionProps,
+  type SelectGroupProps,
+  type SelectLabelProps,
 } from "./select/Select";
 export { Separator, type SeparatorProps } from "./separator/Separator";
 export {
@@ -289,6 +376,13 @@ export {
   SheetAside,
   SheetFooter,
   type SheetContentProps,
+  type SheetRootProps,
+  type SheetTriggerProps,
+  type SheetOverlayProps,
+  type SheetTitleProps,
+  type SheetDescriptionProps,
+  type SheetCloseProps,
+  type SheetHandleProps,
 } from "./sheet/Sheet";
 export { Skeleton, type SkeletonProps } from "./skeleton/Skeleton";
 export { Slider, type SliderProps } from "./slider/Slider";
@@ -321,6 +415,14 @@ export {
   TableHead,
   TableCell,
   TableCaption,
+  type TableRootProps,
+  type TableHeaderProps,
+  type TableBodyProps,
+  type TableFooterProps,
+  type TableRowProps,
+  type TableHeadProps,
+  type TableCellProps,
+  type TableCaptionProps,
 } from "./table/Table";
 export {
   TableOfContents,
@@ -338,6 +440,10 @@ export {
   TabsList,
   TabsTrigger,
   TabsContent,
+  type TabsRootProps,
+  type TabsListProps,
+  type TabsTriggerProps,
+  type TabsContentProps,
 } from "./tabs/Tabs";
 export { TextArea, type TextAreaProps } from "./text-area/TextArea";
 export { TextField, type TextFieldProps } from "./text-field/TextField";
@@ -349,6 +455,7 @@ export {
   type ToastIntent,
   type ToastOptions,
   type ToastViewProps,
+  type ToastProviderProps,
 } from "./toast/Toast";
 export {
   ToggleGroup,
@@ -365,4 +472,8 @@ export {
   TooltipRoot,
   TooltipTrigger,
   TooltipContent,
+  type TooltipProviderProps,
+  type TooltipRootProps,
+  type TooltipTriggerProps,
+  type TooltipContentProps,
 } from "./tooltip/Tooltip";

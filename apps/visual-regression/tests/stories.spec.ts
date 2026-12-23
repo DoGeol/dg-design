@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
@@ -13,6 +13,8 @@ const SNAPSHOT_DIR = path.join(HERE, "__screenshots__", process.platform);
 /** 매트릭스류 스토리 판별. 없는 컴포넌트는 첫 스토리로 폴백해 커버리지를 보장한다. */
 const MATRIX_STORY = /matrix|combination/i;
 const THEMES = ["light", "dark"] as const;
+/** 문자열 전체 또는 `id=` 뒤에 적힌 스토리 id. 클래스 이름(`.dds-x--y`)은 점으로 시작해 걸리지 않는다. */
+const STORY_ID = /(?:["'`]|[?&]id=)([a-z0-9][a-z0-9-]*--[a-z0-9-]+)(?=["'`&])/g;
 
 type Entry = { id: string; title: string; type?: string };
 
@@ -30,24 +32,31 @@ function collectColors(): string {
     "border-color",
     "box-shadow",
   ];
-  const lines: string[] = [];
-  const nodes = document.querySelectorAll<HTMLElement>(
-    '#storybook-root [class*="dds-"]',
-  );
-  for (const el of nodes) {
-    const cls = [...el.classList].filter((c) => c.startsWith("dds-")).join(" ");
-    if (!cls) continue;
-    const s = getComputedStyle(el);
-    lines.push(`${cls} | ${PROPS.map((p) => s.getPropertyValue(p)).join(" | ")}`);
-    for (const pseudo of ["::before", "::after"]) {
-      const ps = getComputedStyle(el, pseudo);
-      if (ps.content === "none" || ps.content === "") continue;
-      lines.push(
-        `${cls}${pseudo} | ${PROPS.map((p) => ps.getPropertyValue(p)).join(" | ")}`,
-      );
+  const collect = (scope: Element) => {
+    const lines: string[] = [];
+    for (const el of [scope, ...scope.querySelectorAll('[class*="dds-"]')]) {
+      const cls = [...el.classList].filter((c) => c.startsWith("dds-")).join(" ");
+      if (!cls) continue;
+      const s = getComputedStyle(el);
+      lines.push(`${cls} | ${PROPS.map((p) => s.getPropertyValue(p)).join(" | ")}`);
+      for (const pseudo of ["::before", "::after"]) {
+        const ps = getComputedStyle(el, pseudo);
+        if (ps.content === "none" || ps.content === "") continue;
+        lines.push(
+          `${cls}${pseudo} | ${PROPS.map((p) => ps.getPropertyValue(p)).join(" | ")}`,
+        );
+      }
     }
-  }
-  return lines.join("\n") + "\n";
+    return lines.join("\n");
+  };
+  const root = document.querySelector("#storybook-root")!;
+  // 오버레이는 body 직속 포털이다. 여럿이면 붙는 순서가 마운트 타이밍을 따르므로 내용으로 정렬해 고정한다.
+  const portals = [...document.body.children]
+    .filter((el) => el !== root)
+    .map(collect)
+    .filter(Boolean)
+    .sort();
+  return [collect(root), ...portals].join("\n") + "\n";
 }
 
 function targetStories(): Entry[] {
@@ -76,6 +85,26 @@ function targetStories(): Entry[] {
     return matrix.length > 0 ? matrix : group.slice(0, 1);
   });
 }
+
+/**
+ * 기능 테스트의 `hasStory` 가드는 스토리 이름이 바뀌거나 지워지면 실패 대신 스킵한다.
+ * 커버리지가 조용히 사라지지 않도록 스펙이 적은 스토리 id가 모두 실재하는지 여기서 한 번에 본다.
+ */
+test("스펙이 가리키는 스토리가 모두 있다", ({}, testInfo) => {
+  test.skip(testInfo.config.updateSnapshots !== "none", "기준 갱신과 무관하다");
+  const { entries } = JSON.parse(readFileSync(INDEX_JSON, "utf8")) as {
+    entries: Record<string, Entry>;
+  };
+  const missing = readdirSync(HERE)
+    .filter((file) => file.endsWith(".ts"))
+    .flatMap((file) =>
+      [...readFileSync(path.join(HERE, file), "utf8").matchAll(STORY_ID)]
+        .map((match) => match[1]!)
+        .filter((id) => !(id in entries))
+        .map((id) => `${file}: ${id}`),
+    );
+  expect(missing).toEqual([]);
+});
 
 for (const story of targetStories()) {
   for (const theme of THEMES) {

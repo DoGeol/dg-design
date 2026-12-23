@@ -22,6 +22,7 @@ export default defineConfig({
       entryRoot: "src",
       staticImport: true,
       exclude: ["src/**/*.test.tsx", "src/test-setup.ts"],
+      beforeWriteFile: (filePath, content) => ({ filePath, content: addImportExtensions(filePath, content) }),
     }),
     react(),
     copyComponentCss(),
@@ -57,6 +58,20 @@ export default defineConfig({
     },
   },
 });
+
+/**
+ * d.ts의 확장자 없는 상대 경로에 `.js`(폴더면 `/index.js`)를 붙인다.
+ * nodenext·node16은 확장자 없는 경로를 풀지 못하고, skipLibCheck가 그 오류를 가려 타입이 조용히 any가 된다.
+ */
+function addImportExtensions(dtsPath: string, content: string) {
+  const srcDir = path.join(root, "src", path.relative(path.join(root, "dist"), path.dirname(dtsPath)));
+  return content.replace(/((?:from|import)\s*\(?\s*)(["'])(\.[^"']*)\2/g, (match, head, quote, spec) => {
+    const target = path.resolve(srcDir, spec);
+    if ([".ts", ".tsx"].some((ext) => fs.existsSync(target + ext))) return `${head}${quote}${spec}.js${quote}`;
+    if (fs.existsSync(path.join(target, "index.ts"))) return `${head}${quote}${spec}/index.js${quote}`;
+    return match;
+  });
+}
 
 function assertExternalImports(): Plugin {
   return {
