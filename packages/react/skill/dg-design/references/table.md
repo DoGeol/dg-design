@@ -27,6 +27,9 @@
 | `Table.Head` | `th` | `scope` 기본 `col`. 행 머리글이면 `scope="row"` |
 | `Table.Cell` | `td` | 숫자 열 정렬은 `style`/`className`으로 직접 |
 
+칸의 글은 단어 단위로만 줄을 바꾼다(`word-break: keep-all`). 단어가 열 폭보다 길면 표가 넓어져 가로로 스크롤된다.
+일본어·중국어는 띄어쓰기가 없어 글자 단위로 바꾼다. 페이지나 칸에 `lang="ja"`·`lang="zh"`가 있어야 적용된다.
+
 ## 접근성
 
 - `Table.Caption`으로 표 이름을 준다(화면에 안 보이게 하려면 시각 숨김 클래스를 직접 얹는다).

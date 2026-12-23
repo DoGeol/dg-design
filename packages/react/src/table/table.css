@@ -20,8 +20,12 @@
     border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
   }
 
-  .dds-table__row:hover {
+  tbody > .dds-table__row:hover {
     background-color: var(--dds-color-bg-transparent-hover);
+  }
+  /* 중립 배지의 배경은 행 hover 색과 거의 같아 사라진다 — 한 단계 진하게 해 남긴다. */
+  tbody > .dds-table__row:hover .dds-badge--intent_neutral {
+    --dds-badge-weak-bg: var(--dds-color-bg-neutral-weak-hover);
   }
 
   /* padding은 스펙 미고정 — Card(x4) 관례를 잇는 어드민 표 여백으로 x3/x4 채택.
@@ -32,6 +36,12 @@
     box-sizing: border-box;
     padding: var(--dds-dimension-x3) var(--dds-dimension-x4);
     text-align: left;
+    /* 한글이 글자마다 끊기면 칸이 한 글자 폭까지 눌린다. 단어 폭을 지키고 넘치면 가로 스크롤한다. */
+    word-break: keep-all;
+  }
+  /* 띄어쓰기가 없는 언어는 keep-all이면 줄을 바꿀 곳이 없다. */
+  :is(.dds-table__head, .dds-table__cell):is(:lang(ja), :lang(zh)) {
+    word-break: normal;
   }
 
   .dds-table__head {

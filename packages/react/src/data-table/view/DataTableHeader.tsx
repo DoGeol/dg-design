@@ -2,11 +2,13 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { Checkbox } from "../../checkbox/Checkbox";
-import { alignClass, columnId, type DataColumn, type DataTableFilters, type DataTableSort } from "../model/data-table-model";
+import { ChevronDownIcon } from "../../icon/chevron-down-icon";
+import { alignClass, columnId, type DataColumn, type DataTableFilters, type DataTableLabels, type DataTableSort } from "../model/data-table-model";
 
 type DataTableHeaderProps<T> = {
   columns: readonly DataColumn<T>[];
   caption: string;
+  labels: DataTableLabels;
   selectable: boolean;
   rowCount: number;
   allSelected: boolean;
@@ -23,6 +25,7 @@ type DataTableHeaderProps<T> = {
 export function DataTableHeader<T>({
   columns,
   caption,
+  labels,
   selectable,
   rowCount,
   allSelected,
@@ -41,7 +44,7 @@ export function DataTableHeader<T>({
         {selectable ? (
           <th scope="col" className="dds-table__head dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
             <Checkbox
-              aria-label={`${caption} 필터 결과 전체 선택`}
+              aria-label={labels.selectAll(caption)}
               checked={allSelected}
               disabled={rowCount === 0}
               indeterminate={someSelected}
@@ -63,18 +66,21 @@ export function DataTableHeader<T>({
             >
               <div className="dds-data-table__heading">
                 {column.sortable ? (
-                  <button type="button" className="dds-data-table__sort" aria-label={`${column.header} 정렬`} onClick={() => onSort(id)}>
+                  <button type="button" className="dds-data-table__sort" aria-label={labels.sort(column.header)} onClick={() => onSort(id)}>
                     <span className="dds-data-table__heading-label">{column.header}</span><SortIcon direction={direction} />
                   </button>
                 ) : <span className="dds-data-table__heading-label">{column.header}</span>}
               </div>
               {column.filter ? column.filter === "text" ? (
-                <input className="dds-data-table__filter" type="search" aria-label={`${column.header} 필터`} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)} />
+                <input className="dds-data-table__filter" type="search" aria-label={labels.filter(column.header)} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)} />
               ) : (
-                <select className="dds-data-table__filter" aria-label={`${column.header} 필터`} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)}>
-                  <option value="">전체</option>
-                  {column.filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
+                <div className="dds-data-table__filter-select">
+                  <select className="dds-data-table__filter" aria-label={labels.filter(column.header)} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)}>
+                    <option value="">{labels.filterAll}</option>
+                    {column.filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                  <ChevronDownIcon size={16} className="dds-data-table__filter-caret" />
+                </div>
               ) : null}
             </th>
           );

@@ -21,13 +21,13 @@ describe("DatePicker", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("창 안 날짜 입력은 바깥 Field의 라벨·required를 가져가지 않는다", async () => {
+  it("창 안 날짜 입력은 바깥 Field의 라벨을 가져가지 않고 required는 따른다", async () => {
     const user = userEvent.setup();
     render(<Field.Root required><Field.Label>마감</Field.Label><DatePicker kind="date" label="Appointment" defaultValue={null} /></Field.Root>);
     const label = screen.getByText<HTMLLabelElement>("마감");
     const before = label.htmlFor;
     await user.click(screen.getByRole("button", { name: /Appointment/ }));
-    expect(screen.getByRole<HTMLInputElement>("textbox").required).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>("textbox").required).toBe(true);
     expect(label.htmlFor).toBe(before);
   });
 

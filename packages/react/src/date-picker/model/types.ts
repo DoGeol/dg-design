@@ -48,15 +48,45 @@ export type DatePickerStateProps<T> = {
   defaultValue?: T | null;
   onValueChange?: (value: T | null) => void;
 };
+/** 컴포넌트가 스스로 그리는 고정 문구. 시작·종료 이름은 `startLabel`·`endLabel`, 오류는 `errorMessages`로 바꾼다. */
+export interface DatePickerMessages {
+  /** `label`이 문자열이 아닐 때 창·달력의 이름 */
+  title: string;
+  /** 값이 없는 닫힌 필드 */
+  empty: string;
+  /** `required`일 때 트리거 설명으로 읽히는 말. 화면에는 라벨 옆 별표로 보인다. */
+  required: string;
+  /** 시간 입력칸 라벨 */
+  time: string;
+  /** 빠른 선택 묶음의 이름 */
+  presets: string;
+  clear: string;
+  cancel: string;
+  apply: string;
+  previousYear: string;
+  previousMonth: string;
+  nextMonth: string;
+  nextYear: string;
+  /** 서머타임 중복 시각의 오프셋 선택 제목 — 단일 / 범위의 시작 / 범위의 종료 */
+  offset: string;
+  startOffset: string;
+  endOffset: string;
+}
 export interface DatePickerCommonProps {
+  /** 닫힌 필드의 버튼에 붙는다. 창 안 입력칸은 `${id}-date`·`${id}-time`이다. */
   id?: string;
   /** 트리거 크기. xsmall은 데스크톱 28(모바일 밀도에서는 medium), large는 TextField large와 같다. */
   size?: "xsmall" | "medium" | "large";
   label?: ReactNode;
   description?: ReactNode;
+  /** 앱 검증 오류. 닫힌 필드에 critical 테두리와 문구를 그리고 트리거의 `aria-describedby`로 잇는다. */
+  error?: ReactNode;
   locale?: string;
+  /** 시간 입력과 표시를 12·24시간제로 고정한다. 넘기지 않으면 locale을 따른다. */
+  hourCycle?: 12 | 24;
   disabled?: boolean;
   readOnly?: boolean;
+  /** 라벨 옆에 별표를 붙이고 피커 안에서 빈 값을 확정하지 못하게 한다. 빈 채로 폼을 제출하는 것은 앱 검증이 막는다. */
   required?: boolean;
   className?: string;
   /** controlled 열림. 넘기면 `onOpenChange`로만 바뀐다. */
@@ -65,6 +95,8 @@ export interface DatePickerCommonProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   errorMessages?: Partial<Record<DatePickerErrorCode, string>>;
+  /** 고정 문구를 일부만 바꾼다. */
+  messages?: Partial<DatePickerMessages>;
 }
 type KindProps<K extends DatePickerKind, T> = DatePickerCommonProps &
   Omit<DatePickerConstraints<DatePickerValueMap[K]>, "timeZone"> &

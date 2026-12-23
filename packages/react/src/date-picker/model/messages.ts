@@ -1,0 +1,25 @@
+import type { DatePickerMessages } from "./types";
+
+const KO: DatePickerMessages = {
+  title: "날짜 선택", empty: "선택 안 함", required: "필수", time: "시간", presets: "빠른 선택",
+  clear: "지우기", cancel: "취소", apply: "적용",
+  previousYear: "이전 연도", previousMonth: "이전 달", nextMonth: "다음 달", nextYear: "다음 연도",
+  offset: "시간대 오프셋 선택", startOffset: "시작 시간 오프셋 선택", endOffset: "종료 시간 오프셋 선택",
+};
+const EN: DatePickerMessages = {
+  title: "Choose date", empty: "No date selected", required: "Required", time: "Time", presets: "Quick selections",
+  clear: "Clear", cancel: "Cancel", apply: "Apply",
+  previousYear: "Previous year", previousMonth: "Previous month", nextMonth: "Next month", nextYear: "Next year",
+  offset: "Choose a time zone offset", startOffset: "Choose start time zone offset", endOffset: "Choose end time zone offset",
+};
+
+export function isKorean(locale: string) {
+  return locale.toLowerCase().startsWith("ko");
+}
+
+/** 한국어·영어 기본 문구에 앱이 준 것만 덮어쓴다. */
+export function getDatePickerMessages(locale: string, custom?: Partial<DatePickerMessages>): DatePickerMessages {
+  // undefined까지 펼치면 기본 문구가 지워진다.
+  const given = Object.fromEntries(Object.entries(custom ?? {}).filter(([, text]) => text !== undefined));
+  return { ...(isKorean(locale) ? KO : EN), ...given };
+}

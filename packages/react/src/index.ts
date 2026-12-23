@@ -65,6 +65,7 @@ export {
   type DataColumn,
   type DataTableFilter,
   type DataTableFilters,
+  type DataTableLabels,
   type DataTableSelection,
   type DataTableSort,
   type RowKey,
@@ -80,6 +81,7 @@ export {
   type DatePickerProps,
   type DateRangePickerProps,
   type DatePickerErrorCode,
+  type DatePickerMessages,
   type DatePickerValidationError,
 } from "./date-picker/DatePicker";
 export {
