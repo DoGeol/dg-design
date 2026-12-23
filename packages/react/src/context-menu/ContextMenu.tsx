@@ -10,8 +10,12 @@ import { createPortal } from "react-dom";
 import { pushDialog } from "../internal/dialog-stack";
 import { mergeRefs } from "../internal/merge-refs";
 import { focusItem, getItems, moveFocus } from "../internal/roving-focus";
+import { closeOnTab } from "../internal/select-core";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useNodeRef } from "../internal/use-node-ref";
+import { useOutsidePress } from "../internal/use-outside-press";
 import { useOverlayPosition } from "../internal/use-overlay-position";
+import { usePortalContainer } from "../internal/use-portal-container";
 import { usePresence } from "../internal/use-presence";
 import {
   DropdownMenuCheckboxItem,
@@ -19,14 +23,12 @@ import {
   DropdownMenuRadioItem,
   MENU_ITEM_ROLES,
 } from "../dropdown-menu/menu-choice-items";
+import { MenuItem, type MenuItemProps } from "../dropdown-menu/menu-item";
 import {
   ContextMenuContext,
   useContextMenuContext,
   type ContextMenuContextValue,
 } from "./context-menu-context";
-
-/** 항목의 role — roving 조회와 aria가 같은 값을 쓴다. DropdownMenu와 동일. */
-const ITEM_ROLE = "menuitem";
 
 /**
  * 트리거가 실제 DOM 요소가 아니라 우클릭 지점이라 `useOverlay`(클릭 토글·트리거 기준
@@ -51,21 +53,11 @@ export function ContextMenuRoot({ open, defaultOpen = false, onOpenChange, child
   });
   const { present, ref: contentRef } = usePresence(isOpen);
 
-  const [triggerNode, setTriggerNode] = React.useState<HTMLElement | null>(null);
+  const [triggerNode, setTriggerNode, triggerRef] = useNodeRef();
   const [contentNode, setContentNode] = React.useState<HTMLElement | null>(null);
   const [virtualRef, setVirtualRef] = React.useState<VirtualElement | null>(null);
 
-  const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    if (!present) return;
-    const element = document.createElement("div");
-    document.body.appendChild(element);
-    setContainer(element);
-    return () => {
-      element.remove();
-      setContainer(null);
-    };
-  }, [present]);
+  const container = usePortalContainer(present, triggerRef);
 
   // 퇴장이 끝나면 마지막 커서 좌표를 버린다 — 남기면 다음에 좌표 없이 열릴 때(controlled open) 옛 위치로 뜬다.
   React.useEffect(() => {
@@ -103,9 +95,31 @@ export function ContextMenuRoot({ open, defaultOpen = false, onOpenChange, child
     if (!isOpen || !contentNode) return;
     focusItem(getItems(contentNode, MENU_ITEM_ROLES), 0);
     return () => {
-      if (contentNode.contains(document.activeElement)) triggerNode?.focus();
+      if (!triggerNode || !contentNode.contains(document.activeElement)) return;
+      // 스크롤로 닫힌 경우 포커스가 화면을 도로 끌고 가지 않게 한다.
+      triggerNode.focus({ preventScroll: true });
+      if (document.activeElement === triggerNode || triggerNode.hasAttribute("tabindex")) return;
+      // div나 href 없는 a처럼 포커스를 못 받는 트리거만 -1을 준다. 처음부터 주면 asChild 링크·버튼이 Tab 순서에서 빠진다.
+      triggerNode.tabIndex = -1;
+      triggerNode.focus({ preventScroll: true });
+      // 비활성이거나 숨은 버튼은 그래도 못 받는다 — 남겨 두면 되살아난 뒤 Tab 순서에서 빠진다.
+      if (document.activeElement !== triggerNode) triggerNode.removeAttribute("tabindex");
     };
   }, [isOpen, contentNode, triggerNode]);
+
+  // 커서 좌표에 뜬 메뉴는 대상을 따라가지 못한다. 우클릭한 요소가 스크롤로 움직이면 닫는다 —
+  // 움직임으로 판정해야 다른 영역의 스크롤이나 열기 직전 스크롤의 늦은 이벤트에 닫히지 않는다.
+  React.useEffect(() => {
+    const target = virtualRef?.contextElement;
+    if (!isOpen || !target) return;
+    const start = target.getBoundingClientRect();
+    const onScroll = () => {
+      const { left, top } = target.getBoundingClientRect();
+      if (left !== start.left || top !== start.top) setOpen(false);
+    };
+    document.addEventListener("scroll", onScroll, true);
+    return () => document.removeEventListener("scroll", onScroll, true);
+  }, [isOpen, virtualRef, setOpen]);
 
   // 비모달 스택 등록 — ESC 라우팅만, 배경 inert·스크롤 잠금 없음(DropdownMenu와 동일).
   React.useEffect(() => {
@@ -115,17 +129,12 @@ export function ContextMenuRoot({ open, defaultOpen = false, onOpenChange, child
 
   // 바깥 클릭 닫힘. 트리거를 다시 우클릭하면 mousedown이 먼저 여기로 잡혀 닫고,
   // 뒤이은 contextmenu가 새 좌표로 다시 연다 — 스펙이 명시적으로 허용한 "닫고 다시 열기".
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const onMouseDown = (event: MouseEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (contentRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
-  }, [isOpen, contentRef, setOpen]);
+  useOutsidePress({
+    enabled: isOpen,
+    container,
+    isInside: (target) => !!contentRef.current?.contains(target),
+    onOutside: () => setOpen(false),
+  });
 
   const value = React.useMemo<ContextMenuContextValue>(
     () => ({
@@ -152,9 +161,9 @@ export interface ContextMenuTriggerProps extends React.HTMLAttributes<HTMLDivEle
 }
 
 /**
- * **마우스 전용**: `contextmenu` 이벤트(우클릭)로만 연다. Shift+F10·메뉴키·터치 long-press는
- * 구현하지 않는다 — HoverCard와 같은 논리로 이건 보조 경로이고, 메뉴가 제공하는 동작은
- * 화면의 다른 UI(버튼·툴바 등)로도 도달 가능해야 한다는 전제 위에 있다.
+ * **마우스 전용**: `contextmenu` 이벤트로만 연다. Shift+F10·메뉴 키·터치 long-press를 따로
+ * 구현하지 않는다 — 브라우저가 그 입력에 `contextmenu`를 내면 열리지만(메뉴 키 등) 보장하지
+ * 않는다. 보조 경로이므로 같은 동작을 화면의 다른 UI(더 보기 DropdownMenu 등)로도 제공한다.
  */
 export const ContextMenuTrigger = React.forwardRef<HTMLDivElement, ContextMenuTriggerProps>(
   ({ asChild, onContextMenu, ...props }, ref) => {
@@ -167,10 +176,6 @@ export const ContextMenuTrigger = React.forwardRef<HTMLDivElement, ContextMenuTr
     return (
       <Comp
         ref={setRef}
-        // 닫힐 때 여기로 포커스를 돌려주는데 div는 기본이 포커스 불가라 focus()가
-        // no-op이 된다(ESC·Enter로 닫으면 포커스가 body로 떨어진다). -1이라
-        // Tab 순서에는 안 들어간다. 소비자가 tabIndex를 주면 그쪽이 이긴다.
-        tabIndex={-1}
         onContextMenu={(event: React.MouseEvent<HTMLDivElement>) => {
           onContextMenu?.(event);
           if (event.defaultPrevented) return;
@@ -178,6 +183,7 @@ export const ContextMenuTrigger = React.forwardRef<HTMLDivElement, ContextMenuTr
           const x = event.clientX;
           const y = event.clientY;
           context.openAt({
+            contextElement: event.target as Element,
             getBoundingClientRect: () =>
               ({
                 x,
@@ -201,7 +207,7 @@ ContextMenuTrigger.displayName = "ContextMenu.Trigger";
 export interface ContextMenuContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentProps>(
-  ({ className, onKeyDown, ...props }, ref) => {
+  ({ className, onKeyDown, "aria-label": ariaLabel = "메뉴", ...props }, ref) => {
     const context = useContextMenuContext("ContextMenu.Content");
     const setRef = React.useMemo(
       () =>
@@ -218,12 +224,15 @@ export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuCo
       <div
         ref={setRef}
         role="menu"
+        aria-label={ariaLabel}
         data-state={context.open ? "open" : "closed"}
         // 패널·항목 CSS는 DropdownMenu 계열 재사용 — 신규 클래스·토큰 없음.
         className={clsx("dds-dropdown-menu__content", className)}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented) return;
+          // 메뉴 안에서 연 Popover·Dialog의 키도 React 트리를 타고 온다.
+          if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+          closeOnTab(event, context.setOpen);
           if (moveFocus(context.contentRef.current, MENU_ITEM_ROLES, event.key)) event.preventDefault();
         }}
         {...props}
@@ -234,38 +243,12 @@ export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuCo
 );
 ContextMenuContent.displayName = "ContextMenu.Content";
 
-export interface ContextMenuItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** 선택됐을 때 호출된다. 호출 뒤 메뉴는 항상 닫힌다. */
-  onSelect?: () => void;
-  /** critical은 삭제 같은 파괴적 동작 — 글자·하이라이트가 critical 색을 쓴다. */
-  intent?: "neutral" | "critical";
-}
+export interface ContextMenuItemProps extends MenuItemProps {}
 
-export const ContextMenuItem = React.forwardRef<HTMLButtonElement, ContextMenuItemProps>(
-  ({ className, intent = "neutral", onSelect, onClick, ...props }, ref) => {
-    const context = useContextMenuContext("ContextMenu.Item");
-    return (
-      <button
-        ref={ref}
-        type="button"
-        role={ITEM_ROLE}
-        tabIndex={-1}
-        className={clsx(
-          "dds-dropdown-menu__item",
-          intent === "critical" && "dds-dropdown-menu__item--intent_critical",
-          className,
-        )}
-        onClick={(event) => {
-          onClick?.(event);
-          if (event.defaultPrevented) return;
-          onSelect?.();
-          context.setOpen(false);
-        }}
-        {...props}
-      />
-    );
-  },
-);
+export const ContextMenuItem = React.forwardRef<HTMLButtonElement, ContextMenuItemProps>((props, ref) => {
+  const context = useContextMenuContext("ContextMenu.Item");
+  return <MenuItem ref={ref} {...props} close={() => context.setOpen(false)} />;
+});
 ContextMenuItem.displayName = "ContextMenu.Item";
 
 export interface ContextMenuSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {}

@@ -17,6 +17,7 @@
 | `Breadcrumb.Link` | `color` | |
 | 달력 날짜 | `background-color` · `color` | 날짜 위를 훑을 때 |
 | `FileInput` Dropzone·Trigger | `background-color` · `border-color` | 끌어온 파일이 영역에 들어오고 나가는 순간 |
+| `Accordion`·`Collapsible` 트리거 | `background-color` | 2026-12-23 추가. 화살표는 도는데 배경만 즉시 바뀌었다 |
 
 값은 모두 기존 토큰 `--dds-duration-fast`·`--dds-easing-out`. 새 토큰은 만들지 않았다.
 

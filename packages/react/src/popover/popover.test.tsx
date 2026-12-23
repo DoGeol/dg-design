@@ -260,6 +260,34 @@ describe("Popover 중첩", () => {
     expect(screen.getByRole("group", { name: "패널" }).getAttribute("data-state")).toBe("open");
   });
 
+  it("Content 안에서 연 Dialog 속 Select를 열어도 Popover와 입력값이 남는다", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Popover.Root onOpenChange={onOpenChange}>
+        <Popover.Trigger>열기</Popover.Trigger>
+        <Popover.Content aria-label="패널">
+          <Dialog.Root>
+            <Dialog.Trigger>대화상자</Dialog.Trigger>
+            <Dialog.Content aria-label="안쪽 대화상자">
+              <input aria-label="메모" />
+              <NestedSelect placeholder="고르기" />
+            </Dialog.Content>
+          </Dialog.Root>
+        </Popover.Content>
+      </Popover.Root>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "열기" }));
+    await user.click(screen.getByRole("button", { name: "대화상자" }));
+    await user.type(screen.getByRole("textbox", { name: "메모" }), "초안");
+    await user.click(screen.getByRole("combobox", { name: "고르기" }));
+
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect((screen.getByLabelText("메모") as HTMLInputElement).value).toBe("초안");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
   it("Content 안에서 연 ContextMenu를 눌러도 Popover는 닫히지 않는다", async () => {
     const user = userEvent.setup();
     render(
@@ -314,6 +342,27 @@ describe("Popover aria", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     await user.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("열린 동안 트리거의 aria-controls가 패널을 가리킨다 — 직접 준 id도 따른다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Basic />
+        <Popover.Root>
+          <Popover.Trigger>사용자 id</Popover.Trigger>
+          <Popover.Content id="my-panel" aria-label="내 패널" />
+        </Popover.Root>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "열기" });
+    expect(trigger.hasAttribute("aria-controls")).toBe(false);
+    await user.click(trigger);
+    expect(trigger.getAttribute("aria-controls")).toBe(screen.getByRole("group", { name: "패널" }).id);
+
+    const custom = screen.getByRole("button", { name: "사용자 id" });
+    await user.click(custom);
+    expect(custom.getAttribute("aria-controls")).toBe("my-panel");
   });
 });
 

@@ -1,7 +1,9 @@
+/// <reference types="vite/client" />
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "../dialog/Dialog";
 import { Sheet } from "../sheet/Sheet";
@@ -78,5 +80,44 @@ describe("작업형 부품 (Dialog·Sheet)", () => {
     await user.click(screen.getByRole("button", { name: "넓히기" }));
     expect(dialog.className).toContain("dds-sheet--size_full");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "넓히기" }));
+  });
+});
+
+describe("Dialog 예제 (skill-src)", () => {
+  const { ConfirmDelete, FormPanel, ReadOnlyTerms } = Object.values(
+    import.meta.glob<{
+      ConfirmDelete: React.ComponentType;
+      FormPanel: React.ComponentType<{ onSave: (name: string) => void }>;
+      ReadOnlyTerms: React.ComponentType;
+    }>("../../skill-src/dialog.tsx", { eager: true }),
+  )[0]!;
+
+  it("삭제 확인은 alertdialog로 열리고 취소에 포커스가 있으며 바깥을 눌러도 닫히지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<ConfirmDelete />);
+    await user.click(screen.getByRole("button", { name: "문서 삭제" }));
+    expect(screen.getByRole("alertdialog", { name: "문서를 삭제할까요?" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "취소" }));
+    await user.click(document.querySelector(".dds-dialog__overlay")!);
+    expect(screen.getByRole("alertdialog").dataset.state).toBe("open");
+  });
+
+  it("폼은 Body 밖 Footer의 저장 버튼과 입력 중 Enter로 제출된다", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<FormPanel onSave={onSave} />);
+    await user.click(screen.getByRole("button", { name: "멤버 추가" }));
+    await user.keyboard("김하나");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    await user.click(screen.getByRole("button", { name: "멤버 추가" }));
+    await user.keyboard("이두리{Enter}");
+    expect(onSave.mock.calls).toEqual([["김하나"], ["이두리"]]);
+  });
+
+  it("글만 있는 창은 이름 있는 Body가 처음 포커스를 받는다", async () => {
+    const user = userEvent.setup();
+    render(<ReadOnlyTerms />);
+    await user.click(screen.getByRole("button", { name: "약관 보기" }));
+    expect(document.activeElement).toBe(screen.getByRole("region", { name: "약관 본문" }));
   });
 });

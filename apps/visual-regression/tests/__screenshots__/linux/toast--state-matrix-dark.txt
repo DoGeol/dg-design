@@ -3,48 +3,71 @@ dds-toast__body | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 2
 dds-toast__title | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-toast__description | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-toast__close | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-toast__close::before | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-toast dds-toast--intent_neutral | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
 dds-toast__body | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__close | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-toast__close::before | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast dds-toast--intent_critical | rgb(243, 177, 171) | rgb(75, 9, 11) | none | rgb(243, 177, 171) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-icon dds-icon--size_20 | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-toast__body | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-toast__title | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-toast__description | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-toast__close | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-toast__close::before | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-toast dds-toast--intent_positive | rgb(131, 242, 137) | rgb(6, 48, 11) | none | rgb(131, 242, 137) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-icon dds-icon--size_20 | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__body | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__title | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__description | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__close | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-toast__close::before | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast dds-toast--intent_warning | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
+dds-icon dds-icon--size_20 | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__body | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__title | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__description | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__close | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
+dds-toast__close::before | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast dds-toast--intent_informative | rgb(128, 182, 238) | rgb(6, 40, 70) | none | rgb(128, 182, 238) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
+dds-icon dds-icon--size_20 | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__body | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__title | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__description | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__close | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
+dds-toast__close::before | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast dds-toast--intent_neutral | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
 dds-toast__body | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__action | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast__viewport | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-toast dds-toast--intent_positive | rgb(131, 242, 137) | rgb(6, 48, 11) | none | rgb(131, 242, 137) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-icon dds-icon--size_20 | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__body | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__title | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__description | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast__close | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-toast__close::before | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-toast dds-toast--intent_warning | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
+dds-icon dds-icon--size_20 | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__body | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__title | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__description | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast__close | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
+dds-toast__close::before | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-toast dds-toast--intent_informative | rgb(128, 182, 238) | rgb(6, 40, 70) | none | rgb(128, 182, 238) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-toast__icon | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
+dds-icon dds-icon--size_20 | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__body | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__title | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__description | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
 dds-toast__close | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
+dds-toast__close::before | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none

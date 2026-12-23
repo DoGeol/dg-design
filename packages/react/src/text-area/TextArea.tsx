@@ -72,6 +72,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       "aria-invalid": ariaInvalid,
     });
     const innerRef = React.useRef<HTMLTextAreaElement>(null);
+    const setRef = React.useMemo(() => mergeRefs(ref, innerRef), [ref]);
     const { handleInput } = useAutoResize(innerRef, autoResize);
 
     const countId = React.useId();
@@ -85,7 +86,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     const textarea = (
       <textarea
-        ref={mergeRefs(ref, innerRef)}
+        ref={setRef}
         id={field.id}
         required={field.required}
         rows={rows}

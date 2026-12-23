@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { Popover } from "../popover/Popover";
 import { ContextMenu } from "./ContextMenu";
 
 // jsdom은 documentElement.clientWidth/Height가 항상 0이라 floating-ui의 shift가 뷰포트를
@@ -247,5 +248,144 @@ describe("ContextMenu Item intent·Shortcut", () => {
     expect(del!.className).toContain("dds-dropdown-menu__item--intent_critical");
     expect(del!.hasAttribute("intent")).toBe(false);
     expect(screen.getByText("⌘⌫").className).toBe("dds-dropdown-menu__shortcut");
+  });
+});
+
+describe("ContextMenu 트리거와 Tab 순서", () => {
+  it("asChild 링크는 Tab 순서에 남고, 메뉴에서 Tab을 누르면 닫히며 그 다음 요소로 간다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">이전</button>
+        <ContextMenu.Root>
+          <ContextMenu.Trigger asChild>
+            <a href="#card">카드</a>
+          </ContextMenu.Trigger>
+          <ContextMenu.Content>
+            <ContextMenu.Item>복사</ContextMenu.Item>
+          </ContextMenu.Content>
+        </ContextMenu.Root>
+        <button type="button">다음</button>
+      </>,
+    );
+    const link = screen.getByRole("link", { name: "카드" });
+    screen.getByRole("button", { name: "이전" }).focus();
+    await user.tab();
+    expect(document.activeElement).toBe(link);
+
+    await rightClick(user, link);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(link);
+    expect(link.hasAttribute("tabindex")).toBe(false);
+
+    await rightClick(user, link);
+    await user.tab();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "다음" }));
+  });
+
+  it("포커스를 못 받는 기본 div도 Tab으로 닫으면 그 다음 요소로 간다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">이전</button>
+        <Basic />
+        <button type="button">다음</button>
+      </>,
+    );
+    await rightClick(user, screen.getByTestId("trigger"));
+    await user.tab();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "다음" }));
+  });
+});
+
+describe("ContextMenu 포커스 복귀", () => {
+  const renderAsChild = (child: React.ReactElement) =>
+    render(
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger asChild>{child}</ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <ContextMenu.Item>복사</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>,
+    );
+
+  it("href 없는 a도 포커스를 돌려받는다", async () => {
+    const user = userEvent.setup();
+    renderAsChild(<a data-testid="trigger">파일</a>);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(screen.getByTestId("trigger"));
+  });
+
+  it("포커스를 받을 수 없는 비활성 버튼에는 tabindex를 남기지 않는다", async () => {
+    const user = userEvent.setup();
+    renderAsChild(<button disabled data-testid="trigger">파일</button>);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByTestId("trigger").hasAttribute("tabindex")).toBe(false);
+  });
+});
+
+describe("ContextMenu 안에서 연 Popover", () => {
+  it("그 안의 Tab은 메뉴를 닫지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger>대상</ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <Popover.Root>
+            <Popover.Trigger role="menuitem">필터</Popover.Trigger>
+            <Popover.Content>
+              <input aria-label="이름" />
+              <input aria-label="상태" />
+            </Popover.Content>
+          </Popover.Root>
+        </ContextMenu.Content>
+      </ContextMenu.Root>,
+    );
+    await user.click(screen.getByRole("menuitem", { name: "필터" }));
+    screen.getByLabelText("이름").focus();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByLabelText("상태"));
+    expect(screen.getByRole("menu")).toBeTruthy();
+  });
+});
+
+describe("ContextMenu 이름", () => {
+  it("기본 이름은 '메뉴'이고 aria-label로 바꾼다", () => {
+    const menu = (label?: string) => (
+      <ContextMenu.Root defaultOpen>
+        <ContextMenu.Trigger>대상</ContextMenu.Trigger>
+        <ContextMenu.Content aria-label={label}>
+          <ContextMenu.Item>복사</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+    );
+    const { rerender } = render(menu());
+    expect(screen.getByRole("menu", { name: "메뉴" })).toBeTruthy();
+    rerender(menu("파일 메뉴"));
+    expect(screen.getByRole("menu", { name: "파일 메뉴" })).toBeTruthy();
+  });
+});
+
+describe("ContextMenu 스크롤", () => {
+  it("우클릭한 요소가 움직였을 때만 닫고, 포커스 복귀가 화면을 끌고 가지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<Basic />);
+    const trigger = screen.getByTestId("trigger");
+    let top = 100;
+    trigger.getBoundingClientRect = () => ({ left: 0, top, width: 10, height: 10 }) as DOMRect;
+    const focus = vi.spyOn(trigger, "focus");
+    await rightClick(user, trigger, { clientX: 5, clientY: 105 });
+
+    // 다른 영역의 스크롤, 또는 열기 직전 스크롤의 늦은 이벤트.
+    act(() => void document.dispatchEvent(new Event("scroll")));
+    expect(screen.getByRole("menu")).toBeTruthy();
+
+    top = 40;
+    act(() => void document.dispatchEvent(new Event("scroll")));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });

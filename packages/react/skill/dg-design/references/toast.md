@@ -20,15 +20,17 @@
 
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
-| `Toast.Provider` | `closeLabel`·`max` | `closeLabel` 기본 "닫기", `max` 기본 3 — 넘치면 오래된 것부터 밀려난다 |
+| `Toast.Provider` | `closeLabel`·`max` | `closeLabel` 기본 "닫기", `max` 기본 3 — 넘치면 오래된 것부터 밀려난다(포인터·포커스가 있는 토스트는 건너뛴다) |
 | `useToast()` | 반환: `(options) => void` | Provider 밖에서 부르면 에러 |
-| options | `title`(필수)·`description`·`intent`·`action: { label, onClick }` | `intent`: `neutral`(기본)·`brand`·`positive`·`warning`·`informative`·`critical` |
-| `Toast.View` | `intent`·`title`·`description`·`action`(ReactNode)·`onClose`·`closeLabel`·`live` | 타이머 없는 정적 표시(문서·시안용). 닫기 버튼은 `onClose`가 있을 때만 |
+| options | `title`(필수)·`description`·`intent`·`icon`·`action: { label, onClick }` | `intent`: `neutral`(기본)·`brand`·`positive`·`warning`·`informative`·`critical`. `icon`은 생략하면 상태 4종(`positive`·`warning`·`informative`·`critical`)의 아이콘이고 `null`로 끈다 |
+| `Toast.View` | `intent`·`icon`·`title`·`description`·`action`(ReactNode)·`onClose`·`closeLabel`·`live` | 타이머 없는 정적 표시(문서·시안용). 닫기 버튼은 `onClose`가 있을 때만 |
 
 ## 접근성
 
 - `critical`만 `role="alert"`(즉시 읽음), 나머지는 `role="status"`(차분히 읽음). `aria-live`는 얹지 않는다.
-- 포인터를 올리거나 포커스가 있는 동안 자동 닫힘이 멈춘다.
+- 포인터를 올리거나 포커스가 있는 동안, 다른 탭을 보는 동안 자동 닫힘이 멈춘다.
+- 키보드로 닫으면 포커스가 남은 토스트로, 없으면 토스트로 들어오기 전 요소로 돌아간다.
+- `icon`은 장식이라 읽히지 않는다 — 결과는 `title`에 적는다.
 - 모달이 열려 있어도 토스트는 inert되지 않는다.
 
 ## 예제

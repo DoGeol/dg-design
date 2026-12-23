@@ -59,6 +59,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       }
     }, [indeterminate]);
 
+    const setRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref]);
     const field = useFieldControl({
       id,
       required,
@@ -80,7 +81,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       <label className={clsx(checkbox({ size }), className)} style={style} hidden={hidden}>
         <input
           type="checkbox"
-          ref={mergeRefs(ref, inputRef)}
+          ref={setRef}
           id={field.id}
           required={field.required}
           aria-describedby={field.describedBy}

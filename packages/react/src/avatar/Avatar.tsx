@@ -77,6 +77,8 @@ const Root = React.forwardRef<HTMLDivElement, AvatarRootProps>(
           ref={ref}
           className={clsx(root({ size }), className)}
           {...props}
+          // 역할 없는 div의 aria-label은 이름으로 쓰이지 않는다. 라벨이 있을 때만 그림 하나로 읽힌다.
+          role={props.role ?? (props["aria-label"] || props["aria-labelledby"] ? "img" : undefined)}
           data-loading-state={loadingState}
         />
       </AvatarContext.Provider>
@@ -107,19 +109,20 @@ const Image = React.forwardRef<HTMLImageElement, AvatarImageProps>(
     // 이미 받아 둔 이미지는 src를 걸자마자 complete가 true라, 이 순서여야 캐시가 항상
     // "즉시 표시"로 갈린다. 첫 렌더 값은 서버·클라이언트 모두 loading이라 hydration은 그대로다.
     useIsomorphicLayoutEffect(() => {
-      // src가 바뀌면 진행 중이던 페이드도 취소한다 — 이전 이미지의 잔상을 남기지 않는다.
-      settledRef.current = false;
-      cancelFade();
-      setFade("none");
-      setLoadingState("loading");
       const image = imageRef.current;
-      if (!image || !image.complete) return;
-
-      settledRef.current = true;
-      setLoadingState(image.naturalWidth > 0 && image.naturalHeight > 0 ? "loaded" : "error");
+      if (image?.complete) {
+        settledRef.current = true;
+        setLoadingState(image.naturalWidth > 0 && image.naturalHeight > 0 ? "loaded" : "error");
+      }
+      // src가 바뀌거나 Image만 빠지면 처음 상태로 되돌린다 — 이전 이미지의 잔상도, 접힌 채 남는
+      // fallback도 없게. passive 정리는 key로 갈아끼운 새 Image의 판정보다 늦게 돌아 그 결과를 지운다.
+      return () => {
+        settledRef.current = false;
+        cancelFade();
+        setFade("none");
+        setLoadingState("loading");
+      };
     }, [src, imageRef, setLoadingState, setFade, cancelFade]);
-
-    React.useEffect(() => cancelFade, [cancelFade]);
 
     // 시작 프레임이 DOM에 실제로 올라간 뒤에만 목표값으로 넘어간다. 두 가지가 다 필요하다:
     // 커밋 직후(layout effect)에 opacity 0을 강제로 계산시켜야 "바뀐 값"이 생기고,
@@ -164,12 +167,13 @@ const Image = React.forwardRef<HTMLImageElement, AvatarImageProps>(
       [onError, setLoadingState, setFade, cancelFade, src],
     );
 
+    const setRef = React.useMemo(() => mergeRefs(imageRef, ref), [imageRef, ref]);
     // motion을 도중에 꺼도 남은 상태가 이미지를 투명하게 붙잡지 않는다.
     const activeFade = motion === "auto" ? fade : "none";
 
     return (
       <img
-        ref={mergeRefs(imageRef, ref)}
+        ref={setRef}
         className={clsx("dds-avatar__image", className)}
         {...props}
         src={src}
@@ -182,7 +186,9 @@ const Image = React.forwardRef<HTMLImageElement, AvatarImageProps>(
         }}
         data-loading-state={loadingState}
         data-fade={activeFade === "none" ? undefined : activeFade}
-        hidden={loadingState !== "loaded"}
+        // 상자가 없는(display: none) 이미지는 화면 교차 판정이 안 돼 lazy 요청이 시작되지 않는다.
+        // 로드 전 lazy만 자리를 남기고 CSS가 visibility로 감춘다.
+        hidden={loadingState === "error" || (loadingState === "loading" && props.loading !== "lazy")}
       />
     );
   },

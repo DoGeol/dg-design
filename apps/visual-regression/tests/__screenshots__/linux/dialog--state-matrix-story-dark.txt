@@ -1,6 +1,6 @@
 
 dds-dialog__overlay | rgb(241, 246, 246) | rgba(15, 18, 18, 0.5) | none | rgb(241, 246, 246) | none
-dds-dialog__content | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-dialog__content | rgb(241, 246, 246) | rgb(25, 28, 28) | none | rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
 dds-dialog__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-dialog__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none

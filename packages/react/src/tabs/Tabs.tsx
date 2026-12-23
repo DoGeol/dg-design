@@ -24,6 +24,7 @@ const KEY_ALIAS: Record<string, string | undefined> = {
   Home: "Home",
   End: "End",
 };
+const RTL_KEY_ALIAS: typeof KEY_ALIAS = { ...KEY_ALIAS, ArrowRight: "ArrowUp", ArrowLeft: "ArrowDown" };
 
 export interface TabsRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
@@ -31,7 +32,8 @@ export interface TabsRootProps
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** px 단위 브레이크포인트. 지정 시 이상에서 List 숨김 및 Content 전체 표시 */
+  /** px 단위 브레이크포인트. 지정 시 이상에서 List 숨김 및 Content 전체 표시.
+   * 숨은 탭 이름을 대신할 것이 없으니 제목을 각 Content 안에 직접 넣는다. */
   responsive?: number;
   /** 기본값 "auto" — 포인터로 고른 탭에서만 활성 밑줄이 150ms 이동한다.
    * 키보드·프로그램 선택·초기 렌더·resize는 언제나 즉시. */
@@ -85,14 +87,26 @@ export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, 
   // automatic 활성화는 focus에서 일어나 click보다 이르다 — 입력 방식은 pointerdown에서 기록해야
   // 늦지 않는다. 실제 값이 바뀌는 순간에만 찍고 배치 직후 지우므로, 늦게 온 controlled 변경이나
   // 선택이 안 바뀌는 클릭에는 번지지 않는다.
-  const pointerIntentRef = React.useRef(false);
+  const pointerIntentRef = React.useRef<{ requested?: string } | null>(null);
   const animateNextRef = React.useRef(false);
+  // 마지막으로 요청한 값. controlled 부모가 늦게 반영하는 동안 원래 탭으로 되돌아가면
+  // 현재 값과 같아도 알려야 한다.
+  const requestedRef = React.useRef(current);
+  useIsomorphicLayoutEffect(() => {
+    requestedRef.current = current;
+  }, [current]);
   const selectValue = React.useCallback(
     (next: string) => {
-      animateNextRef.current = pointerIntentRef.current && motion === "auto";
+      if (next === current && next === requestedRef.current) return;
+      const press = pointerIntentRef.current;
+      animateNextRef.current = press !== null && motion === "auto";
+      // 한 번 누르면 focus와 click이 잇달아 온다 — 부모가 아직 반영하지 않았거나 거부해도 한 번만 알린다.
+      if (press?.requested === next) return;
+      if (press) press.requested = next;
+      requestedRef.current = next;
       setCurrent(next);
     },
-    [motion, setCurrent],
+    [current, motion, setCurrent],
   );
 
   const indicator = useSelectionIndicator<HTMLDivElement>({
@@ -123,6 +137,7 @@ export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, 
       isWide,
       size,
       pointerIntentRef,
+      requestedRef,
       fallbackTabStopId,
       setFallbackTabStopId,
       indicator: indicatorWiring,
@@ -156,7 +171,7 @@ export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
   (
-    { className, onKeyDown, onPointerDown, onPointerCancel, onClick, children, ...props },
+    { className, onKeyDown, onPointerDown, onPointerCancel, onClick, onBlur, children, ...props },
     ref,
   ) => {
     // Root 밖에서도 죽지 않게 직접 읽는다 — 밑줄 배선은 전부 선택적이다.
@@ -213,25 +228,48 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
         onKeyDown={(event) => {
           // 키보드가 시작되는 순간 포인터 의도를 내린다 — moveFocus가 부르는 automatic
           // 활성화보다 먼저 지워야 화살표 이동이 애니메이션을 얻지 않는다.
-          if (pointerIntentRef) pointerIntentRef.current = false;
+          if (pointerIntentRef) pointerIntentRef.current = null;
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
-          const aliased = KEY_ALIAS[event.key];
+          // locale이 아니라 실제 배치 방향을 읽는다 — 아랍어 브라우저로 LTR 화면을 열어도 보이는 쪽으로 간다.
+          const { direction } = getComputedStyle(event.currentTarget);
+          const aliased = (direction === "rtl" ? RTL_KEY_ALIAS : KEY_ALIAS)[event.key];
           // 포커스만 옮기면 된다 — 활성화는 Trigger의 focus 핸들러가 맡는다(automatic).
           if (aliased && moveFocus(listRef.current, TAB_ROLE, aliased)) event.preventDefault();
         }}
         onPointerDown={(event) => {
-          if (pointerIntentRef) pointerIntentRef.current = true;
+          if (pointerIntentRef) {
+            pointerIntentRef.current = {};
+            // 목록 밖에서 떼면 click이 오지 않는다 — 남은 의도가 다음 focus()·click()을 삼키지 않게 내린다.
+            const list = event.currentTarget;
+            list.ownerDocument.addEventListener(
+              "pointerup",
+              (up) => {
+                if (!list.contains(up.target as Node)) pointerIntentRef.current = null;
+              },
+              { once: true, capture: true },
+            );
+          }
           onPointerDown?.(event);
         }}
         // click은 focus 활성화(그리고 Safari의 click 활성화)보다 뒤라 여기서 정리해도 늦지 않는다.
         onClick={(event) => {
           onClick?.(event);
-          if (pointerIntentRef) pointerIntentRef.current = false;
+          if (pointerIntentRef) pointerIntentRef.current = null;
         }}
         onPointerCancel={(event) => {
-          if (pointerIntentRef) pointerIntentRef.current = false;
+          if (pointerIntentRef) pointerIntentRef.current = null;
           onPointerCancel?.(event);
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          if (!context || event.currentTarget.contains(event.relatedTarget)) return;
+          // moveFocus는 tabIndex를 DOM에 직접 쓴다 — 부모가 변경을 거부하면 React가 되돌리지 않으니
+          // 목록을 떠날 때 렌더 값으로 맞춰 선택된 탭으로 다시 들어오게 한다.
+          for (const tab of event.currentTarget.querySelectorAll<HTMLElement>(`[role="${TAB_ROLE}"]`)) {
+            const stop = tab.getAttribute("aria-selected") === "true" || tab.id === context.fallbackTabStopId;
+            tab.tabIndex = stop ? 0 : -1;
+          }
         }}
       >
         {/* 자리를 잡기 전에는 숨어 있고, 그동안은 활성 Trigger의 border-bottom이 fallback이다. */}
@@ -281,8 +319,15 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
         className={clsx("dds-tabs__trigger", context.size === "small" && "dds-tabs__trigger--size_small", className)}
         onFocus={(event) => {
           onFocus?.(event);
+          if (event.defaultPrevented) return;
+          // 누르지 않고 목록 밖에서 들어온 포커스(Tab, Dialog가 돌려준 포커스)는 새로 고른 것이 아니다 —
+          // 이미 선택됐거나 이미 요청한 탭이면 다시 알리지 않는다.
+          const entering =
+            !context.pointerIntentRef.current &&
+            !event.currentTarget.closest('[role="tablist"]')?.contains(event.relatedTarget);
+          if (entering && (selected || context.requestedRef.current === value)) return;
           // automatic 활성화: 포커스가 닿는 것이 곧 활성화다(화살표·Home/End·클릭 공통).
-          if (!event.defaultPrevented) context.setValue(value);
+          context.setValue(value);
         }}
         onClick={(event) => {
           onClick?.(event);

@@ -86,6 +86,54 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   ),
 };
 
+function ActionDemoContent() {
+  const toast = useToast();
+  const [undone, setUndone] = React.useState(0);
+  const count = React.useRef(0);
+
+  return (
+    <div style={{ padding: 24, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <Button
+        onClick={() => {
+          count.current += 1;
+          toast({
+            title: `문서 ${count.current}을 보관했습니다`,
+            action: { label: "되돌리기", onClick: () => setUndone((n) => n + 1) },
+          });
+        }}
+      >
+        보관하기
+      </Button>
+      <Button
+        variant="weak"
+        intent="neutral"
+        onClick={() =>
+          toast({
+            intent: "warning",
+            title: "저장 공간이 거의 찼습니다. 오래된 첨부 파일을 지우거나 요금제를 올려 주세요.",
+            description:
+              "남은 공간 120MB. 공간이 다 차면 새 파일을 올릴 수 없고 https://example.com/storage_usage_of_workspace_design_system 에서 확인할 수 있습니다.",
+            action: { label: "공간 정리하기", onClick: () => {} },
+          })
+        }
+      >
+        긴 경고 띄우기
+      </Button>
+      <output>되돌린 횟수 {undone}</output>
+    </div>
+  );
+}
+
+/** 되돌리기 action과 긴 글. 기능 테스트(toast-review.spec.ts)가 이 스토리와 버튼 문구를 쓴다. */
+export const ActionDemo: StoryObj<typeof meta> = {
+  name: "Action demo",
+  render: () => (
+    <Toast.Provider>
+      <ActionDemoContent />
+    </Toast.Provider>
+  ),
+};
+
 /**
  * intent 6종을 마운트 시 한 번에 순서대로 띄운다. VR은 클릭 같은 상호작용을 하지 않으므로
  * (stories.spec.ts 참조) 버튼 대신 useEffect로 자동 발화한다.
@@ -108,7 +156,7 @@ function StateMatrixContent() {
       toast({
         intent,
         title: `${intent} 토스트`,
-        description: "intent별 배경·글자색·아이콘 없는 레이아웃 확인용 고정 문구.",
+        description: "intent별 배경·글자색·상태 아이콘 확인용 고정 문구.",
       });
     }
   }, [toast]);

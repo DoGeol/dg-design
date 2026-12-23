@@ -275,3 +275,110 @@ describe("Avatar motion=auto", () => {
     expect(image.parentElement?.hasAttribute("motion")).toBe(false);
   });
 });
+
+describe("Avatar 이미지 제거·교체", () => {
+  /** jsdom은 이미지를 받지 않는다 — 캐시에서 이미 끝난 이미지를 흉내 낸다. */
+  const cached = (image: HTMLImageElement | null) => {
+    if (!image) return;
+    Object.defineProperties(image, {
+      complete: { configurable: true, value: true },
+      naturalWidth: { configurable: true, value: 20 },
+      naturalHeight: { configurable: true, value: 20 },
+    });
+  };
+  const tree = (image: React.ReactNode, motion: "auto" | "none" = "none") => (
+    <Avatar.Root motion={motion} data-testid="root">
+      {image}
+      <Avatar.Fallback>김</Avatar.Fallback>
+    </Avatar.Root>
+  );
+  const state = () => screen.getByTestId("root").getAttribute("data-loading-state");
+
+  it.each(["none", "auto"] as const)("로드된 Image를 빼면 fallback이 돌아온다(motion=%s)", (motion) => {
+    const { rerender } = render(tree(<Avatar.Image alt="사진" src="/a.png" />, motion));
+    act(() => screen.getByAltText("사진").dispatchEvent(new Event("load", { bubbles: true })));
+    expect(state()).toBe("loaded");
+
+    rerender(tree(null, motion));
+    expect(state()).toBe("loading");
+    expect(screen.getByText("김").hidden).toBe(false);
+    expect(screen.getByText("김").hasAttribute("aria-hidden")).toBe(false);
+
+    rerender(tree(<Avatar.Image alt="사진" src="/a.png" ref={cached} />, motion));
+    expect(state()).toBe("loaded");
+    expect(screen.getByText("김").hidden).toBe(true);
+  });
+
+  it("key로 갈아끼운 캐시 이미지의 판정을 이전 Image의 정리가 지우지 않는다", () => {
+    const { rerender } = render(tree(<Avatar.Image key="a" alt="사진" src="/a.png" ref={cached} />));
+    rerender(tree(<Avatar.Image key="b" alt="사진" src="/b.png" ref={cached} />));
+    expect(state()).toBe("loaded");
+    expect(screen.getByAltText("사진").hidden).toBe(false);
+  });
+
+  it("StrictMode에서도 캐시 이미지를 표시한다", () => {
+    render(<React.StrictMode>{tree(<Avatar.Image alt="사진" src="/a.png" ref={cached} />)}</React.StrictMode>);
+    expect(state()).toBe("loaded");
+  });
+
+  it("loading=lazy는 로드 전에도 상자를 남기고 실패하면 숨긴다", () => {
+    const { rerender } = render(tree(<Avatar.Image alt="사진" src="/a.png" loading="lazy" />));
+    const image = screen.getByAltText("사진");
+    // display: none이면 브라우저가 lazy 요청을 시작하지 않는다.
+    expect(image.hidden).toBe(false);
+    expect(image.getAttribute("data-loading-state")).toBe("loading");
+    expect(screen.getByText("김").hidden).toBe(false);
+
+    act(() => image.dispatchEvent(new Event("error", { bubbles: true })));
+    expect(image.hidden).toBe(true);
+
+    rerender(tree(<Avatar.Image alt="사진" src="/b.png" loading="lazy" />));
+    expect(image.hidden).toBe(false);
+  });
+});
+
+describe("Avatar.Root 역할", () => {
+  it("이름이 있을 때만 img 역할을 갖는다", () => {
+    render(
+      <>
+        <span id="name">김지원</span>
+        <Avatar.Root aria-label="이서준, 온라인">
+          <Avatar.Fallback>이</Avatar.Fallback>
+        </Avatar.Root>
+        <Avatar.Root aria-labelledby="name">
+          <Avatar.Fallback>김</Avatar.Fallback>
+        </Avatar.Root>
+        <Avatar.Root data-testid="unnamed">
+          <Avatar.Fallback>박</Avatar.Fallback>
+        </Avatar.Root>
+        <Avatar.Root data-testid="empty" aria-label="">
+          <Avatar.Fallback>최</Avatar.Fallback>
+        </Avatar.Root>
+      </>,
+    );
+    expect(screen.getByRole("img", { name: "이서준, 온라인" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "김지원" })).toBeTruthy();
+    expect(screen.getByTestId("unnamed").hasAttribute("role")).toBe(false);
+    expect(screen.getByTestId("empty").hasAttribute("role")).toBe(false);
+  });
+
+  it("소비자가 준 role이 이긴다", () => {
+    render(<Avatar.Root role="group" aria-label="김지원" />);
+    expect(screen.getByRole("group", { name: "김지원" })).toBeTruthy();
+  });
+});
+
+describe("Avatar.Image ref", () => {
+  it("고정된 ref 콜백은 다시 렌더해도 떼었다 붙이지 않는다", () => {
+    const ref = vi.fn();
+    const tree = (title: string) => (
+      <Avatar.Root>
+        <Avatar.Image ref={ref} alt="프로필" src="/profile.png" title={title} />
+      </Avatar.Root>
+    );
+    const { rerender } = render(tree("a"));
+    rerender(tree("b"));
+    rerender(tree("c"));
+    expect(ref).toHaveBeenCalledTimes(1);
+  });
+});

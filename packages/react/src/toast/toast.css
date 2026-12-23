@@ -3,8 +3,8 @@
      페이지로 통과해야 하므로 pointer-events를 끄고 항목에서만 되살린다. */
   .dds-toast__viewport {
     position: fixed;
-    right: var(--dds-dimension-x4);
-    bottom: var(--dds-dimension-x4);
+    right: max(var(--dds-dimension-x4), env(safe-area-inset-right));
+    bottom: max(var(--dds-dimension-x4), env(safe-area-inset-bottom));
     z-index: var(--dds-z-toast);
     display: flex;
     flex-direction: column;
@@ -60,12 +60,23 @@
     color: var(--dds-color-fg-informative);
   }
 
+  /* 높이를 제목 한 줄에 맞춰 첫 줄 가운데에 선다 — 아이콘이 더 커도 토스트 높이가 바뀌지 않는다. */
+  .dds-toast__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: var(--dds-line-height-t3);
+  }
+
   .dds-toast__body {
     display: flex;
     flex-direction: column;
     gap: var(--dds-dimension-x1);
     flex: 1;
     min-width: 0;
+    /* 아이콘이 폭을 덜어 가도 끊을 곳 없는 주소가 닫기 버튼 위로 넘치지 않게. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .dds-toast__title {
@@ -88,6 +99,12 @@
     font-weight: var(--dds-font-weight-bold);
   }
 
+  /* Toast.View의 action에 넣은 맨 링크 — 브라우저 기본 파랑은 다크에서 안 읽힌다.
+     :where라 Button asChild처럼 자기 색이 있는 링크는 건드리지 않는다. */
+  :where(.dds-toast__action a) {
+    color: inherit;
+  }
+
   /* ToastOptions.action의 글자 버튼. intent 글자색을 그대로 쓴다. */
   .dds-toast__action-button {
     padding: 0;
@@ -95,9 +112,17 @@
     background: none;
     color: inherit;
     font: inherit;
+    position: relative;
     text-decoration: underline;
     text-underline-offset: var(--dds-dimension-x0_5);
     cursor: pointer;
+  }
+  /* 글자 크기와 줄 높이는 그대로 두고 누르는 높이만 데스크톱 24·터치 44로 넓힌다. */
+  .dds-toast__action-button::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
   .dds-toast__action-button:focus-visible {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
@@ -122,8 +147,10 @@
     cursor: pointer;
   }
 
-  .dds-toast__close:hover {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-toast__close:hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   .dds-toast__close:active {
@@ -135,14 +162,14 @@
     outline-offset: var(--dds-dimension-x0_5);
   }
 
-  /* 모바일 조작 영역 44 — 보이는 원 24는 두고 투명 영역만 넓힌다(Button xsmall과 같은 방식). */
-  [data-dds-density="mobile"] .dds-toast__close {
+  /* 터치 조작 영역 44 — 보이는 원 24는 두고 투명 영역만 넓힌다(Button xsmall과 같은 방식). */
+  .dds-toast__close {
     position: relative;
   }
-  [data-dds-density="mobile"] .dds-toast__close::before {
+  .dds-toast__close::before {
     content: "";
     position: absolute;
-    inset: calc((100% - var(--dds-size-touch-target)) / 2);
+    inset: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
 
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다.

@@ -2,6 +2,36 @@ import "./panel-parts.css";
 import clsx from "clsx";
 import * as React from "react";
 
+/** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
+const RING = 4;
+
+/**
+ * 한 열 배치에서 고정된 Toolbar·Footer·손잡이에 덮인 자리도 브라우저에는 스크롤 영역 안이라, 포커스가 그 뒤에
+ * 멈춘다 — 드러날 만큼만 더 스크롤한다. scroll-margin은 이미 다 보이는 요소로 포커스가 돌아올 때도 본문을 민다.
+ */
+function revealFocus({ currentTarget: part, target }: React.FocusEvent<HTMLElement>): void {
+  const content = part.parentElement;
+  // 누르는 도중 본문이 움직이면 클릭이 빗나간다. 안에서 연 오버레이의 포커스도 React 트리를 타고 온다.
+  if (!content || target === part || !part.contains(target)) return;
+  if (!target.matches(":focus-visible") || content.querySelector(":active")) return;
+
+  const view = content.getBoundingClientRect();
+  let { top, bottom } = view;
+  for (const child of content.children) {
+    if (getComputedStyle(child).position !== "sticky") continue;
+    const bar = child.getBoundingClientRect();
+    if (bar.top + bar.bottom < view.top + view.bottom) top = Math.max(top, bar.bottom);
+    else bottom = Math.min(bottom, bar.top);
+  }
+
+  const box = target.getBoundingClientRect();
+  const above = top + RING - box.top;
+  const below = box.bottom + RING - bottom;
+  // 둘 다 넘치면 보이는 폭보다 큰 요소다 — 어느 쪽을 맞춰도 반대쪽이 가려져 그대로 둔다.
+  if (above > 0 && below < 0) content.scrollTop -= Math.min(above, -below);
+  else if (below > 0 && above < 0) content.scrollTop += Math.min(below, -above);
+}
+
 /**
  * 작업형 패널 부품 — Dialog·Sheet Content 직속에 둔다. 하나라도 있으면 Content가 작업형 배치
  * (위 Toolbar · 가운데 Body|Aside · 아래 Footer, Body만 스크롤)로 바뀌고, 없으면 확인형 그대로다.
@@ -13,14 +43,30 @@ export function createPanelParts(owner: string) {
   ));
   Toolbar.displayName = `${owner}.Toolbar`;
 
-  const Body = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-    <div ref={ref} className={clsx("dds-panel__body", className)} {...props} />
+  const Body = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, onFocus, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={clsx("dds-panel__body", className)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        revealFocus(event);
+      }}
+      {...props}
+    />
   ));
   Body.displayName = `${owner}.Body`;
 
   /** 판단 자료·활동 같은 보조 구역. 넓으면 Body 옆, 좁으면 Body 뒤에 온다. */
-  const Aside = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(({ className, ...props }, ref) => (
-    <aside ref={ref} className={clsx("dds-panel__aside", className)} {...props} />
+  const Aside = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(({ className, onFocus, ...props }, ref) => (
+    <aside
+      ref={ref}
+      className={clsx("dds-panel__aside", className)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        revealFocus(event);
+      }}
+      {...props}
+    />
   ));
   Aside.displayName = `${owner}.Aside`;
 

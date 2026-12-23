@@ -68,6 +68,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       "aria-invalid": ariaInvalid,
     });
     const innerRef = React.useRef<HTMLInputElement>(null);
+    const setRef = React.useMemo(() => mergeRefs(ref, innerRef), [ref]);
 
     // 값이 아니라 prop 유무로 가른다 — 입력 도중 장식이 생길 때 구조가 바뀌면 포커스와 값을 잃는다.
     const hasAffix = "prefix" in allProps || "suffix" in allProps;
@@ -118,7 +119,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         ) : null}
         <input
           {...inputProps}
-          ref={mergeRefs(ref, innerRef)}
+          ref={setRef}
           className="dds-text-field__input"
           {...props}
         />

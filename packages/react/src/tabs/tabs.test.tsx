@@ -98,6 +98,194 @@ describe("Tabs 키보드", () => {
   });
 });
 
+describe("Tabs onValueChange 횟수", () => {
+  const setup = (props: React.ComponentProps<typeof Tabs.Root> = {}) => {
+    const calls: string[] = [];
+    const record = (next: string) => void calls.push(next);
+    const view = render(<Basic {...props} onValueChange={record} />);
+    return { calls, record, rerender: view.rerender, user: userEvent.setup() };
+  };
+
+  it("클릭 한 번에 한 번만 부르고, 선택된 탭은 포커스·재클릭·Enter에도 부르지 않는다", async () => {
+    const { calls, user } = setup();
+    await user.tab();
+    expect(document.activeElement).toBe(tab("첫째"));
+    await user.click(tab("첫째"));
+    await user.keyboard("{Enter}");
+    expect(calls).toEqual([]);
+
+    await user.click(tab("셋째"));
+    expect(calls).toEqual(["three"]);
+    await user.click(tab("셋째"));
+    expect(calls).toEqual(["three"]);
+    await user.keyboard("{ArrowLeft}");
+    expect(calls).toEqual(["three", "two"]);
+  });
+
+  it("controlled: 부모가 반영하기 전에도 클릭 한 번에 한 번이고, 늦게 반영한 값이 그대로 선택된다", async () => {
+    const { calls, record, rerender, user } = setup({ value: "one" });
+    await user.click(tab("둘째"));
+    expect(calls).toEqual(["two"]);
+    rerender(<Basic value="two" onValueChange={record} />);
+    expect(selected("둘째")).toBe("true");
+    await user.click(tab("둘째"));
+    expect(calls).toEqual(["two"]);
+  });
+
+  it("controlled: 반영되기 전에 원래 탭으로 되돌아가면 그것도 알린다", async () => {
+    const { calls, user } = setup({ value: "one" });
+    await user.tab();
+    await user.keyboard("{ArrowRight}{ArrowLeft}");
+    expect(calls).toEqual(["two", "one"]);
+  });
+
+  it("controlled: 반영되기 전에 목록 밖을 눌렀다가 원래 탭을 눌러도 알린다", async () => {
+    const { calls, user } = setup({ value: "one" });
+    await user.click(tab("둘째"));
+    await user.click(document.body);
+    expect(document.activeElement).toBe(document.body);
+    await user.click(tab("첫째"));
+    expect(calls).toEqual(["two", "one"]);
+  });
+
+  it.each(["focus", "click"] as const)(
+    "누른 채 목록 밖에서 떼도 다음 %s() 요청을 삼키지 않는다",
+    async (method) => {
+      const { calls, record, rerender, user } = setup({ value: "one" });
+      await user.pointer([
+        { keys: "[MouseLeft>]", target: tab("둘째") },
+        { target: document.body },
+        { keys: "[/MouseLeft]", target: document.body },
+      ]);
+      rerender(<Basic value="two" onValueChange={record} />);
+      rerender(<Basic value="one" onValueChange={record} />);
+      React.act(() => {
+        tab("둘째").blur();
+        tab("둘째")[method]();
+      });
+      expect(calls).toEqual(["two", "two"]);
+    },
+  );
+
+  it("누르는 도중 부모가 포커스를 옮겨도 클릭 한 번에 한 번이다", async () => {
+    const calls: string[] = [];
+    const user = userEvent.setup();
+    render(
+      <>
+        <input aria-label="이름" />
+        <Basic
+          value="one"
+          onValueChange={(next) => {
+            calls.push(next);
+            screen.getByLabelText("이름").focus();
+          }}
+        />
+      </>,
+    );
+    await user.click(tab("둘째"));
+    expect(calls).toEqual(["two"]);
+  });
+
+  it("controlled: 거부된 탭은 다시 누를 때마다 한 번씩 요청한다", async () => {
+    const { calls, user } = setup({ value: "one" });
+    await user.click(tab("둘째"));
+    await user.click(tab("둘째"));
+    await user.keyboard("{Enter}");
+    expect(calls).toEqual(["two", "two", "two"]);
+    expect(selected("첫째")).toBe("true");
+  });
+
+  it("controlled: 부모가 다른 값으로 돌려도 클릭 한 번에 한 번이다", async () => {
+    const calls: string[] = [];
+    function Redirect() {
+      const [value, setValue] = React.useState("one");
+      return (
+        <Basic
+          value={value}
+          onValueChange={(next) => {
+            calls.push(next);
+            setValue("three");
+          }}
+        />
+      );
+    }
+    const user = userEvent.setup();
+    render(<Redirect />);
+    await user.click(tab("둘째"));
+    expect(calls).toEqual(["two"]);
+    expect(selected("셋째")).toBe("true");
+  });
+});
+
+describe("Tabs 변경을 거부하는 부모", () => {
+  it("목록을 나갔다 오면 선택된 탭으로 들어가고, 그 포커스로는 알리지 않는다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <button type="button">앞</button>
+        <Tabs.Root value="one" onValueChange={onValueChange}>
+          <Tabs.List onBlur={onBlur}>
+            <Tabs.Trigger value="one">첫째</Tabs.Trigger>
+            <Tabs.Trigger value="two">둘째</Tabs.Trigger>
+          </Tabs.List>
+        </Tabs.Root>
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "앞" }));
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(tab("둘째"));
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "앞" }));
+    expect(onBlur).toHaveBeenCalled();
+    expect([tab("첫째").tabIndex, tab("둘째").tabIndex]).toEqual([0, -1]);
+
+    await user.tab();
+    expect(document.activeElement).toBe(tab("첫째"));
+    expect(onValueChange.mock.calls).toEqual([["two"]]);
+  });
+
+  it("거부된 탭으로 포커스가 되돌아와도 다시 묻지 않는다(확인 Dialog가 닫힐 때)", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Basic value="one" onValueChange={onValueChange} />);
+    await user.click(tab("둘째"));
+    React.act(() => {
+      tab("둘째").blur();
+      tab("둘째").focus();
+    });
+    expect(onValueChange.mock.calls).toEqual([["two"]]);
+  });
+
+  it("선택 값이 없으면 첫 활성 탭이 Tab 정지점으로 돌아온다", async () => {
+    const user = userEvent.setup();
+    render(<Basic value={undefined} />);
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    await user.tab();
+    expect(["첫째", "둘째", "셋째"].map((name) => tab(name).tabIndex)).toEqual([0, -1, -1]);
+  });
+});
+
+describe("Tabs RTL", () => {
+  it("RTL 배치에서는 좌우 키가 보이는 방향으로 간다", async () => {
+    const user = userEvent.setup();
+    // jsdom은 direction을 상속하지 않아 목록에 직접 준다. 조상의 dir과 RTL 언어 브라우저는 tabs-review.spec.ts가 본다.
+    render(<Basic />);
+    screen.getByRole("tablist").style.direction = "rtl";
+    await user.tab();
+    await user.keyboard("{ArrowLeft}");
+    expect(selected("둘째")).toBe("true");
+    await user.keyboard("{ArrowRight}");
+    expect(selected("첫째")).toBe("true");
+    await user.keyboard("{End}");
+    expect(selected("셋째")).toBe("true");
+  });
+});
+
 describe("Tabs 상태", () => {
   it("controlled: value가 진실이고 undefined로 되돌리면 선택이 사라진다", async () => {
     const user = userEvent.setup();

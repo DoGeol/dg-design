@@ -37,6 +37,7 @@
 - 패널·항목 CSS는 `dropdown-menu.css`를 import해 클래스 재사용 — CSS 자체를 안 늘리는 방식으로 "신규 토큰 0" 달성
 - `Trigger` 기본 태그는 `div` — 카드·리스트 행 같은 임의 영역을 감싸는 용도라 버튼 시맨틱을 강제하지 않는다
 - `Content`에 `aria-labelledby` 없음 — 트리거가 라벨 있는 버튼이 아니라 연결할 의미 있는 라벨이 없다
+  - 개정(2026-12-23): 이름 없는 메뉴로 읽혀 기본 `aria-label="메뉴"`를 둔다. 소비자가 준 이름이 이긴다
 - 재우클릭 재배치는 별도 분기 없이 기존 mousedown 닫힘 + contextmenu 열기의 자연스러운 순서로 "닫고 다시 열기" — 스펙이 명시 허용한 동작
 - 테스트에서만 `document.documentElement.clientWidth/Height`를 1024/768로 override — jsdom은 이 값이 0이라 floating-ui shift가 좌표를 경계로 뭉갠다
 

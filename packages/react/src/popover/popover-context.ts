@@ -4,6 +4,7 @@ import type { Overlay } from "../internal/use-overlay";
 
 export interface PopoverContextValue extends Overlay {
   triggerId: string;
+  closeOnOutsideClick: boolean;
 }
 
 export const PopoverContext = React.createContext<PopoverContextValue | undefined>(undefined);

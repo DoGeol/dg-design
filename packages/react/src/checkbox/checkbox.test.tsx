@@ -252,3 +252,14 @@ describe("Checkbox 바깥 label과 필수", () => {
     expect(html.querySelector<HTMLLabelElement>(".dds-field__label")!.htmlFor).toBe("agree");
   });
 });
+
+describe("Checkbox ref", () => {
+  it("고정된 ref 콜백은 다시 렌더해도 떼었다 붙이지 않는다", () => {
+    const ref = vi.fn();
+    const tree = (title: string) => <Checkbox ref={ref} aria-label="동의" title={title} />;
+    const { rerender } = render(tree("a"));
+    rerender(tree("b"));
+    rerender(tree("c"));
+    expect(ref).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Field } from "../field/Field";
 import { TextArea } from "./TextArea";
@@ -237,5 +237,16 @@ describe("TextArea showCount", () => {
     expect(textarea.className).toContain("dds-text-area--variant_line");
     expect(textarea.parentElement?.className).toBe("dds-text-area__wrapper");
     expect(textarea.getAttribute("aria-invalid")).toBe("true");
+  });
+});
+
+describe("TextArea ref", () => {
+  it("고정된 ref 콜백은 다시 렌더해도 떼었다 붙이지 않는다", () => {
+    const ref = vi.fn();
+    const tree = (title: string) => <TextArea ref={ref} aria-label="메모" title={title} />;
+    const { rerender } = render(tree("a"));
+    rerender(tree("b"));
+    rerender(tree("c"));
+    expect(ref).toHaveBeenCalledTimes(1);
   });
 });

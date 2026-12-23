@@ -12,6 +12,7 @@
 - Separator는 장식 사용이 더 흔하므로 decorative를 기본으로 유지하고, 의미가 있을 때만 `role="separator"`와 orientation을 노출한다.
 - Collapsible는 독립 공개 primitive로 구현했다. Content DOM을 유지해 폼 상태를 보존하고, 닫힐 때 `aria-hidden`·`inert`로 차단하며 `ResizeObserver`로 실제 높이를 갱신한다.
 - Accordion은 Collapsible의 상태·높이 전환과 기존 roving-focus를 조립했다. 별도 headless 계층이나 아이콘 의존성은 추가하지 않았다.
+  - 개정(2026-12-23): 모든 머리글을 Tab 순서에 남기려고 roving-focus 대신 자체 화살표 이동을 쓴다
 
 ## QA에서 바뀐 결정
 

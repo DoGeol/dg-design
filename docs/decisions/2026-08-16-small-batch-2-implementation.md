@@ -16,6 +16,7 @@
 ## HoverCard
 
 - **스케줄 훅 복제**: `use-tooltip-schedule` → `use-hover-card-schedule` 복제·개조(원본 미수정). Provider 그룹 로직 제거, 대신 콘텐츠 진입 시 대기 중 닫힘만 취소하는 `cancelClose` 신설 — Tooltip엔 없는 개념(비인터랙티브 전제였으므로)
+  - 개정(2026-12-23): WCAG 1.4.13에 맞춰 Tooltip도 콘텐츠 위에 포인터가 있으면 닫지 않는다. 이제 둘의 차이는 콘텐츠가 인터랙티브해도 되는지와 포커스로 열리는지다
 - **use-overlay 부분 재사용**: 전체 대신 `use-overlay-position`(위치+arrow, hover 무관 일반 훅)만 사용. 상태·presence·portal 배선은 Tooltip 구조를 본떠 직접 작성 — 클릭 토글·바깥클릭 닫힘은 hover 시맨틱과 불일치
 - **ESC는 dialog-stack 비모달 등록**(modal:false) — 스펙의 우선 검토 권고대로. Tooltip식 자체 리스너 아님
 - **Trigger 기본 엘리먼트 `<a>`**: 전형 용례(링크 위 리치 프리뷰)와 "트리거가 다른 경로로도 도달 가능"이라는 접근성 전제가 링크를 가리킴. Radix 관례 일치, asChild로 교체 가능

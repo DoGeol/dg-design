@@ -7,7 +7,6 @@ import * as React from "react";
 
 import { Collapsible } from "../collapsible/Collapsible";
 import { mergeRefs } from "../internal/merge-refs";
-import { moveFocus } from "../internal/roving-focus";
 import { useControllableState } from "../internal/use-controllable-state";
 import {
   AccordionItemContext,
@@ -42,7 +41,30 @@ const item = cva("dds-accordion__item", {
   },
 });
 
-const ACCORDION_TRIGGER_ROLE = "button";
+/**
+ * 화살표·Home·End로 같은 Root의 머리글 사이를 옮기고, 옮겼으면 true. roving-focus는 tabIndex를
+ * 하나만 남겨 쓰지 않는다 — 아코디언은 모든 머리글이 Tab으로 닿아야 한다(WAI-ARIA APG).
+ */
+function moveTriggerFocus(root: HTMLElement | null, current: HTMLElement, key: string): boolean {
+  if (!root) return false;
+  // 본문에 든 다른 Accordion의 머리글은 그쪽 Root가 옮긴다.
+  const triggers = Array.from(
+    root.querySelectorAll<HTMLElement>(
+      "[data-accordion-trigger]:not([hidden]):not([disabled]):not([data-disabled])",
+    ),
+  ).filter((trigger) => trigger.closest(".dds-accordion") === root);
+  const last = triggers.length - 1;
+  const index = triggers.indexOf(current);
+  const next = {
+    ArrowDown: index === last ? 0 : index + 1,
+    ArrowUp: index <= 0 ? last : index - 1,
+    Home: 0,
+    End: last,
+  }[key];
+  const target = next === undefined ? undefined : triggers[next];
+  target?.focus();
+  return target !== undefined;
+}
 
 export interface AccordionRootProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
@@ -211,7 +233,7 @@ export const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTri
         {...props}
         ref={ref}
         asChild={asChild}
-        role={ACCORDION_TRIGGER_ROLE}
+        role="button"
         id={itemContext.triggerId}
         aria-controls={itemContext.contentId}
         data-accordion-trigger=""
@@ -219,7 +241,7 @@ export const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTri
         onKeyDown={(event) => {
           onKeyDown?.(event);
           if (event.defaultPrevented || event.nativeEvent.isComposing) return;
-          if (moveFocus(rootContext.rootRef.current, ACCORDION_TRIGGER_ROLE, event.key)) {
+          if (moveTriggerFocus(rootContext.rootRef.current, event.currentTarget, event.key)) {
             event.preventDefault();
           }
         }}

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Accordion, Button, TextField } from "@dg-design/react";
+import { Accordion, Button, ChevronDownIcon, TextField } from "@dg-design/react";
 
-type ItemProps = { value: string; title: string; description: string; disabled?: boolean; children: ReactNode };
+type ItemProps = { value: string; title: string; description: string; disabled?: boolean; icon?: ReactNode; children: ReactNode };
 
-function Item({ value, title, description, disabled, children }: ItemProps) {
+function Item({ value, title, description, disabled, icon = <ChevronDownIcon size={16} />, children }: ItemProps) {
   return (
     <Accordion.Item value={value} disabled={disabled}>
       <Accordion.Header>
@@ -15,7 +15,7 @@ function Item({ value, title, description, disabled, children }: ItemProps) {
             <Accordion.Title>{title}</Accordion.Title>
             <Accordion.Description>{description}</Accordion.Description>
           </Accordion.Body>
-          <Accordion.SuffixIcon aria-hidden>⌄</Accordion.SuffixIcon>
+          <Accordion.SuffixIcon aria-hidden>{icon}</Accordion.SuffixIcon>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Content><Accordion.Body>{children}</Accordion.Body></Accordion.Content>
@@ -39,20 +39,21 @@ function PlainItem({ value, title }: { value: string; title: string }) {
   );
 }
 
-function DemoAccordion({ variant = "inline", size = "medium", defaultValues = [] }: {
+function DemoAccordion({ variant = "inline", size = "medium", defaultValues = [], icon }: {
   variant?: "inline" | "separated";
   size?: "small" | "medium" | "large";
   defaultValues?: string[];
+  icon?: ReactNode;
 }) {
   return (
     <Accordion.Root variant={variant} size={size} defaultValues={defaultValues}>
-      <Item value="profile" title="프로필" description="이름과 소개를 관리합니다.">
+      <Item value="profile" title="프로필" description="이름과 소개를 관리합니다." icon={icon}>
         <TextField aria-label="프로필 이름" placeholder="이름을 입력하세요" />
       </Item>
-      <Item value="notification" title="알림" description="현재 준비 중인 설정입니다." disabled>
+      <Item value="notification" title="알림" description="현재 준비 중인 설정입니다." disabled icon={icon}>
         사용할 수 없는 내용
       </Item>
-      <Item value="security" title="보안" description="로그인과 보안을 관리합니다.">
+      <Item value="security" title="보안" description="로그인과 보안을 관리합니다." icon={icon}>
         보안 설정 내용
       </Item>
     </Accordion.Root>
@@ -97,6 +98,35 @@ export const ControlledValues: StoryObj<typeof meta> = {
   },
 };
 
+/** 본문에 다른 Accordion과 role=button 요소를 넣어도 키보드 이동·크기·펼침 표시가 서로 섞이지 않는다. */
+export const NestedDemo: StoryObj<typeof meta> = {
+  name: "Nested demo",
+  render: () => (
+    <div style={{ maxWidth: 420, padding: 24 }}>
+      <Accordion.Root size="large">
+        <Accordion.Item value="outer">
+          <Accordion.Header>
+            <Accordion.Trigger>
+              <Accordion.Body><Accordion.Title>바깥 첫째</Accordion.Title></Accordion.Body>
+              <Accordion.SuffixIcon><ChevronDownIcon size={16} /></Accordion.SuffixIcon>
+            </Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Content>
+            <Accordion.Body>
+              <div role="button" tabIndex={0}>본문 동작</div>
+              <Accordion.Root size="small">
+                <Item value="inner" title="안쪽 첫째" description="닫힌 항목입니다.">안쪽 첫째 내용</Item>
+                <Item value="inner-last" title="안쪽 둘째" description="닫힌 항목입니다.">안쪽 둘째 내용</Item>
+              </Accordion.Root>
+            </Accordion.Body>
+          </Accordion.Content>
+        </Accordion.Item>
+        <Item value="last" title="바깥 둘째" description="바깥 묶음의 마지막 항목입니다.">바깥 둘째 내용</Item>
+      </Accordion.Root>
+    </div>
+  ),
+};
+
 export const StateMatrix: StoryObj<typeof meta> = {
   name: "State matrix",
   render: () => (
@@ -105,8 +135,8 @@ export const StateMatrix: StoryObj<typeof meta> = {
         (["small", "medium", "large"] as const).map((size) => (
           <div key={`${variant}-${size}`} style={{ display: "grid", gap: 8 }}>
             <span style={{ font: "500 12px sans-serif" }}>{variant} · {size}</span>
-            <DemoAccordion variant={variant} size={size} defaultValues={["profile"]} />
-            <DemoAccordion variant={variant} size={size} />
+            <DemoAccordion variant={variant} size={size} defaultValues={["profile"]} icon="⌄" />
+            <DemoAccordion variant={variant} size={size} icon="⌄" />
           </div>
         )),
       )}

@@ -26,16 +26,23 @@
 | `Popover.Content` | — | `role="group"`. 이름이 필요하면 `aria-label`을 준다 |
 | `Popover.Arrow` | — | 선택. Content 안에 둔다 |
 
+## 화면보다 길어질 수 있는 내용
+
+Content는 스스로 줄거나 스크롤하지 않는다(화살표가 잘린다). 길어질 수 있으면 안쪽 래퍼의 최대 높이를
+`--dds-overlay-available-height`(지금 화면에서 패널이 쓸 수 있는 높이)에서 Content 위아래 여백과 테두리를 뺀 값으로 둔다.
+
 ## 접근성
 
 - 비모달이다 — 배경은 inert가 아니고 Esc·바깥 클릭으로 닫힌다.
-- 열리면 Content로 포커스가 이동하고 닫히면 트리거로 돌아온다(`autoFocus`).
+- 열리면 안쪽 `autoFocus` 요소나 Content로 포커스가 이동하고 닫히면 트리거로 돌아온다(`autoFocus`).
+- 마지막 요소에서 Tab을 누르면 닫히고 트리거 다음 요소로 이어진다. `closeOnOutsideClick={false}`면 열린 채 포커스만 나간다.
 - Content에 `aria-label`을 줘 무엇인지 알린다.
 
 ## 예제
 
 ```tsx
 import { Button } from "@dg-design/react/button";
+import { Checkbox } from "@dg-design/react/checkbox";
 import { Popover } from "@dg-design/react/popover";
 
 /** 클릭하면 열리는 설정 폼 */
@@ -89,6 +96,53 @@ export function ReferencePanel() {
       </Popover.Trigger>
       <Popover.Content aria-label="작성 가이드">
         <p>제목은 40자 이내로 씁니다.</p>
+      </Popover.Content>
+    </Popover.Root>
+  );
+}
+
+const DEPARTMENTS = Array.from({ length: 30 }, (_, i) => `부서 ${i + 1}`);
+
+/** 화면보다 길 수 있는 필터 — 목록만 스크롤되고 적용 버튼은 늘 보인다 */
+export function LongFilterPopover() {
+  return (
+    <Popover.Root placement="bottom-start">
+      <Popover.Trigger asChild>
+        <Button intent="neutral" variant="weak">
+          담당 부서
+        </Button>
+      </Popover.Trigger>
+      <Popover.Content aria-label="담당 부서">
+        <Popover.Arrow />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "var(--dds-dimension-x3)",
+            // Content의 위아래 여백(x4)과 테두리(1px)를 뺀다.
+            maxHeight: "calc(var(--dds-overlay-available-height, 100vh) - 2 * var(--dds-dimension-x4) - 2px)",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gap: "var(--dds-dimension-x2)",
+              minHeight: 0,
+              overflowY: "auto",
+              // 스크롤 영역이 포커스 링을 자르지 않을 자리.
+              padding: "var(--dds-dimension-x1)",
+            }}
+          >
+            {DEPARTMENTS.map((name) => (
+              <Checkbox key={name}>{name}</Checkbox>
+            ))}
+          </div>
+          <Popover.Close asChild>
+            <Button size="small" style={{ flex: "none" }}>
+              적용
+            </Button>
+          </Popover.Close>
+        </div>
       </Popover.Content>
     </Popover.Root>
   );

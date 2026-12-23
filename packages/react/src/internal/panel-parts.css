@@ -1,12 +1,13 @@
 @layer dds {
   /* 작업형 배치 — 부품이 하나라도 있으면 확인형 여백·gap·전체 스크롤을 끄고 격자로 나눈다.
      부품이 없는 Content는 이 규칙에 걸리지 않아 지금 모양 그대로다.
-     Aside 열이 auto라 Aside가 없으면 0폭으로, Handle 줄도 auto라 없으면 0높이로 접힌다. */
+     Aside 열이 auto라 Aside가 없으면 0폭으로, Handle·Title·Description 줄도 auto라 없으면 0높이로 접힌다. */
   :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "handle handle" "toolbar toolbar" "body aside" "footer aside";
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "handle handle" "toolbar toolbar" "title title" "description description" "body aside" "footer aside";
     gap: 0;
     padding: 0;
     overflow: hidden;
@@ -18,6 +19,35 @@
 
   .dds-sheet__content {
     --dds-panel-inset: var(--dds-space-sheet-inset);
+    /* 화면 끝에 닿는 부품이 비울 폭. 그 변에 손잡이가 있으면 손잡이가 대신 비운다. */
+    --_top: var(--_safe-top);
+    --_bottom: var(--_safe-bottom);
+  }
+
+  .dds-sheet__content:not(.dds-sheet--side_top):has(> .dds-sheet__handle) {
+    --_top: 0px;
+  }
+
+  .dds-sheet--side_top:has(> .dds-sheet__handle) {
+    --_bottom: 0px;
+  }
+
+  /* 작업형에서는 제목 줄이 바로 붙으므로 손잡이는 막대(x1)와 위아래 x2만 갖는다. */
+  .dds-sheet__content:has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
+    --_handle: calc(var(--dds-dimension-x1) + 2 * var(--dds-dimension-x2));
+  }
+
+  /* 한 열이면 Content 전체가 스크롤한다 — 언제든 끌어 닫게 손잡이도 Toolbar와 함께 고정한다. */
+  .dds-sheet__content:has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) > .dds-sheet__handle {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    margin: 0;
+    background-color: var(--dds-color-bg-layer-floating);
+  }
+
+  .dds-sheet--side_top:has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) > .dds-sheet__handle {
+    inset-block: auto 0;
   }
 
   .dds-panel__toolbar {
@@ -26,16 +56,31 @@
     align-items: center;
     gap: var(--dds-dimension-x2);
     min-width: 0;
-    padding-block: var(--dds-dimension-x2);
+    padding-block: max(var(--dds-dimension-x2), var(--_top)) var(--dds-dimension-x2);
     padding-inline: var(--dds-panel-inset) var(--dds-dimension-x3);
     border-block-end: 1px solid var(--dds-color-stroke-neutral-weak);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
   }
 
   /* 제목 다음 행동(닫기 등)은 끝으로 민다. */
   .dds-panel__toolbar > :is(.dds-dialog__title, .dds-sheet__title) {
     flex: 1;
     min-width: 0;
+  }
+
+  /* Toolbar 없이 Content에 바로 둔 제목·설명은 Body 위에 한 줄씩 선다. */
+  :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) > :is(.dds-dialog__title, .dds-sheet__title) {
+    grid-area: title;
+    padding: max(var(--dds-panel-inset), var(--_top)) var(--dds-panel-inset) 0;
+  }
+
+  :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) > :is(.dds-dialog__description, .dds-sheet__description) {
+    grid-area: description;
+    padding: var(--dds-panel-inset) var(--dds-panel-inset) 0;
+  }
+
+  :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) > :is(.dds-dialog__title, .dds-sheet__title) ~ :is(.dds-dialog__description, .dds-sheet__description) {
+    padding-block-start: var(--dds-dimension-x3);
   }
 
   .dds-panel__body {
@@ -54,7 +99,7 @@
     width: 16rem;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--dds-dimension-x5);
+    padding: var(--dds-dimension-x5) var(--dds-dimension-x5) max(var(--dds-dimension-x5), var(--_bottom));
     border-inline-start: 1px solid var(--dds-color-stroke-neutral-weak);
   }
 
@@ -65,26 +110,31 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--dds-dimension-x2);
-    padding: var(--dds-dimension-x4) var(--dds-panel-inset);
+    padding: var(--dds-dimension-x4) var(--dds-panel-inset) max(var(--dds-dimension-x4), var(--_bottom));
     border-block-start: 1px solid var(--dds-color-stroke-neutral-weak);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
   }
 
-  .dds-sheet--side_bottom > .dds-panel__footer {
-    padding-block-end: max(var(--dds-dimension-x4), env(safe-area-inset-bottom));
+  /* 위나 아래 끝에 닿는 Body·Aside가 노치·홈 표시줄 자리를 비운다. */
+  :is(.dds-dialog__content, .dds-sheet__content):not(:has(> :is(.dds-panel__toolbar, .dds-dialog__title, .dds-sheet__title))) > .dds-panel__body {
+    padding-block-start: max(var(--dds-panel-inset), var(--_top));
   }
 
-  /* Footer가 없으면 아래에 닿는 Body·Aside가 홈 표시줄 자리를 비운다. */
-  .dds-sheet--side_bottom:not(:has(> .dds-panel__footer)) > .dds-panel__body {
-    padding-block-end: max(var(--dds-panel-inset), env(safe-area-inset-bottom));
-  }
-
-  .dds-sheet--side_bottom:not(:has(> .dds-panel__footer)) > .dds-panel__aside {
-    padding-block-end: max(var(--dds-dimension-x5), env(safe-area-inset-bottom));
+  :is(.dds-dialog__content, .dds-sheet__content):not(:has(> .dds-panel__footer)) > .dds-panel__body {
+    padding-block-end: max(var(--dds-panel-inset), var(--_bottom));
   }
 
   [data-dds-density="mobile"] .dds-panel__footer > * {
     flex: 1;
+  }
+
+  /* 고정된 손잡이만큼 비켜선다. 고정하지 않는 두 열 배치에서는 효과가 없다. */
+  .dds-sheet__content:not(.dds-sheet--side_top):has(> .dds-sheet__handle) > .dds-panel__toolbar {
+    inset-block-start: calc(var(--_handle) + var(--_safe-top));
+  }
+
+  .dds-sheet--side_top:has(> .dds-sheet__handle) > .dds-panel__footer {
+    inset-block-end: calc(var(--_handle) + var(--_safe-bottom));
   }
 
   /* 좁은 패널(좌우 Sheet, 좁은 화면): 한 열로 쌓고 Content 전체가 스크롤한다.
@@ -92,8 +142,8 @@
      Aside 줄(1fr)이 남는 높이를 받아 Footer를 아래에 붙인다. */
   :is(.dds-sheet--side_left, .dds-sheet--side_right):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    grid-template-areas: "handle" "toolbar" "body" "aside" "footer";
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    grid-template-areas: "handle" "toolbar" "title" "description" "body" "aside" "footer";
     overflow-y: auto;
   }
 
@@ -123,11 +173,20 @@
     inset-block-end: 0;
   }
 
+  /* 한 열이면 Aside가 Body 아래로 오고 Footer가 맨 끝이다 — 홈 표시줄 여백은 끝에 있는 부품만 맡는다. */
+  :is(.dds-sheet--side_left, .dds-sheet--side_right):has(> .dds-panel__aside) > .dds-panel__body {
+    padding-block-end: var(--dds-panel-inset);
+  }
+
+  :is(.dds-sheet--side_left, .dds-sheet--side_right):has(> .dds-panel__footer) > .dds-panel__aside {
+    padding-block-end: var(--dds-dimension-x5);
+  }
+
   @media (max-width: 35rem) {
     :is(.dds-dialog__content, .dds-sheet__content):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto 1fr auto;
-      grid-template-areas: "handle" "toolbar" "body" "aside" "footer";
+      grid-template-rows: auto auto auto auto auto 1fr auto;
+      grid-template-areas: "handle" "toolbar" "title" "description" "body" "aside" "footer";
       overflow-y: auto;
     }
 
@@ -156,22 +215,18 @@
       inset-block-end: 0;
     }
 
-    /* 위 시트의 손잡이는 맨 끝 줄이라 고정하지 않으면 본문을 끝까지 내려야 나온다. */
-    .dds-sheet--side_top:has(> .dds-panel__body) > .dds-sheet__handle {
-      position: sticky;
-      z-index: 1;
-      inset-block-end: 0;
-      background-color: var(--dds-color-bg-layer-default);
-    }
-
-    /* 손잡이 높이(막대 x1 + 위아래 x2)만큼 비켜선다. */
-    .dds-sheet--side_top:has(> .dds-sheet__handle) > .dds-panel__footer {
-      inset-block-end: calc(var(--dds-dimension-x1) + 2 * var(--dds-dimension-x2));
-    }
-
-    /* 한 열이면 Aside가 Body 아래로 오므로 홈 표시줄 여백은 Aside만 맡는다. */
-    .dds-sheet--side_bottom:has(> .dds-panel__aside):not(:has(> .dds-panel__footer)) > .dds-panel__body {
+    /* 한 열이면 Aside가 Body 아래로 오고 Footer가 맨 끝이다 — 홈 표시줄 여백은 끝에 있는 부품만 맡는다. */
+    :is(.dds-dialog__content, .dds-sheet__content):has(> .dds-panel__aside) > .dds-panel__body {
       padding-block-end: var(--dds-panel-inset);
+    }
+
+    :is(.dds-dialog__content, .dds-sheet__content):has(> .dds-panel__footer) > .dds-panel__aside {
+      padding-block-end: var(--dds-dimension-x5);
+    }
+
+    /* 여백은 밀도로 줄지만 밀도를 켜지 않은 앱의 휴대폰에서도 본문 폭을 남긴다. */
+    .dds-dialog__content {
+      --dds-panel-inset: min(var(--dds-space-panel-inset), var(--dds-dimension-x5));
     }
   }
 }

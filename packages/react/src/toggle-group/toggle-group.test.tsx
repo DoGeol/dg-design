@@ -487,3 +487,22 @@ describe("ToggleGroup — wrap", () => {
     expect(screen.getByRole("radio", { name: "B" }).getAttribute("aria-checked")).toBe("true");
   });
 });
+
+describe("ToggleGroup ref", () => {
+  it("고정된 ref 콜백은 다시 렌더해도 떼었다 붙이지 않는다", () => {
+    const rootRef = vi.fn();
+    const itemRef = vi.fn();
+    const tree = (title: string) => (
+      <ToggleGroup.Root ref={rootRef} type="single" aria-label="서식" className={title}>
+        <ToggleGroup.Item ref={itemRef} value="bold" title={title}>
+          굵게
+        </ToggleGroup.Item>
+      </ToggleGroup.Root>
+    );
+    const { rerender } = render(tree("a"));
+    rerender(tree("b"));
+    rerender(tree("c"));
+    expect(rootRef).toHaveBeenCalledTimes(1);
+    expect(itemRef).toHaveBeenCalledTimes(1);
+  });
+});

@@ -22,35 +22,27 @@ const RUBBER_BAND = 3;
 const DRAG_THRESHOLD_PX = 4;
 
 export interface DragDismissOptions {
-  /** false면 포인터를 아예 잡지 않는다. */
-  enabled?: boolean;
   axis: "x" | "y";
   /** 해제되는 쪽. 오른쪽·아래가 1, 왼쪽·위가 -1. 반대쪽은 고무줄이다. */
   towards: 1 | -1;
   /** 임계 거리를 재는 요소. 없으면 끄는 요소 자신의 크기를 쓴다. */
   sizeRef?: React.RefObject<HTMLElement | null>;
-  /** 이 포인터로 시작해도 되는지. 스크롤 중인 영역을 피할 때 쓴다. */
-  canStart?: (event: React.PointerEvent) => boolean;
   /**
    * 누르는 즉시 포인터를 잡는다. 끄는 요소가 작아(손잡이) 문턱을 넘기 전에 포인터가
    * 밖으로 나가 버리는 경우에 쓴다. 안쪽에 눌리는 것이 있으면 쓰지 않는다 —
    * 캡처 중에는 click이 캡처 요소로 간다.
    */
   captureImmediately?: boolean;
-  onStart?: () => void;
   /** 해제 방향이 양수인 거리. 반대쪽은 고무줄이 적용된 음수다. */
   onMove: (offset: number) => void;
   onEnd: (result: { dismissed: boolean; offset: number }) => void;
 }
 
 export function useDragDismiss({
-  enabled = true,
   axis,
   towards,
   sizeRef,
-  canStart,
   captureImmediately = false,
-  onStart,
   onMove,
   onEnd,
 }: DragDismissOptions) {
@@ -62,9 +54,12 @@ export function useDragDismiss({
     origin: number;
     offset: number;
     moved: boolean;
-    /** 속도 계산의 기준점. 창(100ms)을 넘으면 현재 값으로 민다. */
-    sample: { at: number; offset: number };
+    /** 직전 VELOCITY_WINDOW_MS 안의 이동 기록. 오래된 것은 버린다. */
+    samples: { at: number; offset: number }[];
   } | null>(null);
+
+  const recent = (samples: { at: number; offset: number }[], now: number) =>
+    samples.filter((sample) => now - sample.at <= VELOCITY_WINDOW_MS);
 
   const point = (event: React.PointerEvent) => (axis === "x" ? event.clientX : event.clientY);
 
@@ -83,14 +78,13 @@ export function useDragDismiss({
 
     const target = sizeRef?.current ?? (event.currentTarget as HTMLElement);
     const size = axis === "x" ? target.offsetWidth : target.offsetHeight;
-    // 경과 시간 하한 1ms — 첫 프레임 안에 끝난 조작이 0으로 나눠지지 않게.
-    const elapsed = Math.max(1, performance.now() - current.sample.at);
-    const velocity = (current.offset - current.sample.offset) / elapsed;
+    const now = performance.now();
+    const [first] = recent(current.samples, now);
+    // 남은 기록이 없으면 멈췄다 놓은 것이다. 경과 시간 하한 1ms — 첫 프레임 안에 끝난 조작이 0으로 나눠지지 않게.
+    const velocity = first ? (current.offset - first.offset) / Math.max(1, now - first.at) : 0;
     const dismissed = current.offset > size * DISMISS_RATIO || velocity > DISMISS_VELOCITY;
     onEnd({ dismissed, offset: current.offset });
   };
-
-  if (!enabled) return { dragging: false, handlers: {} as Record<string, never> };
 
   return {
     dragging,
@@ -98,14 +92,13 @@ export function useDragDismiss({
       onPointerDown(event: React.PointerEvent) {
         // 주 버튼만. 오른쪽 클릭·보조 버튼으로는 끌지 않는다.
         if (event.button !== 0 || state.current) return;
-        if (canStart && !canStart(event)) return;
         draggedRef.current = false;
         state.current = {
           pointerId: event.pointerId,
           origin: point(event),
           offset: 0,
           moved: false,
-          sample: { at: performance.now(), offset: 0 },
+          samples: [{ at: performance.now(), offset: 0 }],
         };
         if (captureImmediately) {
           (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
@@ -114,6 +107,11 @@ export function useDragDismiss({
       onPointerMove(event: React.PointerEvent) {
         const current = state.current;
         if (!current || current.pointerId !== event.pointerId) return;
+        // 문턱을 넘기 전에 밖에서 놓으면 pointerup이 오지 않는다 — 버튼 없이 돌아온 포인터는 끌기가 아니다.
+        if (event.buttons === 0) {
+          finish(event, true);
+          return;
+        }
 
         const raw = (point(event) - current.origin) * towards;
         if (!current.moved) {
@@ -123,13 +121,10 @@ export function useDragDismiss({
           // 안 잡으면 마우스가 요소 밖에서 놓일 때 pointerup이 오지 않아 끌기 상태에 갇힌다.
           (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
           setDragging(true);
-          onStart?.();
         }
         current.offset = raw >= 0 ? raw : raw / RUBBER_BAND;
         const now = performance.now();
-        if (now - current.sample.at > VELOCITY_WINDOW_MS) {
-          current.sample = { at: now, offset: current.offset };
-        }
+        current.samples = [...recent(current.samples, now), { at: now, offset: current.offset }];
         onMove(current.offset);
       },
       onPointerUp: (event: React.PointerEvent) => finish(event),

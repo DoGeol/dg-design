@@ -3,6 +3,7 @@ import {
   autoUpdate,
   computePosition,
   flip,
+  hide,
   offset,
   shift,
   size,
@@ -46,6 +47,8 @@ function flipPadding(floating: HTMLElement) {
  * 남은 높이는 항상 `--dds-overlay-available-height`로 내보내고, 줄일지는 패널 CSS가 정한다.
  * 화살표가 있는 패널은 줄이면 화살표가 잘리므로 배치 기준도 그대로 둔다.
  *
+ * 트리거가 스크롤 영역에 가려지면 패널도 가린다 — 남겨 두면 어느 행의 메뉴인지 알 수 없다.
+ *
  * `arrowElement`가 있으면(Popover) 같은 계산 한 번으로 arrow 미들웨어까지 얹는다 — 별도
  * computePosition을 또 돌리면 리스너가 두 배가 된다.
  *
@@ -88,8 +91,15 @@ export function useOverlayPosition(
             },
           }),
           ...(arrowElement ? [arrow({ element: arrowElement })] : []),
+          // 화면 밖으로 나간 것은 치지 않는다 — 모바일 키보드가 화면을 줄이면 입력 중인 패널이 사라진다.
+          hide({ rootBoundary: "document" }),
         ],
       }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
+        // 크기 없는 커서 기준점은 영역 모서리에 닿기만 해도 가려진 것으로 나온다.
+        const { width, height } = reference.getBoundingClientRect();
+        const covered = width > 0 && height > 0 && middlewareData.hide?.referenceHidden;
+        // visibility로 숨기면 브라우저가 안쪽 포커스를 버려, 되돌아와도 키보드 위치가 사라진다.
+        floating.style.clipPath = covered ? "inset(100%)" : "";
         floating.style.left = `${x}px`;
         floating.style.top = `${y + (finalPlacement.startsWith("top") ? overlap : -overlap)}px`;
 

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "../dialog/Dialog";
 import { TrashIcon } from "../icon/trash-icon";
+import { Popover } from "../popover/Popover";
 import { DropdownMenu } from "./DropdownMenu";
 
 function Basic(
@@ -306,5 +307,77 @@ describe("DropdownMenu Item intent·Shortcut", () => {
     const slot = screen.getByTestId("slot");
     expect(slot.getAttribute("aria-hidden")).toBe("true");
     expect(slot.className).toBe("dds-dropdown-menu__item-icon");
+  });
+});
+
+describe("DropdownMenu 이름", () => {
+  it.each([
+    ["Trigger에 직접 준 id", <DropdownMenu.Trigger id="mine">메뉴 이름</DropdownMenu.Trigger>],
+    [
+      "asChild 자식의 id",
+      <DropdownMenu.Trigger asChild>
+        <button id="mine">메뉴 이름</button>
+      </DropdownMenu.Trigger>,
+    ],
+  ])("%s로도 메뉴가 트리거 이름을 갖는다", async (_, trigger) => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu.Root>
+        {trigger}
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>복사</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>,
+    );
+    await user.click(screen.getByRole("button", { name: "메뉴 이름" }));
+    expect(screen.getByRole("menu", { name: "메뉴 이름" }).getAttribute("aria-labelledby")).toBe("mine");
+  });
+});
+
+describe("DropdownMenu Tab", () => {
+  it.each([
+    ["Tab", "{Tab}", "다음"],
+    ["Shift+Tab", "{Shift>}{Tab}{/Shift}", "이전"],
+  ])("%s은 메뉴를 닫고 트리거 기준 옆 요소로 간다", async (_, keys, name) => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">이전</button>
+        <Basic />
+        <button type="button">다음</button>
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "메뉴" }));
+    await user.keyboard(keys);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name }));
+  });
+
+  it("메뉴 안에서 연 Popover의 키에는 반응하지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu.Root defaultOpen>
+        <DropdownMenu.Trigger>메뉴</DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>복사</DropdownMenu.Item>
+          <Popover.Root>
+            <Popover.Trigger role="menuitem">필터</Popover.Trigger>
+            <Popover.Content>
+              <input aria-label="이름" />
+              <input aria-label="상태" />
+            </Popover.Content>
+          </Popover.Root>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>,
+    );
+    await user.click(screen.getByRole("menuitem", { name: "필터" }));
+    const name = screen.getByLabelText<HTMLInputElement>("이름");
+    await user.type(name, "abc{Home}");
+    expect(document.activeElement).toBe(name);
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByLabelText("상태"));
+    expect(screen.getByRole("menu")).toBeTruthy();
+    expect(name.value).toBe("abc");
   });
 });

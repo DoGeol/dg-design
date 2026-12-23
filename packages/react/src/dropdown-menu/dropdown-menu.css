@@ -8,7 +8,9 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    min-width: 12rem;
+    /* 글자를 키우면 12rem도 좁은 화면보다 넓다 */
+    min-width: min(12rem, calc(100vw - var(--dds-dimension-x4)));
+    max-width: min(24rem, calc(100vw - var(--dds-dimension-x4)));
     max-height: min(calc(100vh - var(--dds-dimension-x4)), var(--dds-overlay-available-height, 100vh));
     overflow-y: auto;
     padding: var(--dds-space-menu-inset);
@@ -17,7 +19,7 @@
     border-radius: var(--dds-radius-menu);
     word-break: keep-all;
     overflow-wrap: anywhere;
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
@@ -49,9 +51,10 @@
     background-color: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: var(--dds-font-size-t4);
-    line-height: var(--dds-line-height-t4);
-    text-align: left;
+    font-size: var(--dds-font-size-field);
+    line-height: max(var(--dds-line-height-body), 1.35em);
+    text-align: start;
+    text-decoration: none;
     cursor: pointer;
   }
 
@@ -59,8 +62,10 @@
     display: none;
   }
 
-  .dds-dropdown-menu__item:hover:not(:is(:disabled, [disabled], [data-disabled])) {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-dropdown-menu__item:hover:not(:is(:disabled, [disabled], [data-disabled])) {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   .dds-dropdown-menu__item:active:not(:is(:disabled, [disabled], [data-disabled])) {
@@ -84,7 +89,11 @@
     color: var(--dds-color-fg-critical);
   }
 
-  .dds-dropdown-menu__item--intent_critical:hover:not(:is(:disabled, [disabled], [data-disabled])),
+  @media (hover: hover) {
+    .dds-dropdown-menu__item--intent_critical:hover:not(:is(:disabled, [disabled], [data-disabled])) {
+      background-color: var(--dds-color-bg-critical-weak-hover);
+    }
+  }
   .dds-dropdown-menu__item--intent_critical:focus-visible:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-critical-weak-hover);
   }

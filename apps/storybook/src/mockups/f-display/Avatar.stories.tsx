@@ -93,7 +93,7 @@ export const Overview: StoryObj = {
         ))}
       </MockupSection>
 
-      <MockupSection title="배지 · 그룹" columns={2} note="Badge는 오른쪽 아래에 18% 걸쳐 놓입니다. 그룹은 2px 흰 테두리로 겹침을 구분합니다.">
+      <MockupSection title="배지 · 그룹" columns={2} note="Badge는 중심이 원의 오른쪽 아래 45도 지점에 놓입니다. 그룹은 2px 흰 테두리로 겹침을 구분합니다.">
         <MockupState label="badge · 온라인">
           <Surface>{SIZES.map(([size]) => <A key={size} size={size} src={PHOTO_C} name="박지민" badge />)}</Surface>
         </MockupState>
@@ -135,9 +135,9 @@ export const Overview: StoryObj = {
         ["모양", "원형", "--dds-radius-r-full"],
         ["테두리", "1px #E5E8EB", "--dds-color-stroke-neutral-weak"],
         ["fallback 배경 / 글자", "#F3F5F9 / #252629", "--dds-color-bg-neutral-weak / fg-neutral"],
-        ["이니셜 글자", "11 / 13 / 16 / 20px · bold", "--dds-font-size-t1 / t3 / t5 / t7"],
+        ["이니셜 글자", "11 / 13 / 16 / 20px · bold (지름의 비율)", undefined],
         ["대체 아이콘", "지름의 60%, stroke 1.5", undefined],
-        ["Badge 위치", "오른쪽 아래, translate(18%, 18%)", undefined],
+        ["Badge 위치", "오른쪽 아래 45도 지점에 중심", undefined],
         ["온라인 배지 (예시)", "#196623 + 2px 흰 테두리", "--dds-color-bg-positive-solid"],
         ["그룹 겹침", "small / medium / large 6 / 8 / 12px, 2px 흰 테두리", "--dds-color-bg-layer-default"],
         ["이미지 등장", "기본 즉시 · motion=\"auto\"면 150ms 페이드", "--dds-duration-fast"],
