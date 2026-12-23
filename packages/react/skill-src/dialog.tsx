@@ -6,8 +6,8 @@
  *
  * - 삭제·나가기처럼 계속하기 전에 한 번 확인받는다 — `Title` + `Description` + 행동 버튼.
  * - 현재 화면을 막고 끝내야 하는 작업(편집, 검토)은 `Dialog.Content size="large"` 또는 `"full"`과 작업형 부품.
- * - 되돌릴 수 없는 일을 확인받을 때는 Content에 `role="alertdialog"`, Root에 `closeOnOverlayClick={false}`와
- *   취소 버튼을 가리키는 `initialFocusRef`를 준다.
+ * - 되돌릴 수 없는 일을 확인받을 때는 Content에 `role="alertdialog"`를 준다. 바깥을 눌러도 닫히지 않는 것이
+ *   기본이 된다. 취소 버튼에 `autoFocus`를 주고 `Description`을 반드시 넣는다. Esc는 취소와 같다.
  * - 크기를 바꿔도 같은 요소라 입력값·포커스가 남는다. 단계별 확장은 `size`만 바꾼다.
  *
  * ## 쓰지 말 때
@@ -20,10 +20,10 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `Dialog.Root` | `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick` | 기본은 uncontrolled |
+ * | `Dialog.Root` | `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick` | 기본은 uncontrolled. `closeOnOverlayClick` 기본값은 `true`, `alertdialog`면 `false` |
  * | `Dialog.Trigger` · `Dialog.Close` | `asChild` | 자식(Button)에 동작만 얹는다 |
  * | `Dialog.Overlay` | — | 뒤 배경. Content와 함께 둔다 |
- * | `Dialog.Content` | `size`: `default`(확인형) · `large`(작업형) · `full` | 열리면 안쪽 `autoFocus` 요소가, 없으면 Content가 포커스를 받는다 |
+ * | `Dialog.Content` | `role`(`dialog` · `alertdialog`), `size`: `default`(확인형) · `large`(작업형) · `full` | 열리면 안쪽 `autoFocus` 요소가, 없으면 Content가 포커스를 받는다 |
  * | `Dialog.Title` · `Dialog.Description` | — | 있으면 `aria-labelledby`·`aria-describedby`가 자동 연결(`id`를 직접 줘도 된다) |
  * | `Dialog.Toolbar` · `Body` · `Aside` · `Footer` | — | Content 직속. 하나라도 쓰면 작업형 배치, Body만 스크롤. Toolbar 없이 Title·Description을 바로 둬도 된다 |
  *
@@ -39,11 +39,13 @@
  * - 열리면 body의 다른 자식은 전부 inert다. 페이지에 미리 둔 portal 노드(`#modal-root` 등)에 목록을 띄우는
  *   외부 자동완성을 Dialog·Sheet 안에서 쓰려면 body 직속인 그 노드에 `data-dds-inert-exempt`를 단다.
  *   단 노드는 모달이 열려도 눌리고 읽히므로 앱 전체를 감싼 노드에는 달지 않는다.
+ * - 전체 화면 요소(`requestFullscreen()`)나 네이티브 `<dialog>`(`showModal()`) 안에서 열면 그 안에 붙는다. 넘길
+ *   prop은 없다. 네이티브 dialog에 `transform`·`filter`가 있으면 화면이 아니라 그 상자를 채운다.
  *
  * ## 접근성
  *
  * - 항상 `Dialog.Title`을 둔다. 이름 없는 모달은 스크린리더가 무엇인지 알리지 못한다.
- * - 모달이라 배경은 inert, Esc·Overlay 클릭으로 닫히고 닫히면 트리거로 포커스가 돌아온다.
+ * - 모달이라 배경은 inert, Esc·Overlay 클릭(`alertdialog` 제외)으로 닫히고 닫히면 트리거로 포커스가 돌아온다.
  * - 서버 컴포넌트 파일에서는 객체 속성(`Dialog.Content`) 대신 named export(`DialogContent`)를 쓴다.
  */
 import { Button } from "@dg-design/react/button";
@@ -66,9 +68,8 @@ import * as React from "react";
 
 /** 삭제 확인 — 바깥을 눌러도 닫히지 않고, 처음 포커스는 안전한 취소에 둔다 */
 export function ConfirmDelete({ onConfirm }: { onConfirm?: () => void }) {
-  const cancelRef = React.useRef<HTMLButtonElement>(null);
   return (
-    <DialogRoot closeOnOverlayClick={false} initialFocusRef={cancelRef}>
+    <DialogRoot>
       <DialogTrigger asChild>
         <Button intent="critical" variant="weak">
           문서 삭제
@@ -80,7 +81,7 @@ export function ConfirmDelete({ onConfirm }: { onConfirm?: () => void }) {
         <DialogDescription>삭제하면 되돌릴 수 없습니다.</DialogDescription>
         <div style={{ display: "flex", gap: "var(--dds-dimension-x2)", justifyContent: "flex-end" }}>
           <DialogClose asChild>
-            <Button ref={cancelRef} intent="neutral" variant="weak">
+            <Button autoFocus intent="neutral" variant="weak">
               취소
             </Button>
           </DialogClose>

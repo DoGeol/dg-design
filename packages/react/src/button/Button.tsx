@@ -5,6 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
+import { devWarn } from "../internal/dev-warning";
+import type { NamedGroupProps } from "../internal/named-group-props";
 import { Spinner } from "../spinner/Spinner";
 
 const button = cva("dds-button", {
@@ -77,16 +79,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     // asChild면 Slot이 자식 하나만 받아야 해서 Spinner를 얹을 자리가 없다 — loading은 무시한다.
-    // 개발 환경 판별(process.env) 없이 항상 경고한다: 이 조합은 언제나 사용 실수이고,
-    // 브라우저 라이브러리라 node 타입을 끌어오지 않는다.
     if (loading && asChild) {
-      console.warn(
+      devWarn(
         "Button: `asChild`와 `loading`은 함께 쓸 수 없습니다. `asChild`가 우선하고 `loading`은 무시됩니다.",
       );
     }
 
     if (iconOnly && !props["aria-label"] && !props["aria-labelledby"]) {
-      console.warn("Button: `iconOnly`는 접근 이름이 필요합니다. `aria-label`(또는 `aria-labelledby`)을 주세요.");
+      devWarn("Button: `iconOnly`는 접근 이름이 필요합니다. `aria-label`(또는 `aria-labelledby`)을 주세요.");
     }
 
     const classes = clsx(button({ intent, variant, size, iconOnly }), className);
@@ -151,3 +151,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   },
 );
 Button.displayName = "Button";
+
+/** 묶음 이름은 주 행동을 적는다("발행"). */
+export type ButtonGroupProps = NamedGroupProps;
+
+/** 주 행동과 그 변형처럼 한 덩어리로 붙인 버튼들. `variant`·`size`는 버튼마다 같은 값으로 적는다. */
+export const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(({ className, ...props }, ref) => (
+  <div ref={ref} role="group" className={clsx("dds-button-group", className)} {...props} />
+));
+ButtonGroup.displayName = "ButtonGroup";

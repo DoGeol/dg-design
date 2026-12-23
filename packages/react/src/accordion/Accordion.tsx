@@ -6,6 +6,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { Collapsible } from "../collapsible/Collapsible";
+import { devWarn } from "../internal/dev-warning";
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
 import {
@@ -109,7 +110,7 @@ export const AccordionRoot = React.forwardRef<HTMLDivElement, AccordionRootProps
     const nextCount = (itemCounts.current.get(value) ?? 0) + 1;
     itemCounts.current.set(value, nextCount);
     if (nextCount > 1) {
-      console.warn(`Accordion: duplicate Item value \`${value}\` was rendered in the same Root.`);
+      devWarn(`Accordion: duplicate Item value \`${value}\` was rendered in the same Root.`);
     }
     return () => {
       const count = itemCounts.current.get(value) ?? 0;

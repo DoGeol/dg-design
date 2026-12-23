@@ -5,6 +5,8 @@
     isolation: isolate;
     display: inline-flex;
     flex: none;
+    width: var(--dds-avatar-size);
+    height: var(--dds-avatar-size);
     overflow: visible;
     box-sizing: border-box;
     align-items: center;
@@ -13,11 +15,11 @@
     border-radius: var(--dds-radius-r-full);
   }
 
-  .dds-avatar--size_xsmall { width: var(--dds-dimension-x5); height: var(--dds-dimension-x5); }
-  .dds-avatar--size_small { width: var(--dds-dimension-x6); height: var(--dds-dimension-x6); }
-  .dds-avatar--size_medium { width: var(--dds-dimension-x9); height: var(--dds-dimension-x9); }
-  .dds-avatar--size_large { width: var(--dds-dimension-x12); height: var(--dds-dimension-x12); }
-  .dds-avatar--size_xlarge { width: var(--dds-dimension-x16); height: var(--dds-dimension-x16); }
+  .dds-avatar--size_xsmall { --dds-avatar-size: var(--dds-dimension-x5); }
+  .dds-avatar--size_small { --dds-avatar-size: var(--dds-dimension-x6); }
+  .dds-avatar--size_medium { --dds-avatar-size: var(--dds-dimension-x9); }
+  .dds-avatar--size_large { --dds-avatar-size: var(--dds-dimension-x12); }
+  .dds-avatar--size_xlarge { --dds-avatar-size: var(--dds-dimension-x16); }
 
   /* 이미지와 fallback을 같은 자리에 겹친다 — 페이드 중 둘이 나란히 서서 폭을 나눠 갖지 않는다.
      흐름에서 빠져도 Root의 고정 크기(24/36/48/64)가 그대로 영역을 정한다. */
@@ -62,6 +64,10 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
+  }
+
+  .dds-avatar__fallback,
+  .dds-avatar--count {
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral);
     font-weight: var(--dds-font-weight-bold);
@@ -69,13 +75,20 @@
     white-space: nowrap;
   }
 
+  /* 원보다 긴 수는 알약으로 늘어난다 — 잘리면 다른 숫자로 읽힌다. */
+  .dds-avatar--count {
+    width: auto;
+    min-width: var(--dds-avatar-size);
+    padding-inline: var(--dds-dimension-x1);
+  }
+
   /* 이니셜은 원 크기에 비례한다(11·11·13·16·20px). 원이 px라서 rem 글자 토큰을 쓰면
      글자만 키웠을 때 원을 넘친다. */
-  .dds-avatar--size_xsmall .dds-avatar__fallback { font-size: calc(var(--dds-dimension-x5) * 11 / 20); }
-  .dds-avatar--size_small .dds-avatar__fallback { font-size: calc(var(--dds-dimension-x6) * 11 / 24); }
-  .dds-avatar--size_medium .dds-avatar__fallback { font-size: calc(var(--dds-dimension-x9) * 13 / 36); }
-  .dds-avatar--size_large .dds-avatar__fallback { font-size: calc(var(--dds-dimension-x12) * 16 / 48); }
-  .dds-avatar--size_xlarge .dds-avatar__fallback { font-size: calc(var(--dds-dimension-x16) * 20 / 64); }
+  .dds-avatar--size_xsmall :is(.dds-avatar__fallback, .dds-avatar__count) { font-size: calc(var(--dds-dimension-x5) * 11 / 20); }
+  .dds-avatar--size_small :is(.dds-avatar__fallback, .dds-avatar__count) { font-size: calc(var(--dds-dimension-x6) * 11 / 24); }
+  .dds-avatar--size_medium :is(.dds-avatar__fallback, .dds-avatar__count) { font-size: calc(var(--dds-dimension-x9) * 13 / 36); }
+  .dds-avatar--size_large :is(.dds-avatar__fallback, .dds-avatar__count) { font-size: calc(var(--dds-dimension-x12) * 16 / 48); }
+  .dds-avatar--size_xlarge :is(.dds-avatar__fallback, .dds-avatar__count) { font-size: calc(var(--dds-dimension-x16) * 20 / 64); }
 
   /* Badge는 이미지(z-index 1)보다 위에 남아야 한다 — Root의 overflow: visible과 함께 잘리지 않는다. */
   .dds-avatar__badge {
@@ -93,5 +106,36 @@
   }
   .dds-avatar__badge[hidden] {
     display: none;
+  }
+
+  .dds-avatar-group {
+    display: inline-flex;
+  }
+  .dds-avatar-group[hidden] {
+    display: none;
+  }
+
+  /* 지름의 1/4씩 겹치고, 아래쪽 원을 다음 원보다 2px 크게 파낸다. 선을 칠하는 대신 비워 두어
+     뒤 표면(다크·패널·hover 행)이 그대로 비친다. */
+  .dds-avatar-group > .dds-avatar + .dds-avatar {
+    margin-inline-start: calc(var(--dds-avatar-size) / -4);
+  }
+  .dds-avatar-group > .dds-avatar:has(+ .dds-avatar) {
+    /* 다음 원의 중심: 시작 변에서 지름의 1 - 1/4 + 1/2. RTL은 왼쪽 변 밖 1/4. */
+    --dds-avatar-next: calc(var(--dds-avatar-size) * 5 / 4);
+    mask: radial-gradient(
+        circle at var(--dds-avatar-next) 50%,
+        transparent calc(var(--dds-avatar-size) / 2 + 1.5px),
+        #000 calc(var(--dds-avatar-size) / 2 + 2px)
+      )
+      border-box;
+  }
+  .dds-avatar-group[dir="rtl"] > .dds-avatar:has(+ .dds-avatar),
+  [dir="rtl"] .dds-avatar-group:not([dir="ltr"]) > .dds-avatar:has(+ .dds-avatar) {
+    --dds-avatar-next: calc(var(--dds-avatar-size) / -4);
+  }
+  /* RTL 화면 안의 LTR 구역. */
+  [dir="rtl"] [dir="ltr"] .dds-avatar-group:not([dir="rtl"]) > .dds-avatar:has(+ .dds-avatar) {
+    --dds-avatar-next: calc(var(--dds-avatar-size) * 5 / 4);
   }
 }

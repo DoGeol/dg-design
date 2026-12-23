@@ -216,3 +216,72 @@ export const InitialsDemo: StoryObj<typeof meta> = {
     </div>
   ),
 };
+
+function DemoGroup({ size, count = "+12", dir }: { size: (typeof SIZES)[number]; count?: string; dir?: "ltr" | "rtl" }) {
+  return (
+    <Avatar.Group aria-label={`참여자 ${size}`} dir={dir}>
+      <Avatar.Root size={size} aria-label="김하늘">
+        <Avatar.Image src={AVATAR_DATA_URL} alt="" />
+        <Avatar.Fallback>김</Avatar.Fallback>
+      </Avatar.Root>
+      <Avatar.Root size={size} aria-label="이서준">
+        <Avatar.Image src={GREEN_AVATAR_DATA_URL} alt="" />
+        <Avatar.Fallback>이</Avatar.Fallback>
+      </Avatar.Root>
+      <Avatar.Root size={size} aria-label="박지민">
+        <Avatar.Fallback>박</Avatar.Fallback>
+      </Avatar.Root>
+      <Avatar.Count size={size} aria-label={`외 ${count.slice(1)}명`}>
+        {count}
+      </Avatar.Count>
+    </Avatar.Group>
+  );
+}
+
+const GROUP_SURFACES = [
+  { id: "page", background: "var(--dds-color-bg-layer-default)" },
+  { id: "dark", theme: "dark", background: "var(--dds-color-bg-layer-floating)" },
+  { id: "hover", background: "var(--dds-color-bg-brand-weak)" },
+  { id: "rtl", dir: "rtl", background: "var(--dds-color-bg-layer-default)" },
+] as const;
+
+/** 겹친 묶음. 두 원 사이 틈으로 놓인 면의 색이 그대로 비친다. */
+export const GroupDemo: StoryObj<typeof meta> = {
+  name: "Group demo",
+  render: () => (
+    <div style={{ display: "grid", gap: 16, padding: 24 }}>
+      {GROUP_SURFACES.map((surface) => (
+        <div
+          key={surface.id}
+          data-testid={`group-${surface.id}`}
+          data-dds-theme={"theme" in surface ? surface.theme : undefined}
+          dir={"dir" in surface ? surface.dir : undefined}
+          style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24, padding: 16, background: surface.background }}
+        >
+          {SIZES.map((size) => (
+            <DemoGroup key={size} size={size} />
+          ))}
+          <DemoGroup size="xsmall" count="+128" />
+        </div>
+      ))}
+      {/* 묶음 자신의 dir과 방향이 바뀐 구역 안에서도 파이는 쪽은 다음 원을 따라간다. */}
+      <div data-testid="group-own-rtl">
+        <DemoGroup size="xlarge" dir="rtl" />
+      </div>
+      <div data-testid="group-own-ltr" dir="rtl">
+        <DemoGroup size="xlarge" dir="ltr" />
+      </div>
+      <div data-testid="group-nested-ltr" dir="rtl">
+        <div dir="ltr">
+          <DemoGroup size="xlarge" />
+        </div>
+      </div>
+      <div data-testid="group-no-count">
+        <Avatar.Group aria-label="참여자 2명">
+          <Avatar.Root aria-label="김하늘"><Avatar.Fallback>김</Avatar.Fallback></Avatar.Root>
+          <Avatar.Root aria-label="이서준"><Avatar.Fallback>이</Avatar.Fallback></Avatar.Root>
+        </Avatar.Group>
+      </div>
+    </div>
+  ),
+};

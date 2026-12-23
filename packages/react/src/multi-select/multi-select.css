@@ -36,15 +36,17 @@
   }
 
   /* 오류: aria-invalid는 안쪽 입력에 있다. 테두리·안쪽 그림자는 select.css 트리거와 같다. */
-  .dds-multi-select__trigger--search:not([data-disabled]):has(.dds-multi-select__search[aria-invalid="true"]) {
+  .dds-multi-select__trigger--search:has(.dds-multi-select__search[aria-invalid="true"]:not(:disabled)) {
     border-color: var(--dds-color-stroke-critical);
   }
   .dds-multi-select__trigger--search:has(.dds-multi-select__search[aria-invalid="true"]:focus-visible) {
     box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical);
   }
 
-  .dds-multi-select__trigger--search[data-disabled] {
+  /* 바깥 fieldset이 끈 것은 안쪽 입력만 안다. 테두리는 select.css의 hover보다 구체적이라 여기서 함께 정한다. */
+  .dds-multi-select__trigger--search:has(.dds-multi-select__search:disabled) {
     cursor: not-allowed;
+    border-color: var(--dds-color-stroke-neutral-weak);
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
   }
@@ -61,20 +63,6 @@
     row-gap: var(--dds-dimension-x3);
   }
 
-  /* 입력은 남는 자리를 먹되 칩이 줄을 채우면 다음 줄로 내려간다. */
-  .dds-multi-select__search {
-    flex: 1 1 var(--dds-dimension-x16);
-    min-width: 0;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    color: inherit;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    outline: none;
-  }
-
   /* 빈 입력이 64를 요구해 혼자 다음 줄로 내려가면 빈 줄이 생긴다 — 친 글자만큼만 자리를 잡는다. 미지원 브라우저는 위 규칙 그대로다. */
   @supports (field-sizing: content) {
     .dds-multi-select__trigger--search .dds-multi-select__search {
@@ -85,58 +73,14 @@
     }
   }
 
-  /* placeholder 대비 근거는 text-field.css 참고 */
-  .dds-multi-select__search::placeholder {
-    color: var(--dds-color-fg-neutral-weak);
-  }
-
   .dds-multi-select__search:disabled::placeholder {
     color: var(--dds-color-fg-disabled);
-  }
-
-  /* 검색 모드 패널: 입력과 안내는 제자리에 두고 목록만 스크롤한다. select.css의 "부품은 줄지 않는다"를 목록만 되돌린다. */
-  .dds-select__content > .dds-select__listbox[aria-multiselectable="true"] {
-    flex-shrink: 1;
-  }
-
-  /* 검색으로 옵션이 모두 걸러진 묶음은 제목도 숨긴다. 아직 옵션이 없는 묶음(불러오는 중)은 그대로 보인다. */
-  .dds-select__group:has(.dds-select__option[hidden]):not(:has(.dds-select__option:not([hidden]))) {
-    display: none;
-  }
-
-  /* 비어 있어도 접근성 트리에 남아야 해서 display로 숨기지 않고, 간격만 차지하지 않게 흐름에서 뺀다. */
-  .dds-multi-select__status:empty {
-    position: absolute;
   }
 
   .dds-multi-select__done {
     flex: none;
   }
 
-  /* search="content": 패널 첫 자식. 낮은 중성 표면의 입력 상자 — 경계 1px은 입력 영역 표시라 지우지 않는다(WCAG 1.4.11). */
-  .dds-multi-select__search--content {
-    box-sizing: border-box;
-    flex: none;
-    width: 100%;
-    min-height: max(var(--dds-dimension-x8), var(--dds-size-touch-target));
-    padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2);
-    margin-block-end: var(--dds-space-select-panel-inset);
-    border: 1px solid var(--dds-color-stroke-neutral);
-    border-radius: var(--dds-radius-r1_5);
-    background-color: var(--dds-color-bg-neutral-weak);
-    font-size: var(--dds-font-size-field);
-    line-height: var(--dds-line-height-t4);
-  }
-
-  /* 입력류 focus 관습: 링 없이 테두리 1px + 안쪽 그림자 1px */
-  .dds-multi-select__search--content:focus-visible {
-    outline: none;
-    border-color: var(--dds-color-stroke-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
-  }
-
-  /* 활성 항목이 aria-activedescendant로만 표시되는 trigger 모드의 하이라이트 —
-     DOM 포커스가 입력에 남아 :focus-visible이 안 걸린다. */
   /* 복수 선택 패널의 선택 표식은 체크 아이콘 대신 사각 mark(Checkbox와 같은 모양) — 단일 선택과 구분한다. */
   :is(.dds-select__content, .dds-select__listbox)[aria-multiselectable="true"] .dds-select__check {
     box-sizing: border-box;
@@ -160,10 +104,6 @@
   :is(.dds-select__content, .dds-select__listbox)[aria-multiselectable="true"] .dds-select__option:is(:disabled, [disabled], [data-disabled])[aria-selected="true"] .dds-select__check {
     border-color: transparent;
     color: var(--dds-color-fg-disabled);
-  }
-
-  .dds-select__option[data-active] {
-    background-color: var(--dds-color-bg-transparent-hover);
   }
 
   /* 체크 자리(16) + 간격(8) + 패딩(8)만큼 들여 위 옵션 라벨과 글자 시작선을 맞춘다 */

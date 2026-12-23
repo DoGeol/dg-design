@@ -226,6 +226,8 @@
     transform-origin: 0 0;
     pointer-events: none;
   }
+  /* data-disabled는 JS가 붙여 fieldset disabled를 모른다. */
+  .dds-radio-group:has(.dds-radio__input:checked:disabled) .dds-radio-group__indicator,
   .dds-radio-group__indicator[data-disabled] {
     background-color: var(--dds-color-bg-disabled);
     box-shadow: none;
@@ -346,6 +348,7 @@
       box-sizing: border-box;
       border: var(--dds-dimension-x0_5) solid Highlight;
     }
+    .dds-radio-group:has(.dds-radio__input:checked:disabled) .dds-radio-group__indicator,
     .dds-radio-group__indicator[data-disabled] {
       border-color: GrayText;
     }

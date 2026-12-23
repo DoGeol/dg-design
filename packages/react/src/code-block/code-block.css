@@ -13,7 +13,6 @@
   .dds-code-block__header {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     justify-content: space-between;
     min-height: 2.75rem;
     padding-inline: var(--dds-dimension-x3);
@@ -31,8 +30,9 @@
   }
 
   .dds-code-block__filename {
+    /* 줄은 파일명 안에서만 바뀐다 — 복사 결과 글자는 폭이 달라, 버튼째 넘기면 누른 자리에서 벗어난다. */
     min-width: 0;
-    flex: 1 1 12rem;
+    flex: 1;
     overflow-wrap: anywhere;
     word-break: break-all;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -104,6 +104,10 @@
     position: relative;
     box-sizing: border-box;
     transition: background-color var(--dds-duration-fast), border-color var(--dds-duration-fast), color var(--dds-duration-fast);
+  }
+
+  .dds-copy-button[data-status="error"] {
+    color: var(--dds-color-fg-critical);
   }
 
   @media (hover: hover) {

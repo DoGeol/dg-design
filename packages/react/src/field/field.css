@@ -6,12 +6,42 @@
     font-family: inherit;
   }
 
+  .dds-field-set {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dds-dimension-x3);
+    /* fieldset의 기본값 min-content는 긴 내용이 부모를 민다. */
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-family: inherit;
+  }
+
+  .dds-field-set[hidden] {
+    display: none;
+  }
+
+  /* legend는 flex 항목이 아니라 gap이 먹지 않는다. */
+  .dds-field-set__legend {
+    margin-block-end: var(--dds-dimension-x3);
+    padding: 0;
+  }
+
+  .dds-field-set__legend:has(+ .dds-field__description) {
+    margin-block-end: var(--dds-dimension-x1_5);
+  }
+
   .dds-field__label {
+    cursor: pointer;
+  }
+
+  .dds-field__label,
+  .dds-field-set__legend {
     color: var(--dds-color-fg-neutral);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
     font-weight: var(--dds-font-weight-bold);
-    cursor: pointer;
     /* anywhere가 아닌 이유: 가로로 놓은 Field에서 최소 폭이 줄어 짧은 라벨이 단어 중간에서 꺾인다. */
     overflow-wrap: break-word;
   }

@@ -91,9 +91,7 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
       <>
         {search.mode === "content" ? <MultiSelectContentSearch /> : null}
         {listbox}
-        <MultiSelectSearchFeedback
-          emptyText={emptyText === undefined ? "검색 결과가 없습니다." : emptyText}
-        />
+        <MultiSelectSearchFeedback emptyText={emptyText} />
       </>
     ) : (
       listbox

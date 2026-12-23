@@ -106,6 +106,14 @@
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
 | [2026-11-04 Carousel 스펙](specs/2026-11-04-carousel.md) | 승인 · 구현 전 | scroll-snap 기반 compound, 마우스 드래그·키보드·inert, 자동재생 제외, 질문 10개 추천대로 확정, 소비처 게이트 미확인 |
+| [2026-12-24 확인 창(alertdialog) 스펙](specs/2026-12-24-alert-dialog.md) | 구현 완료 | `role="alertdialog"`면 바깥 누름으로 닫히지 않는다. 새 prop 없음 |
+| [2026-12-24 Avatar.Group 스펙](specs/2026-12-24-avatar-group.md) | 구현 완료 | 지름의 1/4 겹침, `mask` 분리선, `Avatar.Count` |
+| [2026-12-24 ButtonGroup 스펙](specs/2026-12-24-button-group.md) | 구현 완료 | 붙은 버튼, solid·weak는 1px 틈 |
+| [2026-12-24 DataTable 서버 모드 스펙](specs/2026-12-24-data-table-server.md) | 구현 완료 | `manual`·`totalCount`, `loading`은 막대와 Skeleton 두 모양 |
+| [2026-12-24 Field.Set·Legend 스펙](specs/2026-12-24-field-set.md) | 구현 완료 | 네이티브 fieldset, 그룹 오류는 글과 낭독만 |
+| [2026-12-24 Select 검색 스펙](specs/2026-12-24-select-search.md) | 구현 완료 | `search="content"`, 서버 검색, MultiSelect와 공용 훅 |
+| [2026-12-24 하위 메뉴 스펙](specs/2026-12-24-submenu.md) | 구현 완료 | `Sub`·`SubTrigger`·`SubContent`, 좁으면 아래로 |
+| [2026-12-24 Toast 갱신 스펙](specs/2026-12-24-toast-update.md) | 구현 완료 | `toast()`가 `update`·`close`를 돌려준다 |
 | [2026-10-27 Icon 스펙](specs/2026-10-27-icon.md) | 승인 · 구현 전 | 자체 SVG 세트 `react/icon`, B1a 새 하위 경로 · B1b 내부 SVG 교체 |
 | [2026-10-27 ToggleGroup 스펙](specs/2026-10-27-toggle-group.md) | 승인 · 구현 전 | single·multiple 토글 묶음, react-aria useToggleButtonGroup |
 | [2026-10-27 TableOfContents 스펙](specs/2026-10-27-table-of-contents.md) | 승인 · 구현 전 | inline·collapsible 목차, aria-current=location, 선택형 관찰 훅 |

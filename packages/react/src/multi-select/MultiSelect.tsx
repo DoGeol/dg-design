@@ -75,7 +75,7 @@ export interface MultiSelectRootProps {
    * onChange·onKeyDown은 내부 동작보다 먼저 불리고, onKeyDown에서 preventDefault하면 내부 동작을 건너뛴다.
    */
   searchProps?: MultiSelectSearchInputProps;
-  /** 기본은 라벨 텍스트의 NFKC 소문자 포함 비교. `null`이면 필터하지 않는다(서버 검색). */
+  /** 기본은 라벨 텍스트의 NFKD 소문자 포함 비교라 조합 중인 한글도 맞는다. `null`이면 필터하지 않는다(서버 검색). */
   filter?: MultiSelectFilter | null;
   /** 앞뒤 공백을 뗀 질의를 받는다. resolve가 옵션을 주면 선택에 추가하고 질의를 비운다. void면 아무것도 하지 않는다. */
   onCreate?: MultiSelectCreate;

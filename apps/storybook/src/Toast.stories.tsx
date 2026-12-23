@@ -134,6 +134,58 @@ export const ActionDemo: StoryObj<typeof meta> = {
   ),
 };
 
+function UpdateDemoContent() {
+  const toast = useToast();
+  const [upload, setUpload] = React.useState<ReturnType<typeof toast>>();
+
+  return (
+    <div style={{ padding: 24, display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <Button
+        onClick={() =>
+          setUpload(
+            toast({
+              loading: true,
+              title: "파일을 올리는 중입니다",
+              description: "보고서.pdf",
+              action: { label: "취소", onClick: () => {} },
+            }),
+          )
+        }
+      >
+        올리기
+      </Button>
+      <Button
+        variant="weak"
+        intent="neutral"
+        disabled={!upload}
+        onClick={() => upload?.update({ intent: "positive", title: "파일을 올렸습니다" })}
+      >
+        완료로 갱신
+      </Button>
+      <Button
+        variant="weak"
+        intent="neutral"
+        disabled={!upload}
+        onClick={() =>
+          upload?.update({ intent: "critical", title: "파일을 올리지 못했습니다", description: "네트워크를 확인하세요." })
+        }
+      >
+        실패로 갱신
+      </Button>
+    </div>
+  );
+}
+
+/** 진행 중 토스트를 결과로 바꾼다. 기능 테스트(toast-update.spec.ts)가 이 스토리와 버튼 문구를 쓴다. */
+export const UpdateDemo: StoryObj<typeof meta> = {
+  name: "Update demo",
+  render: () => (
+    <Toast.Provider>
+      <UpdateDemoContent />
+    </Toast.Provider>
+  ),
+};
+
 /**
  * intent 6종을 마운트 시 한 번에 순서대로 띄운다. VR은 클릭 같은 상호작용을 하지 않으므로
  * (stories.spec.ts 참조) 버튼 대신 useEffect로 자동 발화한다.

@@ -14,6 +14,7 @@ import { registerNotificationLayer } from "../internal/dialog-stack";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
 import { useReorderFlip } from "../internal/use-reorder-flip";
+import { Spinner } from "../spinner/Spinner";
 
 const toastItem = cva("dds-toast", {
   variants: {
@@ -46,6 +47,11 @@ export interface ToastOptions {
    * 장식이라 스크린리더는 읽지 않는다.
    */
   icon?: React.ReactNode;
+  /**
+   * 아이콘 자리에 `Spinner`를 보이고 자동으로 닫지 않는다. `icon`보다 우선한다.
+   * 끝나면 `toast()`가 돌려준 `update`나 `close`를 꼭 부른다 — 부르지 않으면 남는다.
+   */
+  loading?: boolean;
   title: string;
   description?: string;
   /**
@@ -53,6 +59,17 @@ export interface ToastOptions {
    * 토스트는 5초 뒤 사라지므로 같은 일을 하는 다른 경로가 화면에 있어야 한다(WCAG 2.2.1).
    */
   action?: { label: string; onClick: () => void };
+}
+
+/** `toast()`가 돌려주는 손잡이. 그 호출이 띄운 토스트를 가리킨다. */
+export interface ToastHandle {
+  /**
+   * 내용을 통째로 바꾸고 5초를 처음부터 다시 센다 — 앞 옵션과 합치지 않는다.
+   * 이미 닫혔으면 새 토스트로 띄우고, `loading`이면 무시한다.
+   */
+  update(options: ToastOptions): void;
+  /** 닫는다. 이미 닫혔으면 아무 일도 없다. */
+  close(): void;
 }
 
 /**
@@ -96,16 +113,30 @@ function selectedTabOr(target: HTMLElement | null): HTMLElement | null | undefin
 
 interface ToastEntry extends ToastOptions {
   id: number;
+  /** 이 항목을 다루는 손잡이. 닫힌 뒤 다시 띄우면 id는 새로 받고 이 값은 그대로다. */
+  handle: number;
   /** false면 논리적으로 닫힌 상태 — 퇴장 애니메이션이 끝날 때까지만 배열에 남는다. */
   open: boolean;
 }
 
 let nextId = 0;
 
-const ToastContext = React.createContext<((options: ToastOptions) => void) | undefined>(undefined);
+function addEntry(prev: ToastEntry[], entry: ToastEntry, max: number, held: Set<number>): ToastEntry[] {
+  const next = [...prev, entry];
+  const open = next.filter((e) => e.open);
+  const excess = open.length - max;
+  if (excess <= 0) return next;
+  // 초과분은 오래된 것부터 밀어낸다. 즉시 제거하지 않는 이유는 퇴장 애니메이션을 태우기 위함.
+  // 나머지가 모두 붙잡혀 있어도 방금 온 것은 남긴다 — 한 번도 못 본 채 사라지면 안 된다.
+  const evictable = open.filter((e) => e.id !== entry.id && !held.has(e.id));
+  const doomed = new Set(evictable.slice(0, excess).map((e) => e.id));
+  return next.map((e) => (doomed.has(e.id) ? { ...e, open: false } : e));
+}
 
-/** Provider 안에서 토스트를 띄우는 함수를 돌려준다. */
-export function useToast(): (options: ToastOptions) => void {
+const ToastContext = React.createContext<((options: ToastOptions) => ToastHandle) | undefined>(undefined);
+
+/** Provider 안에서 토스트를 띄우는 함수를 돌려준다. 그 함수는 띄운 토스트의 손잡이를 돌려준다. */
+export function useToast(): (options: ToastOptions) => ToastHandle {
   const toast = React.useContext(ToastContext);
   if (!toast) throw new Error("useToast는 Toast.Provider 안에서만 쓸 수 있다.");
   return toast;
@@ -157,19 +188,27 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
     setEntries((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
-  const toast = React.useCallback((options: ToastOptions) => {
-    const id = nextId++;
-    setEntries((prev) => {
-      const next = [...prev, { ...options, id, open: true }];
-      const open = next.filter((e) => e.open);
-      const excess = open.length - max;
-      if (excess <= 0) return next;
-      // 초과분은 오래된 것부터 밀어낸다. 즉시 제거하지 않는 이유는 퇴장 애니메이션을 태우기 위함.
-      // 나머지가 모두 붙잡혀 있어도 방금 온 것은 남긴다 — 한 번도 못 본 채 사라지면 안 된다.
-      const evictable = open.filter((e) => e.id !== id && !heldRef.current.has(e.id));
-      const doomed = new Set(evictable.slice(0, excess).map((e) => e.id));
-      return next.map((e) => (doomed.has(e.id) ? { ...e, open: false } : e));
-    });
+  const toast = React.useCallback((options: ToastOptions): ToastHandle => {
+    const handle = nextId++;
+    setEntries((prev) => addEntry(prev, { ...options, id: handle, handle, open: true }, max, heldRef.current));
+    return {
+      update(next) {
+        // 다시 띄울 때 쓸 id. updater는 StrictMode에서 두 번 불려 그 안에서 받지 않는다.
+        const id = nextId++;
+        setEntries((prev) => {
+          const current = prev.find((e) => e.handle === handle && e.open);
+          if (current) {
+            return prev.map((e) => (e === current ? { ...next, id: current.id, handle, open: true } : e));
+          }
+          // 사용자가 닫은 뒤의 중간 경과는 되살리지 않고, 결과만 새로 알린다.
+          if (next.loading) return prev;
+          return addEntry(prev, { ...next, id, handle, open: true }, max, heldRef.current);
+        });
+      },
+      close() {
+        setEntries((prev) => prev.map((e) => (e.handle === handle ? { ...e, open: false } : e)));
+      },
+    };
   }, [max]);
 
   return (
@@ -212,6 +251,7 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
   const [swipedOut, setSwipedOut] = React.useState(false);
   /** action은 한 번만. 퇴장하는 동안에도 버튼이 남아 있어 더블클릭이 두 번 들어온다. */
   const actedRef = React.useRef(false);
+  const pressRef = React.useRef<React.PointerEvent>(null);
   const pageHidden = React.useSyncExternalStore(
     subscribeVisibility,
     () => document.hidden,
@@ -285,17 +325,41 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
     target?.focus({ preventScroll: actedRef.current });
   }, [entry.open, ref, returnFocusRef]);
 
+  // 갱신으로 포커스가 있던 action 버튼이 사라지면 blur가 오지 않아 `focused`가 켜진 채 남는다 —
+  // 그냥 두면 포커스는 body로 떨어지고 토스트는 닫히지 않는다. 같은 때 앱이 옮긴 포커스는 빼앗지 않는다.
+  React.useEffect(() => {
+    const node = ref.current;
+    const active = document.activeElement;
+    if (!entry.open || !focused || !node || node.contains(active)) return;
+    if (!active || active === document.body) {
+      node.querySelector<HTMLElement>(".dds-toast__close")?.focus();
+      return;
+    }
+    setFocused(false);
+    returnFocusRef.current = null;
+  }, [entry, focused, ref, returnFocusRef]);
+
+  // 포인터 아래 있던 글이 갱신으로 바뀐 직후 토스트를 벗어나면 Chrome은 pointerout 없이 pointerleave만
+  // 보낸다. React의 onPointerLeave는 pointerout으로 만들어져 놓치므로 직접 듣는다.
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const leave = () => setHovered(false);
+    node.addEventListener("pointerleave", leave);
+    return () => node.removeEventListener("pointerleave", leave);
+  }, [ref]);
+
   React.useEffect(() => {
     if (!present) onExited(entry.id);
   }, [present, entry.id, onExited]);
 
   React.useEffect(() => {
-    if (!entry.open || paused) return;
-    // 일시정지가 풀리면 남은 시간이 아니라 전체 지속시간을 다시 센다 — 방금 읽던 항목을
+    if (!entry.open || entry.loading || paused) return;
+    // 갱신되거나(entry가 바뀐다) 일시정지가 풀리면 남은 시간이 아니라 전체 지속시간을 다시 센다 — 방금 읽던 항목을
     // 손을 떼자마자 지우지 않기 위한 의도적 선택.
     const timer = setTimeout(() => onClose(entry.id), DURATION_MS);
     return () => clearTimeout(timer);
-  }, [entry.open, entry.id, paused, onClose]);
+  }, [entry, paused, onClose]);
 
   if (!present) return null;
 
@@ -306,8 +370,17 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
       data-dragging={dragging ? "" : undefined}
       data-swipe-out={swipedOut ? "" : undefined}
       {...handlers}
+      onPointerDown={(event) => {
+        // 누른 글이 critical 갱신으로 새로 만들어지면 pointerup이 토스트에 오지 않아 다음 끌기가 막힌다 —
+        // 새로 눌렀으면 앞 누름은 끝난 것이다.
+        if (event.isPrimary) {
+          if (pressRef.current) handlers.onPointerCancel(pressRef.current);
+          pressRef.current = event;
+        }
+        handlers.onPointerDown(event);
+      }}
       intent={entry.intent}
-      icon={entry.icon}
+      icon={entry.loading ? <Spinner /> : entry.icon}
       title={entry.title}
       description={entry.description}
       action={
@@ -331,21 +404,17 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
       onClose={() => onClose(entry.id)}
       // 마우스 이벤트가 아닌 이유: 터치 탭은 mouseenter만 흉내 내고 mouseleave를 안 보내 멈춘 채 남는다.
       onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
       onFocus={(event) => {
         setFocused(true);
         const from = event.relatedTarget as HTMLElement | null;
         if (from && !event.currentTarget.parentElement?.contains(from)) returnFocusRef.current = from;
       }}
       onBlur={(event) => {
+        // 창을 바꿀 때도 blur가 오지만 그때는 activeElement가 그대로다 — 돌아와 이어서 쓰므로 포커스가 있는 채로 둔다.
+        // 그사이 닫히거나 누르던 버튼이 갱신으로 사라지면 돌아왔을 때 위치를 잃는다.
+        if (event.target === document.activeElement) return;
         setFocused(false);
-        // 창을 바꿀 때도 blur가 오지만 그때는 activeElement가 그대로다 — 돌아와 이어서 쓰므로 비우지 않는다.
-        if (
-          event.target !== document.activeElement &&
-          !event.currentTarget.parentElement?.contains(event.relatedTarget)
-        ) {
-          returnFocusRef.current = null;
-        }
+        if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) returnFocusRef.current = null;
       }}
     />
   );
@@ -388,39 +457,44 @@ export const ToastView = React.forwardRef<HTMLDivElement, ToastViewProps>(
       ...props
     },
     ref,
-  ) => (
-    <div
-      ref={ref}
-      // critical만 assertive(role="alert"), 나머지는 polite(role="status").
-      // aria-live는 따로 얹지 않는다 — role이 politeness를 이미 갖는다.
-      role={live ? (intent === "critical" ? "alert" : "status") : undefined}
-      {...props}
-      className={clsx(toastItem({ intent }), className)}
-    >
-      {icon ? (
-        <span className="dds-toast__icon" aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
-      <div className="dds-toast__body">
-        <p className="dds-toast__title">{title}</p>
-        {description ? <p className="dds-toast__description">{description}</p> : null}
-        {action ? <div className="dds-toast__action">{action}</div> : null}
+  ) => {
+    // critical만 assertive(role="alert"), 나머지는 polite(role="status").
+    // aria-live는 따로 얹지 않는다 — role이 politeness를 이미 갖는다.
+    // 소비자가 준 role은 바깥 요소에 그대로 두고 이 role을 대신한다.
+    const liveRole = live && props.role === undefined ? (intent === "critical" ? "alert" : "status") : undefined;
+    return (
+      <div
+        ref={ref}
+        {...props}
+        className={clsx(toastItem({ intent }), className)}
+      >
+        {icon ? (
+          <span className="dds-toast__icon" aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
+        {/* role은 요소가 사는 동안 바뀔 수 없다(ARIA 1.2) — 글 영역만 새로 만들어 실패를 바로 알리고,
+            끌기·포인터·닫기 버튼은 남는 바깥 요소가 갖는다. */}
+        <div key={liveRole} className="dds-toast__body" role={liveRole}>
+          <p className="dds-toast__title">{title}</p>
+          {description ? <p className="dds-toast__description">{description}</p> : null}
+          {action ? <div className="dds-toast__action">{action}</div> : null}
+        </div>
+        {onClose ? (
+          <button type="button" className="dds-toast__close" aria-label={closeLabel} onClick={onClose}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        ) : null}
       </div>
-      {onClose ? (
-        <button type="button" className="dds-toast__close" aria-label={closeLabel} onClick={onClose}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path
-              d="M4 4l8 8M12 4l-8 8"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      ) : null}
-    </div>
-  ),
+    );
+  },
 );
 ToastView.displayName = "Toast.View";
 

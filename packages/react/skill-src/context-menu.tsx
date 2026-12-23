@@ -22,11 +22,12 @@
  * | `ContextMenu.Content` | `aria-label` | `role="menu"`, 우클릭 지점 기준 배치. 이름 기본값은 "메뉴". 우클릭한 요소가 스크롤로 움직이면 닫힌다 |
  * | `ContextMenu.Item` | `onSelect`·`intent`·`disabled`·`asChild` | 선택하면 메뉴가 항상 닫힌다. 이동하는 항목은 `asChild`로 링크를 감싼다 |
  * | `ContextMenu.CheckboxItem` · `RadioGroup` · `RadioItem` | DropdownMenu와 같다 | 닫히지 않는다 |
+ * | `ContextMenu.Sub` · `SubTrigger` · `SubContent` | DropdownMenu와 같다 | 항목에서 여는 하위 메뉴 |
  * | `ContextMenu.Separator` · `Label` · `Shortcut` | — | |
  *
  * ## 접근성
  *
- * - 연 뒤의 키보드(화살표·Enter·Esc·Tab)는 DropdownMenu와 같다.
+ * - 연 뒤의 키보드(화살표·Enter·Esc·Tab)와 하위 메뉴는 DropdownMenu와 같다.
  * - 우클릭 말고는 여는 경로를 보장하지 않으니 메뉴의 행동을 다른 UI로도 제공한다.
  * - `ContextMenu.Content`에 `aria-label`로 무엇의 메뉴인지 적는다.
  * - 서버 컴포넌트 파일에서는 named export(`ContextMenuItem`)를 쓴다.
@@ -82,6 +83,13 @@ export function RowMenu() {
       </ContextMenu.Trigger>
       <ContextMenu.Content>
         <ContextMenu.Item>복사</ContextMenu.Item>
+        <ContextMenu.Sub>
+          <ContextMenu.SubTrigger>이동</ContextMenu.SubTrigger>
+          <ContextMenu.SubContent>
+            <ContextMenu.Item>받은 문서</ContextMenu.Item>
+            <ContextMenu.Item>보관함</ContextMenu.Item>
+          </ContextMenu.SubContent>
+        </ContextMenu.Sub>
         <ContextMenu.CheckboxItem defaultChecked>즐겨찾기</ContextMenu.CheckboxItem>
       </ContextMenu.Content>
     </ContextMenu.Root>

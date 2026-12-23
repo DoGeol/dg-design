@@ -1,12 +1,13 @@
 /**
  * @title DropdownMenu
- * @summary 버튼을 눌러 여는 행동(명령) 목록 — 항목, 항목 아이콘, 체크, 라디오, 단축키 표시.
+ * @summary 버튼을 눌러 여는 행동(명령) 목록 — 항목, 항목 아이콘, 체크, 라디오, 하위 메뉴, 단축키 표시.
  *
  * ## 언제 쓰나
  *
  * - "더 보기(⋯)" 버튼 뒤에 숨기는 보조 행동들(이름 바꾸기, 복제, 삭제).
  * - 설정을 이어서 바꾸는 체크·라디오 항목 — 고른 뒤 메뉴가 닫히지 않는다.
  * - 삭제 같은 파괴적 행동은 `intent="critical"`.
+ * - "이동 → 폴더 고르기"처럼 항목 하나가 다시 짧은 목록을 여는 하위 메뉴(`Sub`).
  * - 다른 화면으로 가는 항목은 `asChild`로 링크를 감싼다 — 새 탭 열기와 주소 복사가 된다.
  *
  * ## 쓰지 말 때
@@ -14,7 +15,9 @@
  * - 폼 값 하나 고르기 — `Select`. 여러 값은 `MultiSelect`.
  * - 주 행동 — 메뉴에 숨기지 말고 `Button`.
  * - 우클릭으로 여는 메뉴 — `ContextMenu`.
+ * - 주 행동에 붙인 "더 보기" 버튼 — `ButtonGroup`으로 묶고 그 안에 `DropdownMenu.Trigger asChild`를 둔다. 폼 안에서는 메뉴 버튼에 `type="button"`을 적는다. 없으면 메뉴를 열 때 폼이 제출된다.
  * - 입력·버튼이 섞인 패널 — `Popover`.
+ * - 고를 것이 수십 개라 찾아야 하는 하위 메뉴 — `Item`으로 `Dialog`를 열고 그 안에 검색되는 선택을 둔다.
  *
  * ## 핵심 API
  *
@@ -26,12 +29,17 @@
  * | `DropdownMenu.Item` | `onSelect`·`intent`(`neutral`·`critical`)·`disabled`·`asChild` | 선택하면 `onSelect` 뒤 **메뉴가 항상 닫힌다**. `onClick`에서 `preventDefault()`하면 닫히지 않는다 |
  * | `DropdownMenu.CheckboxItem` | `checked`·`defaultChecked`·`onCheckedChange` | 메뉴가 닫히지 않는다 |
  * | `DropdownMenu.RadioGroup` · `RadioItem` | `value`·`defaultValue`·`onValueChange` / `value` | 메뉴가 닫히지 않는다 |
+ * | `DropdownMenu.Sub` | — | 하위 메뉴 하나를 묶는다. 안에 또 넣을 수 있다 |
+ * | `DropdownMenu.SubTrigger` | `disabled` | 하위 메뉴를 여는 항목. 끝의 `>` 표시는 자동이다 |
+ * | `DropdownMenu.SubContent` | — | `Content`와 같은 항목을 넣는다. 안의 `Item`을 고르면 메뉴 전체가 닫힌다. 옆에 자리가 없으면 `SubTrigger` 아래에 겹쳐 연다 |
  * | `DropdownMenu.ItemIcon` | — | 항목 맨 앞 아이콘 자리. 장식(`aria-hidden`)이고 안의 아이콘을 16으로 맞춘다 — `Icon`에 `label`을 주지 않는다 |
  * | `DropdownMenu.Separator` · `Label` · `Shortcut` | — | `Shortcut`은 표시용 글자(키 바인딩은 앱이 건다) |
  *
  * ## 접근성
  *
  * - 열면 첫 항목에 포커스, 화살표·Home·End로 이동(타이핑 검색은 없다), Esc로 닫고 트리거로 복귀 — 컴포넌트가 처리한다.
+ * - 하위 메뉴는 →·Enter로 들어가고 ←·Esc로 한 단계만 닫는다(RTL은 좌우 반대). 마우스는 올리면, 터치는 누르면 열린다.
+ * - 하위 메뉴의 목록은 메뉴를 열기 전에 불러온다 — 연 뒤 도착한 항목은 스크린리더에 알려지지 않는다.
  * - Tab은 메뉴를 닫고 트리거 다음(Shift+Tab은 이전) 요소로 간다.
  * - `asChild`의 자식은 `<a href>`나 라우터 `Link` 하나다. 비활성이면 `disabled`를 자식이 아니라 Item에 준다.
  * - 아이콘만 있는 트리거는 `aria-label`을 준다.
@@ -49,6 +57,9 @@ import {
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@dg-design/react/dropdown-menu";
 import { CopyIcon, MoreIcon, PencilIcon, TrashIcon } from "@dg-design/react/icon";
@@ -86,6 +97,38 @@ export function RowActions({ onDelete }: { onDelete?: () => void }) {
         </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
+  );
+}
+
+/** 하위 메뉴 — 항목 하나가 짧은 목록을 연다 */
+export function DocumentMenu({
+  folders = ["받은 문서", "보관함"],
+  onMove,
+}: {
+  folders?: string[];
+  onMove?: (folder: string) => void;
+}) {
+  return (
+    <DropdownMenuRoot>
+      <DropdownMenuTrigger asChild>
+        <Button intent="neutral" variant="weak">
+          문서
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>복제</DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger disabled={folders.length === 0}>이동</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {folders.map((folder) => (
+              <DropdownMenuItem key={folder} onSelect={() => onMove?.(folder)}>
+                {folder}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenuRoot>
   );
 }
 

@@ -38,11 +38,11 @@ function OnlineBadge({ size }: { size: Size }) {
   );
 }
 
-function A({ size = "medium", src, name, initial, icon, badge, style }: {
-  size?: Size; src?: string; name: string; initial?: string; icon?: boolean; badge?: boolean; style?: React.CSSProperties;
+function A({ size = "medium", src, name, initial, icon, badge }: {
+  size?: Size; src?: string; name: string; initial?: string; icon?: boolean; badge?: boolean;
 }) {
   return (
-    <Avatar.Root size={size} style={style}>
+    <Avatar.Root size={size}>
       {src && <Avatar.Image src={src} alt={name} />}
       <Avatar.Fallback aria-label={name}>{icon ? <PersonIcon /> : initial}</Avatar.Fallback>
       {badge && <OnlineBadge size={size} />}
@@ -55,17 +55,14 @@ function Surface({ children }: { children: React.ReactNode }) {
   return <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--dds-dimension-x2)", padding: "var(--dds-dimension-x3)", borderRadius: "var(--dds-radius-r2)", background: "var(--dds-color-bg-layer-default)" }}>{children}</div>;
 }
 
-const ring: React.CSSProperties = { boxShadow: "0 0 0 2px var(--dds-color-bg-layer-default)" };
-
 function Group({ size = "medium" }: { size?: Size }) {
-  const overlap = { small: -6, medium: -8, large: -12, xlarge: -16 }[size];
   return (
-    <div role="group" aria-label="참여자 5명" style={{ display: "flex", alignItems: "center" }}>
-      <A size={size} src={PHOTO_A} name="편도걸" style={ring} />
-      <A size={size} src={PHOTO_B} name="김하늘" style={{ ...ring, marginLeft: overlap }} />
-      <A size={size} name="이서준" initial="이" style={{ ...ring, marginLeft: overlap }} />
-      <A size={size} name="외 2명" initial="+2" style={{ ...ring, marginLeft: overlap }} />
-    </div>
+    <Avatar.Group aria-label="참여자 5명">
+      <A size={size} src={PHOTO_A} name="편도걸" />
+      <A size={size} src={PHOTO_B} name="김하늘" />
+      <A size={size} name="이서준" initial="이" />
+      <Avatar.Count size={size} aria-label="외 2명">+2</Avatar.Count>
+    </Avatar.Group>
   );
 }
 
@@ -93,7 +90,7 @@ export const Overview: StoryObj = {
         ))}
       </MockupSection>
 
-      <MockupSection title="배지 · 그룹" columns={2} note="Badge는 중심이 원의 오른쪽 아래 45도 지점에 놓입니다. 그룹은 2px 흰 테두리로 겹침을 구분합니다.">
+      <MockupSection title="배지 · 그룹" columns={2} note="Badge는 중심이 원의 오른쪽 아래 45도 지점에 놓입니다. 그룹은 지름의 1/4씩 겹치고, 2px 틈으로 뒤 면이 비쳐 겹침을 구분합니다.">
         <MockupState label="badge · 온라인">
           <Surface>{SIZES.map(([size]) => <A key={size} size={size} src={PHOTO_C} name="박지민" badge />)}</Surface>
         </MockupState>
@@ -139,7 +136,7 @@ export const Overview: StoryObj = {
         ["대체 아이콘", "지름의 60%, stroke 1.5", undefined],
         ["Badge 위치", "오른쪽 아래 45도 지점에 중심", undefined],
         ["온라인 배지 (예시)", "#196623 + 2px 흰 테두리", "--dds-color-bg-positive-solid"],
-        ["그룹 겹침", "small / medium / large 6 / 8 / 12px, 2px 흰 테두리", "--dds-color-bg-layer-default"],
+        ["그룹 겹침", "지름의 1/4 (6 / 9 / 12 / 16px), 2px 틈", undefined],
         ["이미지 등장", "기본 즉시 · motion=\"auto\"면 150ms 페이드", "--dds-duration-fast"],
       ]} />
     </MockupPage>

@@ -202,6 +202,136 @@ export const FormDemo: StoryObj<typeof meta> = {
   render: () => <FormDemoContent />,
 };
 
+const PEOPLE = [
+  { id: "kim", name: "김철수", team: "플랫폼" },
+  { id: "lee", name: "이영희", team: "디자인" },
+  { id: "park", name: "박철민", team: "플랫폼" },
+  { id: "choi", name: "최철호", team: "데이터" },
+  { id: "jung", name: "정하늘", team: "디자인" },
+  { id: "han", name: "한지민", team: "데이터" },
+];
+
+const TIME_ZONES = {
+  아시아: ["Asia/Seoul", "Asia/Tokyo", "Asia/Shanghai", "Asia/Singapore", "Asia/Bangkok", "Asia/Kolkata", "Asia/Dubai", "Asia/Jakarta", "Asia/Manila", "Asia/Taipei"],
+  유럽: ["Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Madrid", "Europe/Rome", "Europe/Amsterdam", "Europe/Stockholm", "Europe/Athens", "Europe/Istanbul", "Europe/Lisbon"],
+  아메리카: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Toronto", "America/Vancouver", "America/Mexico_City", "America/Bogota", "America/Sao_Paulo", "America/Santiago"],
+};
+
+/** 서버 검색. 검색어가 바뀌는 순간 옵션을 비워야 Enter가 옛 옵션을 고르지 않는다. */
+function ServerSearch() {
+  const [people, setPeople] = React.useState<typeof PEOPLE | undefined>(PEOPLE);
+  const [person, setPerson] = React.useState("kim");
+  const [name, setName] = React.useState("김철수");
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  return (
+    <Select.Root
+      search="content"
+      filter={null}
+      value={person}
+      onValueChange={(next) => {
+        setPerson(next);
+        setName(people?.find(({ id }) => id === next)?.name ?? next);
+      }}
+      onSearchChange={(query) => {
+        setPeople(undefined);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setPeople(PEOPLE.filter((item) => item.name.includes(query))), 300);
+      }}
+    >
+      <Select.Trigger>{name}</Select.Trigger>
+      <Select.Content emptyText={people ? undefined : "불러오는 중…"}>
+        {people?.map((item) => (
+          <Select.Option key={item.id} value={item.id}>
+            {item.name}
+          </Select.Option>
+        ))}
+      </Select.Content>
+    </Select.Root>
+  );
+}
+
+/**
+ * 패널 안 검색(`search="content"`). 기능 테스트가 `select--search-demo`로 화면 아래쪽 긴 목록의 스크롤,
+ * 모바일 밀도 Sheet, 서버 검색, Tab 이동을 본다. 닫힌 상태로 시작.
+ */
+export const SearchDemo: StoryObj<typeof meta> = {
+  name: "Search demo",
+  render: () => (
+    <form
+      onSubmit={(event) => event.preventDefault()}
+      style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 16, minHeight: "100vh", maxWidth: 320, padding: 24, boxSizing: "border-box" }}
+    >
+      <Field.Root>
+        <Field.Label>담당자</Field.Label>
+        <Select.Root name="assignee" search="content" presentation="auto" searchProps={{ placeholder: "이름·팀 검색" }}>
+          <Select.Trigger placeholder="선택하세요" />
+          <Select.Content title="담당자">
+            {PEOPLE.map((item) => (
+              <Select.Option key={item.id} value={item.id} label={item.name} textValue={`${item.name} ${item.team}`}>
+                {item.name} · {item.team}
+              </Select.Option>
+            ))}
+          </Select.Content>
+        </Select.Root>
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>검토자(서버 검색)</Field.Label>
+        <ServerSearch />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>시간대</Field.Label>
+        <Select.Root name="timezone" search="content" defaultValue="America/Bogota">
+          <Select.Trigger />
+          <Select.Content>
+            {Object.entries(TIME_ZONES).map(([region, zones]) => (
+              <Select.Group key={region}>
+                <Select.Label>{region}</Select.Label>
+                {zones.map((zone) => (
+                  <Select.Option key={zone} value={zone}>
+                    {zone}
+                  </Select.Option>
+                ))}
+              </Select.Group>
+            ))}
+          </Select.Content>
+        </Select.Root>
+      </Field.Root>
+      <Button type="submit">저장</Button>
+    </form>
+  ),
+};
+
+/**
+ * 바깥 `fieldset`이 끈 것과 `disabled`를 직접 준 것이 같은 모양인지 기능 테스트가
+ * `select--fieldset-disabled-demo`로 비교한다. 닫힌 상태로 시작.
+ */
+function FieldsetDisabledContent() {
+  const [locked, setLocked] = React.useState(true);
+  const tags = (label: string, disabled?: boolean) => (
+    <MultiSelect.Root search="trigger" disabled={disabled} searchProps={{ "aria-label": label }}>
+      <MultiSelect.Trigger placeholder="태그" />
+      <MultiSelect.Content>
+        <MultiSelect.Option value="a">접근성</MultiSelect.Option>
+        <MultiSelect.Option value="b">토큰</MultiSelect.Option>
+      </MultiSelect.Content>
+    </MultiSelect.Root>
+  );
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16, padding: 24, maxWidth: 320 }}>
+      <fieldset disabled={locked} style={{ width: "100%", margin: 0, padding: 0, border: 0 }}>
+        {tags("fieldset 태그")}
+      </fieldset>
+      {tags("disabled 태그", true)}
+      <Button onClick={() => setLocked(!locked)}>잠금 바꾸기</Button>
+    </div>
+  );
+}
+
+export const FieldsetDisabledDemo: StoryObj<typeof meta> = {
+  name: "Fieldset disabled demo",
+  render: () => <FieldsetDisabledContent />,
+};
+
 /**
  * VR용 열림 고정 스토리. 패널은 body 직속 portal이라 `#storybook-root` 스크린샷 안에 들어오도록
  * 래퍼를 뷰포트 높이로 채운다(DropdownMenu StateMatrixStory와 같은 이유).

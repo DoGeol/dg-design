@@ -7,6 +7,7 @@ import { mergeProps, useToggleButtonGroup, useToggleButtonGroupItem } from "reac
 import { useToggleGroupState, type ToggleGroupState } from "react-stately";
 
 import { CheckIcon } from "../icon/check-icon";
+import { devWarn } from "../internal/dev-warning";
 import { mergeRefs } from "../internal/merge-refs";
 
 const toggleGroupRoot = cva("dds-toggle-group", {
@@ -230,13 +231,12 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
       [],
     );
 
-    // 중복 Item value 경고: 브라우저 라이브러리라 process.env 없이 직접 경고한다.
     const registerItem = React.useCallback((value: string) => {
       const currentCount = itemValuesRef.current.get(value) ?? 0;
       const nextCount = currentCount + 1;
       itemValuesRef.current.set(value, nextCount);
       if (nextCount > 1) {
-        console.warn(
+        devWarn(
           `[ToggleGroup] Duplicate item value "${value}" detected. ToggleGroup.Item values must be unique.`,
         );
       }
@@ -251,7 +251,7 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
     }, []);
 
     if (!props["aria-label"] && !props["aria-labelledby"]) {
-      console.warn(
+      devWarn(
         "[ToggleGroup] An accessible name is required. Please provide either `aria-label` or `aria-labelledby`.",
       );
     }

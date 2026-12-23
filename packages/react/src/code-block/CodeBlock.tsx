@@ -3,8 +3,10 @@ import "./code-block.css";
 import clsx from "clsx";
 import * as React from "react";
 
+import { AlertCircleIcon } from "../icon/alert-circle-icon";
 import { CheckIcon } from "../icon/check-icon";
 import { CopyIcon } from "../icon/copy-icon";
+import { devWarn } from "../internal/dev-warning";
 
 export type CopyStatus = "idle" | "pending" | "copied" | "error";
 
@@ -14,7 +16,7 @@ export interface CopyButtonProps
   text: string;
   /** 복사 완료 시 콜백 */
   onCopy?: (success: boolean) => void;
-  /** 복사 버튼 레이블을 대체할 커스텀 자식 (기본: "복사" / "복사됨") */
+  /** 복사 버튼 레이블을 대체할 커스텀 자식 (기본: "복사" / "복사됨" / "복사 실패") */
   children?: React.ReactNode;
 }
 
@@ -94,12 +96,13 @@ const InternalCopyButton = React.forwardRef<
           ? "복사하지 못했습니다. 코드를 선택해 직접 복사하십시오."
           : "";
 
+    const resultLabel =
+      status === "copied" ? "복사됨" : status === "error" ? "복사 실패" : undefined;
+
     // 글자를 바꿔 넣으면 보이는 글자가 이름이다(WCAG 2.5.3). 아이콘만 넣은 경우는 기본 이름을 지킨다.
     const resolvedAriaLabel = hasText(children)
       ? ariaLabelProp
-      : status === "copied"
-        ? "복사됨"
-        : (ariaLabelProp ?? "코드 복사");
+      : (resultLabel ?? ariaLabelProp ?? "코드 복사");
 
     return (
       <>
@@ -117,12 +120,14 @@ const InternalCopyButton = React.forwardRef<
           <span className="dds-copy-button__icon" aria-hidden="true">
             {status === "copied" ? (
               <CheckIcon size={16} />
+            ) : status === "error" ? (
+              <AlertCircleIcon size={16} />
             ) : (
               <CopyIcon size={16} />
             )}
           </span>
           <span className="dds-copy-button__text">
-            {children ?? (status === "copied" ? "복사됨" : "복사")}
+            {children ?? resultLabel ?? "복사"}
           </span>
         </button>
         <span
@@ -190,7 +195,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
       typeof children !== "string" &&
       typeof children !== "number"
     ) {
-      console.warn(
+      devWarn(
         "CodeBlock: `copyText`가 지정되지 않았고 children이 문자열이 아닙니다. 복사할 문자열을 `copyText` prop으로 지정해 주십시오.",
       );
     }

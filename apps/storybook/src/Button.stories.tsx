@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "@dg-design/react";
+import { Button, ButtonGroup, ChevronDownIcon, DropdownMenu } from "@dg-design/react";
 import * as React from "react";
 
 const INTENTS = ["brand", "neutral", "critical"] as const;
@@ -287,4 +287,104 @@ export const XsmallTouchDemo: StoryObj<typeof meta> = {
       ))}
     </div>
   ),
+};
+
+/** 주 버튼과 메뉴 버튼 한 쌍. */
+function Pair({
+  label,
+  first,
+  second,
+  ...button
+}: { label: string; first?: React.ComponentProps<typeof Button>; second?: React.ComponentProps<typeof Button> } & Pick<
+  React.ComponentProps<typeof Button>,
+  "intent" | "variant" | "size"
+>) {
+  return (
+    <ButtonGroup aria-label={label}>
+      <Button type="button" {...button} {...first}>{first?.children ?? "발행"}</Button>
+      <Button type="button" iconOnly aria-label={`${label} 더 고르기`} {...button} {...second}>
+        <ChevronDownIcon size={16} />
+      </Button>
+    </ButtonGroup>
+  );
+}
+
+function GroupDemoView() {
+  const [submits, setSubmits] = React.useState(0);
+  const [picked, setPicked] = React.useState("");
+  return (
+    <div style={{ display: "grid", gap: 24, padding: 24, justifyItems: "start" }}>
+      <form
+        style={{ display: "flex", gap: 8, alignItems: "center" }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmits((count) => count + 1);
+        }}
+      >
+        <input aria-label="제목" />
+        <ButtonGroup aria-label="발행">
+          <Button type="submit">발행</Button>
+          <DropdownMenu.Root placement="bottom-end">
+            <DropdownMenu.Trigger asChild>
+              <Button type="button" iconOnly aria-label="다른 발행 방법">
+                <ChevronDownIcon size={16} />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              <DropdownMenu.Item onSelect={() => setPicked("예약 발행")}>예약 발행</DropdownMenu.Item>
+              <DropdownMenu.Item onSelect={() => setPicked("초안으로 저장")}>초안으로 저장</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+        </ButtonGroup>
+        <output>{`제출 ${submits} ${picked}`}</output>
+      </form>
+
+      {INTENTS.map((intent) => (
+        <div key={intent} style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
+          {VARIANTS.map((variant) => (
+            <Pair key={variant} label={`${intent} ${variant}`} intent={intent} variant={variant} />
+          ))}
+        </div>
+      ))}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
+        {VARIANTS.map((variant) => (
+          <Pair key={variant} label={`비활성 ${variant}`} variant={variant} first={{ disabled: true }} second={{ disabled: true }} />
+        ))}
+        <Pair label="뒤만 비활성" variant="outline" second={{ disabled: true }} />
+        <Pair label="앞만 비활성" variant="outline" first={{ disabled: true }} />
+        <Pair label="로딩" first={{ loading: true }} second={{ disabled: true }} />
+      </div>
+      <div style={{ display: "flex", gap: 48, alignItems: "center" }}>
+        {SIZES.map((size) => (
+          <Pair key={size} label={size} size={size} />
+        ))}
+      </div>
+      <div dir="rtl" style={{ display: "flex", gap: 48, alignItems: "center" }}>
+        <Pair label="rtl" />
+        <Pair label="rtl xsmall" size="xsmall" />
+      </div>
+      <ButtonGroup aria-label="세 개">
+        <Button intent="neutral" variant="weak">이전</Button>
+        <Button intent="neutral" variant="weak">오늘</Button>
+        <Button intent="neutral" variant="weak">다음</Button>
+      </ButtonGroup>
+      {/* 세로로 늘리는 부모 안에서도 버튼 높이는 그대로다. */}
+      <div data-testid="stretch" style={{ display: "flex", minHeight: 80 }}>
+        <Pair label="늘리는 부모" />
+      </div>
+      <div data-testid="narrow" style={{ width: 160 }}>
+        <Pair label="좁은 폭" first={{ children: "예약한 시간에 맞춰 전체 공개로 발행" }} />
+      </div>
+      {/* asChild는 줄바꿈하지 않으니 라벨이 눌리는 대신 부모를 넘는다. */}
+      <div style={{ width: 160 }}>
+        <Pair label="좁은 폭 링크" first={{ asChild: true, children: <a href="#publish">예약한 시간에 맞춰 전체 공개로 발행</a> }} />
+      </div>
+    </div>
+  );
+}
+
+/** 붙인 버튼(ButtonGroup). 메뉴는 닫힌 상태로 시작한다. */
+export const GroupDemo: StoryObj<typeof meta> = {
+  name: "Group demo",
+  render: () => <GroupDemoView />,
 };

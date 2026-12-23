@@ -64,7 +64,7 @@ export interface Overlay {
   setOpen: (next: boolean) => void;
   /** 실제 마운트 여부(퇴장 애니메이션 포함). */
   present: boolean;
-  /** body 직속 portal 컨테이너. 마운트 전에는 null. */
+  /** portal 컨테이너. 마운트 전에는 null. */
   container: HTMLElement | null;
   /** presence가 퇴장 완료를 기다릴 요소 — Content가 붙인다. */
   contentRef: React.RefObject<HTMLElement | null>;

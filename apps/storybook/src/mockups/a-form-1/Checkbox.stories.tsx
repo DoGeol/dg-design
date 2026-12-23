@@ -7,8 +7,6 @@ import { MockupPage, MockupSection, MockupSpec, MockupState } from "../MockupKit
 const meta = { title: "Mockups/A/Checkbox", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 
-const fieldset = { display: "flex", flexDirection: "column", gap: 12, margin: 0, padding: 0, border: 0, minWidth: 0 } as const;
-const legend = { padding: 0, marginBottom: 12, fontWeight: 700 } as const;
 
 const ALERTS = [
   { id: "comment", label: "새 댓글" },
@@ -22,8 +20,8 @@ function AlertGroup() {
   const count = ALERTS.filter((a) => on[a.id]).length;
   const all = count === ALERTS.length;
   return (
-    <fieldset style={fieldset}>
-      <legend style={legend}>이메일 알림</legend>
+    <Field.Set>
+      <Field.Legend>이메일 알림</Field.Legend>
       <Checkbox
         checked={all}
         indeterminate={count > 0 && !all}
@@ -38,7 +36,7 @@ function AlertGroup() {
           </Checkbox>
         ))}
       </div>
-    </fieldset>
+    </Field.Set>
   );
 }
 
@@ -46,7 +44,7 @@ export const Overview: StoryObj = {
   render: () => (
     <MockupPage
       title="Checkbox"
-      summary="여러 개를 고를 수 있는 선택입니다. 부분 선택은 indeterminate로 표시하고, 그룹은 fieldset·legend로 묶습니다."
+      summary="여러 개를 고를 수 있는 선택입니다. 부분 선택은 indeterminate로 표시하고, 그룹은 Field.Set·Field.Legend로 묶습니다."
     >
       <MockupSection title="값" columns={3}>
         <MockupState label="unchecked"><Checkbox>약관에 동의합니다</Checkbox></MockupState>

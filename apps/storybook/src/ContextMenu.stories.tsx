@@ -54,3 +54,40 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
     </div>
   ),
 };
+
+/**
+ * 하위 메뉴(Sub). 기능 테스트가 `contextmenu--sub-menu-demo`로 하위 메뉴가 열린 채 다른 곳을 우클릭해도
+ * 새 메뉴의 하위 메뉴가 닫혀 있는지 본다. 닫힌 상태로 시작.
+ */
+export const SubMenuDemo: StoryObj<typeof meta> = {
+  name: "Sub menu demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger
+          style={{
+            display: "grid",
+            placeItems: "center",
+            height: 400,
+            border: "1px dashed var(--dds-color-stroke-neutral)",
+            borderRadius: 8,
+          }}
+        >
+          여기를 우클릭하세요
+        </ContextMenu.Trigger>
+        <ContextMenu.Content aria-label="문서 메뉴">
+          <ContextMenu.Item>이름 바꾸기</ContextMenu.Item>
+          <ContextMenu.Sub>
+            <ContextMenu.SubTrigger>이동</ContextMenu.SubTrigger>
+            <ContextMenu.SubContent>
+              <ContextMenu.Item>받은 문서</ContextMenu.Item>
+              <ContextMenu.Item>보관함</ContextMenu.Item>
+            </ContextMenu.SubContent>
+          </ContextMenu.Sub>
+          <ContextMenu.Separator />
+          <ContextMenu.Item intent="critical">삭제</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+    </div>
+  ),
+};

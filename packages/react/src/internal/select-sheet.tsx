@@ -9,8 +9,16 @@ import * as React from "react";
  */
 export const SelectSheet = React.forwardRef<
   HTMLDivElement,
-  { open: boolean; title?: React.ReactNode; labelledBy: string; children: React.ReactNode }
->(({ open, title, labelledBy, children }, ref) => {
+  {
+    open: boolean;
+    title?: React.ReactNode;
+    labelledBy: string;
+    /** `tall`은 내용이 줄어도 높이가 그대로다. 기본 `fit`. */
+    size?: "fit" | "tall";
+    onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
+    children: React.ReactNode;
+  }
+>(({ open, title, labelledBy, size = "fit", onMouseDown, children }, ref) => {
   const titleId = React.useId();
   const state = open ? "open" : "closed";
   return (
@@ -24,7 +32,8 @@ export const SelectSheet = React.forwardRef<
         tabIndex={-1}
         data-state={state}
         data-side="bottom"
-        className={clsx("dds-sheet__content", "dds-sheet--side_bottom", "dds-sheet--size_fit", "dds-select__sheet")}
+        className={clsx("dds-sheet__content", "dds-sheet--side_bottom", `dds-sheet--size_${size}`, "dds-select__sheet")}
+        onMouseDown={onMouseDown}
       >
         {title ? (
           <h2 id={titleId} className="dds-sheet__title">

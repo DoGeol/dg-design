@@ -18,6 +18,7 @@ import {
   MENU_ITEM_ROLES,
 } from "./menu-choice-items";
 import { MenuItem, type MenuItemProps } from "./menu-item";
+import { DropdownMenuSubContent, DropdownMenuSubTrigger, MenuSub } from "./menu-sub";
 import {
   DropdownMenuContext,
   useDropdownMenuContext,
@@ -216,7 +217,19 @@ export const DropdownMenuItemIcon = React.forwardRef<HTMLSpanElement, DropdownMe
 );
 DropdownMenuItemIcon.displayName = "DropdownMenu.ItemIcon";
 
+export interface DropdownMenuSubProps {
+  children?: React.ReactNode;
+}
+
+/** 항목에서 여는 하위 메뉴. 여닫힘만 갖고 DOM은 만들지 않는다. */
+export function DropdownMenuSub({ children }: DropdownMenuSubProps) {
+  return <MenuSub menu={useDropdownMenuContext("DropdownMenu.Sub")}>{children}</MenuSub>;
+}
+DropdownMenuSub.displayName = "DropdownMenu.Sub";
+
 export { DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem };
+export { DropdownMenuSubContent, DropdownMenuSubTrigger };
+export type { DropdownMenuSubContentProps, DropdownMenuSubTriggerProps } from "./menu-sub";
 export type {
   DropdownMenuCheckboxItemProps,
   DropdownMenuRadioGroupProps,
@@ -224,7 +237,7 @@ export type {
 } from "./menu-choice-items";
 
 /**
- * compound: DropdownMenu.Root/Trigger/Content/Item/ItemIcon/CheckboxItem/RadioGroup/RadioItem/Separator/Label/Shortcut.
+ * compound: DropdownMenu.Root/Trigger/Content/Item/ItemIcon/CheckboxItem/RadioGroup/RadioItem/Sub/SubTrigger/SubContent/Separator/Label/Shortcut.
  * 로직(상태·presence·비모달 스택·roving·floating 배치)은 Select와 공유하는
  * `internal/use-overlay`·`internal/roving-focus`에 있고 여기는 조립과 스타일만 맡는다.
  */
@@ -237,6 +250,9 @@ export const DropdownMenu = {
   CheckboxItem: DropdownMenuCheckboxItem,
   RadioGroup: DropdownMenuRadioGroup,
   RadioItem: DropdownMenuRadioItem,
+  Sub: DropdownMenuSub,
+  SubTrigger: DropdownMenuSubTrigger,
+  SubContent: DropdownMenuSubContent,
   Separator: DropdownMenuSeparator,
   Label: DropdownMenuLabel,
   Shortcut: DropdownMenuShortcut,

@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button, Dialog, DropdownMenu } from "@dg-design/react";
 import { CopyIcon, MoreIcon, PencilIcon, TrashIcon } from "@dg-design/react/icon";
@@ -161,6 +162,81 @@ export const LinkItemDemo: StoryObj<typeof meta> = {
       </Button>
     </div>
   ),
+};
+
+function SubMenuDemoMenu({ label, onMove }: { label: string; onMove: (name: string) => void }) {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <Button>{label}</Button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item>이름 바꾸기</DropdownMenu.Item>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger>이동</DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            {Array.from({ length: 5 }, (_, index) => (
+              <DropdownMenu.Item key={index} onSelect={() => onMove(`폴더 ${index + 1}`)}>
+                폴더 {index + 1}
+              </DropdownMenu.Item>
+            ))}
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger>시리즈에 추가</DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            {Array.from({ length: 30 }, (_, index) => (
+              <DropdownMenu.Item key={index} onSelect={() => onMove(`시리즈 ${index + 1}`)}>
+                시리즈 {index + 1}
+              </DropdownMenu.Item>
+            ))}
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger disabled>공유</DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            <DropdownMenu.Item>링크 복사</DropdownMenu.Item>
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item>복제</DropdownMenu.Item>
+        <DropdownMenu.Item intent="critical">삭제</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+function SubMenuDemoView() {
+  const [moves, setMoves] = React.useState<string[]>([]);
+  const onMove = (name: string) => setMoves((prev) => [...prev, name]);
+  return (
+    <div style={{ padding: 24, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+      <SubMenuDemoMenu label="문서 메뉴" onMove={onMove} />
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button intent="neutral" variant="weak">
+            다이얼로그 열기
+          </Button>
+        </Dialog.Trigger>
+        <Dialog.Overlay />
+        <Dialog.Content>
+          <Dialog.Title>문서 설정</Dialog.Title>
+          <Dialog.Description>ESC는 하위 메뉴, 메뉴, 다이얼로그 순서로 닫는다.</Dialog.Description>
+          <SubMenuDemoMenu label="다이얼로그 안 메뉴" onMove={onMove} />
+        </Dialog.Content>
+      </Dialog.Root>
+      <output aria-label="고른 항목">{moves.join(", ")}</output>
+    </div>
+  );
+}
+
+/**
+ * 하위 메뉴(Sub). 짧은 목록·긴 목록·비활성과 다이얼로그 안 메뉴를 함께 둔다. 기능 테스트가
+ * `dropdownmenu--sub-menu-demo`로 대각선 이동·좁은 화면·터치·RTL을 본다. 닫힌 상태로 시작.
+ */
+export const SubMenuDemo: StoryObj<typeof meta> = {
+  name: "Sub menu demo",
+  render: () => <SubMenuDemoView />,
 };
 
 /**
