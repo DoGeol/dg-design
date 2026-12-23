@@ -283,7 +283,8 @@ test.describe("목차 터치", () => {
     const active = page.locator('[aria-current="location"]');
     await page.getByRole("link", { name: "제목 3", exact: true }).tap();
     await expect(active).toHaveText("제목 3");
-    // 탭한 자리에 :hover가 남은 상태에서 본문만 움직인다.
+    // 탭한 자리에 :hover가 남은 상태에서 본문만 움직인다. 에뮬레이션은 플랫폼마다 달라 포인터를 직접 올린다.
+    await active.hover();
     expect(await page.getByRole("navigation").evaluate((el) => el.matches(":hover"))).toBe(true);
     await page.evaluate(() => document.getElementById("follow-38")!.scrollIntoView());
     await expect(active).toHaveText("제목 38");
