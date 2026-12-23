@@ -1,4 +1,6 @@
 body {
   background: var(--dds-color-bg-layer-default);
   color: var(--dds-color-fg-neutral);
+  /* 컴포넌트는 앱의 글꼴을 물려받는다. 지정하지 않으면 브라우저 기본 명조로 그려져 스타일이 빠진 것처럼 보인다. */
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
 }
