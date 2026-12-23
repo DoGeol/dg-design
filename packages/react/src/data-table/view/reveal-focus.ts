@@ -1,0 +1,36 @@
+import type * as React from "react";
+
+/** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
+const RING = 4;
+
+const isPinned = (cell: Element) => cell.classList.contains("dds-data-table__pinned");
+
+/**
+ * 고정 열·머리글에 덮인 칸도 브라우저에는 스크롤 영역 안이라, 포커스가 그 뒤에 멈춘다 — 드러날 만큼 더 스크롤한다.
+ * CSS로는 안 된다: scroll-padding은 고정 칸이 포커스될 때도 표를 되감고, Chromium은 포커스 때 scroll-margin을 보지 않는다.
+ */
+export function revealFocus({ currentTarget: view, target }: React.FocusEvent<HTMLDivElement>): void {
+  const cell = target.closest("td, th");
+  // 누르는 도중 표가 움직이면 클릭이 빗나간다. 입력칸은 마우스로 눌러도 :focus-visible이라 :active도 본다.
+  if (!cell?.parentElement || !view.contains(cell) || !target.matches(":focus-visible:not(:active)")) return;
+  const box = target.getBoundingClientRect();
+
+  if (!isPinned(cell)) {
+    const row = [...cell.parentElement.children];
+    const index = row.indexOf(cell);
+    const viewLeft = view.getBoundingClientRect().left;
+    const start = Math.max(viewLeft, ...row.slice(0, index).filter(isPinned).map((item) => item.getBoundingClientRect().right));
+    const end = Math.min(viewLeft + view.clientWidth, ...row.slice(index + 1).filter(isPinned).map((item) => item.getBoundingClientRect().left));
+    const before = start + RING - box.left;
+    const after = box.right + RING - end;
+    // 보이는 폭보다 넓으면 앞쪽을 맞춘다.
+    if (before > 0) view.scrollLeft -= before;
+    else if (after > 0) view.scrollLeft += Math.min(after, -before);
+  }
+
+  const head = view.querySelector("th");
+  if (cell.tagName === "TD" && head) {
+    const above = head.getBoundingClientRect().bottom + RING - box.top;
+    if (above > 0) view.scrollTop -= above;
+  }
+}

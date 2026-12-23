@@ -138,7 +138,8 @@ test("가상 행이 사라지면 포커스를 스크롤 영역으로 옮기고 �
   await expect(first).toBeChecked();
 });
 
-for (const width of [500, 375]) {
+// 고정 열 옆에 120px이 남지 않으면 고정을 푼다. 고정이 유지되는 가장 좁은 폭 근처를 본다.
+for (const width of [640, 600]) {
   test(`고정 헤더·좌우 열은 ${width}px에서 스크롤 후에도 머리글과 본문에 정렬된다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openStory(page, STORIES.virtual);
@@ -178,8 +179,8 @@ for (const width of [500, 375]) {
   });
 }
 
-test("비가상 표도 375px 가로 스크롤에서 좌우 고정 열이 본문과 정렬된다", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 900 });
+test("비가상 표도 600px 가로 스크롤에서 좌우 고정 열이 본문과 정렬된다", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 900 });
   await openStory(page, STORIES.columns);
   const region = page.getByRole("region", { name: "사용자 목록 스크롤" });
   const table = page.getByRole("table", { name: "사용자 목록" });

@@ -52,9 +52,11 @@ dds-pagination__link dds-button dds-button--size_small dds-button--intent_neutra
 dds-date-picker | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-date-picker__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-date-picker | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-date-picker__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-alert dds-alert--intent_neutral | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
 dds-alert__icon | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-icon dds-icon--size_20 | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
@@ -130,9 +132,11 @@ dds-pagination__link dds-button dds-button--size_small dds-button--intent_neutra
 dds-date-picker | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-date-picker__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-date-picker | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-date-picker__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-alert dds-alert--intent_neutral | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
 dds-alert__icon | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-icon dds-icon--size_20 | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none

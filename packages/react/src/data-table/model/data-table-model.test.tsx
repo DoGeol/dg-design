@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   columnId,
   processRows,
+  rowDependencies,
   rowKeyOf,
+  sameRowOrder,
   type DataColumn,
   type DataTableSelection,
 } from "./data-table-model";
@@ -64,6 +66,47 @@ describe("DataTable model", () => {
     const invalid = new Date("x");
     const [a, b, c] = [new Date("2025-01-01"), new Date("2026-01-01"), new Date("2026-01-02")];
     expect(sortV([c, invalid, b, a])).toEqual([a, b, c, invalid]);
+  });
+
+  it("빈 값은 오름차순·내림차순 모두 맨 뒤로 보내고, 직접 준 비교 함수는 방향만 뒤집는다", () => {
+    const data = [3, null, 10, NaN, 1].map((v) => ({ v }));
+    const sorted = (direction: "asc" | "desc", column: DataColumn<{ v: number | null }>) =>
+      processRows(data, [column], { id: "v", direction }, {}).map((row) => row.v);
+    const field: DataColumn<{ v: number | null }> = { field: "v", header: "V", sortable: true };
+
+    expect(sorted("asc", field)).toEqual([1, 3, 10, null, NaN]);
+    expect(sorted("desc", field)).toEqual([10, 3, 1, null, NaN]);
+    const custom = { ...field, sortable: (a: { v: number | null }, b: { v: number | null }) => (a.v || 0) - (b.v || 0) };
+    expect(sorted("asc", custom)).toEqual([null, NaN, 1, 3, 10]);
+    expect(sorted("desc", custom)).toEqual([10, 3, 1, null, NaN]);
+  });
+
+  it("locale이 정렬과 필터의 비교 언어를 정한다", () => {
+    const column: DataColumn<{ v: string }> = { field: "v", header: "V", sortable: true, filter: "text" };
+    const sorted = (values: string[], locale: string) =>
+      processRows(values.map((v) => ({ v })), [column], { id: "v", direction: "asc" }, {}, locale).map((row) => row.v);
+
+    expect(sorted(["apple", "가지"], "ko")).toEqual(["가지", "apple"]);
+    expect(sorted(["가지", "apple"], "en")).toEqual(["apple", "가지"]);
+    const turkish = [{ v: "ISPARTA" }];
+    expect(processRows(turkish, [column], null, { v: "ı" }, "tr")).toHaveLength(1);
+    expect(processRows(turkish, [column], null, { v: "ı" }, "en")).toHaveLength(0);
+  });
+
+  it("결과를 바꾸는 열 속성만 의존성으로 뽑는다", () => {
+    const make = (extra?: Partial<DataColumn<Row>>) =>
+      [{ field: "name", header: "Name", sortable: true, filter: "text", cell: () => null, ...extra }, columns[1]!] as DataColumn<Row>[];
+    const sort = { id: "name", direction: "asc" } as const;
+
+    expect(rowDependencies(make(), sort, { name: "a" })).toEqual(rowDependencies(make({ header: "이름" }), sort, { name: "a" }));
+    expect(rowDependencies(make(), sort, {})).not.toEqual(rowDependencies(make({ sortable: () => 0 }), sort, {}));
+    expect(rowDependencies(make({ sortable: () => 0 }), null, {})).toEqual([]);
+  });
+
+  it("행 순서는 참조가 아니라 행 ID로 비교한다", () => {
+    expect(sameRowOrder(rows, rows.map((row) => ({ ...row, score: 9 })), "id")).toBe(true);
+    expect(sameRowOrder(rows, [...rows].reverse(), "id")).toBe(false);
+    expect(sameRowOrder(rows, rows.slice(1), (row) => row.id)).toBe(false);
   });
 
   it("rejects invalid row identities before React keys or selection can collide", () => {

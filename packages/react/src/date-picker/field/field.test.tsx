@@ -1,18 +1,22 @@
 import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { DatePickerValue } from "../model";
 import { DatePickerField, type DatePickerFieldProps } from "./DatePickerField";
+import { useInputDraft } from "./use-input-draft";
+import type { DatePickerValue } from "../model";
 
-/** 피커처럼 유효한 초안을 value로 되돌려 준다. */
-function EchoField({ initial, ...props }: Pick<DatePickerFieldProps, "kind" | "locale"> & { initial: DatePickerValue | null }) {
-  const [value, setValue] = React.useState(initial);
+/** 피커처럼 원문을 쥔 초안을 붙인다. */
+function EchoField({ initial, onEnter, ...props }: Pick<DatePickerFieldProps, "kind" | "locale"> & {
+  initial: DatePickerValue | null; onEnter?: (value: DatePickerValue | null) => void;
+}) {
+  const draft = useInputDraft(props, initial);
+  const { result } = draft;
   return <>
-    <DatePickerField {...props} label="Date" timeLabel="Time" value={value}
-      onDraftChange={(result) => { if (result.valid) setValue(result.value); }} />
-    <output>{value?.toString() ?? ""}</output>
+    <DatePickerField {...props} label="Date" timeLabel="Time" draft={draft}
+      error={result.valid ? null : result.error.code} onTextChange={draft.change} onLeave={() => draft.settle(true)}
+      onEnter={() => { draft.settle(true); if (result.valid) onEnter?.(result.value); }} />
+    <output>{result.valid ? result.value?.toString() : ""}</output>
   </>;
 }
 const field = (name: string) => screen.getByRole("textbox", { name }) as HTMLInputElement;
@@ -20,18 +24,16 @@ const field = (name: string) => screen.getByRole("textbox", { name }) as HTMLInp
 describe("DatePickerField", () => {
   it("retains invalid raw input and commits a valid date on Enter", async () => {
     const user = userEvent.setup();
-    const onDraftChange = vi.fn();
-    const onCommit = vi.fn();
-    render(<DatePickerField kind="date" value={null} locale="en-US" label="Date"
-      onDraftChange={onDraftChange} onCommit={onCommit} commitOnBlur />);
+    const onEnter = vi.fn();
+    render(<EchoField kind="date" initial={null} locale="en-US" onEnter={onEnter} />);
     const input = screen.getByRole("textbox", { name: "Date" });
     await user.type(input, "02/30/2026");
     expect((input as HTMLInputElement).value).toBe("02/30/2026");
     expect(screen.getByRole("alert")).toBeTruthy();
-    expect(onCommit).not.toHaveBeenCalled();
+    expect(onEnter).not.toHaveBeenCalled();
     await user.clear(input);
     await user.type(input, "09/27/2026{Enter}");
-    expect(onCommit).toHaveBeenCalledWith(new CalendarDate(2026, 9, 27));
+    expect(onEnter).toHaveBeenCalledWith(new CalendarDate(2026, 9, 27));
   });
 
   it.each([

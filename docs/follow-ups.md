@@ -60,7 +60,8 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
 | Tooltip Escape | Dialog·Sheet·Popover 안 Tooltip에서 Escape를 누르면 아래 오버레이까지 닫힌다. "스택 미등록" 결정을 유지한다 | 사용처에서 문제가 보고되면 HoverCard처럼 스택에 등록 |
-| DatePicker 입력 | ko-KR에서 24시간 입력 불가(`hourCycle` 미노출). 연도 `0000`이 `0001`로 정규화된다. 단일 picker에서 오류 알림이 두 번 뜬다. en-US에서 `2026-2-3`이 파싱되지 않는다 | DatePicker를 손볼 때 |
+| DatePicker 입력 | 연도 `0000`이 `0001`로 정규화된다 | DatePicker를 손볼 때 |
+| DataTable 말줄임 글 | 잘린 글의 전체 내용은 마우스 툴팁으로만 볼 수 있다. 키보드와 터치로는 볼 수 없다 | 셀 상세 보기 요구가 생기면 |
 | Accordion 중첩 방향키 | 닫힌 항목 안 중첩 Accordion의 트리거로 ArrowDown이 간다(inert라 포커스가 멈춘다) | Accordion을 손볼 때 |
 | Popover 접근 이름 | Content `role="group"`에 이름이 없다(`aria-labelledby` 미연결) | Popover를 손볼 때 |
 | Toast 낭독 | 미리 채워진 `role="status"`가 마운트되면 일부 스크린리더가 읽지 않는다 | 스크린리더 QA 때 |

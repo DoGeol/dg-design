@@ -1,63 +1,19 @@
 import "./date-picker.css";
 
-import { ZonedDateTime, toCalendarDate } from "@internationalized/date";
+import { toCalendarDate } from "@internationalized/date";
 import * as React from "react";
 
 import { Button } from "../../button/Button";
-import { FieldContext } from "../../field/field-context";
+import { FieldContext, markFieldControl, useFieldControl } from "../../field/field-context";
+import { IconBase } from "../../icon/icon-base";
 import { Popover } from "../../popover/Popover";
 import { Sheet } from "../../sheet/Sheet";
 import { DatePickerCalendar, DateRangePickerCalendar } from "../calendar";
 import { DatePickerField } from "../field";
-import { serializeDatePickerValue } from "../model";
-import type {
-  DatePickerErrorCode, DatePickerKind, DatePickerPreset,
-  DatePickerProps, DatePickerValidationError, DatePickerValue,
-  DateRangePickerProps,
-} from "../model";
+import { getDatePickerMessages, isKorean, serializeDatePickerValue } from "../model";
+import type { DatePickerPreset, DatePickerProps, DateRangePickerProps } from "../model";
+import { errorText, formatValue, offsetLabel } from "./error-text";
 import { isRange, usePickerState, type PickerProps, type Selection } from "./use-picker-state";
-
-function errorText(error: DatePickerValidationError | null, props: PickerProps): string | null {
-  if (!error) return null;
-  const custom = props.errorMessages?.[error.code];
-  if (custom) return custom;
-  const ko = (props.locale ?? "en-US").toLowerCase().startsWith("ko");
-  if (error.code === "invalid-preset" && error.cause && error.cause !== "invalid-preset") {
-    const reason = errorText({ code: error.cause, date: error.date }, props);
-    return ko ? `빠른 선택을 사용할 수 없습니다: ${reason}` : `Preset unavailable: ${reason}`;
-  }
-  const names: Partial<Record<DatePickerErrorCode, [string, string]>> = {
-    required: ["날짜를 선택하세요.", "Choose a date."],
-    "incomplete-input": ["시작과 종료를 모두 입력하세요.", "Enter both start and end."],
-    "invalid-input": ["올바른 날짜와 시간을 입력하세요.", "Enter a valid date and time."],
-    "before-minimum": ["허용된 시작 시각보다 빠릅니다.", "Before the earliest allowed value."],
-    "after-maximum": ["허용된 종료 시각보다 늦습니다.", "After the latest allowed value."],
-    "unavailable-date": ["선택할 수 없는 날짜가 포함돼 있습니다.", "The range includes an unavailable date."],
-    "reversed-range": ["종료는 시작보다 빠를 수 없습니다.", "End must be after start."],
-    "nonexistent-time": ["이 시간대에 존재하지 않는 시각입니다.", "This time does not exist in this time zone."],
-    "ambiguous-time": ["두 시각 중 오프셋을 고르세요.", "Choose a time zone offset."],
-    "invalid-preset": ["이 빠른 선택은 사용할 수 없습니다.", "This preset cannot be selected."],
-  };
-  const message = names[error.code]?.[ko ? 0 : 1] ?? (ko ? "선택할 수 없는 값입니다." : "This value cannot be selected.");
-  return error.code === "unavailable-date" && error.date
-    ? `${message} (${formatValue(error.date, "date", props.locale ?? "en-US")})` : message;
-}
-
-function formatValue(value: DatePickerValue, kind: DatePickerKind, locale: string, timeZone?: string) {
-  try {
-    if (kind === "zoned-date-time" && (!(value instanceof ZonedDateTime) || value.timeZone !== timeZone)) {
-      return value.toString();
-    }
-    const date = value instanceof ZonedDateTime ? value.toDate() : value.toDate("UTC");
-    const options: Intl.DateTimeFormatOptions = kind === "date"
-      ? { dateStyle: "medium", timeZone: "UTC" }
-      : { dateStyle: "medium", timeStyle: "short", timeZone: kind === "zoned-date-time" ? timeZone : "UTC" };
-    const formatted = new Intl.DateTimeFormat(locale, options).format(date);
-    return kind === "zoned-date-time" ? `${formatted} (${timeZone})` : formatted;
-  } catch {
-    return value.toString();
-  }
-}
 
 function useMobile() {
   const [mobile, setMobile] = React.useState(false);
@@ -74,23 +30,39 @@ function useMobile() {
 
 function Picker({ props, range }: { props: PickerProps; range: boolean }) {
   const locale = props.locale ?? "en-US";
-  const ko = locale.toLowerCase().startsWith("ko");
+  const ko = isKorean(locale);
+  const text = getDatePickerMessages(locale, props.messages);
   const mobile = useMobile();
-  const generatedId = React.useId();
-  const labelId = `${props.id ?? generatedId}-label`;
-  const triggerId = `${props.id ?? generatedId}-trigger`;
-  const title = typeof props.label === "string" ? props.label : ko ? "날짜 선택" : "Choose date";
+  const field = useFieldControl({ id: props.id, required: props.required });
+  const labelMarksRequired = React.useContext(FieldContext)?.required;
+  const triggerId = field.id;
+  const labelId = `${triggerId}-label`;
+  const valueId = `${triggerId}-value`;
+  const requiredId = `${triggerId}-required`;
+  const descriptionId = `${triggerId}-description`;
+  const errorId = `${triggerId}-field-error`;
+  const title = typeof props.label === "string" ? props.label : text.title;
   const {
-    committed, open, start, end, focusedDate, setFocusedDate, resetKey, offsetChoices,
-    constraints, triggerRef, error, startError, endError, handleOpenChange, commit,
-    apply, fieldChange, handlePreset, clear, cancel, chooseOffset,
-    onCalendarDateChange, onCalendarRangeChange,
-  } = usePickerState(props, range);
+    committed, open, setOpen, start, end, timeZone, focusedDate, setFocusedDate, triggerRef, rejected,
+    generalError, startError, endError, offsetChoices, canApply, fieldProps, panelProps,
+    apply, handlePreset, clear, cancel, onCalendarDateChange, onCalendarAnchorChange, onCalendarRangeChange,
+  } = usePickerState({ ...props, required: field.required }, range);
+  // 방금 버려진 입력의 이유가 앱 오류보다 구체적이다.
+  const closedError = errorText(rejected, props) ?? props.error;
 
-  const summary = committed === null ? (locale.startsWith("ko") ? "선택 안 함" : "No date selected")
-    : isRange(committed)
-      ? `${formatValue(committed.start, props.kind, locale, constraints.timeZone)} – ${formatValue(committed.end, props.kind, locale, constraints.timeZone)}`
-      : formatValue(committed, props.kind, locale, constraints.timeZone);
+  const summary = committed === null ? text.empty
+    : isRange(committed) ? `${formatValue(committed.start, props)} – ${formatValue(committed.end, props)}`
+      : formatValue(committed, props);
+  const inputProps = {
+    kind: props.kind, locale, hourCycle: props.hourCycle, timeZone: props.timeZone, timeLabel: text.time,
+    disabled: props.disabled, readOnly: props.readOnly, required: field.required,
+  };
+  const calendarProps = {
+    locale, timeZone, ariaLabel: title, messages: props.messages, focusedValue: focusedDate, onFocusChange: setFocusedDate,
+    minValue: props.minValue ? toCalendarDate(props.minValue) : undefined,
+    maxValue: props.maxValue ? toCalendarDate(props.maxValue) : undefined,
+    isDateUnavailable: props.isDateUnavailable, isDisabled: props.disabled, isReadOnly: props.readOnly,
+  };
   // 창 안 입력이 바깥 Field에 자기 id를 등록하면 라벨이 닫힌 트리거 대신 창 안을 가리킨다.
   const panel = (
     <FieldContext.Provider value={undefined}>
@@ -98,93 +70,92 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
       <div className="dds-date-picker__scroll">
       <div className="dds-date-picker__fields" role={range ? "group" : undefined}
         aria-label={range ? title : undefined}>
-        <DatePickerField kind={props.kind} value={start} locale={locale}
-          timeZone={constraints.timeZone} label={range ? ("startLabel" in props ? props.startLabel ?? (ko ? "시작" : "Start") : ko ? "시작" : "Start") : title}
-          id={range && "startId" in props ? props.startId : props.id}
-          errorMessages={props.errorMessages} disabled={props.disabled} readOnly={props.readOnly}
-          required={props.required} resetKey={resetKey}
-          commitOnBlur={!range && props.kind === "date"}
-          onDraftChange={(result) => fieldChange("start", result)}
-          onCommit={(value) => { if (!range && props.kind === "date") commit(value); }} />
-        {range && <DatePickerField kind={props.kind} value={end} locale={locale}
-          timeZone={constraints.timeZone} label={"endLabel" in props ? props.endLabel ?? (ko ? "종료" : "End") : ko ? "종료" : "End"}
-          id={"endId" in props ? props.endId : undefined}
-          errorMessages={props.errorMessages} disabled={props.disabled} readOnly={props.readOnly}
-          required={props.required} resetKey={resetKey}
-          onDraftChange={(result) => fieldChange("end", result)} />}
+        <DatePickerField {...inputProps} {...fieldProps("start")} error={errorText(startError, props)} errorPart={startError?.part}
+          label={range ? ("startLabel" in props && props.startLabel) || (ko ? "시작" : "Start") : title}
+          hideLabel={mobile && !range && props.kind === "date"}
+          id={range && "startId" in props ? props.startId : props.id} />
+        {range && <DatePickerField {...inputProps} {...fieldProps("end")} error={errorText(endError, props)} errorPart={endError?.part}
+          label={("endLabel" in props && props.endLabel) || (ko ? "종료" : "End")}
+          id={"endId" in props ? props.endId : undefined} />}
       </div>
       <div className="dds-date-picker__calendar-scroll">
         {range
-          ? <DateRangePickerCalendar locale={locale} ariaLabel={title}
-              visibleMonths={mobile ? 1 : 2} focusedValue={focusedDate}
-              onFocusChange={setFocusedDate}
-              value={start && end ? { start: toCalendarDate(start), end: toCalendarDate(end) } : null}
-              onChange={onCalendarRangeChange}
-              minValue={props.minValue ? toCalendarDate(props.minValue) : undefined}
-              maxValue={props.maxValue ? toCalendarDate(props.maxValue) : undefined}
-              isDateUnavailable={props.isDateUnavailable} isDisabled={props.disabled} isReadOnly={props.readOnly} />
-          : <DatePickerCalendar locale={locale} ariaLabel={title}
-              focusedValue={focusedDate} onFocusChange={setFocusedDate}
-              value={start ? toCalendarDate(start) : null}
-              onChange={onCalendarDateChange}
-              minValue={props.minValue ? toCalendarDate(props.minValue) : undefined}
-              maxValue={props.maxValue ? toCalendarDate(props.maxValue) : undefined}
-              isDateUnavailable={props.isDateUnavailable} isDisabled={props.disabled} isReadOnly={props.readOnly} />}
+          ? <DateRangePickerCalendar {...calendarProps} visibleMonths={mobile ? 1 : 2}
+              // 거꾸로 친 기간은 정상 기간처럼 칠하지 않는다. 시작만 두면 다음 클릭이 종료를 고친다.
+              value={{ start: start.day, end: start.day && end.day && end.day.compare(start.day) < 0 ? null : end.day }}
+              onChange={onCalendarRangeChange} onAnchorChange={onCalendarAnchorChange} />
+          : <DatePickerCalendar {...calendarProps} value={start.day} onChange={onCalendarDateChange} />}
       </div>
-      {Boolean(props.presets?.length) && <div className="dds-date-picker__presets" aria-label={locale.startsWith("ko") ? "빠른 선택" : "Quick selections"}>
+      {Boolean(props.presets?.length) && <div className="dds-date-picker__presets" aria-label={text.presets}>
         {props.presets?.map((preset) => <Button key={preset.id} type="button" variant="weak" intent="neutral"
           disabled={props.disabled || props.readOnly} onClick={() => handlePreset(preset as DatePickerPreset<Selection>)}>{preset.label}</Button>)}
       </div>}
-      {offsetChoices.map((choice) => <fieldset key={choice.endpoint} className="dds-date-picker__offsets">
-        <legend>{locale.startsWith("ko") ? `${choice.endpoint === "start" ? "시작" : "종료"} 시간 오프셋 선택`
-          : `Choose ${choice.endpoint} time zone offset`}</legend>
-        {choice.values.map((candidate) => <label key={candidate.toString()}>
-          <input type="radio" name={`${triggerId}-${choice.endpoint}-offset`}
-            onChange={() => chooseOffset(choice.endpoint, candidate)} />{candidate.toString()}
+      {offsetChoices.map(({ endpoint, values, choose }) => <fieldset key={endpoint} className="dds-date-picker__offsets">
+        <legend>{!range ? text.offset : endpoint === "start" ? text.startOffset : text.endOffset}</legend>
+        {values.map((candidate) => <label key={candidate.toString()}>
+          <input type="radio" name={`${triggerId}-${endpoint}-offset`}
+            onChange={() => choose(candidate)} />{offsetLabel(candidate, locale)}
         </label>)}
       </fieldset>)}
       </div>
-      {error && <p className="dds-date-picker__error" role="alert">{errorText(error, props)}</p>}
+      {generalError && <p className="dds-date-picker__error" role="alert">{errorText(generalError, props)}</p>}
       <div className="dds-date-picker__actions">
         <Button type="button" variant="weak" intent="neutral" disabled={props.disabled || props.readOnly}
-          onClick={clear}>{locale.startsWith("ko") ? "지우기" : "Clear"}</Button>
+          onClick={clear}>{text.clear}</Button>
         {(range || props.kind !== "date") && <>
-          <Button type="button" variant="weak" intent="neutral" onClick={cancel}>{locale.startsWith("ko") ? "취소" : "Cancel"}</Button>
-          <Button type="button" onClick={apply} disabled={Boolean(startError || endError || offsetChoices.length) || props.disabled || props.readOnly}>{locale.startsWith("ko") ? "적용" : "Apply"}</Button>
+          <Button type="button" variant="weak" intent="neutral" onClick={cancel}>{text.cancel}</Button>
+          <Button type="button" onClick={apply} disabled={!canApply || props.disabled || props.readOnly}>{text.apply}</Button>
         </>}
       </div>
     </div>
     </FieldContext.Provider>
   );
+  // 이름은 트리거 자신이 아니라 값 글자를 가리킨다 — 바깥 <label for>가 걸린 버튼은 자기 참조가 내용 대신 그 라벨로 읽힌다.
   const trigger = <Button ref={triggerRef} type="button" id={triggerId} variant="weak" intent="neutral"
-    className={`dds-date-picker__trigger${props.size && props.size !== "medium" ? ` dds-date-picker__trigger--size_${props.size}` : ""}`} disabled={props.disabled} aria-labelledby={`${labelId} ${triggerId}`}>
-    {summary}
+    className={`dds-date-picker__trigger${props.size && props.size !== "medium" ? ` dds-date-picker__trigger--size_${props.size}` : ""}`}
+    disabled={props.disabled} aria-haspopup="dialog" aria-labelledby={[field.labelId, labelId, valueId].filter(Boolean).join(" ")}
+    data-placeholder={committed === null ? "" : undefined} data-readonly={props.readOnly && !props.disabled ? "" : undefined}
+    data-invalid={closedError || field.invalid ? "" : undefined}
+    aria-describedby={[field.required && requiredId, field.describedBy, props.description && descriptionId, closedError && errorId]
+      .filter(Boolean).join(" ") || undefined}>
+    <span id={valueId}>{summary}</span>
+    <IconBase size={16}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></IconBase>
   </Button>;
+  const hidden = (name: string | undefined, value: Selection) => name &&
+    <input type="hidden" name={name} disabled={props.disabled} value={isRange(value) ? "" : serializeDatePickerValue(value)} />;
   return (
     <div className={`dds-date-picker${props.className ? ` ${props.className}` : ""}`}>
-      <span id={labelId} className="dds-date-picker__label">{props.label ?? title}</span>
+      <span id={labelId} className="dds-date-picker__label">
+        {props.label ?? title}
+        {props.required && !labelMarksRequired && <span className="dds-date-picker__required" aria-hidden="true">*</span>}
+      </span>
+      {/* button에는 aria-required를 쓸 수 없어 설명으로 읽힌다. */}
+      {field.required && <span id={requiredId} hidden>{text.required}</span>}
       {mobile
-        ? <Sheet.Root side="bottom" open={open} onOpenChange={handleOpenChange}>
+        ? <Sheet.Root side="bottom" open={open} onOpenChange={setOpen}>
             <Sheet.Trigger asChild>{trigger}</Sheet.Trigger>
             <Sheet.Overlay />
-            <Sheet.Content className="dds-date-picker__sheet">
+            <Sheet.Content {...panelProps} className="dds-date-picker__sheet">
               <Sheet.Title>{title}</Sheet.Title>{panel}
             </Sheet.Content>
           </Sheet.Root>
-        : <Popover.Root open={open} onOpenChange={handleOpenChange} placement="bottom-start">
+        : <Popover.Root open={open} onOpenChange={setOpen} placement="bottom-start">
             <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-            <Popover.Content role="dialog" aria-label={title}
+            <Popover.Content {...panelProps} role="dialog" aria-label={title}
               className={`dds-date-picker__popover${range ? " dds-date-picker__popover--range" : ""}`}>
               {panel}
             </Popover.Content>
           </Popover.Root>}
-      {props.description && <p className="dds-date-picker__description">{props.description}</p>}
-      {"name" in props && props.name && !range && <input type="hidden" name={props.name} value={isRange(committed) ? "" : serializeDatePickerValue(committed)} />}
-      {range && "startName" in props && props.startName && <input type="hidden" name={props.startName} value={isRange(committed) ? serializeDatePickerValue(committed.start) : ""} />}
-      {range && "endName" in props && props.endName && <input type="hidden" name={props.endName} value={isRange(committed) ? serializeDatePickerValue(committed.end) : ""} />}
+      {props.description && <p id={descriptionId} className="dds-date-picker__description">{props.description}</p>}
+      {closedError && <p id={errorId} className="dds-date-picker__error" role="alert">{closedError}</p>}
+      {!range && "name" in props && hidden(props.name, committed)}
+      {range && "startName" in props && hidden(props.startName, isRange(committed) ? committed.start : null)}
+      {range && "endName" in props && hidden(props.endName, isRange(committed) ? committed.end : null)}
     </div>
   );
 }
 
 export function DatePicker(props: DatePickerProps) { return <Picker props={props} range={false} />; }
 export function DateRangePicker(props: DateRangePickerProps) { return <Picker props={props} range />; }
+markFieldControl(DatePicker);
+markFieldControl(DateRangePicker);

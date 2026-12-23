@@ -3,6 +3,21 @@ import type * as React from "react";
 export type DataTableSort = { id: string; direction: "asc" | "desc" } | null;
 export type DataTableFilters = Record<string, string>;
 export type DataTableSelection = readonly React.Key[];
+/** 표가 스스로 만드는 글자와 스크린리더 이름. */
+export type DataTableLabels = {
+  /** 정렬 버튼 이름 */
+  sort: (header: string) => string;
+  /** 필터 칸 이름 */
+  filter: (header: string) => string;
+  /** 선택형 필터의 첫 항목 */
+  filterAll: string;
+  /** 필터가 걸린 동안 스크린리더에 알리는 결과 건수 */
+  filterResult: (count: number) => string;
+  selectAll: (caption: string) => string;
+  selectRow: (caption: string, key: React.Key) => string;
+  /** 스크롤 영역 이름 */
+  scroll: (caption: string) => string;
+};
 export type RowKey<T> = Extract<keyof T, string> | ((row: T) => React.Key);
 
 export type DataTableFilter =
@@ -63,7 +78,29 @@ export function rowKeyOf<T>(row: T, rowKey: RowKey<T>): React.Key {
   );
 }
 
-const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+/** 두 데이터의 행 ID가 같은 순서인지. 화면 밖 행의 잘못된 ID로 던지지 않게 rowKeyOf를 거치지 않는다. */
+export function sameRowOrder<T>(a: readonly T[], b: readonly T[], rowKey: RowKey<T>): boolean {
+  if (a === b) return true;
+  const keyOf = (row: T): unknown => (typeof rowKey === "function" ? rowKey(row) : row[rowKey]);
+  return a.length === b.length && a.every((row, index) => keyOf(row) === keyOf(b[index]!));
+}
+
+/**
+ * `processRows` 결과를 정하는 열 속성만 뽑는다. 인라인 columns는 내용이 같아도 렌더마다 새 배열이라
+ * 배열 정체성으로 캐시하면 부모가 그릴 때마다 모든 행을 다시 정렬한다.
+ */
+export function rowDependencies<T>(
+  columns: readonly DataColumn<T>[],
+  sort: DataTableSort,
+  filters: DataTableFilters,
+): readonly unknown[] {
+  return columns.flatMap((column) => {
+    const id = columnId(column);
+    const sortable = sort?.id === id && column.sortable;
+    const filter = Boolean(filters[id]) && column.filter && (column.filter === "text" ? "text" : "option");
+    return sortable || filter ? [id, column.field, sortable, filter, filter && column.filterValue] : [];
+  });
+}
 
 // NaN·Invalid Date는 뺄셈 결과를 NaN으로 만들어 비교자가 일관성을 잃고 정렬 전체가 깨진다 — 빈 값처럼 맨 뒤로 보낸다.
 function isEmpty(value: unknown): boolean {
@@ -71,12 +108,13 @@ function isEmpty(value: unknown): boolean {
     (value instanceof Date && Number.isNaN(value.getTime()));
 }
 
-function compareValues(a: unknown, b: unknown): number {
+/** 빈 값은 방향과 무관하게 맨 뒤다 — 방향은 값끼리 비교할 때만 곱한다. */
+function compareValues(a: unknown, b: unknown, direction: number, collator: Intl.Collator): number {
   if (isEmpty(a)) return isEmpty(b) ? 0 : 1;
   if (isEmpty(b)) return -1;
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
-  return textCollator.compare(String(a), String(b));
+  if (typeof a === "number" && typeof b === "number") return direction * (a - b);
+  if (a instanceof Date && b instanceof Date) return direction * (a.getTime() - b.getTime());
+  return direction * collator.compare(String(a), String(b));
 }
 
 function fieldValue<T>(column: DataColumn<T>, row: T): unknown {
@@ -89,11 +127,12 @@ export function processRows<T>(
   columns: readonly DataColumn<T>[],
   sort: DataTableSort,
   filters: DataTableFilters,
+  locale?: string,
 ): readonly T[] {
   const activeFilters = Object.entries(filters).flatMap(([id, query]) => {
     if (query === "") return [];
     const column = columns.find((item) => columnId(item) === id);
-    return column?.filter ? [{ column, query, foldedQuery: query.toLocaleLowerCase() }] : [];
+    return column?.filter ? [{ column, query, foldedQuery: query.toLocaleLowerCase(locale) }] : [];
   });
 
   const filtered = activeFilters.length
@@ -102,7 +141,7 @@ export function processRows<T>(
           const value = fieldValue(column, row);
           const text = value == null ? "" : String(value);
           return column.filter === "text"
-            ? text.toLocaleLowerCase().includes(foldedQuery)
+            ? text.toLocaleLowerCase(locale).includes(foldedQuery)
             : text === query;
         }),
       )
@@ -112,14 +151,16 @@ export function processRows<T>(
   const sortColumn = columns.find((column) => columnId(column) === sort.id);
   if (!sortColumn?.sortable) return filtered;
 
-  const comparator: Comparator<T> =
-    typeof sortColumn.sortable === "function"
-      ? sortColumn.sortable
-      : (a, b) => compareValues(fieldValue(sortColumn, a), fieldValue(sortColumn, b));
   const direction = sort.direction === "asc" ? 1 : -1;
+  const custom = sortColumn.sortable;
+  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+  const comparator: Comparator<T> =
+    typeof custom === "function"
+      ? (a, b) => direction * custom(a, b)
+      : (a, b) => compareValues(fieldValue(sortColumn, a), fieldValue(sortColumn, b), direction, collator);
 
   return filtered
     .map((row, index) => ({ row, index }))
-    .sort((a, b) => direction * comparator(a.row, b.row) || a.index - b.index)
+    .sort((a, b) => comparator(a.row, b.row) || a.index - b.index)
     .map(({ row }) => row);
 }

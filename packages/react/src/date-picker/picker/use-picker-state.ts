@@ -1,18 +1,21 @@
-import { CalendarDate, CalendarDateTime, ZonedDateTime, getLocalTimeZone, toCalendarDate, today } from "@internationalized/date";
+import { getLocalTimeZone, toCalendarDate, today, type CalendarDate } from "@internationalized/date";
 import * as React from "react";
 
+import { useFormReset } from "../../internal/select-form";
 import { useControllableState } from "../../internal/use-controllable-state";
+import { useInputDraft, type InputDraft, type InputError, type InputPart } from "../field";
 import {
-  getDatePickerState, isValidTimeZone, resolveZonedDraft, serializeDatePickerValue, validateDatePickerPreset,
+  getDatePickerState, isValidTimeZone, serializeDatePickerValue, validateDatePickerPreset,
   validateDatePickerRange, validateDatePickerValue,
 } from "../model";
 import type {
-  DatePickerConstraints, DatePickerKind, DatePickerPreset, DatePickerProps, DatePickerRange,
-  DatePickerResult, DatePickerValidationError, DatePickerValue, DateRangePickerProps,
+  DatePickerConstraints, DatePickerPreset, DatePickerProps, DatePickerRange,
+  DatePickerValidationError, DatePickerValue, DateRangePickerProps,
 } from "../model";
 
 export type Selection = DatePickerValue | DatePickerRange | null;
 export type PickerProps = DatePickerProps | DateRangePickerProps;
+type Endpoint = "start" | "end";
 
 export function isRange(value: Selection): value is DatePickerRange {
   return value !== null && "start" in value && "end" in value;
@@ -23,15 +26,7 @@ function selectionKey(value: Selection) {
     : serializeDatePickerValue(value);
 }
 
-function withCalendarDate(kind: DatePickerKind, date: CalendarDate, previous: DatePickerValue | null,
-  timeZone?: string): DatePickerResult<DatePickerValue> {
-  if (kind === "date") return { valid: true, value: date };
-  const hour = previous && "hour" in previous ? previous.hour : 0;
-  const minute = previous && "minute" in previous ? previous.minute : 0;
-  const local = new CalendarDateTime(date.calendar, date.era, date.year, date.month, date.day, hour, minute);
-  if (kind === "local-date-time") return { valid: true, value: local };
-  return resolveZonedDraft(local, timeZone ?? "", previous instanceof ZonedDateTime ? previous : null);
-}
+const isEmpty = ({ result }: InputDraft) => result.valid && result.value === null;
 
 export function usePickerState(props: PickerProps, range: boolean) {
   const initial = getDatePickerState(props as { value?: Selection; defaultValue?: Selection });
@@ -46,34 +41,56 @@ export function usePickerState(props: PickerProps, range: boolean) {
     defaultValue: props.defaultOpen ?? false,
     onChange: props.onOpenChange,
   });
-  const [start, setStart] = React.useState<DatePickerValue | null>(null);
-  const [end, setEnd] = React.useState<DatePickerValue | null>(null);
-  const [startError, setStartError] = React.useState<DatePickerValidationError | null>(null);
-  const [endError, setEndError] = React.useState<DatePickerValidationError | null>(null);
+  const constraints: DatePickerConstraints = {
+    minValue: props.minValue, maxValue: props.maxValue,
+    isDateUnavailable: props.isDateUnavailable, required: props.required,
+    timeZone: props.kind === "zoned-date-time" ? props.timeZone : undefined,
+  };
+  const inputOptions = {
+    kind: props.kind, locale: props.locale ?? "en-US", hourCycle: props.hourCycle, timeZone: constraints.timeZone,
+  };
+  // 잘못된 timeZone은 today()가 RangeError로 트리를 깨뜨린다 — 오류 보고는 검증(invalid-time-zone)에 맡긴다.
+  const timeZone = isValidTimeZone(constraints.timeZone) ? constraints.timeZone : getLocalTimeZone();
+  const start = useInputDraft(inputOptions);
+  const end = useInputDraft(inputOptions);
   const [generalError, setGeneralError] = React.useState<DatePickerValidationError | null>(null);
+  /** 닫히면서 버려진 직접 입력의 이유. 닫힌 필드에 남긴다. */
+  const [rejected, setRejected] = React.useState<InputError | null>(null);
+  /** 바깥을 눌러 떠난 그 누름이 끝나기 전인지. 이때 닫힌 필드에 오류 문구가 끼어들면 아래 버튼이 밀려 클릭을 놓친다. */
+  const [pressing, setPressing] = React.useState(false);
   const [focusedDate, setFocusedDate] = React.useState<CalendarDate | null>(null);
-  const [resetKey, setResetKey] = React.useState(0);
-  const [offsetChoices, setOffsetChoices] = React.useState<readonly {
-    endpoint: "start" | "end"; values: readonly ZonedDateTime[];
-  }[]>([]);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  /** 친 글자가 아직 확정·취소되지 않았는지. 고치지 않은 칸을 떠나는 것은 확정이 아니다. */
+  const typedRef = React.useRef(false);
+  /** Escape로 떠나는 중인지. 포커스가 트리거로 돌아갈 때의 blur가 초안을 확정하지 않게 한다. */
+  const cancelRef = React.useRef(false);
+  /** 마지막으로 누른 요소. Safari는 버튼을 눌러도 relatedTarget을 주지 않아 blur만으로는 간 곳을 모른다. */
+  const pressRef = React.useRef<Node | null>(null);
   const selectionId = selectionKey(committed);
   const lastSelectionIdRef = React.useRef(selectionId);
 
+  const { restore: restoreStart } = start;
+  const { restore: restoreEnd } = end;
   const restoreDraft = React.useCallback((value: Selection) => {
-    setStart(isRange(value) ? value.start : value);
-    setEnd(isRange(value) ? value.end : null);
-    setStartError(null);
-    setEndError(null);
+    restoreStart(isRange(value) ? value.start : value);
+    restoreEnd(isRange(value) ? value.end : null);
     setGeneralError(null);
-    setOffsetChoices([]);
-    setResetKey((previous) => previous + 1);
-  }, []);
+    typedRef.current = false;
+  }, [restoreStart, restoreEnd]);
+
+  /** 달력을 값이 있는 달로 옮긴다. 이미 보이는 달이면 달력이 그대로 둔다. */
+  const showSelection = (value: Selection) => {
+    const date = isRange(value) ? value.start : value;
+    if (date) setFocusedDate(toCalendarDate(date));
+  };
 
   React.useEffect(() => {
     if (selectionId === lastSelectionIdRef.current) return;
     lastSelectionIdRef.current = selectionId;
-    if (open) restoreDraft(committed);
+    setRejected(null);
+    if (!open) return;
+    restoreDraft(committed);
+    showSelection(committed);
   }, [selectionId, committed, open, restoreDraft]);
 
   // 열림은 외부(controlled open)에서도 바뀌므로 초안 복원·포커스 날짜는 핸들러가 아니라 전이에서 처리한다.
@@ -83,77 +100,132 @@ export function usePickerState(props: PickerProps, range: boolean) {
     if (open === lastOpenRef.current) return;
     lastOpenRef.current = open;
     restoreDraft(committed);
-    if (open) {
-      const currentDate = isRange(committed) ? committed.start : committed;
-      // 잘못된 timeZone은 today()가 RangeError로 트리를 깨뜨린다 — 오류 보고는 검증(invalid-time-zone)에 맡긴다.
-      const zone = props.kind === "zoned-date-time" && isValidTimeZone(props.timeZone) ? props.timeZone : getLocalTimeZone();
-      setFocusedDate(currentDate ? toCalendarDate(currentDate) : today(zone));
-    }
-  }, [open, committed, restoreDraft, props.kind, props.timeZone]);
+    if (!open) return;
+    cancelRef.current = false;
+    setRejected(null);
+    setFocusedDate(today(timeZone));
+    showSelection(committed);
+  }, [open, committed, restoreDraft, timeZone]);
 
-  const handleOpenChange = setOpen;
+  React.useEffect(() => {
+    if (!open) return;
+    const markPress = (event: MouseEvent) => {
+      pressRef.current = event.target as Node;
+      // Escape 뒤에도 패널이 열려 있다(부모가 닫기를 거부) — 취소된 게 아니니 다음 이탈은 다시 확정한다.
+      cancelRef.current = false;
+    };
+    document.addEventListener("mousedown", markPress, true);
+    return () => document.removeEventListener("mousedown", markPress, true);
+  }, [open]);
 
-  const constraints: DatePickerConstraints = {
-    minValue: props.minValue, maxValue: props.maxValue,
-    isDateUnavailable: props.isDateUnavailable, required: props.required,
-    timeZone: props.kind === "zoned-date-time" ? props.timeZone : undefined,
-  };
+  // 제어 값은 부모 몫이지만 치던 글자와 버려진 입력의 오류는 여기 것이라 함께 지운다.
+  useFormReset(triggerRef, () => {
+    const value = initial.isControlled ? committed : (props.defaultValue ?? null) as Selection;
+    if (selectionKey(committed) !== selectionKey(value)) setCommitted(value);
+    restoreDraft(value);
+    setRejected(null);
+  });
 
-  const commit = (value: Selection) => {
+  /** 거부되면 이유를 돌려준다. */
+  const commit = (value: Selection, keepOpen = false): InputError | null => {
     const result = range
       ? validateDatePickerRange(props.kind, value as DatePickerRange | null, constraints)
       : validateDatePickerValue(props.kind, value as DatePickerValue | null, constraints);
-    if (!result.valid) { setGeneralError(result.error); return; }
+    if (!result.valid) { setGeneralError(result.error); return result.error; }
     if (selectionKey(committed) !== selectionKey(value)) setCommitted(value);
-    setOpen(false);
     restoreDraft(value);
+    if (keepOpen) return null;
+    if (open) setOpen(false);
     queueMicrotask(() => triggerRef.current?.focus());
+    return null;
+  };
+
+  const commitInput = (keepOpen = false): InputError | null => {
+    if (start.result.valid) return commit(start.result.value, keepOpen);
+    start.settle(true);
+    return start.result.error;
+  };
+
+  /** 두 끝을 다 읽었는데 순서가 거꾸로다. 직접 친 값은 오타일 수 있어 뒤집지 않고 종료 칸에 알린다. */
+  const reversed = range && start.result.valid && end.result.valid && start.result.value && end.result.value
+    ? validateDatePickerRange(props.kind, { start: start.result.value, end: end.result.value }, { timeZone: constraints.timeZone })
+    : null;
+  const reversedError: InputError | null = reversed && !reversed.valid && reversed.error.code === "reversed-range"
+    ? { ...reversed.error, endpoint: "end", part: start.day!.compare(end.day!) === 0 ? "time" : "date" } : null;
+
+  const inputError = (endpoint: Endpoint): InputError | null => {
+    const draft = endpoint === "start" ? start : end;
+    const { result, revealed } = draft;
+    if (!result.valid) {
+      if (result.error.code === "incomplete-input" && !revealed) return null;
+      return range ? { ...result.error, endpoint } : result.error;
+    }
+    if (reversedError) return endpoint === "end" ? reversedError : null;
+    return range && revealed && isEmpty(draft) && !isEmpty(endpoint === "start" ? end : start)
+      ? { code: "incomplete-input", part: "date", endpoint } : null;
   };
 
   const apply = () => {
-    if (startError || endError || offsetChoices.length) {
-      setGeneralError(startError ?? endError ?? { code: "ambiguous-time" });
-      return;
-    }
     // 양 끝을 다 비운 범위는 미완성 입력이 아니라 지우기다 — required는 commit의 검증이 막는다.
-    if (range && !start && !end) { commit(null); return; }
-    if (range && (!start || !end)) {
-      setGeneralError({ code: "incomplete-input", endpoint: !start ? "start" : "end" });
+    if (start.result.valid && end.result.valid && (!range || isEmpty(start) === isEmpty(end))) {
+      const { value } = start.result;
+      commit(range && value ? { start: value, end: end.result.value! } : value);
       return;
     }
-    commit(range ? { start: start!, end: end! } : start);
+    start.settle(true);
+    end.settle(true);
   };
 
-  const setCalendarValue = (date: CalendarDate, endpoint: "start" | "end") => {
-    const previous = endpoint === "start" ? start : end;
-    const result = withCalendarDate(props.kind, date, previous,
-      props.kind === "zoned-date-time" ? props.timeZone : undefined);
-    if (result.valid) {
-      if (endpoint === "start") { setStart(result.value); setStartError(null); }
-      else { setEnd(result.value); setEndError(null); }
-      setOffsetChoices((previousChoices) => previousChoices.filter((choice) => choice.endpoint !== endpoint));
-      if (!range && props.kind === "date") commit(result.value);
-    } else {
-      if (endpoint === "start") setStartError(result.error); else setEndError(result.error);
-      if (result.candidates?.length) setOffsetChoices((previousChoices) => [
-        ...previousChoices.filter((choice) => choice.endpoint !== endpoint),
-        { endpoint, values: result.candidates! },
-      ]);
-    }
+  /** 패널 안을 눌러 칸을 떠났는지. 이때 오류 문구가 나타나면 누르던 자리가 밀려 클릭을 놓친다. */
+  const pressedInside = (target: EventTarget, panel: Element | null) =>
+    pressRef.current !== null && pressRef.current !== target && Boolean(panel?.contains(pressRef.current));
+
+  const singleDate = !range && props.kind === "date";
+  const panelProps = {
+    onKeyDownCapture: (event: React.KeyboardEvent) => {
+      pressRef.current = null;
+      cancelRef.current = event.key === "Escape";
+      if (cancelRef.current) setRejected(null);
+    },
+    /** 단일 날짜는 패널을 떠날 때 친 값을 확정한다. */
+    onBlur: ({ target, relatedTarget, currentTarget: panel }: React.FocusEvent) => {
+      if (!singleDate || !typedRef.current || cancelRef.current) return;
+      // 다른 창으로 갔을 때는 activeElement가 칸에 그대로 남는다 — 떠난 게 아니다.
+      if (document.activeElement === target || panel.contains(relatedTarget) || pressedInside(target, panel)) return;
+      // 트리거나 그 라벨을 눌러 떠났으면 이어지는 click의 토글이 닫는다. 여기서 먼저 닫으면 그 토글이 다시 연다.
+      const trigger = triggerRef.current;
+      if (pressRef.current) {
+        setPressing(true);
+        // click은 mouseup과 같은 태스크에서 온다. 누른 채 옮겨 놓으면 click이 없어 mouseup을 기다린다.
+        document.addEventListener("mouseup", () => setTimeout(() => setPressing(false)), { capture: true, once: true });
+      }
+      setRejected(commitInput([trigger, ...trigger?.labels ?? []].some((node) => node?.contains(pressRef.current))));
+    },
   };
 
-  const fieldChange = (endpoint: "start" | "end", result: DatePickerResult<DatePickerValue | null>) => {
-    if (endpoint === "start") {
-      setStartError(result.valid ? null : result.error);
-      if (result.valid) setStart(result.value);
-    } else {
-      setEndError(result.valid ? null : result.error);
-      if (result.valid) setEnd(result.value);
-    }
-    if (result.valid) {
-      setGeneralError(null);
-      setOffsetChoices((previousChoices) => previousChoices.filter((choice) => choice.endpoint !== endpoint));
-    }
+  const fieldProps = (endpoint: Endpoint) => {
+    const draft = endpoint === "start" ? start : end;
+    return {
+      draft,
+      onTextChange: (part: InputPart, text: string) => {
+        typedRef.current = true;
+        setGeneralError(null);
+        const day = draft.change(part, text);
+        if (day) setFocusedDate(day);
+      },
+      onLeave: (part: InputPart, event: React.FocusEvent) => {
+        const { result } = draft;
+        // 날짜 칸을 떠나 시간 칸으로 가는 길에 빈 시간을 오류로 보이지 않는다.
+        const unfinished = !result.valid && (part === "time" || result.error.part === "date");
+        draft.settle(unfinished && !pressedInside(event.target, event.target.closest('[role="dialog"]')));
+      },
+      onEnter: (event: React.KeyboardEvent) => {
+        draft.settle(true);
+        if (!singleDate) return;
+        event.preventDefault();
+        commitInput();
+      },
+    };
   };
 
   const handlePreset = (preset: DatePickerPreset<Selection>) => {
@@ -161,35 +233,32 @@ export function usePickerState(props: PickerProps, range: boolean) {
       ? validateDatePickerPreset(props.kind, preset as DatePickerPreset<DatePickerRange>, constraints, true)
       : validateDatePickerPreset(props.kind, preset as DatePickerPreset<DatePickerValue>, constraints);
     if (!result.valid) { setGeneralError(result.error); return; }
-    const value = result.value;
-    setStart(isRange(value) ? value.start : value);
-    setEnd(isRange(value) ? value.end : null);
-    setGeneralError(null); setStartError(null); setEndError(null); setOffsetChoices([]);
-    if (!range && props.kind === "date") commit(value);
+    restoreDraft(result.value);
+    showSelection(result.value);
+    if (singleDate) commit(result.value);
   };
 
-  const clear = () => {
-    if (range || props.kind !== "date") {
-      setStart(null); setEnd(null); setGeneralError(null); setStartError(null); setEndError(null);
-      setOffsetChoices([]); setResetKey((key) => key + 1);
-    } else commit(null);
-  };
-
-  const cancel = () => { triggerRef.current?.focus(); handleOpenChange(false); };
-  const chooseOffset = (endpoint: "start" | "end", candidate: ZonedDateTime) => {
-    if (endpoint === "start") { setStart(candidate); setStartError(null); }
-    else { setEnd(candidate); setEndError(null); }
-    setOffsetChoices((previousChoices) => previousChoices.filter((item) => item.endpoint !== endpoint));
-    setGeneralError(null);
-  };
+  const drafts = [["start", start], ["end", end]] as const;
+  const offsetChoices = drafts.flatMap(([endpoint, { result, restore }]) =>
+    !result.valid && result.candidates ? [{ endpoint, values: result.candidates, choose: restore }] : []);
 
   return {
-    committed, open, start, end, focusedDate, setFocusedDate, resetKey, offsetChoices,
-    constraints, triggerRef, error: generalError ?? startError ?? endError,
-    startError, endError, handleOpenChange, commit, apply, fieldChange, handlePreset, clear, cancel, chooseOffset,
-    onCalendarDateChange: (date: CalendarDate) => { setGeneralError(null); setCalendarValue(date, "start"); },
+    committed, open, setOpen, start, end, timeZone, focusedDate, setFocusedDate, triggerRef, rejected: open || pressing ? null : rejected,
+    generalError, startError: inputError("start"), endError: inputError("end"), offsetChoices,
+    // 미완성은 막지 않는다 — 눌러야 무엇이 빠졌는지 알려 준다.
+    canApply: !reversedError && drafts.every(([, { result }]) => result.valid || result.error.code === "incomplete-input"),
+    fieldProps, panelProps, apply, handlePreset,
+    clear: () => { if (singleDate) commit(null); else restoreDraft(null); },
+    cancel: () => { triggerRef.current?.focus(); setOpen(false); },
+    onCalendarDateChange: (date: CalendarDate) => {
+      setGeneralError(null);
+      start.setDay(date);
+      if (singleDate) commit(date);
+    },
+    /** 범위의 첫 클릭. 종료를 고르기 전까지 종료 칸은 비어 있다. */
+    onCalendarAnchorChange: (date: CalendarDate) => { setGeneralError(null); start.setDay(date); end.setDay(null); },
     onCalendarRangeChange: (dates: { start: CalendarDate; end: CalendarDate }) => {
-      setGeneralError(null); setCalendarValue(dates.start, "start"); setCalendarValue(dates.end, "end");
+      setGeneralError(null); start.setDay(dates.start); end.setDay(dates.end);
     },
   };
 }

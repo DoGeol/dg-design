@@ -5,6 +5,7 @@ export {
   type DataColumn,
   type DataTableFilter,
   type DataTableFilters,
+  type DataTableLabels,
   type DataTableSelection,
   type DataTableSort,
   type RowKey,

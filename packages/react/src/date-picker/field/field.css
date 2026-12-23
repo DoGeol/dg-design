@@ -6,20 +6,6 @@
     min-width: 0;
   }
   .dds-date-picker-field { gap: var(--dds-dimension-x3); }
-  .dds-date-picker-field__offsets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--dds-dimension-x2);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-  .dds-date-picker-field__offset {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--dds-dimension-x1_5);
-    min-height: 44px;
-    cursor: pointer;
-  }
+  .dds-date-picker-field__label { font-weight: var(--dds-font-weight-bold); }
+  .dds-date-picker-field__error { margin: 0; color: var(--dds-color-fg-critical); font-size: var(--dds-font-size-t3); line-height: var(--dds-line-height-t3); overflow-wrap: anywhere; }
 }
