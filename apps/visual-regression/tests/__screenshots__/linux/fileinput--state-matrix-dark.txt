@@ -1,13 +1,18 @@
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input__dropzone | rgb(174, 178, 178) | rgb(36, 39, 39) | none | rgb(137, 141, 141) | none
+dds-icon dds-icon--size_24 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input__dropzone | rgb(174, 178, 178) | rgb(7, 45, 45) | none | rgb(87, 197, 197) | none
+dds-icon dds-icon--size_24 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input__dropzone | rgb(174, 178, 178) | rgb(58, 62, 62) | none | rgb(137, 141, 141) | none
+dds-icon dds-icon--size_24 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-file-input__dropzone | rgb(174, 178, 178) | rgb(82, 86, 86) | none | rgb(137, 141, 141) | none
+dds-file-input__dropzone | rgb(174, 178, 178) | rgb(58, 62, 62) | none | rgb(137, 141, 141) | none
+dds-icon dds-icon--size_24 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-file-input__dropzone | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
+dds-file-input__dropzone | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
+dds-icon dds-icon--size_24 | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input__trigger | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
@@ -17,4 +22,5 @@ dds-file-input__trigger | rgb(241, 246, 246) | rgba(255, 255, 255, 0.14) | none 
 dds-field | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-file-input__dropzone | rgb(174, 178, 178) | rgb(36, 39, 39) | none | rgb(240, 70, 70) | none
-dds-field__error-message | rgb(240, 201, 197) | rgba(0, 0, 0, 0) | none | rgb(240, 201, 197) | none
+dds-icon dds-icon--size_24 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
+dds-field__error-message | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none

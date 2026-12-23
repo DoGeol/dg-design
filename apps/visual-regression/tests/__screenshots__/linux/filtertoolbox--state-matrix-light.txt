@@ -41,6 +41,7 @@ dds-icon dds-icon--size_16 | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(9
 dds-filter-toolbox__count | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-filter-toolbox__actions | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-filter-toolbox | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-filter-toolbox__chips | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-select__trigger dds-select__trigger--variant_chip | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) | rgb(228, 233, 232) 0px 0px 0px 1px inset
@@ -53,3 +54,4 @@ dds-chip__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | 
 dds-filter-toolbox__count | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-filter-toolbox__actions | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
