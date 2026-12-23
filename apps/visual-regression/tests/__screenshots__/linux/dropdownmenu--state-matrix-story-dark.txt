@@ -1,1 +1,25 @@
 dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgb(15, 18, 18) | none
+dds-dropdown-menu__content | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-dropdown-menu__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(255, 255, 255, 0.08) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__shortcut | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-dropdown-menu__shortcut | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-dropdown-menu__separator | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item dds-dropdown-menu__item--intent_critical | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-dropdown-menu__shortcut | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
+dds-dropdown-menu__item dds-dropdown-menu__item--intent_critical | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-dropdown-menu__separator | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-dropdown-menu__indicator | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-dropdown-menu__indicator | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-icon dds-icon--size_16 dds-dropdown-menu__indicator | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-dropdown-menu__separator | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-dropdown-menu__indicator | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-dropdown-menu__item | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-dropdown-menu__indicator | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none

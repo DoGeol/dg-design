@@ -14,3 +14,13 @@ dds-icon dds-icon--size_16 dds-select__caret | rgb(131, 232, 231) | rgba(0, 0, 0
 dds-select__trigger dds-select__trigger--variant_chip | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
 dds-select__value | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-select__content dds-select__content--chip | rgb(241, 246, 246) | rgb(25, 28, 28) | none | rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-select__option | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-select__option-label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-select__option | rgb(241, 246, 246) | rgba(255, 255, 255, 0.08) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-select__option-label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-select__option | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-select__option-label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none

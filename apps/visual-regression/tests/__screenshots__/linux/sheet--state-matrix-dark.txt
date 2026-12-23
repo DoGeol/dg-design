@@ -1,1 +1,13 @@
 
+dds-sheet__content dds-sheet--side_bottom | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(58, 62, 62) rgb(241, 246, 246) rgb(241, 246, 246) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-sheet__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__content dds-sheet--side_left | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) rgb(58, 62, 62) rgb(241, 246, 246) rgb(241, 246, 246) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-sheet__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__content dds-sheet--side_right | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) rgb(241, 246, 246) rgb(241, 246, 246) rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-sheet__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__content dds-sheet--side_top | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) rgb(241, 246, 246) rgb(58, 62, 62) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-sheet__title | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-sheet__description | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none

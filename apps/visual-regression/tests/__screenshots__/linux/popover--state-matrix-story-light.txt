@@ -1,1 +1,5 @@
 dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
+dds-popover__content | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(228, 233, 232) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-popover__arrow | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
