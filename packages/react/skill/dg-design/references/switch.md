@@ -23,12 +23,14 @@
 | `size` | `small` · `medium`(기본) · `large` | `small`(28×16)은 Button `xsmall` 줄, `large`는 모바일 |
 | `labelPlacement` | `end`(기본) · `start` | 라벨 위치. 설정 행은 `start`로 오른쪽 정렬 |
 | `checked`·`defaultChecked`·`onChange`·`name`·`disabled` | input 표준 | controlled/uncontrolled 모두 가능 |
+| `className`·`style`·`hidden` | | 라벨까지 감싼 바깥 요소에 붙는다. 나머지 속성과 `ref`는 `input`에 붙는다 |
 
 ## 접근성
 
 - 네이티브 checkbox에 `role="switch"`가 붙는다. 켜짐 상태는 `checked`로 전달된다.
 - 라벨은 `children`으로 준다. 없으면 `aria-label`.
-- `Field.Root` 안에서는 설명·오류가 `aria-describedby`로 자동 연결된다.
+- `Field.Root` 안에서는 설명·오류가 `aria-describedby`로 자동 연결되고 `required`를 받는다. 오류면 트랙에 빨간 선이 생긴다.
+- 모바일 밀도에서는 라벨이 있는 행의 높이가 44다.
 
 ## 예제
 

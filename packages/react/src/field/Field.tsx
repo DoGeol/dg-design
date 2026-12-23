@@ -3,7 +3,7 @@ import "./field.css";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext, type FieldContextValue } from "./field-context";
+import { FieldContext, isFieldControl, type FieldContextValue, type FieldPartKind } from "./field-context";
 
 /** 기본 조합은 서버 렌더에서도 사용자 라벨 id를 바로 전달한다. */
 function findLabelId(children: React.ReactNode): string | undefined {
@@ -18,42 +18,52 @@ function findLabelId(children: React.ReactNode): string | undefined {
   return undefined;
 }
 
-export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {}
+/** 첫 컨트롤의 props. Children API는 렌더할 수 없는 객체 children에 던지므로 직접 훑는다. */
+function findControl(node: unknown): { id?: string } | undefined {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findControl(child);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!React.isValidElement<{ id?: string; children?: unknown }>(node)) return undefined;
+  if (isFieldControl(node.type)) return node.props;
+  return node.type === FieldRoot ? undefined : findControl(node.props.children);
+}
+
+export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** 라벨 옆에 필수 표시(*)를 붙이고 컨트롤을 필수로 만든다. 컨트롤에 직접 준 `required`가 우선한다. */
+  required?: boolean;
+}
 
 export const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, children, required, ...props }, ref) => {
     const baseId = React.useId();
     const inputId = `${baseId}-input`;
     const defaultLabelId = `${baseId}-label`;
     const [customLabelId, setCustomLabelId] = React.useState<string>();
     const labelId = customLabelId ?? findLabelId(children) ?? defaultLabelId;
-    const descriptionId = `${baseId}-description`;
-    const errorId = `${baseId}-error`;
 
-    // description·error id는 실제로 마운트된 것만 담는다 (렌더 안 된 것은 aria-describedby에 안 나감).
-    // id와 종류를 함께 보관하므로 사용자 지정 error id도 invalid 판정에 반영된다.
-    const [registeredIds, setRegisteredIds] = React.useState<
-      ReadonlyMap<string, "description" | "error">
-    >(() => new Map());
+    // 실제로 마운트된 것만 담는다 (렌더 안 된 것은 aria-describedby에 안 나감).
+    const [parts, setParts] = React.useState<ReadonlyArray<{ id: string; kind: FieldPartKind }>>([]);
 
-    const register = React.useCallback((id: string, kind: "description" | "error") => {
-      setRegisteredIds((prev) => new Map(prev).set(id, kind));
-      return () => {
-        setRegisteredIds((prev) => {
-          if (!prev.has(id)) return prev;
-          const next = new Map(prev);
-          next.delete(id);
-          return next;
-        });
-      };
+    const register = React.useCallback((id: string, kind: FieldPartKind) => {
+      const part = { id, kind };
+      setParts((prev) => [...prev, part]);
+      return () => setParts((prev) => prev.filter((other) => other !== part));
     }, []);
 
-    const describedBy = registeredIds.size > 0 ? Array.from(registeredIds.keys()).join(" ") : undefined;
-    const invalid = Array.from(registeredIds.values()).includes("error");
+    const describedBy =
+      parts.filter((part) => part.kind !== "control").map((part) => part.id).join(" ") || undefined;
+    const invalid = parts.some((part) => part.kind === "error");
+    // 등록은 effect라 서버 렌더에 없다 — children에 보이는 컨트롤은 바로 읽고, 감싼 컴포넌트 안의 것만 등록에 기댄다.
+    const control = findControl(children) ?? parts.find((part) => part.kind === "control");
+    const controlId = control?.id ?? inputId;
 
     const value = React.useMemo<FieldContextValue>(
-      () => ({ inputId, labelId, defaultLabelId, setCustomLabelId, descriptionId, errorId, describedBy, invalid, register }),
-      [inputId, labelId, defaultLabelId, descriptionId, errorId, describedBy, invalid, register],
+      () => ({ inputId, controlId, labelId, defaultLabelId, setCustomLabelId, describedBy, invalid, required, register }),
+      [inputId, controlId, labelId, defaultLabelId, describedBy, invalid, required, register],
     );
 
     return (
@@ -70,7 +80,7 @@ FieldRoot.displayName = "Field.Root";
 export interface FieldLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {}
 
 export const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
-  ({ className, htmlFor, id, ...props }, ref) => {
+  ({ className, htmlFor, id, children, ...props }, ref) => {
     const ctx = React.useContext(FieldContext);
     const setCustomLabelId = ctx?.setCustomLabelId;
     React.useEffect(() => {
@@ -82,10 +92,22 @@ export const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
       <label
         ref={ref}
         id={id ?? ctx?.defaultLabelId}
-        htmlFor={htmlFor ?? ctx?.inputId}
+        htmlFor={htmlFor ?? ctx?.controlId}
         className={clsx("dds-field__label", className)}
         {...props}
-      />
+      >
+        {/* children과 dangerouslySetInnerHTML을 함께 주면 React가 던진다. */}
+        {props.dangerouslySetInnerHTML ? undefined : (
+          <>
+            {children}
+            {ctx?.required ? (
+              <span className="dds-field__required" aria-hidden="true">
+                *
+              </span>
+            ) : null}
+          </>
+        )}
+      </label>
     );
   },
 );
@@ -96,13 +118,11 @@ export interface FieldDescriptionProps extends React.HTMLAttributes<HTMLParagrap
 export const FieldDescription = React.forwardRef<HTMLParagraphElement, FieldDescriptionProps>(
   ({ className, id, ...props }, ref) => {
     const ctx = React.useContext(FieldContext);
-    const resolvedId = id ?? ctx?.descriptionId;
+    const generatedId = React.useId();
+    const resolvedId = id ?? generatedId;
     const register = ctx?.register;
 
-    React.useEffect(() => {
-      if (!register || !resolvedId) return;
-      return register(resolvedId, "description");
-    }, [register, resolvedId]);
+    React.useEffect(() => register?.(resolvedId, "description"), [register, resolvedId]);
 
     return (
       <p ref={ref} id={resolvedId} className={clsx("dds-field__description", className)} {...props} />
@@ -116,13 +136,20 @@ export interface FieldErrorMessageProps extends React.HTMLAttributes<HTMLParagra
 export const FieldErrorMessage = React.forwardRef<HTMLParagraphElement, FieldErrorMessageProps>(
   ({ className, id, role = "alert", ...props }, ref) => {
     const ctx = React.useContext(FieldContext);
-    const resolvedId = id ?? ctx?.errorId;
+    const generatedId = React.useId();
+    const resolvedId = id ?? generatedId;
     const register = ctx?.register;
+    // `errors.name?.message`처럼 비어 있을 수 있는 값을 그대로 넣는 코드가 흔하다.
+    const empty =
+      !props.dangerouslySetInnerHTML &&
+      React.Children.toArray(props.children).every((child) => child === "");
 
     React.useEffect(() => {
-      if (!register || !resolvedId) return;
-      return register(resolvedId, "error");
-    }, [register, resolvedId]);
+      if (empty) return;
+      return register?.(resolvedId, "error");
+    }, [register, resolvedId, empty]);
+
+    if (empty) return null;
 
     return (
       <p

@@ -35,9 +35,8 @@ test.describe('MultiSelect search="trigger" 키보드', () => {
     await expect(input).toHaveAttribute("aria-autocomplete", "list");
     await expect(input).toHaveAttribute("aria-expanded", "false");
 
-    // 타이핑만으로 열린다(클릭 없이).
     await input.click();
-    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(page.getByRole("listbox")).toBeVisible();
     await input.pressSequentially("ba");
 
     const listbox = page.getByRole("listbox");

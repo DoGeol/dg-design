@@ -51,7 +51,7 @@
 - `onFilesChange`를 스펙 원문과 달리 **optional**(`onFilesChange?`)로 선언 — 다른 컴포넌트의 콜백 관례(`onValueChange?` 등)와 맞추고 콜백 없이 Root만 마운트해도 타입 에러가 안 나게 함.
 - accept 검증: `File.type`이 있으면 그것으로, 비어 있으면 파일명 확장자 → 소규모 매핑표(`EXTENSION_MIME`)로 MIME 패턴(`image/*`, `image/png`)을 추정 판정. 확장자 패턴(`.png`)은 `File.type`과 무관하게 항상 파일명으로만 판정. 매핑표에 없는 확장자 + 빈 type + MIME 패턴 조합은 불일치(안전 쪽 거부).
 - `maxFiles`/`multiple` 상호작용: `multiple`이 falsy(미지정 포함)면 네이티브 input과 맞춰 암묵적으로 최대 1개만 통과, `multiple`일 때만 `maxFiles`가 상한. 초과분은 통과 판정 뒤 순서대로 `"count"` 사유로 밀림.
-- hidden `<input type=file>`은 클릭 선택·드롭 공통 `assignFiles` 경로에서 매번 통과분(`files`)만 담도록 `DataTransfer`로 재동기화 — `name` 폼 제출에 거부 파일이 실리지 않게 함. jsdom이 `DataTransfer`를 구현하지 않아 `typeof DataTransfer !== "undefined"` feature-detection 가드로 테스트 환경에서만 건너뜀(실제 브라우저 동작 영향 없음).
+- hidden `<input type=file>`은 클릭 선택·드롭 공통 `assignFiles` 경로에서 매번 통과분(`files`)만 담도록 `DataTransfer`로 재동기화 — `name` 폼 제출에 거부 파일이 실리지 않게 함. jsdom이 `DataTransfer`를 구현하지 않아 `typeof DataTransfer !== "undefined"` feature-detection 가드로 테스트 환경에서만 건너뜀(실제 브라우저 동작 영향 없음). **2026-12-23 개정:** 고른 파일이 전부 거부되면 앞선 선택을 input에 되돌려 싣고 `files`로도 그 선택을 준다. 거부된 파일을 고른 것만으로 이미 통과한 파일이 제출값에서 사라지지 않게 하기 위해서다. 하나라도 통과하면 지금처럼 교체한다.
 - Dropzone `tabIndex`: 스펙 문구는 고정 `0`이지만 disabled일 때 `-1`로 바꿔 tab 순서에서 제외(버튼의 네이티브 disabled와 동일 기준). `aria-disabled`·`data-disabled`는 별도로 항상 표시.
 - Trigger: disabled 관련 속성을 `asChild` 여부와 무관하게 항상 적용(`Button.tsx`와 동형) — `asChild`로 `<a>` 등을 감싸도 CSS `[disabled]` 3중 매칭과 스크린리더 `aria-disabled`가 걸리게 함.
 - drop 핸들러는 disabled 여부와 무관하게 항상 `preventDefault()`(안 하면 브라우저가 새 탭으로 파일을 연다). disabled는 그다음 `assignFiles` 호출만 막음.

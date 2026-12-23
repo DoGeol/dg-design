@@ -20,7 +20,7 @@
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
 | `Collapsible.Root` | `open` · `defaultOpen`(기본 닫힘) · `onOpenChange` · `disabled` | 비제어/제어 |
-| `Collapsible.Trigger` | `asChild` | `aria-expanded`·`aria-controls` 자동 |
+| `Collapsible.Trigger` | `asChild` | `aria-expanded`·`aria-controls` 자동. `asChild`로 씌운 `Button`은 모양을 그대로 유지 |
 | `Collapsible.Content` | — | 닫히면 `aria-hidden`+`inert`. 내용은 마운트된 채 유지 |
 
 `Trigger`·`Content`는 `Root` 안에서만 쓸 수 있다(밖이면 에러).

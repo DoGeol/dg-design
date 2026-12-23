@@ -20,6 +20,11 @@ export const MultiSelectOption = React.forwardRef<HTMLButtonElement, MultiSelect
       () => registerOption({ value, ...optionLabel({ label, textValue, children }), disabled }),
       [registerOption, value, label, textValue, children, disabled],
     );
+    const optionsChanged = search?.optionsChanged;
+    React.useEffect(() => {
+      optionsChanged?.();
+      return optionsChanged;
+    }, [optionsChanged, value, disabled]);
 
     return (
       <button
@@ -34,17 +39,13 @@ export const MultiSelectOption = React.forwardRef<HTMLButtonElement, MultiSelect
         data-active={
           search?.mode === "trigger" && search.activeValue === value ? "" : undefined
         }
-        // 활성 표시가 aria-activedescendant뿐이라 DOM 포커스는 입력에 붙들어 둔다.
-        onMouseDown={
-          search?.mode === "trigger" ? (event) => event.preventDefault() : undefined
-        }
         {...{ [VALUE_ATTR]: value }}
         className={clsx("dds-select__option", className)}
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
           // 토글만 하고 닫지 않는다 — 연달아 여러 개를 고르는 것이 이 컴포넌트의 존재 이유다.
-          context.toggleValue(value);
+          (search?.activate ?? context.toggleValue)(value);
         }}
         {...props}
       >

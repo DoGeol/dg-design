@@ -97,6 +97,20 @@ describe("Chip", () => {
 });
 
 describe("FilterChip", () => {
+  it("글자만 말줄임 라벨로 감싸고, 요소가 섞이면 간격이 생기도록 button에 바로 둔다", () => {
+    const { rerender } = render(<FilterChip>{3}개</FilterChip>);
+    const chip = screen.getByRole("button");
+    expect(chip.querySelector(".dds-chip__label")?.textContent).toBe("3개");
+
+    rerender(
+      <FilterChip>
+        담당자<b>3</b>
+      </FilterChip>,
+    );
+    expect(chip.querySelector(".dds-chip__label")).toBeNull();
+    expect(chip.querySelector("b")?.parentElement).toBe(chip);
+  });
+
   it("aria-pressed가 제어 상태를 따르고 onPressedChange가 다음 값을 받는다", async () => {
     const user = userEvent.setup();
     function Controlled() {

@@ -2,19 +2,30 @@
   /* search="trigger": 트리거가 칩을 감싸므로 높이 고정이 풀린다.
      min-height로 기본 모드와 같은 줄 높이를 지키되 칩이 늘면 아래로 자란다. */
   .dds-multi-select__trigger--search {
+    /* 한 줄 높이. 화살표가 첫 줄 가운데에 서는 기준이기도 하다. */
+    --dds-multi-select-row: var(--dds-size-field-height);
+    --dds-multi-select-inset: var(--dds-space-field-inset);
+    position: relative;
     height: auto;
-    min-height: var(--dds-size-field-height);
+    min-height: var(--dds-multi-select-row);
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: var(--dds-dimension-x1_5);
     padding-block: var(--dds-dimension-x1_5);
+    padding-inline-end: calc(var(--dds-multi-select-inset) + var(--dds-dimension-x4) + var(--dds-dimension-x1_5));
     cursor: text;
+  }
+
+  .dds-multi-select__trigger--search.dds-select__trigger--size_large {
+    --dds-multi-select-row: var(--dds-dimension-x13);
+    --dds-multi-select-inset: var(--dds-dimension-x4);
   }
 
   /* xsmall: 칩이 한 줄 높이에 들어가게 위아래 여백을 (줄 − 칩 − 테두리) ÷ 2로 둔다(데스크톱 1·모바일 11). */
   .dds-multi-select__trigger--search.dds-select__trigger--size_xsmall {
+    --dds-multi-select-row: var(--dds-size-field-xsmall-height);
+    --dds-multi-select-inset: var(--dds-space-field-xsmall-inset);
     height: auto;
-    min-height: var(--dds-size-field-xsmall-height);
     padding-block: calc((var(--dds-size-field-xsmall-height) - var(--dds-size-chip-height) - 2px) / 2);
   }
 
@@ -24,14 +35,25 @@
     box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
   }
 
+  /* 오류: aria-invalid는 안쪽 입력에 있다. 테두리·안쪽 그림자는 select.css 트리거와 같다. */
+  .dds-multi-select__trigger--search:not([data-disabled]):has(.dds-multi-select__search[aria-invalid="true"]) {
+    border-color: var(--dds-color-stroke-critical);
+  }
+  .dds-multi-select__trigger--search:has(.dds-multi-select__search[aria-invalid="true"]:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical);
+  }
+
   .dds-multi-select__trigger--search[data-disabled] {
     cursor: not-allowed;
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
   }
 
+  /* 흐름에서 빼 첫 줄에 고정한다 — 칩이 줄을 채워도 화살표만 다음 줄로 밀리지 않는다. */
   .dds-multi-select__trigger--search .dds-select__caret {
-    margin-inline-start: auto;
+    position: absolute;
+    inset-block-start: calc((var(--dds-multi-select-row) - var(--dds-dimension-x4)) / 2 - 1px);
+    inset-inline-end: var(--dds-multi-select-inset);
   }
 
   /* 모바일 칩 제거 버튼의 44 조작 영역(위아래 6씩)이 윗줄과 겹치지 않게 줄 간격을 넓힌다. */
@@ -53,6 +75,16 @@
     outline: none;
   }
 
+  /* 빈 입력이 64를 요구해 혼자 다음 줄로 내려가면 빈 줄이 생긴다 — 친 글자만큼만 자리를 잡는다. 미지원 브라우저는 위 규칙 그대로다. */
+  @supports (field-sizing: content) {
+    .dds-multi-select__trigger--search .dds-multi-select__search {
+      field-sizing: content;
+      flex-basis: auto;
+      min-width: var(--dds-dimension-x4);
+      max-width: 100%;
+    }
+  }
+
   /* placeholder 대비 근거는 text-field.css 참고 */
   .dds-multi-select__search::placeholder {
     color: var(--dds-color-fg-neutral-weak);
@@ -62,18 +94,37 @@
     color: var(--dds-color-fg-disabled);
   }
 
+  /* 검색 모드 패널: 입력과 안내는 제자리에 두고 목록만 스크롤한다. select.css의 "부품은 줄지 않는다"를 목록만 되돌린다. */
+  .dds-select__content > .dds-select__listbox[aria-multiselectable="true"] {
+    flex-shrink: 1;
+  }
+
+  /* 검색으로 옵션이 모두 걸러진 묶음은 제목도 숨긴다. 아직 옵션이 없는 묶음(불러오는 중)은 그대로 보인다. */
+  .dds-select__group:has(.dds-select__option[hidden]):not(:has(.dds-select__option:not([hidden]))) {
+    display: none;
+  }
+
+  /* 비어 있어도 접근성 트리에 남아야 해서 display로 숨기지 않고, 간격만 차지하지 않게 흐름에서 뺀다. */
+  .dds-multi-select__status:empty {
+    position: absolute;
+  }
+
+  .dds-multi-select__done {
+    flex: none;
+  }
+
   /* search="content": 패널 첫 자식. 낮은 중성 표면의 입력 상자 — 경계 1px은 입력 영역 표시라 지우지 않는다(WCAG 1.4.11). */
   .dds-multi-select__search--content {
     box-sizing: border-box;
     flex: none;
     width: 100%;
-    min-height: var(--dds-dimension-x8);
+    min-height: max(var(--dds-dimension-x8), var(--dds-size-touch-target));
     padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2);
     margin-block-end: var(--dds-space-select-panel-inset);
     border: 1px solid var(--dds-color-stroke-neutral);
     border-radius: var(--dds-radius-r1_5);
     background-color: var(--dds-color-bg-neutral-weak);
-    font-size: var(--dds-font-size-t4);
+    font-size: var(--dds-font-size-field);
     line-height: var(--dds-line-height-t4);
   }
 

@@ -144,18 +144,12 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
             onValueChange?.(nextValue);
           }
         } else {
-          let orderedValues: string[];
-          if (rootRef.current) {
-            // 중복 없이 Item DOM 순서 보장
-            const itemEls = Array.from(
-              rootRef.current.querySelectorAll<HTMLButtonElement>("[data-dds-toggle-group-item]"),
-            );
-            orderedValues = itemEls
-              .map((el) => el.getAttribute("data-value"))
-              .filter((v): v is string => v !== null && keys.has(v));
-          } else {
-            orderedValues = Array.from(keys).map(String);
-          }
+          // 중복 없이 Item DOM 순서. 지금 렌더되지 않은 값(검색·권한으로 가린 항목)은 뒤에 그대로 남긴다.
+          const rendered = Array.from(
+            rootRef.current?.querySelectorAll("[data-dds-toggle-group-item]") ?? [],
+            (el) => el.getAttribute("data-value") ?? "",
+          ).filter((v) => keys.has(v));
+          const orderedValues = [...new Set([...rendered, ...Array.from(keys, String)])];
           const prev = value !== undefined ? value : (lastMultipleValuesRef.current ?? []);
           const changed =
             prev.length !== orderedValues.length ||

@@ -7,27 +7,25 @@ import type { Placement } from "@floating-ui/dom";
 import type { VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
-import { createPortal } from "react-dom";
 
-import { FieldContext } from "../field/field-context";
+import { FieldContext, markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
-import { focusItem, getItems } from "../internal/roving-focus";
 import {
-  handleOpenKeyDown,
+  focusSelectedOption,
   isTypeaheadKey,
-  OPTION_ROLE,
   selectTrigger,
   useOptionRegistry,
   useTypeahead,
-  VALUE_ATTR,
 } from "../internal/select-core";
+import { SelectFormValue, useFormReset } from "../internal/select-form";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useLatestRef } from "../internal/use-latest-ref";
-import { SelectSheet } from "../internal/select-sheet";
 import { useOverlay } from "../internal/use-overlay";
 import { useSheetPresentation, type Presentation } from "../internal/use-sheet-presentation";
 import { Select } from "../select/Select";
+import { MultiSelectContent } from "./multi-select-content";
 import {
+  comboboxOf,
   MultiSelectContext,
   useMultiSelectContext,
   type MultiSelectContextValue,
@@ -35,12 +33,11 @@ import {
 import { MultiSelectOption } from "./multi-select-option";
 import {
   MultiSelectCaret,
-  MultiSelectContentSearch,
-  MultiSelectCreateItem,
   MultiSelectSearchTrigger,
   useMultiSelectSearch,
   type MultiSelectCreate,
   type MultiSelectFilter,
+  type MultiSelectSearchInputProps,
 } from "./multi-select-search";
 
 /** defaultValue 미지정 시 렌더마다 새 배열이 생기지 않도록 고정 참조를 쓴다. */
@@ -57,6 +54,10 @@ export interface MultiSelectRootProps {
   placement?: Placement;
   /** 주면 선택 개수만큼 hidden input을 렌더해 네이티브 폼 제출에 실린다. */
   name?: string;
+  /** 트리거를 끄고 값도 폼 제출에서 뺀다. */
+  disabled?: boolean;
+  /** 하나도 고르지 않으면 폼이 제출되지 않는다. 안 주면 Field.Root의 `required`를 따른다. */
+  required?: boolean;
   /** ESC로 닫히는지. */
   closeOnEscape?: boolean;
   /** 바깥 클릭으로 닫히는지. */
@@ -69,11 +70,14 @@ export interface MultiSelectRootProps {
   searchValue?: string;
   defaultSearchValue?: string;
   onSearchChange?: (value: string) => void;
-  /** 검색 입력에 그대로 얹을 속성 — placeholder·aria-label 같은 문구는 소비자 소유다. */
-  searchProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  /**
+   * 검색 입력에 얹을 속성 — placeholder·aria-label 같은 문구는 소비자 소유다.
+   * onChange·onKeyDown은 내부 동작보다 먼저 불리고, onKeyDown에서 preventDefault하면 내부 동작을 건너뛴다.
+   */
+  searchProps?: MultiSelectSearchInputProps;
   /** 기본은 라벨 텍스트의 NFKC 소문자 포함 비교. `null`이면 필터하지 않는다(서버 검색). */
   filter?: MultiSelectFilter | null;
-  /** resolve가 옵션을 주면 선택에 추가하고 질의를 비운다. void면 아무것도 하지 않는다. */
+  /** 앞뒤 공백을 뗀 질의를 받는다. resolve가 옵션을 주면 선택에 추가하고 질의를 비운다. void면 아무것도 하지 않는다. */
   onCreate?: MultiSelectCreate;
   /** `onCreate`와 함께 줄 때만 "만들기" 항목이 생긴다 — 문구는 소비자 소유다. */
   createLabel?: (query: string) => React.ReactNode;
@@ -98,6 +102,8 @@ export function MultiSelectRoot({
   closeOnEscape = true,
   closeOnOutsideClick = true,
   name,
+  disabled = false,
+  required: requiredProp,
   search,
   searchValue,
   defaultSearchValue,
@@ -118,7 +124,11 @@ export function MultiSelectRoot({
     onChange: onValueChange,
   });
 
-  const { options: registered, registerOption } = useOptionRegistry(children, MultiSelectOption);
+  const {
+    options: registered,
+    registerOption,
+    labelOf: lastLabelOf,
+  } = useOptionRegistry(children, MultiSelectOption);
 
   // 비동기 onCreate가 resolve될 때 그 사이 고른 값을 덮어쓰지 않게 최신 선택을 읽는다.
   const selectedRef = useLatestRef(selectedValues);
@@ -138,22 +148,14 @@ export function MultiSelectRoot({
   );
 
   // 열릴 때는 선택된 것 중 첫 옵션으로(없으면 첫 옵션) — Select와 같은 자리.
-  // 검색 모드는 DOM 포커스가 입력에 있어야 하므로 여기로 오지 않는다.
-  const focusSelectedOption = (content: HTMLElement) => {
+  // 검색 모드는 DOM 포커스가 검색 입력에 있어야 한다.
+  const focusOnOpen = (content: HTMLElement) => {
     if (searchMode === "trigger") return;
     if (searchMode === "content") {
-      const input = content.querySelector<HTMLElement>("[data-dds-search]");
-      if (input) {
-        input.focus();
-        return;
-      }
+      content.querySelector<HTMLElement>("[data-dds-search]")?.focus();
+      return;
     }
-    const items = getItems(content, OPTION_ROLE);
-    const index = items.findIndex((item) => {
-      const itemValue = item.getAttribute(VALUE_ATTR);
-      return itemValue !== null && selectedValues.includes(itemValue);
-    });
-    focusItem(items, index === -1 ? 0 : index);
+    focusSelectedOption(content, (item) => selectedValues.includes(item));
   };
 
   const overlay = useOverlay({
@@ -164,7 +166,7 @@ export function MultiSelectRoot({
     matchTriggerWidth: true,
     closeOnEscape,
     closeOnOutsideClick,
-    onOpenFocus: focusSelectedOption,
+    onOpenFocus: focusOnOpen,
     positioned: !sheet,
     modal: sheet,
   });
@@ -174,25 +176,41 @@ export function MultiSelectRoot({
   const triggerId = fieldCtx?.inputId ?? generatedId;
   const contentId = `${generatedId}-content`;
   const typeahead = useTypeahead();
+  const required = requiredProp ?? fieldCtx?.required;
+  const [triggerDisabled, setTriggerDisabled] = React.useState(false);
 
-  // search가 없어도 훅 순서를 지키려고 항상 부르되, filter를 꺼서 아무 일도 하지 않게 둔다.
   const searchState = useMultiSelectSearch({
-    mode: searchMode ?? "content",
+    mode: searchMode,
     searchValue,
     defaultSearchValue,
     onSearchChange,
     searchProps,
-    filter: search === undefined ? null : filter,
+    filter,
     onCreate,
     createLabel,
     createErrorLabel,
     options: registered,
     contentId,
+    contentRef: overlay.contentRef,
     open: overlay.open,
+    present: overlay.present,
+    isSelected: (item) => selectedValues.includes(item),
     addValue,
     toggleValue,
   });
-  const { createdOptions } = searchState;
+  const { createdOptions, clearQuery } = searchState;
+  // 검색 상태는 렌더마다 새 객체다 — 검색이 없으면 context 메모가 깨지지 않게 넣지 않는다.
+  const activeSearch = searchMode === undefined ? undefined : searchState;
+
+  useFormReset(
+    overlay.triggerNode,
+    value !== undefined
+      ? undefined
+      : () => {
+          if (JSON.stringify(selectedValues) !== JSON.stringify(defaultValue)) setValue(defaultValue);
+          clearQuery();
+        },
+  );
 
   // onCreate가 돌려준 옵션은 소비자가 목록에 넣기 전에도 칩 라벨로 쓰인다.
   const options = React.useMemo(
@@ -207,18 +225,25 @@ export function MultiSelectRoot({
           ],
     [registered, createdOptions],
   );
+  const labelOf = React.useCallback(
+    (item: string) =>
+      options.find((option) => option.value === item)?.label ?? lastLabelOf(item) ?? item,
+    [options, lastLabelOf],
+  );
 
   const context = React.useMemo<MultiSelectContextValue>(
     () => ({
       ...overlay,
-      search: searchMode === undefined ? undefined : searchState,
+      search: activeSearch,
       triggerId,
       contentId,
-      describedBy: fieldCtx?.describedBy,
-      invalid: fieldCtx?.invalid ?? false,
+      disabled,
+      setTriggerDisabled,
+      required,
       value: selectedValues,
       toggleValue,
       options,
+      labelOf,
       registerOption,
       typeahead,
       sheet,
@@ -228,15 +253,15 @@ export function MultiSelectRoot({
       sheet,
       fieldCtx?.labelId,
       overlay,
-      searchMode,
-      searchState,
+      activeSearch,
       triggerId,
       contentId,
-      fieldCtx?.describedBy,
-      fieldCtx?.invalid,
+      disabled,
+      required,
       selectedValues,
       toggleValue,
       options,
+      labelOf,
       registerOption,
       typeahead,
     ],
@@ -245,11 +270,13 @@ export function MultiSelectRoot({
   return (
     <MultiSelectContext.Provider value={context}>
       {children}
-      {name === undefined
-        ? null
-        : selectedValues.map((item) => (
-            <input key={item} type="hidden" name={name} value={item} />
-          ))}
+      <SelectFormValue
+        name={name}
+        values={selectedValues}
+        disabled={disabled || triggerDisabled}
+        required={required}
+        focusTarget={comboboxOf(overlay.triggerNode)}
+      />
     </MultiSelectContext.Provider>
   );
 }
@@ -266,23 +293,19 @@ export interface MultiSelectTriggerProps
   formatRemoveLabel?: (option: { value: string; label: React.ReactNode }) => string;
 }
 
-/**
- * 트리거는 요약 텍스트 한 줄이다(칩 나열 아님) — 선택이 늘어도 높이가 고정된다.
- * 라벨을 못 찾는 경우(옵션을 사용자 컴포넌트로 감싸 스캔에 안 잡힐 때)는 값 문자열로 떨어진다.
- */
+/** 트리거는 요약 텍스트 한 줄이다(칩 나열 아님) — 선택이 늘어도 높이가 고정된다. */
 function summarize(
   value: readonly string[],
-  options: { value: string; label: React.ReactNode }[],
+  labelOf: (value: string) => React.ReactNode,
   placeholder: React.ReactNode,
   formatCount: (count: number) => React.ReactNode,
 ): React.ReactNode {
   if (value.length === 0) return placeholder;
-  if (value.length === 1) {
-    return options.find((option) => option.value === value[0])?.label ?? value[0];
-  }
+  if (value.length === 1) return labelOf(value[0] as string);
   return formatCount(value.length);
 }
 
+/** `search="trigger"`면 `ref`·`id`·`aria-*`·`onKeyDown`은 안쪽 combobox 입력에, `className`·`style`은 바깥 상자에 붙는다. */
 export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelectTriggerProps>(
   (
     {
@@ -293,6 +316,9 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
       formatRemoveLabel,
       children,
       id,
+      disabled = false,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
       onClick,
       onKeyDown,
       ...props
@@ -300,6 +326,29 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
     ref,
   ) => {
     const context = useMultiSelectContext("MultiSelect.Trigger");
+    // 입력이 곧 트리거일 때는 searchProps의 id·aria도 같은 요소의 것이다.
+    const searchProps =
+      context.search?.mode === "trigger" ? context.search.searchProps : undefined;
+    const controlId = searchProps?.id ?? id;
+    const field = useFieldControl({
+      id: controlId,
+      required: context.required,
+      "aria-describedby":
+        [ariaDescribedBy, searchProps?.["aria-describedby"]].filter(Boolean).join(" ") || undefined,
+      "aria-invalid": searchProps?.["aria-invalid"] ?? ariaInvalid,
+    });
+    const { setTriggerDisabled } = context;
+    React.useEffect(() => {
+      setTriggerDisabled(disabled);
+      return () => setTriggerDisabled(false);
+    }, [disabled, setTriggerDisabled]);
+    const controlProps = {
+      id: controlId ?? context.triggerId,
+      disabled: context.disabled || disabled,
+      "aria-describedby": field.describedBy,
+      "aria-invalid": field.invalid,
+      "aria-required": field.required,
+    };
     const setRef = React.useMemo(
       () => mergeRefs(ref, context.setTriggerNode as React.Ref<HTMLButtonElement>),
       [ref, context.setTriggerNode],
@@ -307,16 +356,19 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
     const empty = context.value.length === 0;
 
     // 검색 모드의 트리거는 button이 아니라 combobox 입력을 품은 컨테이너다.
-    if (context.search?.mode === "trigger") {
+    if (searchProps) {
       return (
         <MultiSelectSearchTrigger
-          ref={ref as unknown as React.Ref<HTMLDivElement>}
+          // 공개 타입은 button이지만 포커스되는 요소는 입력이다 — ref.focus()가 듣는 쪽에 붙인다.
+          ref={ref as React.Ref<HTMLElement>}
+          {...controlProps}
           className={className}
           size={size}
           placeholder={placeholder}
           formatRemoveLabel={formatRemoveLabel}
-          onClick={onClick as unknown as React.MouseEventHandler<HTMLDivElement>}
-          {...(props as React.HTMLAttributes<HTMLDivElement>)}
+          onClick={onClick as React.MouseEventHandler<HTMLElement>}
+          onKeyDown={onKeyDown as React.KeyboardEventHandler<HTMLElement>}
+          {...(props as React.ButtonHTMLAttributes<HTMLElement>)}
         />
       );
     }
@@ -325,13 +377,11 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
       <button
         ref={setRef}
         type="button"
-        id={id ?? context.triggerId}
+        {...controlProps}
         role="combobox"
         aria-haspopup="listbox"
         aria-controls={context.open ? context.contentId : undefined}
         aria-expanded={context.open}
-        aria-invalid={context.invalid}
-        aria-describedby={context.describedBy}
         data-state={context.open ? "open" : "closed"}
         className={clsx(selectTrigger({ size }), className)}
         onClick={(event) => {
@@ -356,7 +406,7 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
         {...props}
       >
         <span className="dds-select__value" data-placeholder={empty ? "" : undefined}>
-          {children ?? summarize(context.value, context.options, placeholder, formatCount)}
+          {children ?? summarize(context.value, context.labelOf, placeholder, formatCount)}
         </span>
         <MultiSelectCaret />
       </button>
@@ -364,77 +414,7 @@ export const MultiSelectTrigger = React.forwardRef<HTMLButtonElement, MultiSelec
   },
 );
 MultiSelectTrigger.displayName = "MultiSelect.Trigger";
-
-export interface MultiSelectContentProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Sheet 표시일 때 위에 보일 제목. 없으면 Field 라벨이 dialog 이름이 된다. */
-  title?: React.ReactNode;
-}
-
-export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectContentProps>(
-  ({ className, onKeyDown, title, children, ...props }, ref) => {
-    const context = useMultiSelectContext("MultiSelect.Content");
-    const setRef = React.useMemo(
-      () =>
-        mergeRefs(
-          ref,
-          context.contentRef as React.RefObject<HTMLDivElement | null>,
-          context.setContentNode as React.Ref<HTMLDivElement>,
-        ),
-      [ref, context.contentRef, context.setContentNode],
-    );
-    const sheetRef = React.useMemo(
-      () =>
-        mergeRefs(
-          context.contentRef as React.RefObject<HTMLDivElement | null>,
-          context.setContentNode as React.Ref<HTMLDivElement>,
-        ),
-      [context.contentRef, context.setContentNode],
-    );
-    if (!context.present || !context.container) return null;
-
-    const listbox = (
-      <div
-        ref={context.sheet ? ref : setRef}
-        id={context.contentId}
-        role="listbox"
-        aria-multiselectable="true"
-        aria-labelledby={context.triggerId}
-        data-state={context.open ? "open" : "closed"}
-        className={clsx(context.sheet ? "dds-select__listbox" : "dds-select__content", className)}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.defaultPrevented) return;
-          // 열린 상태 typeahead는 Select와 같다 — 포커스만 옮기고 값은 Enter·클릭이 정한다.
-          const handled = handleOpenKeyDown(
-            event,
-            context.contentRef.current,
-            context.options,
-            context.typeahead,
-          );
-          if (handled) event.preventDefault();
-        }}
-        {...props}
-      >
-        {context.search?.mode === "content" ? <MultiSelectContentSearch /> : null}
-        {children}
-        {context.search === undefined ? null : <MultiSelectCreateItem />}
-      </div>
-    );
-
-    return createPortal(
-      context.sheet ? (
-        <SelectSheet ref={sheetRef} open={context.open} title={title} labelledBy={context.labelledBy ?? context.triggerId}>
-          {listbox}
-        </SelectSheet>
-      ) : (
-        listbox
-      ),
-      context.container,
-    );
-  },
-);
-MultiSelectContent.displayName = "MultiSelect.Content";
-
+markFieldControl(MultiSelectTrigger);
 
 /**
  * compound: MultiSelect.Root/Trigger/Content/Option/Group/Label.
@@ -453,6 +433,7 @@ export const MultiSelect = {
 export const MultiSelectGroup = Select.Group;
 export const MultiSelectLabel = Select.Label;
 
+export { MultiSelectContent, type MultiSelectContentProps } from "./multi-select-content";
 export { MultiSelectOption, type MultiSelectOptionProps } from "./multi-select-option";
 
 // 검색·생성 props의 타입은 서브패스(`@dg-design/react/multi-select`)에서도 보여야 한다.

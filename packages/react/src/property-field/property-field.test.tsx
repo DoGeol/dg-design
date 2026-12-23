@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { Popover } from "../popover/Popover";
 import { Select } from "../select/Select";
+import { TextField } from "../text-field/TextField";
+import { Tooltip } from "../tooltip/Tooltip";
 import { PropertyField } from "./PropertyField";
 
 function PublishSettings({ timeError }: { timeError?: string }) {
@@ -71,6 +73,64 @@ describe("PropertyField", () => {
     const described = trigger.getAttribute("aria-describedby")?.split(" ") ?? [];
     const texts = described.map((id) => document.getElementById(id)?.textContent);
     expect(texts).toEqual(expect.arrayContaining(["예약 발행은 한국 시간 기준", "발행 시각을 고르세요"]));
+  });
+
+  it("값이 빈 문자열이어도 placeholder를 보인다", () => {
+    render(<PropertyField.Trigger placeholder="선택">{""}</PropertyField.Trigger>);
+    expect(screen.getByText("선택").hasAttribute("data-placeholder")).toBe(true);
+  });
+
+  it("Trigger에 직접 준 aria-describedby는 Field 오류와 합쳐지고, 닫힌 Tooltip이 덮지 않는다", () => {
+    render(
+      <PropertyField.Root>
+        <PropertyField.Label>발행 시각</PropertyField.Label>
+        <PropertyField.Trigger aria-describedby="hint">바로</PropertyField.Trigger>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            <PropertyField.Trigger>나중</PropertyField.Trigger>
+          </Tooltip.Trigger>
+          <Tooltip.Content>도움말</Tooltip.Content>
+        </Tooltip.Root>
+        <PropertyField.ErrorMessage id="err">고르세요</PropertyField.ErrorMessage>
+      </PropertyField.Root>,
+    );
+    const [direct, wrapped] = screen.getAllByRole("button");
+    expect(direct?.getAttribute("aria-describedby")).toBe("err hint");
+    expect(wrapped?.getAttribute("aria-describedby")).toBe("err");
+  });
+
+  it.each([undefined, "publish-at"])("창 안 입력에 id가 있어도 라벨은 트리거(id=%s)를 가리킨다", async (id) => {
+    const user = userEvent.setup();
+    render(
+      <PropertyField.Root>
+        <PropertyField.Label>발행 시각</PropertyField.Label>
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <PropertyField.Trigger id={id}>바로</PropertyField.Trigger>
+          </Popover.Trigger>
+          <Popover.Content>
+            <TextField id="custom-time" aria-label="시각" />
+          </Popover.Content>
+        </Popover.Root>
+      </PropertyField.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "발행 시각 바로" });
+    const label = screen.getByText<HTMLLabelElement>("발행 시각");
+    if (id) expect(trigger.id).toBe(id);
+    expect(label.htmlFor).toBe(trigger.id);
+    await user.click(label);
+    expect(screen.getByRole("textbox", { name: "시각" }).id).toBe("custom-time");
+    expect(label.htmlFor).toBe(trigger.id);
+  });
+
+  it("Root의 required는 라벨에 필수 표시를 붙인다", () => {
+    render(
+      <PropertyField.Root required>
+        <PropertyField.Label>발행 시각</PropertyField.Label>
+        <PropertyField.Trigger>바로</PropertyField.Trigger>
+      </PropertyField.Root>,
+    );
+    expect(screen.getByText("발행 시각").textContent).toBe("발행 시각*");
   });
 
   it("Select형도 ErrorMessage로 aria-invalid가 된다", () => {

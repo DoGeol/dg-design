@@ -17,7 +17,8 @@
     transition: border-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  .dds-select__trigger:not(:is(:disabled, [disabled], [data-disabled])):hover {
+  /* :where()로 명시도를 낮춘다 — 아래 focus·invalid 테두리가 hover 중에도 이겨야 한다. */
+  .dds-select__trigger:where(:not(:is(:disabled, [disabled], [data-disabled]))):hover {
     border-color: var(--dds-color-fg-neutral);
   }
 
@@ -86,7 +87,7 @@
   .dds-select__trigger--variant_chip:not(:is(:disabled, [disabled], [data-disabled])):hover {
     background-color: var(--dds-color-bg-transparent-hover);
   }
-  .dds-select__trigger--variant_chip[data-active] {
+  .dds-select__trigger--variant_chip[data-active]:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-brand-weak);
     box-shadow: none;
     color: var(--dds-color-fg-brand);
@@ -167,7 +168,10 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    /* max-content가 아니면 left가 오른쪽일수록 남은 폭에 맞춰 좁아져, 화면 안으로 옮기기 전에 줄이 바뀐다. */
+    width: max-content;
     min-width: 12rem;
+    max-width: calc(100vw - var(--dds-dimension-x4));
     max-height: min(calc(100vh - var(--dds-dimension-x4)), var(--dds-overlay-available-height, 100vh));
     overflow-y: auto;
     padding: var(--dds-space-select-panel-inset);
@@ -192,9 +196,15 @@
     overflow-y: auto;
   }
 
+  /* 옵션이 없을 때와 묶음 제목을 눌렀을 때 포커스를 받는다 — 다른 패널처럼 링은 그리지 않는다. */
+  .dds-select__content:focus,
+  .dds-select__listbox:focus {
+    outline: none;
+  }
+
   /* 높이가 제한되면 줄어들 것은 목록이지 항목이 아니다 — 구분선(1px)이 사라지고 두 줄 항목이 겹친다.
      앱이 직접 넣은 스크롤 영역은 그대로 줄어야 해서 DDS 부품만 잡는다. */
-  .dds-select__content > [class*="dds-"] {
+  :is(.dds-select__content, .dds-select__listbox) > [class*="dds-"] {
     flex-shrink: 0;
   }
 
@@ -257,10 +267,10 @@
     opacity: 1;
   }
 
+  /* 비슷한 이름을 구분하는 자리라 자르지 않고 줄을 바꾼다. 말줄임은 닫힌 트리거만 한다. */
   .dds-select__option-label {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .dds-select__label {
@@ -271,6 +281,24 @@
     font-weight: var(--dds-font-weight-bold);
   }
 
+  .dds-select__empty {
+    padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2);
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  /* 네이티브 required 검증용 입력 — display:none이면 브라우저가 안내 없이 제출만 막는다.
+     absolute면 position 없는 스크롤 영역에 잘리지 않고 문서 높이를 늘린다. */
+  .dds-select__validator {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
 
   /* reduce는 확대만 빼고 opacity 페이드(fast)를 남긴다(모션 API 결정 §6). presence는 이 길이를 읽어 퇴장을 기다린다. */
   @media (prefers-reduced-motion: reduce) {

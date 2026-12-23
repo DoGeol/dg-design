@@ -12,6 +12,13 @@
     line-height: var(--dds-line-height-t4);
     font-weight: var(--dds-font-weight-bold);
     cursor: pointer;
+    /* anywhere가 아닌 이유: 가로로 놓은 Field에서 최소 폭이 줄어 짧은 라벨이 단어 중간에서 꺾인다. */
+    overflow-wrap: break-word;
+  }
+
+  .dds-field__required {
+    margin-inline-start: var(--dds-dimension-x0_5);
+    color: var(--dds-color-fg-critical);
   }
 
   .dds-field__description {
@@ -19,6 +26,7 @@
     color: var(--dds-color-fg-neutral-weak);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
+    overflow-wrap: anywhere;
   }
 
   .dds-field__error-message {
@@ -26,5 +34,6 @@
     color: var(--dds-color-fg-critical);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
+    overflow-wrap: anywhere;
   }
 }

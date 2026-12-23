@@ -23,8 +23,16 @@
   }
 
   /* hover: 강조 — 별도 hover 토큰이 없어 stroke-neutral보다 진한 fg-neutral로 대체 */
-  .dds-text-field:not(:is(:disabled, [disabled], [data-disabled])):not(:read-only):hover {
+  /* 제외 조건은 :where()로 감싼다 — 명시도가 올라가면 뒤의 포커스·오류 테두리를 이긴다. 읽기 전용도 같다. */
+  .dds-text-field:where(:not(:disabled, [disabled], [data-disabled], :read-only)):hover {
     border-color: var(--dds-color-fg-neutral);
+  }
+
+  /* readonly: disabled와 구분되는 자체 스타일 — bg-neutral-weak 계열 */
+  .dds-text-field:read-only:where(:not(:disabled, [disabled], [data-disabled])) {
+    cursor: default;
+    background-color: var(--dds-color-bg-neutral-weak);
+    border-color: var(--dds-color-stroke-neutral-weak);
   }
 
   /* focus: 입력류는 바깥 링 없이 테두리로만 표시한다 — 2px 테두리 위 링이 실제 화면에서 너무 두꺼워 보였다.
@@ -50,13 +58,6 @@
     color: var(--dds-color-fg-disabled);
   }
 
-  /* readonly: disabled와 구분되는 자체 스타일 — bg-neutral-weak 계열 */
-  .dds-text-field:read-only:not(:is(:disabled, [disabled], [data-disabled])) {
-    cursor: default;
-    background-color: var(--dds-color-bg-neutral-weak);
-    border-color: var(--dds-color-stroke-neutral-weak);
-  }
-
   /* prefix/suffix: 테두리·배경·상태 외관을 wrapper가 갖고 안쪽 input은 비운다.
      size 클래스(높이·패딩·반경·타이포)는 input 때와 같은 것을 wrapper에 공유한다.
      :read-only는 div에도 매치돼 상태는 :has(> input …)로만 판단한다. */
@@ -67,6 +68,10 @@
     width: 100%;
     box-sizing: border-box;
     font-family: inherit;
+    /* 안쪽 input이 물려받는 값 — 바깥 문서의 값은 여기서 끊는다. */
+    text-align: start;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--dds-color-fg-neutral);
     background-color: var(--dds-color-bg-layer-default);
     border: 1px solid var(--dds-color-stroke-neutral);
@@ -84,22 +89,44 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    text-align: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
   }
   .dds-text-field__affix {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     color: var(--dds-color-fg-neutral-weak);
+    /* wrapper에 준 글자 꾸밈은 입력 몫이다. */
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* 긴 글자 장식이 입력을 밀어내지 않게 자른다. 요소가 든 장식은 포커스 링·넓힌 누름 영역·모서리 표시 점이 잘려 빼 둔다.
+     말줄임표는 flex 안의 맨 글자에 붙지 않아 block으로 바꾼다. */
+  .dds-text-field__affix:not(:has(*)) {
+    display: block;
+    max-width: 60%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .dds-text-field__affix svg {
     width: 16px;
     height: 16px;
   }
 
-  .dds-text-field__wrapper:hover:not(
-      :has(> .dds-text-field__input:is(:disabled, [disabled], [data-disabled], :read-only))
-    ) {
+  .dds-text-field__wrapper:where(
+      :not(:has(> .dds-text-field__input:is(:disabled, [disabled], [data-disabled], :read-only)))
+    ):hover {
     border-color: var(--dds-color-fg-neutral);
+  }
+
+  .dds-text-field__wrapper:has(
+      > .dds-text-field__input:read-only:where(:not(:disabled, [disabled], [data-disabled]))
+    ) {
+    background-color: var(--dds-color-bg-neutral-weak);
+    border-color: var(--dds-color-stroke-neutral-weak);
   }
 
   .dds-text-field__wrapper:has(> .dds-text-field__input:focus-visible) {
@@ -128,17 +155,11 @@
     cursor: not-allowed;
   }
 
-  .dds-text-field__wrapper:has(
-      > .dds-text-field__input:read-only:not(:is(:disabled, [disabled], [data-disabled]))
-    ) {
-    background-color: var(--dds-color-bg-neutral-weak);
-    border-color: var(--dds-color-stroke-neutral-weak);
-  }
-
   /* size: 치수는 Button의 medium/large 높이·라운드·타이포와 통일 (폼 컨트롤 축) */
   /* xsmall(28)은 Button xsmall과 같은 줄에 두는 데스크톱 크기. 모바일 값은 field-xsmall 역할 토큰이 medium으로 바꾼다. */
   .dds-text-field--size_xsmall {
-    height: var(--dds-size-field-xsmall-height);
+    /* 높이는 px, 글자는 rem이라 브라우저 글꼴을 키우면 줄이 넘친다. 2px는 위아래 테두리. */
+    height: max(var(--dds-size-field-xsmall-height), calc(var(--dds-line-height-field-xsmall) + 2px));
     padding-inline: var(--dds-space-field-xsmall-inset);
     border-radius: var(--dds-radius-field-xsmall);
     font-size: var(--dds-font-size-field-xsmall);

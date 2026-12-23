@@ -23,12 +23,15 @@
  * | `indeterminate` | boolean | 부분 선택 표시. `checked`와 별개 |
  * | `motion` | `auto`(기본) · `none` | 포인터 변경에서만 아이콘 전환. 대량 목록은 `none` |
  * | `checked`·`defaultChecked`·`onChange`·`name`·`value`·`disabled` | input 표준 | controlled/uncontrolled 모두 가능 |
+ * | `className`·`style`·`hidden` | | 라벨까지 감싼 바깥 요소에 붙는다. 나머지 속성과 `ref`는 `input`에 붙는다 |
  *
  * ## 접근성
  *
  * - 네이티브 `input[type=checkbox]`라 키보드(Space)와 스크린 리더가 그대로 동작한다.
- * - `Field.Root` 안에서는 `aria-describedby`·`aria-invalid`가 자동 연결된다. 라벨은 `children`으로 준다.
+ * - `Field.Root` 안에서는 `aria-describedby`·`aria-invalid`·`required`가 자동 연결된다. 라벨은 `children`으로 준다.
+ * - Checkbox 여러 개를 묶은 `Field.Root`에는 `required`를 주지 않는다. 모두 켜야 제출되기 때문이다. 라벨의 필수 표시만 필요하면 각 Checkbox에 `required={false}`를 주고 "하나 이상"은 직접 검증한다.
  * - `children` 없이 쓰면 `aria-label`을 준다.
+ * - 모바일 밀도에서는 라벨이 있는 행의 높이가 44다. 세로로 쌓을 때 간격을 따로 넓히지 않아도 된다.
  */
 import { Checkbox } from "@dg-design/react/checkbox";
 import { Field } from "@dg-design/react/field";

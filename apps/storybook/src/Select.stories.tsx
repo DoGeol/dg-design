@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import { Button, Dialog, Field, MultiSelect, Select } from "@dg-design/react";
 
 // DropdownMenu와 같은 이유로 component를 지정하지 않는다 — barrel엔 Select 객체 하나뿐이라
@@ -132,6 +133,73 @@ export const LongListDemo: StoryObj<typeof meta> = {
       </div>
     </div>
   ),
+};
+
+const LONG_NAME = "공백없이길게이어지는상품이름".repeat(4);
+
+/**
+ * 폼 안의 긴 이름 옵션·필수·늦게 오는 옵션. 기능 테스트가 `select--form-demo`로 화면 폭 안에서 줄이 바뀌는지,
+ * 빈 필수 칸이 제출을 막는지, 옵션이 도착한 뒤에도 키보드가 이어지는지 본다. 닫힌 상태로 시작.
+ */
+function FormDemoContent() {
+  const [items, setItems] = React.useState<string[]>([]);
+  const [submitted, setSubmitted] = React.useState("");
+  return (
+    <form
+      style={{ display: "flex", flexDirection: "column", gap: 16, padding: 24 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(new URLSearchParams(new FormData(event.currentTarget) as unknown as Record<string, string>).toString());
+      }}
+    >
+      <div style={{ width: 160, marginInlineStart: "auto" }}>
+        <Select.Root>
+          <Select.Trigger aria-label="상품" placeholder="상품" />
+          <Select.Content>
+            <Select.Option value="short">짧은 이름</Select.Option>
+            <Select.Option value="long">{LONG_NAME}</Select.Option>
+          </Select.Content>
+        </Select.Root>
+      </div>
+      <Field.Root required>
+        <Field.Label>크기</Field.Label>
+        <Select.Root name="size">
+          <Select.Trigger placeholder="고르세요" />
+          <Select.Content>
+            <Select.Option value="s">S</Select.Option>
+            <Select.Option value="m">M</Select.Option>
+          </Select.Content>
+        </Select.Root>
+      </Field.Root>
+      <Select.Root onOpenChange={(open) => open && setTimeout(() => setItems(["사과", "바나나"]), 100)}>
+        <Select.Trigger aria-label="늦게 오는 옵션" placeholder="열면 불러옵니다" />
+        <Select.Content emptyText="불러오는 중">
+          {items.map((item) => (
+            <Select.Option key={item} value={item}>
+              {item}
+            </Select.Option>
+          ))}
+        </Select.Content>
+      </Select.Root>
+      <Select.Root presentation="sheet">
+        <Select.Trigger aria-label="긴 시트" placeholder="긴 시트" />
+        <Select.Content>
+          {Array.from({ length: 30 }, (_, index) => (
+            <Select.Option key={index} value={String(index)}>
+              {`${index + 1} ${LONG_NAME} ${LONG_NAME}`}
+            </Select.Option>
+          ))}
+        </Select.Content>
+      </Select.Root>
+      <Button type="submit">제출</Button>
+      <output>{submitted}</output>
+    </form>
+  );
+}
+
+export const FormDemo: StoryObj<typeof meta> = {
+  name: "Form demo",
+  render: () => <FormDemoContent />,
 };
 
 /**

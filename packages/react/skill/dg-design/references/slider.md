@@ -28,6 +28,7 @@
 
 - 네이티브 `input[type=range]`라 방향키·Home·End·PageUp/Down이 동작한다.
 - 라벨이 필요하다 — `Field.Root` 안에서 `Field.Label`을 주거나 `aria-label`.
+- `Field.ErrorMessage`를 그리면 손잡이 테두리가 빨간색이 된다. range에는 필수(`required`)가 없다.
 - 현재 값은 화면에 텍스트로도 보여 준다(`aria-valuetext`가 필요하면 직접 전달).
 
 ## 예제

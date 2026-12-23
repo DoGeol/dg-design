@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Field, MultiSelect } from "@dg-design/react";
-import type * as React from "react";
+import { Button, Field, MultiSelect, Select } from "@dg-design/react";
+import * as React from "react";
 
 // Select와 같은 이유로 component를 지정하지 않는다 — barrel엔 MultiSelect 객체 하나뿐이라
 // 개별 compound의 컴포넌트 타입에 이름을 붙일 수 없다(TS4023). 모든 스토리가 render를 쓴다.
@@ -137,6 +137,92 @@ const matrixOptions = (
     <MultiSelect.Option value="peach">Peach</MultiSelect.Option>
   </>
 );
+
+const longOptions = Array.from({ length: 60 }, (_, index) => (
+  <MultiSelect.Option key={index} value={`${index + 1}`}>
+    {`옵션 ${index + 1}`}
+  </MultiSelect.Option>
+));
+
+/** 폼·긴 목록·좁은 폭 데모. Playwright가 `multiselect--form-demo`를 쓴다(닫힌 채로 시작). */
+function FormDemoExample() {
+  const [submitted, setSubmitted] = React.useState("");
+  return (
+    <form
+      style={{ display: "grid", gap: 16, padding: 24, maxWidth: 320 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(new FormData(event.currentTarget).getAll("tag").join(","));
+      }}
+    >
+      <Field.Root required>
+        <Field.Label>태그</Field.Label>
+        <MultiSelect.Root search="trigger" name="tag">
+          <MultiSelect.Trigger placeholder="태그를 고르세요" />
+          <MultiSelect.Content>{matrixOptions}</MultiSelect.Content>
+        </MultiSelect.Root>
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>오류 태그</Field.Label>
+        <MultiSelect.Root search="trigger">
+          <MultiSelect.Trigger />
+          <MultiSelect.Content>{matrixOptions}</MultiSelect.Content>
+        </MultiSelect.Root>
+        <Field.ErrorMessage>태그를 고르세요.</Field.ErrorMessage>
+      </Field.Root>
+      <Select.Root>
+        <Select.Trigger size="large" aria-label="큰 단일" />
+      </Select.Root>
+      <MultiSelect.Root search="trigger" searchProps={{ "aria-label": "큰 태그" }}>
+        <MultiSelect.Trigger size="large" />
+      </MultiSelect.Root>
+      <div style={{ width: 220 }}>
+        <MultiSelect.Root search="trigger" defaultValue={["apple", "banana"]} searchProps={{ "aria-label": "좁은 태그" }}>
+          <MultiSelect.Trigger />
+          <MultiSelect.Content>{matrixOptions}</MultiSelect.Content>
+        </MultiSelect.Root>
+      </div>
+      <MultiSelect.Root search="content" searchProps={{ "aria-label": "긴 목록 검색" }}>
+        <MultiSelect.Trigger aria-label="긴 목록" />
+        <MultiSelect.Content>
+          <MultiSelect.Group>
+            <MultiSelect.Label>숫자</MultiSelect.Label>
+            {longOptions}
+          </MultiSelect.Group>
+          <MultiSelect.Group>
+            <MultiSelect.Label>글자</MultiSelect.Label>
+            <MultiSelect.Option value="word">가나다</MultiSelect.Option>
+          </MultiSelect.Group>
+        </MultiSelect.Content>
+      </MultiSelect.Root>
+      <MultiSelect.Root presentation="sheet" search="trigger" searchProps={{ "aria-label": "시트 검색" }}>
+        <MultiSelect.Trigger aria-label="시트 목록" />
+        <MultiSelect.Content title="고르기">
+          {longOptions}
+          <MultiSelect.Option value="long">
+            아주 긴 이름을 가진 옵션은 좁은 화면에서 줄이 바뀌고 다음 옵션과 겹치지 않는다 아주 긴 이름을 가진 옵션
+          </MultiSelect.Option>
+        </MultiSelect.Content>
+      </MultiSelect.Root>
+      <MultiSelect.Root>
+        <MultiSelect.Trigger aria-label="팀" placeholder="팀" />
+        <MultiSelect.Content>
+          <MultiSelect.Group>
+            <MultiSelect.Label>우리 팀</MultiSelect.Label>
+            불러오는 중
+          </MultiSelect.Group>
+        </MultiSelect.Content>
+      </MultiSelect.Root>
+      <Button type="submit">제출</Button>
+      <output>{submitted}</output>
+    </form>
+  );
+}
+
+export const FormDemo: StoryObj<typeof meta> = {
+  name: "Form demo",
+  render: () => <FormDemoExample />,
+};
 
 /**
  * 트리거 요약 문구 3분기(0개→placeholder·1개→라벨·2개+→"n개 선택됨") + disabled·invalid를

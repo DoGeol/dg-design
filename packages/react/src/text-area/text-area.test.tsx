@@ -87,6 +87,21 @@ describe("TextArea", () => {
     expect(describedBy.split(" ")).toHaveLength(2);
   });
 
+  it("Field.Root의 required와 직접 준 id가 연결되고 직접 준 required가 이긴다", () => {
+    const view = (required?: boolean) => (
+      <Field.Root required>
+        <Field.Label>자기소개</Field.Label>
+        <TextArea id="bio" required={required} />
+      </Field.Root>
+    );
+    const { rerender } = render(view());
+    const textarea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "자기소개" });
+    expect(textarea.id).toBe("bio");
+    expect(textarea.required).toBe(true);
+    rerender(view(false));
+    expect(textarea.required).toBe(false);
+  });
+
   it("autoResize=false면 resize 자동확장 클래스가 없다", () => {
     render(<TextArea aria-label="자기소개" />);
     expect(screen.getByRole("textbox").className).not.toContain("dds-text-area--auto-resize");

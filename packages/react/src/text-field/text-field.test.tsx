@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { Field } from "../field/Field";
 import { TextField } from "./TextField";
 
 describe("TextField", () => {
@@ -45,6 +47,34 @@ describe("TextField", () => {
 
     await user.type(input, "도결");
     expect(input.value).toBe("고정값");
+  });
+});
+
+describe("TextField Field 연결", () => {
+  it.each([["단독", {}], ["장식", { suffix: "원" }]])("%s: Field.Root의 required를 받고 직접 준 값이 이긴다", (_name, affix) => {
+    const view = (required?: boolean) => (
+      <Field.Root required>
+        <Field.Label>이메일</Field.Label>
+        <TextField required={required} {...affix} />
+      </Field.Root>
+    );
+    const { rerender } = render(view());
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "이메일" });
+    expect(input.required).toBe(true);
+    rerender(view(false));
+    expect(input.required).toBe(false);
+  });
+
+  it("직접 준 id를 서버 렌더에서도 라벨이 가리킨다", () => {
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(
+      <Field.Root>
+        <Field.Label>이메일</Field.Label>
+        <TextField id="email" suffix="@" />
+      </Field.Root>,
+    );
+    expect(container.querySelector("input")?.id).toBe("email");
+    expect(container.querySelector("label")?.htmlFor).toBe("email");
   });
 });
 
@@ -111,7 +141,7 @@ describe("TextField prefix/suffix", () => {
     expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("123");
   });
 
-  it("suffix={undefined}를 넘기는 래퍼도 wrapper를 쓴다 — className은 wrapper, style·ref는 input", () => {
+  it("suffix={undefined}를 넘기는 래퍼도 wrapper를 쓴다 — className·style은 wrapper, ref는 input", () => {
     const ref = React.createRef<HTMLInputElement>();
     const { container } = render(
       <TextField ref={ref} aria-label="이름" className="x" style={{ width: 120 }} suffix={undefined} />,
@@ -122,7 +152,8 @@ describe("TextField prefix/suffix", () => {
     expect(wrapper.className).toBe("dds-text-field__wrapper dds-text-field--size_medium x");
     expect(wrapper.children).toHaveLength(1);
     expect(input.className).toBe("dds-text-field__input");
-    expect(input.style.width).toBe("120px");
+    expect(wrapper.style.width).toBe("120px");
+    expect(input.getAttribute("style")).toBeNull();
     expect(ref.current).toBe(input);
   });
 

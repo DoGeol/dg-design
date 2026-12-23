@@ -5,10 +5,15 @@
     display: inline-flex;
     align-items: center;
     gap: var(--dds-dimension-x2);
+    max-width: 100%;
     box-sizing: border-box;
     font-family: inherit;
     cursor: pointer;
     user-select: none;
+  }
+
+  .dds-switch[hidden] {
+    display: none;
   }
 
   /* DOM 순서(input→track→label)는 그대로 두고 시각만 뒤집는다 — 접근성 이름·sibling 셀렉터 유지 */
@@ -85,6 +90,12 @@
     outline-offset: var(--dds-dimension-x0_5);
   }
 
+  /* 트랙은 켜짐·꺼짐 모두 채워져 있어 Checkbox와 달리 두 상태 다 바깥선으로 알린다. */
+  .dds-switch__input[aria-invalid="true"]:not(:is(:disabled, [disabled], [data-disabled]))
+    ~ .dds-switch__track {
+    box-shadow: 0 0 0 1px var(--dds-color-stroke-critical);
+  }
+
   .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__track {
     background-color: var(--dds-color-bg-disabled);
   }
@@ -94,6 +105,9 @@
 
   .dds-switch__label {
     color: var(--dds-color-fg-neutral);
+    /* anywhere가 아닌 이유: 옆 요소와 한 줄에 놓였을 때 최소 폭이 줄어 짧은 라벨이 단어 중간에서 꺾인다. */
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .dds-switch__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-switch__label {
     color: var(--dds-color-fg-disabled);
@@ -104,6 +118,11 @@
     content: "";
     position: absolute;
     inset: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+
+  /* 모바일은 라벨이 있는 행 자체가 touch-target 높이다. */
+  [data-dds-density="mobile"] .dds-switch:has(> .dds-switch__label) {
+    min-height: var(--dds-size-touch-target);
   }
 
   /* size: 치수는 스펙 위임 — 기존 dimension 토큰에서 선택, thumb 이동거리는 로컬 변수로 계산해둔 값 */

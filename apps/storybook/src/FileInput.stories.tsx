@@ -104,15 +104,12 @@ function CoverFieldDemo() {
         maxSize={5 * 1024 * 1024}
         resetKey={resetKey}
         onFilesChange={(files, rejected) => {
-          if (files[0]) {
-            setFile(files[0]);
-            setError(null);
-          }
-          if (rejected.length > 0) {
-            setError(
-              rejected[0]?.reason === "size" ? "파일 용량이 너무 큽니다." : "PNG·JPEG만 지원합니다.",
-            );
-          }
+          setFile(files[0] ?? null);
+          setError(
+            rejected.length === 0
+              ? null
+              : rejected[0]?.reason === "size" ? "파일 용량이 너무 큽니다." : "PNG·JPEG만 지원합니다.",
+          );
         }}
       >
         <FileInput.Trigger asChild>
@@ -182,4 +179,39 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
       </div>
     </div>
   ),
+};
+
+function RequiredForm() {
+  const [files, setFiles] = React.useState<File[]>([]);
+  const [locked, setLocked] = React.useState(false);
+
+  return (
+    <form
+      onSubmit={(event) => event.preventDefault()}
+      style={{ display: "flex", flexDirection: "column", gap: 16, width: 280, padding: 24 }}
+    >
+      <fieldset disabled={locked} style={{ margin: 0, border: 0, padding: 0 }}>
+        <Field.Root required>
+          <Field.Label>증빙 서류</Field.Label>
+          <FileInput.Root name="proof" accept="image/*" onFilesChange={(next) => setFiles(next)}>
+            <FileInput.Dropzone>{dropzoneBody}</FileInput.Dropzone>
+            <FileInput.Preview>{files.map((file) => <span key={file.name}>{file.name}</span>)}</FileInput.Preview>
+          </FileInput.Root>
+        </Field.Root>
+      </fieldset>
+      <div style={{ display: "flex", gap: 8 }}>
+        <Button type="submit">제출</Button>
+        <Button type="reset" variant="weak" intent="neutral">초기화</Button>
+        <Button type="button" variant="ghost" intent="neutral" onClick={() => setLocked((value) => !value)}>
+          {locked ? "잠금 해제" : "잠금"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** 필수 입력·form reset·fieldset disabled를 실제 폼에서 확인한다. */
+export const FormDemo: StoryObj<typeof meta> = {
+  name: "Form demo",
+  render: () => <RequiredForm />,
 };

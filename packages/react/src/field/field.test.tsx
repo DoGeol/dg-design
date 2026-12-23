@@ -124,4 +124,65 @@ describe("Field", () => {
     expect(input.getAttribute("aria-invalid")).toBe("false");
     expect(input.getAttribute("aria-describedby")).toBe("hint");
   });
+
+  it("기본 id 오류 문구 두 개 중 하나가 사라져도 남은 오류가 입력에 걸려 있다", () => {
+    const view = (short: boolean, digit: boolean) => (
+      <Field.Root>
+        <Field.Label>비밀번호</Field.Label>
+        <TextField />
+        {short ? <Field.ErrorMessage>8자 이상</Field.ErrorMessage> : null}
+        {digit ? <Field.ErrorMessage>숫자 포함</Field.ErrorMessage> : null}
+      </Field.Root>
+    );
+    const { rerender } = render(view(true, true));
+    const input = screen.getByRole("textbox");
+    const ids = screen.getAllByRole("alert").map((error) => error.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(input.getAttribute("aria-describedby")).toBe(ids.join(" "));
+
+    rerender(view(false, true));
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(screen.getByText("숫자 포함").id);
+
+    rerender(view(false, false));
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it.each([
+    ["빈 문자열", ""],
+    ["undefined", undefined],
+    ["false", false],
+    ["비어 있는 조건 묶음", [false, null, ""]],
+  ])("내용이 빈 ErrorMessage(%s)는 렌더되지 않고, 내용이 생기면 오류가 된다", (_name, empty) => {
+    const view = (message: React.ReactNode) => (
+      <Field.Root>
+        <Field.Label>이름</Field.Label>
+        <TextField />
+        <Field.ErrorMessage>{message}</Field.ErrorMessage>
+      </Field.Root>
+    );
+    const { rerender } = render(view(empty));
+    const input = screen.getByRole("textbox");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+
+    rerender(view("이름을 입력해 주세요."));
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(screen.getByRole("alert").id);
+
+    rerender(view(empty));
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+  });
+
+  it("dangerouslySetInnerHTML로 준 오류 문구는 내용이 있는 것으로 본다", () => {
+    render(
+      <Field.Root>
+        <TextField />
+        <Field.ErrorMessage dangerouslySetInnerHTML={{ __html: "오류" }} />
+      </Field.Root>,
+    );
+    expect(screen.getByRole("textbox").getAttribute("aria-invalid")).toBe("true");
+  });
 });

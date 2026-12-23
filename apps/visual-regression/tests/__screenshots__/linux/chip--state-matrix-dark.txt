@@ -20,11 +20,15 @@ dds-chip__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 2
 dds-chip__remove | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-icon dds-icon--size_16 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-chip dds-chip--filter | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | rgb(58, 62, 62) 0px 0px 0px 1px inset
+dds-chip__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-chip dds-chip--filter | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
 dds-icon dds-icon--size_16 dds-chip__check | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-chip__label | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-chip dds-chip--filter | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(96, 100, 100) | none
-dds-chip dds-chip--filter | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
-dds-icon dds-icon--size_16 dds-chip__check | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-chip__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-chip dds-chip--filter | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 dds-chip__check | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-chip__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
 dds-chip | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-chip__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-chip | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
@@ -52,11 +56,15 @@ dds-chip__remove::before | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(17
 dds-icon dds-icon--size_16 | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-chip dds-chip--filter | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | rgb(58, 62, 62) 0px 0px 0px 1px inset
 dds-chip dds-chip--filter::before | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-chip__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-chip dds-chip--filter | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
 dds-chip dds-chip--filter::before | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-icon dds-icon--size_16 dds-chip__check | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-chip__label | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
 dds-chip dds-chip--filter | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(96, 100, 100) | none
 dds-chip dds-chip--filter::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-chip dds-chip--filter | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
-dds-chip dds-chip--filter::before | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
-dds-icon dds-icon--size_16 dds-chip__check | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
+dds-chip__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-chip dds-chip--filter | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(96, 100, 100) | none
+dds-chip dds-chip--filter::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-icon dds-icon--size_16 dds-chip__check | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-chip__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none

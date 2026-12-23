@@ -4,8 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldContext } from "../field/field-context";
+import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
+import { useFormReset } from "../internal/select-form";
 import { useAutoResize } from "./use-auto-resize";
 
 const textArea = cva("dds-text-area", {
@@ -54,6 +55,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       showCount = false,
       rows = 3,
       id,
+      required,
       onInput,
       onChange,
       style,
@@ -63,10 +65,12 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     },
     ref,
   ) => {
-    // Field.Root 안이면 context에서 id·invalid·describedby를 받는다. 단독 사용 시
-    // context가 없으니 자체 useId로 id를 만든다 (TextField와 동일한 관습).
-    const fieldCtx = React.useContext(FieldContext);
-    const generatedId = React.useId();
+    const field = useFieldControl({
+      id,
+      required,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+    });
     const innerRef = React.useRef<HTMLTextAreaElement>(null);
     const { handleInput } = useAutoResize(innerRef, autoResize);
 
@@ -75,31 +79,18 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const [typedLength, setTypedLength] = React.useState(String(props.defaultValue ?? "").length);
     const count = props.value !== undefined ? String(props.value).length : typedLength;
 
-    // uncontrolled 카운트는 onChange만 들어서 form reset을 놓친다 — reset 이벤트로 defaultValue 길이에 맞춘다.
+    // uncontrolled 카운트는 onChange만 들어서 form reset을 놓친다 — reset된 실제 글자 수에 맞춘다.
     const uncontrolledCount = showCount && props.value === undefined;
-    const defaultLength = String(props.defaultValue ?? "").length;
-    React.useEffect(() => {
-      const form = innerRef.current?.form;
-      if (!uncontrolledCount || !form) return;
-      const reset = () => setTypedLength(defaultLength);
-      form.addEventListener("reset", reset);
-      return () => form.removeEventListener("reset", reset);
-    }, [uncontrolledCount, defaultLength]);
-
-    const resolvedId = id ?? fieldCtx?.inputId ?? generatedId;
-    const resolvedDescribedBy =
-      [fieldCtx?.describedBy, ariaDescribedBy, showCount ? countId : undefined]
-        .filter(Boolean)
-        .join(" ") || undefined;
-    const resolvedInvalid = ariaInvalid ?? fieldCtx?.invalid ?? false;
+    useFormReset(innerRef, uncontrolledCount ? () => setTypedLength(innerRef.current?.value.length ?? 0) : undefined);
 
     const textarea = (
       <textarea
         ref={mergeRefs(ref, innerRef)}
-        id={resolvedId}
+        id={field.id}
+        required={field.required}
         rows={rows}
-        aria-describedby={resolvedDescribedBy}
-        aria-invalid={resolvedInvalid}
+        aria-describedby={[field.describedBy, showCount ? countId : undefined].filter(Boolean).join(" ") || undefined}
+        aria-invalid={field.invalid}
         className={clsx(
           textArea({ size, variant }),
           resizable && "dds-text-area--resizable",
@@ -138,3 +129,4 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
   },
 );
 TextArea.displayName = "TextArea";
+markFieldControl(TextArea);

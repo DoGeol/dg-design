@@ -29,7 +29,9 @@ const STATIC_SIDE: Record<string, string> = { top: "bottom", right: "left", bott
  */
 function flipPadding(floating: HTMLElement) {
   const limit = Number.parseFloat(floating.style.getPropertyValue(AVAILABLE_HEIGHT));
-  const hidden = floating.offsetHeight >= Math.floor(limit) ? floating.scrollHeight - floating.clientHeight : 0;
+  // 검색형 목록은 검색칸을 고정하고 안쪽 listbox만 스크롤한다.
+  const scroller = floating.querySelector<HTMLElement>(':scope > [role="listbox"]') ?? floating;
+  const hidden = floating.offsetHeight >= Math.floor(limit) ? scroller.scrollHeight - scroller.clientHeight : 0;
   return { top: VIEWPORT_PADDING + hidden, bottom: VIEWPORT_PADDING + hidden };
 }
 

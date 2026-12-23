@@ -19,6 +19,8 @@
 | 화면 도구의 선택 상태·여러 보기 옵션 | `ToggleGroup` | 패널/폼 없이 상태 공유와 키보드 묶음 제공 |
 | 독립 토글 버튼 하나 | `Button` (aria-pressed) 또는 `Chip` | 불필요한 그룹을 만들지 않음 |
 
+`type="multiple"`의 `onValueChange`는 화면에 있는 항목을 순서대로 주고, 검색·권한으로 렌더되지 않은 값은 그 뒤에 그대로 남긴다.
+
 ## 접근성 및 키보드 조작
 
 - `type="single"`: Root는 `role="radiogroup"`, 각 Item은 `role="radio"`와 `aria-checked`를 갖습니다.

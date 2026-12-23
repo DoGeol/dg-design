@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import { FieldDescription, FieldErrorMessage, FieldLabel, FieldRoot } from "../field/Field";
-import { FieldContext } from "../field/field-context";
+import { FieldDescription, FieldErrorMessage, FieldLabel, FieldRoot, type FieldRootProps } from "../field/Field";
+import { FieldContext, markFieldControl } from "../field/field-context";
 // Field 뒤에 둔다 — .dds-field와 명시도가 같아 나중에 실린 쪽이 display를 정한다.
 import "./property-field.css";
 
@@ -23,7 +23,7 @@ PropertyFieldGroup.displayName = "PropertyField.Group";
  * Select(`Select.Root` + `Select.Trigger`) 또는 Popover·Sheet(`PropertyField.Trigger`).
  * Field.Root 위에 만들어 라벨 for·describedby·invalid 연결을 그대로 쓴다.
  */
-export const PropertyFieldRoot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+export const PropertyFieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
   ({ className, ...props }, ref) => (
     <FieldRoot ref={ref} className={clsx("dds-property-field", className)} {...props} />
   ),
@@ -37,23 +37,24 @@ export interface PropertyFieldTriggerProps extends React.ButtonHTMLAttributes<HT
 
 /**
  * Popover·Sheet로 값을 고르는 트리거. `<Popover.Trigger asChild>`에 끼운다.
- * id가 Field의 control id라 라벨을 눌러도 열린다. 이름은 "라벨 + 현재 값"이다 —
+ * id가 Field.Label의 for와 같아 라벨을 눌러도 열린다. 이름은 "라벨 + 현재 값"이다 —
  * button은 라벨이 있으면 내용을 이름에 쓰지 않아 값이 안 읽히기 때문이다.
  */
 export const PropertyFieldTrigger = React.forwardRef<HTMLButtonElement, PropertyFieldTriggerProps>(
-  ({ placeholder, className, children, id, ...props }, ref) => {
+  ({ placeholder, className, children, id, "aria-describedby": ariaDescribedBy, ...props }, ref) => {
     const field = React.useContext(FieldContext);
     const valueId = React.useId();
-    const empty = children === undefined || children === null || children === false;
+    const empty = children === undefined || children === null || children === false || children === "";
     return (
       <button
         ref={ref}
         type="button"
         // Popover.Trigger asChild가 자기 id를 내려보내도 라벨 for가 닿게 Field id가 이긴다.
-        id={field?.inputId ?? id}
+        // 소비자가 직접 준 id는 Field.Root가 읽어 라벨 for가 이미 가리키므로 그대로 쓴다.
+        id={id && id === field?.controlId ? id : (field?.inputId ?? id)}
         aria-labelledby={field ? `${field.labelId} ${valueId}` : undefined}
         aria-invalid={field?.invalid || undefined}
-        aria-describedby={field?.describedBy}
+        aria-describedby={[field?.describedBy, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
         className={clsx("dds-property-field__trigger", className)}
         {...props}
       >
@@ -68,6 +69,8 @@ export const PropertyFieldTrigger = React.forwardRef<HTMLButtonElement, Property
   },
 );
 PropertyFieldTrigger.displayName = "PropertyField.Trigger";
+// 표시하지 않으면 Field.Root가 트리거를 지나쳐 Popover.Content 안 입력의 id를 라벨 for로 쓴다.
+markFieldControl(PropertyFieldTrigger);
 
 // 라벨·설명·오류는 Field의 것을 그대로 쓴다(같은 context).
 export const PropertyFieldLabel = FieldLabel;
