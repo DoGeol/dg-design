@@ -20,6 +20,7 @@ pnpm add @dg-design/react @dg-design/tokens
   import "@dg-design/tokens/tokens.css";
   ```
 - 컴포넌트 CSS는 컴포넌트를 import하면 자동으로 따라온다. 직접 로드하지 않는다.
+- 글꼴은 앱이 `body`의 `font-family`로 정한다. 컴포넌트는 물려받기만 해서, 비워 두면 브라우저 기본 글꼴(대개 명조)로 보인다.
 - import는 **하위 경로**로 한다: `import { Button } from "@dg-design/react/button";`. 배럴(`@dg-design/react`)은 번들러에 따라 쓰지 않는 CSS까지 싣는다.
 - 두 패키지는 같이 올린다(react minor가 tokens minor를 요구한다).
 - Tailwind를 쓰면 `@dg-design/tokens/tailwind.css`를 tokens.css 뒤에 로드하고, 진입점 CSS 맨 위에 `@layer theme, base, dds, components, utilities;`를 둔다(`dds`가 `base`보다 앞이면 Tailwind 리셋이 컴포넌트 여백·배경을 지운다). 유틸 이름은 `bg-bg-brand-solid`처럼 토큰 이름을 그대로 쓴다.

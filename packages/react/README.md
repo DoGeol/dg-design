@@ -20,6 +20,8 @@ peer dependency: `react` / `react-dom` `^18 || ^19`
 import "@dg-design/tokens/tokens.css";
 ```
 
+글꼴은 앱이 정한다. 컴포넌트는 부모의 `font-family`를 물려받으므로 `body`에 지정한다. 비워 두면 브라우저 기본 글꼴(대개 명조)로 그려진다.
+
 앱에 `* { margin: 0; padding: 0 }`나 `button { … }` 같은 전역 리셋이 있으면 **레이어 안에 넣는다**. 레이어 밖 규칙은 컴포넌트 CSS(`@layer dds`)를 항상 이겨서 여백·버튼 배경·테두리가 오류 없이 사라진다. 템플릿이 만든 전역 CSS(Next.js `globals.css`, Vite `index.css` 등)도 확인한다.
 
 ```css
