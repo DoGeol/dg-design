@@ -1,5 +1,201 @@
 # @dg-design/react
 
+## 0.32.0
+
+### Minor Changes
+
+- 8b93ac7: Add server mode to `DataTable`.
+  
+  - `manual` renders rows exactly as you pass them. Sorting and filtering only change state and call your callbacks.
+  - `totalCount` sets the result count that is announced.
+  - `loading` keeps the current rows and shows a thin progress bar. It shows a skeleton when there are no rows, or when you pass `loading="skeleton"`.
+- 8b93ac7: Add parts that group controls.
+  
+  - `Field.Set` and `Field.Legend` name a group of controls with a native `fieldset`. A `Field.Description` or `Field.ErrorMessage` placed directly inside describes the whole group.
+  - `Avatar.Group` overlaps avatars, and `Avatar.Count` shows how many more there are.
+  - `ButtonGroup` joins buttons, such as an action and its menu button.
+  - Removable `Chip` and segmented `RadioGroup` look disabled inside a disabled `fieldset`.
+  - Development warnings no longer appear in production builds.
+- 8b93ac7: Show overlays inside full screen elements and native `<dialog>` elements, and make confirm dialogs safer.
+  
+  - Lists, menus, popovers, tooltips, dialogs, and sheets that open inside a full screen element or a modal `<dialog>` are attached there. Before, they were hidden behind it.
+  - `Dialog.Content` and `Sheet.Content` with `role="alertdialog"` no longer close when you press outside.
+  
+  Check when you upgrade:
+  
+  - To let an `alertdialog` close on an outside press again, set `closeOnOverlayClick` on `Root`.
+  - With `closeOnOverlayClick={false}`, focus stays in the input when you press outside, so the on-screen keyboard stays open.
+- 8b93ac7: Add search to `Select`.
+  
+  - `search="content"` on `Select.Root` shows a search input at the top of the list. Type and press Enter to choose.
+  - Pass `filter` to change matching, or `filter={null}` with `onSearchChange` to search on a server. `searchProps` goes to the input.
+  - The default search of `MultiSelect` now also matches Korean syllables that are still being typed, and Latin letters without accents.
+  - Pressing Enter right after typing no longer selects an option that the search has already hidden.
+  - `MultiSelect` with `search="trigger"` follows a disabled `fieldset`.
+- 8b93ac7: Add submenus to `DropdownMenu` and `ContextMenu`: `Sub`, `SubTrigger`, and `SubContent`.
+  
+  - A submenu opens to the side. If there is no room, it opens below its trigger and covers part of the parent menu.
+  - Arrow keys follow the reading direction, and Escape closes one level.
+  - Menus with a side `placement` open below the trigger when neither side has room. Before, they went off the screen.
+  - A panel that was opened from another panel is hidden together with it when a scroll area hides the first one.
+- 8b93ac7: Update a toast in place.
+  
+  - `toast()` returns `{ update, close }`. Use `loading: true` for work in progress, then call `update` with the result.
+  - If the user closed the progress toast, the final result appears as a new toast.
+  - `CodeBlock` shows "복사 실패" on the copy button when copying fails.
+  - A toast does not close by itself while its button has focus and the user is in another window.
+  
+  Check when you upgrade:
+  
+  - `toast()` used to return `void`. Code such as `useEffect(() => toast({ ... }), [])` is now a type error. Wrap the call in braces.
+  - `role="status"` and `role="alert"` moved from the toast to its text. Tests that look for the close button inside that role need a new selector.
+- f6f1ba1: Fix the Button, feedback, list, and navigation findings from the full design system review. Requires `@dg-design/tokens` 0.14.0 or later.
+  
+  New API:
+  
+  - `Button variant="outline"`, visible on neutral weak surfaces.
+  - `Pagination.Previous` and `Pagination.Next`: `asChild`, for router links and buttons.
+  
+  Fixes:
+  
+  - Button: keyboard focus stays while loading, a disabled `asChild` link no longer navigates, long labels wrap, and small and medium buttons get a 44px touch area in mobile density.
+  - Switch and Slider: the track has a clear edge in both themes.
+  - Alert, StatePanel, SaveStatus, Badge, Breadcrumb, and List: long text stays inside, and narrow rows keep the title readable.
+  - List: disabled rows look disabled, and the current row keeps its color on hover.
+  - TableOfContents: the current item is correct after a link click and stays in view.
+  - ResizeHandle: Escape cancels a drag, a second finger no longer moves it, and disabling it stops the drag.
+  - Progress, NotificationBadge: `NaN` and negative values are handled. Progress no longer looks 40% done with reduced motion.
+  - CodeBlock: the copy button is named by its own label, and an error thrown in `onCopy` is not reported as a failed copy.
+  - Hover colors no longer stick after a tap.
+  
+  Behavior changes to check when you upgrade:
+  
+  - A loading Button uses `aria-disabled` instead of `disabled`. Tests that use `toBeDisabled()` need a change.
+  - Alert `title` and `description` render as `div`, not `p`.
+  - Breadcrumb links are 24px tall, or 44px on touch and in mobile density.
+  - List rows without a leading item start 8px further left.
+  - ResizeHandle keeps `aria-valuenow` unchanged when the app does not update `value`.
+- 319ed5c: Fix the DatePicker, DateRangePicker, DataTable, and Table findings from the full design system review.
+  
+  New props:
+  
+  - `DatePicker`, `DateRangePicker`: `error` shows a message on the closed field, `messages` replaces the built-in text, and `hourCycle` picks 12 or 24 hour time. `required` now shows a mark, tells assistive technology, and blocks an empty value.
+  - `DataTable`: `emptyText`, `loading`, `locale` for sorting and filtering, and `labels` for the built-in control names.
+  
+  Fixes:
+  
+  - DatePicker: typed dates move the calendar, more locale formats parse, presets and typed text stay in sync, a rejected value explains why on the closed field, form reset and `disabled` work, and the panel no longer closes when an unchanged input loses focus.
+  - DateRangePicker: the first click shows as the start, and you can drag either end.
+  - DataTable: pinned columns no longer cover the middle columns on narrow screens, empty values sort last in both directions, long cells and focused cells stay visible, and the result count is announced.
+  - Table: Korean words no longer break in the middle of a cell, and only body rows change color on hover.
+  - `@internationalized/date` is now `^3.12.4`, so an app with a newer 3.x shares one copy.
+  
+  Behavior changes to check when you upgrade:
+  
+  - Date and time: picking a day no longer fills in 00:00. Type a time before you apply.
+  - Date range: one click and Apply no longer saves a one-day range. Click the same day twice.
+  - DatePicker inside `Field.Root required` now rejects an empty value. Pass `required={false}` to opt out.
+  - DatePicker `id` is now the id of the trigger. It was `{id}-trigger`.
+  - DatePicker default error texts changed, and the calendar arrows use `aria-disabled` at the ends.
+  - DataTable: `undefined` for `sort`, `filters`, or `selectedKeys` means uncontrolled. Pass `null`, `{}`, or `[]` to clear.
+  - DataTable releases pinned columns when less than 120px is left beside them.
+  - A DataTable with filters always renders one `role="status"` element.
+- 6f289be: Fix the form and selection findings from the full design system review.
+  
+  New props:
+  
+  - `Field.Root required`: marks the label and makes the control inside required. A `required` on the control itself wins.
+  - `Select.Root` and `MultiSelect.Root`: `disabled` and `required`. A disabled value is not submitted.
+  - `Select.Content emptyText` and `MultiSelect.Content emptyText`: text for an empty list. MultiSelect search shows "검색 결과가 없습니다." by default.
+  - `FileInput.Root required`: overrides the Field value, for screens that already hold files.
+  
+  Fixes:
+  
+  - Field: a custom control `id` stays linked to the label, removing one of several errors keeps the invalid state, and an empty `ErrorMessage` renders nothing.
+  - Select, MultiSelect: form reset, Tab to leave, late options, server search labels, custom trigger `id` and `aria-describedby`, long options, and Korean typeahead work.
+  - MultiSelect search: Enter no longer submits the form with no results, `searchProps` handlers run together with the built-in ones, and the created option keeps focus and typed text.
+  - RadioGroup, Checkbox, Switch, ToggleGroup, Slider, FilterChip: arrow keys inside nested inputs, focus rings, overflow, 44px rows in mobile density, and out-of-step values.
+  - FileInput: form reset, `fieldset disabled`, folders, nested buttons, and long file names.
+  - TextField, TextArea, PropertyField: error and focus borders win over hover, and long affixes, labels, and values stay inside.
+  
+  Behavior changes to check when you upgrade:
+  
+  - A Select or MultiSelect with only its Trigger disabled no longer submits its value.
+  - `Select` does not call `onValueChange` when the same option is picked again.
+  - FileInput: when every chosen file is rejected, the previous selection stays, and `onFilesChange` receives those files again. Skip files you already handled if you upload or append in the callback. A form reset now calls `onFilesChange([], [])`.
+  - MultiSelect search clears the query when you pick an option or close the list. `onCreate` receives a trimmed name. In search mode the panel `ref` points to the inner listbox, and the `search="trigger"` Trigger `ref` points to the input.
+  - TextField with `prefix` or `suffix`: `style` applies to the wrapper.
+  - Checkbox, Switch, RadioGroup.Item: `style` and `hidden` apply to the outer label.
+  - Select, MultiSelect, and RadioGroup apply a form reset one task after the `reset` event.
+- 975fd7e: Fix overlay, menu, toast, and accordion defects found in a full design system review.
+  
+  New:
+  
+  - `DropdownMenu.Item` and `ContextMenu.Item` accept `asChild`, so a menu item can be a router link.
+  - `Toast` shows a status icon for `critical`, `positive`, `warning`, and `informative`. Turn it off with `icon={null}` or pass your own node.
+  - Add `data-dds-inert-exempt` to a direct child of `body` to keep it usable while a Dialog or Sheet is open.
+  
+  Fixes:
+  
+  - Popovers, menus, lists, tooltips, and hover cards follow the theme of the area that opened them.
+  - Tab at the end of a Popover closes it and moves to the element after the trigger. Focus no longer disappears.
+  - Clicking a modal backdrop while a list or menu is open closes only the list or menu.
+  - A click inside an iframe closes open popovers and menus. A click on a toast does not.
+  - Double-clicking a close button no longer activates the page behind the dialog.
+  - Floating panels are one step lighter than the page in dark mode.
+  - Menu text is 16px on touch devices, like other lists.
+  - Every Accordion header is reachable with Tab, and focus rings in the content are not cut off.
+  - Hover colors no longer stick after a tap.
+  - `Avatar` shows its fallback again when the image is removed, supports `loading="lazy"`, and keeps initials on one line.
+  - `Tabs` calls `onValueChange` once per click, and arrow keys follow the layout direction in RTL.
+  
+  Check when you upgrade:
+  
+  - Toasts with a status intent are 28px narrower for text. Tests that match the first icon in a toast may need a change.
+  - Menus are at most 24rem wide. Longer items wrap.
+  - Controls inside `Popover.Content`, `Dialog.Content`, and `Sheet.Content` no longer take the label, error, or required state of a `Field.Root` outside the panel.
+  - Pressing Tab in an open menu closes it.
+  - `ContextMenu` closes when its target scrolls, and its default accessible name is "메뉴".
+  - After you close a toast with the keyboard, focus returns to the previous element instead of `body`.
+  - `Avatar.Root` with `aria-label` or `aria-labelledby` now has `role="img"`. Screen readers no longer read the image `alt` or the badge inside it, so put the status in the name.
+  - `Avatar.Badge` is centered on the edge of the circle. If you override `right` or `bottom`, override `transform` too.
+  - `Tabs` no longer calls `onValueChange` when the selected tab is clicked or focused again.
+- d5a062e: Move DataTable column filters from always-open header inputs to a filter button in the header.
+  
+  - The button opens a popover, or a bottom sheet in mobile density. Changes apply right away. The header is shorter: 49px instead of 79px on desktop.
+  - An active filter shows a filled icon, and its value is part of the button name.
+  - `filter`, `filters`, `defaultFilters`, and `onFiltersChange` work as before. `labels` adds `filterClear` and `filterDone`.
+  - The skill guide has an example with a filter bar above the table and says when to use each one.
+  - In RTL, table cells and captions align with their headers.
+  
+  Check when you upgrade:
+  
+  - Tests that look for a search box or a select in the table header need to open the filter button first.
+  - Give a column that has both sorting and a filter at least 130px.
+
+### Patch Changes
+
+- ccc8d46: Fix the P0 and P1 findings from the full design system review.
+  
+  - Checkbox, Switch: clicking an item inside a scroll area no longer scrolls the page or Dialog away.
+  - DatePicker, DateRangePicker: typing a full date works in year-first locales such as ko-KR and ja-JP, Escape discards typed text, long values wrap, and the mobile sheet scrolls as one area. The selected day shows a visible focus ring.
+  - Select, MultiSelect, DropdownMenu, ContextMenu, DatePicker: long panels shrink to the space left on screen and scroll inside.
+  - MultiSelect: Enter during IME composition no longer creates or selects a tag.
+  - TextField: a conditional `prefix` or `suffix` keeps focus and value. Passing either prop, even as `undefined` or `null`, now renders the wrapper, so `className` goes to the wrapper instead of the input.
+  - PropertyField: rows keep the label and value on one line when imported from the subpath only.
+  - Dialog, Sheet: single-column work panels no longer overlap, and `Sheet.Handle` sits on the correct edge.
+  - Tabs: a long list scrolls horizontally. The list line is now a background, not `border-bottom`.
+  - Pagination: items wrap on narrow screens.
+  - DataTable: when any column has a `width`, columns no longer grow with their content, and long cells and headers truncate. Columns without `width` then share the remaining space equally, with a 120px minimum, so give long columns a `width`. Tables with no `width` at all still size to content, except with `virtual`.
+  - Avatar, List: images and actions no longer paint over sticky toolbars and pinned columns. If you overlap avatars yourself, `Avatar.Badge` now sits behind the next avatar.
+  - Button, Calendar, NotificationBadge, Pagination, Progress, RadioGroup, Skeleton, Slider, Spinner, Switch, Tabs: shapes and states are visible in Windows high contrast mode.
+  - Docs: the Tailwind layer order is `@layer theme, base, dds, components, utilities;`. Apps that copied the old order, with `dds` first, must change that line.
+- 80af6ec: Fix type resolution for `nodenext` and `node16`, and complete the root exports.
+  
+  - Declaration files now use file extensions in relative imports. Apps with `moduleResolution` set to `nodenext` or `node16` got `any` for many props before, so they may see type errors that were hidden.
+  - The root entry now exports every component `Props` type and five icons that only had subpaths: `AlertCircleIcon`, `ArrowRightIcon`, `BellIcon`, `MoreVerticalIcon`, `RefreshIcon`.
+  - `ImageIcon`, `FlipHorizontalIcon`, and `FlipVerticalIcon` no longer have strokes that leave the outline.
+
 ## 0.31.1
 
 ### Patch Changes
