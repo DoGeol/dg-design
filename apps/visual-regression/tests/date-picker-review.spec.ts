@@ -322,12 +322,16 @@ test("단일 달력: 영어 달 이름과 버튼 셋이 한 줄이고 버튼은 
     range.selectNodeContents(element);
     return range.getClientRects().length;
   })).toBe(1);
-  const [clear, apply] = [
-    (await dialog.getByRole("button", { name: "Clear" }).boundingBox())!, (await dialog.getByRole("button", { name: "Apply" }).boundingBox())!,
-  ];
-  expect(apply.y).toBe(clear.y);
-  const grid = (await dialog.getByRole("grid").boundingBox())!;
-  expect(Math.abs(apply.x + apply.width - (grid.x + grid.width))).toBeLessThan(1);
+  // 글꼴이 바뀌면 패널 위치가 다시 잡힌다 — 좌표를 따로 재면 사이에 움직일 수 있어 한 번에 잰다.
+  const [clear, apply, grid] = await dialog.evaluate((element) => {
+    const button = (name: string) => [...element.querySelectorAll("button")].find((item) => item.textContent === name)!;
+    return [button("Clear"), button("Apply"), element.querySelector('[role="grid"]')!].map((item) => {
+      const { y, right } = item.getBoundingClientRect();
+      return { y, right };
+    });
+  });
+  expect(apply!.y).toBe(clear!.y);
+  expect(Math.abs(apply!.right - grid!.right)).toBeLessThan(1);
 });
 
 test("320px 시트: 날짜 칸이 겹치지 않고 하단 버튼은 폭을 나눈 44px이다", async ({ page }) => {

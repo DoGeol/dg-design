@@ -55,7 +55,8 @@ export const INTENT_HUES = {
  */
 const INTENT_CHROMA: Record<keyof typeof INTENT_HUES, number[]> = {
   critical: [0.01, 0.019, 0.045, 0.11, 0.207, 0.195, 0.162, 0.131, 0.097, 0.064],
-  positive: [0.035, 0.071, 0.175, 0.184, 0.17, 0.151, 0.125, 0.101, 0.076, 0.05],
+  // 100만 0.035에서 낮췄다 — 옅은 면의 채도가 critical·informative의 두 배면 완료가 오류보다 눈에 띈다.
+  positive: [0.02, 0.071, 0.175, 0.184, 0.17, 0.151, 0.125, 0.101, 0.076, 0.05],
   warning: [0.022, 0.041, 0.092, 0.12, 0.111, 0.099, 0.082, 0.066, 0.049, 0.033],
   informative: [0.01, 0.019, 0.043, 0.099, 0.153, 0.136, 0.113, 0.091, 0.068, 0.045],
 };
@@ -70,7 +71,7 @@ function ramp(name: string, hue: number, chroma: number | number[]): Record<stri
   );
 }
 
-/** primitive 팔레트 61개 (brand 10 + gray 11 + intent 40). 비공개 API — 타입으로 export하지 않는다. */
+/** primitive 팔레트 63개 (brand 10 + gray 12 + intent 41). 비공개 API — 타입으로 export하지 않는다. */
 export const palette: Record<string, Oklch> = {
   ...ramp("brand", BRAND_HUE, BRAND_CHROMA),
   "gray-00": { l: 1, c: 0, h: GRAY_HUE },
@@ -78,17 +79,24 @@ export const palette: Record<string, Oklch> = {
   // fg-neutral-weak가 bg-transparent-pressed(gray-1000/0.12) 위에서도 4.5:1을 넘기도록
   // gray만 공용 램프(0.54)보다 어둡게 둔다. brand·intent 600은 그대로.
   "gray-600": { l: 0.5, c: GRAY_CHROMA, h: GRAY_HUE },
+  // 다크 bg-layer-floating 전용. 페이지(1000)보다 밝고 weak 버튼 면(900)보다 어두워야 둘 다와 갈린다.
+  "gray-950": { l: 0.225, c: GRAY_CHROMA, h: GRAY_HUE },
   ...ramp("critical", INTENT_HUES.critical, INTENT_CHROMA.critical),
+  // 빨강·파랑은 L 0.97의 sRGB 상한이 낮아(0.015) 옅은 면이 흰색으로 보인다 — 100만 한 단계 내려 채도 자리를 만든다.
+  "critical-100": { l: 0.96, c: 0.019, h: INTENT_HUES.critical },
+  // 다크 fg-critical 전용. 300은 거의 흰 분홍이고 400은 눌린 면(700) 위에서 4.5:1에 못 미친다.
+  "critical-350": { l: 0.82, c: 0.078, h: INTENT_HUES.critical },
   ...ramp("positive", INTENT_HUES.positive, INTENT_CHROMA.positive),
   ...ramp("warning", INTENT_HUES.warning, INTENT_CHROMA.warning),
   ...ramp("informative", INTENT_HUES.informative, INTENT_CHROMA.informative),
+  "informative-100": { l: 0.96, c: 0.019, h: INTENT_HUES.informative },
 };
 
 /** `"brand-700"` 또는 알파 합성용 `"gray-1000/0.06"`. */
 export type ColorRef = string;
 
 /**
- * semantic 색 토큰 47개 (brand 8 + neutral 9 + intent 20 + 공통 9 + 오버레이 1).
+ * semantic 색 토큰 48개 (brand 8 + neutral 9 + intent 20 + 공통 10 + 오버레이 1).
  *
  * 모드별 방향: light는 hover/pressed가 어두워지고, dark는 밝아진다.
  * 양쪽 모두 페이지 배경과의 대비가 커지는 방향이다.
@@ -115,7 +123,7 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   "bg-neutral-weak-pressed": { light: "gray-300", dark: "gray-700" },
   "fg-neutral": { light: "gray-900", dark: "gray-100" },
   // 도움말·그룹 라벨 등 상시 노출 보조 텍스트. fg-disabled와 회색조가 비슷해 보이지만
-  // 그쪽은 WCAG 면제 대상이라 4.5:1을 못 넘긴다 — 겸용하면 본문 텍스트가 AA를 놓친다.
+  // 그쪽은 WCAG 면제 대상이라 4.5:1을 보장하지 않는다 — 겸용하면 본문 텍스트가 AA를 놓친다.
   "fg-neutral-weak": { light: "gray-600", dark: "gray-400" },
   "fg-neutral-contrast": { light: "gray-00", dark: "gray-1000" },
 
@@ -127,7 +135,7 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   "bg-critical-weak": { light: "critical-100", dark: "critical-900" },
   "bg-critical-weak-hover": { light: "critical-200", dark: "critical-800" },
   "bg-critical-weak-pressed": { light: "critical-300", dark: "critical-700" },
-  "fg-critical": { light: "critical-800", dark: "critical-300" },
+  "fg-critical": { light: "critical-800", dark: "critical-350" },
   "fg-critical-contrast": { light: "gray-00", dark: "gray-1000" },
 
   // ── positive (4)
@@ -147,15 +155,18 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   // ── informative (4)
   "bg-informative-solid": { light: "informative-700", dark: "informative-400" },
   "bg-informative-weak": { light: "informative-100", dark: "informative-900" },
-  "fg-informative": { light: "informative-800", dark: "informative-300" },
+  "fg-informative": { light: "informative-800", dark: "informative-400" },
   "fg-informative-contrast": { light: "gray-00", dark: "gray-1000" },
 
-  // ── 공통 (9)
+  // ── 공통 (10)
   "bg-layer-default": { light: "gray-00", dark: "gray-1000" },
+  // 페이지 위에 떠 있는 면(Dialog·Popover·메뉴·Select 목록). 라이트는 그림자가, 다크는 이 밝기 차이가 층을 만든다.
+  "bg-layer-floating": { light: "gray-00", dark: "gray-950" },
   "bg-disabled": { light: "gray-200", dark: "gray-800" },
   "bg-transparent-hover": { light: "gray-1000/0.06", dark: "gray-00/0.08" },
   "bg-transparent-pressed": { light: "gray-1000/0.12", dark: "gray-00/0.14" },
-  "fg-disabled": { light: "gray-500", dark: "gray-600" },
+  // 다크도 500 — 600은 bg-disabled 위 1.81:1이라 잠긴 Checkbox의 켜짐·꺼짐이 안 읽힌다(면제 대상이지만 정보다).
+  "fg-disabled": { light: "gray-500", dark: "gray-500" },
   "stroke-focus-ring": { light: "brand-700", dark: "brand-400" },
   "stroke-neutral": { light: "gray-600", dark: "gray-500" },
   "stroke-neutral-weak": { light: "gray-200", dark: "gray-800" },
@@ -168,7 +179,8 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   "bg-overlay": { light: "gray-1000/0.5", dark: "gray-1000/0.5" },
 };
 
-export type ContrastCheck = { fg: string; bg: string; min?: number; exempt?: string };
+/** `backdrop`은 알파 bg가 깔리는 면. 기본은 bg-layer-default. */
+export type ContrastCheck = { fg: string; bg: string; backdrop?: string; min: number };
 
 /** 명시 배열. 규칙 기반 생성을 쓰지 않는다 (스펙 "대비 검사"). */
 export const contrastChecks: ContrastCheck[] = [
@@ -218,13 +230,34 @@ export const contrastChecks: ContrastCheck[] = [
   // 메뉴 단축키·List 메타처럼 hover·pressed 행 위에 놓이는 보조 텍스트
   { fg: "fg-neutral-weak", bg: "bg-transparent-hover", min: 4.5 },
   { fg: "fg-neutral-weak", bg: "bg-transparent-pressed", min: 4.5 },
+  // 채워진 hover 행 위 보조 텍스트(드롭존·표 선택 행·위험 메뉴 항목). pressed는 누르는 순간뿐이라 보장하지 않는다.
+  { fg: "fg-neutral-weak", bg: "bg-neutral-weak-hover", min: 4.5 },
+  { fg: "fg-neutral-weak", bg: "bg-brand-weak-hover", min: 4.5 },
+  { fg: "fg-neutral-weak", bg: "bg-critical-weak-hover", min: 4.5 },
+  // 떠 있는 면 위 글자
+  { fg: "fg-neutral", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-neutral-weak", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-brand", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-critical", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-positive", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-warning", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-informative", bg: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-neutral-weak", bg: "bg-transparent-hover", backdrop: "bg-layer-floating", min: 4.5 },
+  { fg: "fg-neutral-weak", bg: "bg-transparent-pressed", backdrop: "bg-layer-floating", min: 4.5 },
   // 포커스 링 (비텍스트)
   { fg: "stroke-focus-ring", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
+  { fg: "stroke-focus-ring", bg: "bg-neutral-weak", min: 3.0 },
+  { fg: "stroke-focus-ring", bg: "bg-brand-weak", min: 3.0 },
+  { fg: "stroke-focus-ring", bg: "bg-layer-floating", min: 3.0 },
   // 인터랙티브 컨트롤 테두리 (비텍스트)
   { fg: "stroke-neutral", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
   { fg: "stroke-critical", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
-  // 면제
-  { fg: "fg-disabled", bg: "bg-disabled", exempt: "WCAG 1.4.3 비활성 컨트롤" },
+  { fg: "stroke-neutral", bg: "bg-layer-floating", min: 3.0 },
+  { fg: "stroke-critical", bg: "bg-layer-floating", min: 3.0 },
+  // Switch 켜짐·꺼짐 트랙, Slider 채운·남은 구간
+  { fg: "bg-brand-solid", bg: "bg-neutral-weak-pressed", min: 3.0 },
+  // 비활성은 WCAG 1.4.3 면제라 4.5를 요구하지 않는다. 잠긴 값은 읽혀야 하므로 바닥만 둔다.
+  { fg: "fg-disabled", bg: "bg-disabled", min: 2.5 },
 ];
 
 // ── 비색상 (모드 분기 없음 → semantic 레이어 없음)

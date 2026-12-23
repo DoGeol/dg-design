@@ -7,7 +7,8 @@
 ## 언제 쓰나
 
 - 결과가 쪽으로 나뉜 목록·표 아래의 페이지 이동(URL이 바뀌는 이동).
-- 라우터를 쓰면 `Pagination.Link asChild`로 라우터 Link에 모양만 입힌다.
+- 라우터를 쓰면 `Pagination.Link`·`Previous`·`Next`의 `asChild`로 라우터 Link에 모양만 입힌다.
+- URL 없이 상태로 쪽을 바꾸면 `asChild`에 `<button type="button">`을 넣는다. `href` 없이 `onClick`만 주면 키보드로 누를 수 없다.
 
 ## 쓰지 말 때
 
@@ -22,7 +23,7 @@
 | `Pagination.Root` | `nav` 속성 · `size`(`xsmall` · `small` · `medium` 기본) | `aria-label="페이지네이션"` 기본. `size`는 Button 같은 이름 크기(28·36·40), 모바일 밀도에서는 모두 44 이상 |
 | `Pagination.List` · `Pagination.Item` | `ul` · `li` | |
 | `Pagination.Link` | `isActive` · `asChild` · `href` | `isActive`면 `aria-current="page"`와 활성 외관 |
-| `Pagination.Previous` · `Pagination.Next` | `label`(기본 "이전 페이지"/"다음 페이지") · `disabled` | `disabled`면 `href`가 빠지고 `aria-disabled`가 붙는다 |
+| `Pagination.Previous` · `Pagination.Next` | `label`(기본 "이전 페이지"/"다음 페이지") · `disabled` · `asChild` | `disabled`면 `href`가 빠지고 `aria-disabled`가 붙는다. `asChild`면 자식의 `href`는 남고 누름만 막는다. 자식이 비어 있으면 기본 화살표가 들어간다 |
 | `Pagination.Ellipsis` | `label`(기본 "더 많은 페이지") | 생략 표시. 스크린 리더용 텍스트 |
 
 ## 좁은 화면
@@ -40,6 +41,7 @@
 
 ```tsx
 import { Pagination } from "@dg-design/react/pagination";
+import * as React from "react";
 
 /** 처음 쪽 — Previous는 disabled */
 export function FirstPage() {
@@ -108,6 +110,11 @@ export function WithAsChild() {
     <Pagination.Root>
       <Pagination.List>
         <Pagination.Item>
+          <Pagination.Previous asChild disabled>
+            <a href="/docs?page=1" />
+          </Pagination.Previous>
+        </Pagination.Item>
+        <Pagination.Item>
           <Pagination.Link asChild isActive>
             <a href="/docs?page=1">1</a>
           </Pagination.Link>
@@ -116,6 +123,41 @@ export function WithAsChild() {
           <Pagination.Link asChild>
             <a href="/docs?page=2">2</a>
           </Pagination.Link>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Next asChild>
+            <a href="/docs?page=2" />
+          </Pagination.Next>
+        </Pagination.Item>
+      </Pagination.List>
+    </Pagination.Root>
+  );
+}
+
+/** URL 없이 상태로 쪽 바꾸기 — button을 끼워 키보드로도 눌린다 */
+export function WithButtons({ last = 3 }: { last?: number }) {
+  const [page, setPage] = React.useState(1);
+  return (
+    <Pagination.Root aria-label="검색 결과 페이지네이션">
+      <Pagination.List>
+        <Pagination.Item>
+          <Pagination.Previous asChild disabled={page === 1}>
+            <button type="button" onClick={() => setPage(page - 1)} />
+          </Pagination.Previous>
+        </Pagination.Item>
+        {Array.from({ length: last }, (_, index) => index + 1).map((n) => (
+          <Pagination.Item key={n}>
+            <Pagination.Link asChild isActive={n === page}>
+              <button type="button" onClick={() => setPage(n)}>
+                {n}
+              </button>
+            </Pagination.Link>
+          </Pagination.Item>
+        ))}
+        <Pagination.Item>
+          <Pagination.Next asChild disabled={page === last}>
+            <button type="button" onClick={() => setPage(page + 1)} />
+          </Pagination.Next>
         </Pagination.Item>
       </Pagination.List>
     </Pagination.Root>

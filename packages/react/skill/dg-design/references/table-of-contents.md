@@ -28,6 +28,7 @@
 - `useTableOfContentsActiveId`: SSR 및 첫 렌더에서는 DOM에 접근하지 않고 `null`을 반환하며, 클라이언트 마운트 후 좌표를 측정합니다.
 - `items`: `{ id, label, depth }` 배열을 전달합니다. depth(1~6)는 상대 계층이며 건너뜀이 있더라도 중첩 `ol/li`로 안전하게 정규화됩니다.
 - `activeId`: 현재 읽고 있는 항목에 `aria-current="location"` 및 왼쪽 표시선과 굵기가 적용됩니다.
+- 긴 목차를 `overflow: auto` 사이드바에 두면 현재 항목이 보이도록 그 사이드바만 스크롤합니다. 포인터나 키보드 초점이 목차 안에 있는 동안은 움직이지 않습니다.
 
 ## 접근성
 

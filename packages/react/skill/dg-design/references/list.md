@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | `List.Root` | `ul` 속성 | `role="list"`. 이름은 `aria-label`, Section 안이면 헤더 제목이 자동 연결 |
 | `List.Item` | `current` | 지금 열린 객체. 행 Action(없으면 Title)에 `aria-current="true"` |
-| `List.Action` | `href` · `asChild` | `href`가 있으면 링크, 없으면 `button`, 라우터 Link는 `asChild`. 행 전체가 누름 영역 |
+| `List.Action` | `href` · `asChild` · `disabled` | `href`가 있으면 링크, 없으면 `button`(`disabled` 가능), 라우터 Link는 `asChild`. 행 전체가 누름 영역 |
 | `List.Title` | — | 주 행동이 없는 행의 제목 |
 | `List.Leading` · `List.Meta` · `List.Trailing` | — | 앞 아이콘/아바타 · 보조 설명 · 오른쪽 Badge/메뉴 |
 | `List.Section` | `collapsible` · `open` · `defaultOpen` · `onOpenChange` | 묶음. 접힌 목록은 `hidden` |
@@ -32,6 +32,7 @@
 
 - 행의 주 행동 안에 버튼·링크를 중첩하지 않는다. 보조 행동은 `List.Trailing`(Action의 형제)에 둔다. 탭 순서는 Action, Trailing 버튼, 다음 행.
 - 행동이 둘을 넘으면 Trailing에 `DropdownMenu` 하나로 모은다. 아이콘 버튼은 `aria-label`에 대상 이름을 넣는다.
+- 좁은 행에서 Trailing은 줄바꿈하지만 가장 넓은 항목보다 좁아지지는 않고, 모자란 만큼 제목이 준다. `ToggleGroup`·넓은 입력은 제목을 밀어내므로 좁은 화면에서는 폭을 정해 주거나 메뉴로 바꾼다.
 - 말줄임은 CSS로만 하고 `List.Action` 안의 텍스트는 전체 제목을 유지한다.
 - `List.Root`에 이름이 없고 Section도 없으면 `aria-label`을 준다.
 

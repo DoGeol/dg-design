@@ -33,6 +33,7 @@
  * - W3C ARIA `role="separator"` 명세를 충실히 따르며 `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-orientation`을 관리합니다.
  * - 키보드 포커스 시 포인터 방향과 같게 ArrowLeft/ArrowUp으로 -step, ArrowRight/ArrowDown으로 +step, Home/End로 하한/상한 이동을 지원합니다.
  * - Enter 또는 Space 키를 눌러 기본값(`onReset`)으로 복원할 수 있습니다.
+ * - 드래그 중 Escape를 누르면 끌기 전 값으로 되돌립니다.
  * - 비율·rem 패널에는 `fromDrag`로 포인터 px를 값 단위로 변환합니다. 변경 콜백은 이동 중 호출되므로 저장 시점은 소비자가 관리합니다.
  */
 import { ResizeHandle } from "@dg-design/react/resize-handle";
@@ -113,16 +114,16 @@ export function FlexSplit() {
 /**
  * 2. Grid 2열 비율 조절 예제 (퍼센트 / 비율 단위)
  *
- * 픽셀 대 비율 변환 공식:
- * - 컨테이너 너비: containerRect.width
- * - 새 비율: (currentPx / containerWidth) * 100
- * ResizeHandle의 value는 임의의 숫자이므로 30~70% 비율 단위를 그대로 사용할 수 있습니다.
+ * value가 px가 아니면 `fromDrag`가 필수입니다. 생략하면 포인터 이동 px가 %에 그대로 더해집니다.
+ * - 새 비율: 시작 비율 + (이동 px / 컨테이너 너비) * 100
  */
 export function GridSplit() {
   const [leftPercent, setLeftPercent] = React.useState(40);
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   return (
     <div
+      ref={containerRef}
       style={{
         display: "grid",
         gridTemplateColumns: `${leftPercent}% auto 1fr`,
@@ -133,7 +134,7 @@ export function GridSplit() {
       }}
     >
       <section style={{ padding: 16, backgroundColor: "var(--dds-color-bg-neutral-weak)" }}>
-        <strong>좌측 열</strong> ({leftPercent}%)
+        <strong>좌측 열</strong> ({Math.round(leftPercent)}%)
       </section>
       <ResizeHandle
         aria-label="열 비율 조절"
@@ -142,11 +143,15 @@ export function GridSplit() {
         min={20}
         max={80}
         step={5}
+        fromDrag={(startPercent, deltaPixels) => {
+          const width = containerRef.current?.clientWidth;
+          return width ? startPercent + (deltaPixels / width) * 100 : null;
+        }}
         onValueChange={setLeftPercent}
         onReset={() => setLeftPercent(40)}
       />
       <section style={{ padding: 16 }}>
-        <strong>우측 열</strong> ({100 - leftPercent}%)
+        <strong>우측 열</strong> ({100 - Math.round(leftPercent)}%)
       </section>
     </div>
   );

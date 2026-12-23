@@ -288,6 +288,24 @@ describe("useTableOfContentsActiveId 훅", () => {
     el3.remove();
   });
 
+  it("앵커 이동이 남긴 1px 미만의 어긋남은 기준선을 지난 것으로 본다", () => {
+    const headings = ["prev", "target", "next"].map((id, index) => {
+      const el = document.createElement("div");
+      el.id = id;
+      vi.spyOn(el, "getBoundingClientRect").mockReturnValue({ top: [-300, 64.375, 66][index] } as DOMRect);
+      return el;
+    });
+    document.body.append(...headings);
+    let activeId: string | null = null;
+    function HookConsumer() {
+      activeId = useTableOfContentsActiveId({ ids: ["prev", "target", "next"], offset: 64 });
+      return null;
+    }
+    render(<HookConsumer />);
+    expect(activeId).toBe("target");
+    for (const el of headings) el.remove();
+  });
+
   it("존재하지 않는 id는 무시하며 대상이 없으면 null을 반환한다", () => {
     let activeId: string | null = null;
     function HookConsumer() {

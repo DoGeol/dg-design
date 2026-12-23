@@ -22,7 +22,7 @@ function state(wrapper: Locator) {
       content: layer("content"),
       spinner: layer("spinner"),
       busy: button.getAttribute("aria-busy"),
-      disabled: (button as HTMLButtonElement).disabled,
+      disabled: button.getAttribute("aria-disabled") === "true",
       spinnerMounted: el.querySelector(".dds-button__spinner") !== null,
     };
   });
@@ -145,9 +145,10 @@ test.describe("Button 모션", () => {
       "transition-duration",
       "0.15s",
     );
+    const autoBefore = await state(auto);
     await page.getByTestId("toggle-loading").click();
     await expect.poll(async () => (await opacities(auto)).spinner).toBe(1);
-    expectSameBox((await state(auto)).box, (await state(auto)).box);
+    expectSameBox(autoBefore.box, (await state(auto)).box);
   });
 
   test("asChild 경로에는 래퍼도 레이어도 붙지 않는다", async ({ page }) => {

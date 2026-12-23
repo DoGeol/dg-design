@@ -55,6 +55,49 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   ),
 };
 
+/** 경계값: 비활성 Action, 현재 행, 넓은 trailing이 든 좁은 행(짧은 제목·줄바꿈 불가·긴 제목). */
+export const EdgeRowsDemo: StoryObj<typeof meta> = {
+  name: "Edge rows demo",
+  render: () => (
+    <div style={{ width: 288 }}>
+      <List.Root aria-label="경계값 행">
+        <List.Item>
+          <List.Action>보통 행</List.Action>
+        </List.Item>
+        <List.Item>
+          <List.Action disabled>비활성 행</List.Action>
+        </List.Item>
+        <List.Item current>
+          <List.Action>현재 행</List.Action>
+        </List.Item>
+        <List.Item>
+          <List.Action>알림</List.Action>
+          <List.Trailing>
+            <Badge intent="neutral" variant="weak">외부 검토 중</Badge>
+            <Button size="small" intent="neutral" variant="ghost">편집</Button>
+            <Button size="small" intent="critical" variant="ghost">삭제</Button>
+          </List.Trailing>
+        </List.Item>
+        <List.Item>
+          <List.Action>줄바꿈할 수 없는 버튼이 든 행의 긴 제목</List.Action>
+          <List.Trailing>
+            <Button size="small" intent="neutral" variant="outline">외부 검토 요청 보내기</Button>
+          </List.Trailing>
+        </List.Item>
+        <List.Item>
+          <List.Leading>★</List.Leading>
+          <List.Action>다크 모드 대비 검수 메모와 토큰 이름 정리</List.Action>
+          <List.Trailing>
+            <Badge intent="neutral" variant="weak">외부 검토 진행 중</Badge>
+            <Button size="small" intent="neutral" variant="ghost">편집</Button>
+            <Button size="small" intent="critical" variant="ghost">삭제</Button>
+          </List.Trailing>
+        </List.Item>
+      </List.Root>
+    </div>
+  ),
+};
+
 function Rows() {
   return (
     <>

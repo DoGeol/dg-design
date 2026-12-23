@@ -24,26 +24,26 @@ dds-alert__body | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | 
 dds-alert__title | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-alert__description | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-alert__close | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-alert dds-alert--intent_critical | rgb(115, 17, 21) | rgb(252, 243, 242) | none | rgb(115, 17, 21) | none
+dds-alert dds-alert--intent_critical | rgb(115, 17, 21) | rgb(255, 237, 235) | none | rgb(115, 17, 21) | none
 dds-alert__icon | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-icon dds-icon--size_20 | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__body | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__title | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__description | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
-dds-alert dds-alert--intent_critical | rgb(115, 17, 21) | rgb(252, 243, 242) | none | rgb(115, 17, 21) | none
+dds-alert dds-alert--intent_critical | rgb(115, 17, 21) | rgb(255, 237, 235) | none | rgb(115, 17, 21) | none
 dds-alert__icon | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-icon dds-icon--size_20 | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__body | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__title | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__description | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
 dds-alert__close | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
-dds-alert dds-alert--intent_positive | rgb(15, 74, 23) | rgb(231, 252, 231) | none | rgb(15, 74, 23) | none
+dds-alert dds-alert--intent_positive | rgb(15, 74, 23) | rgb(237, 249, 237) | none | rgb(15, 74, 23) | none
 dds-alert__icon | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-icon dds-icon--size_20 | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-alert__body | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-alert__title | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-alert__description | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
-dds-alert dds-alert--intent_positive | rgb(15, 74, 23) | rgb(231, 252, 231) | none | rgb(15, 74, 23) | none
+dds-alert dds-alert--intent_positive | rgb(15, 74, 23) | rgb(237, 249, 237) | none | rgb(15, 74, 23) | none
 dds-alert__icon | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-icon dds-icon--size_20 | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
 dds-alert__body | rgb(15, 74, 23) | rgba(0, 0, 0, 0) | none | rgb(15, 74, 23) | none
@@ -63,13 +63,13 @@ dds-alert__body | rgb(77, 58, 12) | rgba(0, 0, 0, 0) | none | rgb(77, 58, 12) | 
 dds-alert__title | rgb(77, 58, 12) | rgba(0, 0, 0, 0) | none | rgb(77, 58, 12) | none
 dds-alert__description | rgb(77, 58, 12) | rgba(0, 0, 0, 0) | none | rgb(77, 58, 12) | none
 dds-alert__close | rgb(77, 58, 12) | rgba(0, 0, 0, 0) | none | rgb(77, 58, 12) | none
-dds-alert dds-alert--intent_informative | rgb(13, 63, 106) | rgb(240, 246, 252) | none | rgb(13, 63, 106) | none
+dds-alert dds-alert--intent_informative | rgb(13, 63, 106) | rgb(233, 243, 255) | none | rgb(13, 63, 106) | none
 dds-alert__icon | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-icon dds-icon--size_20 | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-alert__body | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-alert__title | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-alert__description | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
-dds-alert dds-alert--intent_informative | rgb(13, 63, 106) | rgb(240, 246, 252) | none | rgb(13, 63, 106) | none
+dds-alert dds-alert--intent_informative | rgb(13, 63, 106) | rgb(233, 243, 255) | none | rgb(13, 63, 106) | none
 dds-alert__icon | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-icon dds-icon--size_20 | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none
 dds-alert__body | rgb(13, 63, 106) | rgba(0, 0, 0, 0) | none | rgb(13, 63, 106) | none

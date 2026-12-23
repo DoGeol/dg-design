@@ -99,6 +99,8 @@
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
     color: var(--dds-color-fg-neutral-weak);
+    /* 입력하는 동안 바뀌는 숫자가 좌우로 흔들리지 않게. */
+    font-variant-numeric: tabular-nums;
   }
 
   /* size: 세로 패딩은 TextField에 없는 축이라 dimension 스케일에서 새로 골랐다 (폭은 그대로 재사용) */
@@ -119,7 +121,8 @@
     padding-inline: var(--dds-space-field-inset);
     border-radius: var(--dds-radius-field);
     font-size: var(--dds-font-size-field);
-    line-height: var(--dds-line-height-body);
+    /* 밀도 없는 터치 기기는 글자만 16으로 커진다 — 14 기준 19px 줄에 붙지 않게 한다. */
+    line-height: max(var(--dds-line-height-body), 1.35em);
   }
   /* 모바일 한 줄 높이를 필드 높이에 맞춘다: (56 − 24) ÷ 2. */
   [data-dds-density="mobile"] .dds-text-area--size_medium {

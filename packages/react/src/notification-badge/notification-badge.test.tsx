@@ -33,6 +33,14 @@ describe("NotificationBadge", () => {
     expect(screen.getByText("0")).toBeTruthy();
   });
 
+  it.each([-3, NaN])("count=%s는 0으로 본다", (count) => {
+    const { container, rerender } = render(<NotificationBadge count={count} />);
+    expect(container.innerHTML).toBe("");
+
+    rerender(<NotificationBadge count={count} isShowEmpty />);
+    expect(container.textContent).toBe("0");
+  });
+
   it("intent 기본값은 critical이다", () => {
     render(<NotificationBadge count={1} />);
     expect(screen.getByText("1").classList.contains("dds-notification-badge--intent_critical")).toBe(

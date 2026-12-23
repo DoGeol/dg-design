@@ -50,6 +50,12 @@ describe("Button 변형", () => {
     expect(button().classList.contains("dds-button--intent_critical")).toBe(true);
   });
 
+  it("outline 변형은 자기 클래스를 붙이고 intent를 그대로 따른다", () => {
+    render(<Button intent="neutral" variant="outline">다시 시도</Button>);
+    expect(button().classList.contains("dds-button--variant_outline")).toBe(true);
+    expect(button().classList.contains("dds-button--intent_neutral")).toBe(true);
+  });
+
   it("className은 변형 클래스와 합쳐진다", () => {
     render(<Button className="my-btn">확인</Button>);
 
@@ -97,10 +103,11 @@ describe("Button 동작", () => {
 });
 
 describe("Button loading", () => {
-  it("loading이면 disabled·aria-busy·스피너를 함께 켠다", () => {
+  it("loading이면 aria-disabled·aria-busy·스피너를 함께 켜고 네이티브 disabled는 쓰지 않는다", () => {
     render(<Button loading>저장</Button>);
 
-    expect((button() as HTMLButtonElement).disabled).toBe(true);
+    expect(button().getAttribute("aria-disabled")).toBe("true");
+    expect((button() as HTMLButtonElement).disabled).toBe(false);
     expect(button().getAttribute("aria-busy")).toBe("true");
     expect(button().querySelector(".dds-button__spinner")).not.toBeNull();
   });
@@ -131,6 +138,44 @@ describe("Button loading", () => {
 
     await user.click(button());
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("Enter로 저장을 시작해도 포커스가 남고, 로딩 중에는 다시 제출되지 않는다", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onKeyDown = vi.fn();
+    function Form() {
+      const [saving, setSaving] = React.useState(false);
+      return (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+            setSaving(true);
+          }}
+        >
+          <input aria-label="이름" />
+          <Button type="submit" loading={saving} onKeyDown={onKeyDown} aria-disabled={undefined}>
+            저장
+          </Button>
+        </form>
+      );
+    }
+    render(<Form />);
+
+    button().focus();
+    await user.keyboard("{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(button());
+    expect(button().getAttribute("aria-disabled")).toBe("true");
+
+    // 버튼 Enter·클릭과 입력 칸 Enter(암묵 제출)가 모두 막힌다.
+    onKeyDown.mockClear();
+    await user.keyboard("{Enter}");
+    await user.click(button());
+    await user.type(screen.getByRole("textbox", { name: "이름" }), "a{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onKeyDown).not.toHaveBeenCalled();
   });
 
   it("asChild와 loading을 함께 쓰면 경고하고 loading을 무시한다", () => {
@@ -200,7 +245,7 @@ describe("Button 로딩 전환", () => {
 
     rerender(<Button>저장</Button>);
     // 의미 상태는 즉시 — 기다리는 건 장식뿐이다.
-    expect((button() as HTMLButtonElement).disabled).toBe(false);
+    expect(button().hasAttribute("aria-disabled")).toBe(false);
     expect(button().hasAttribute("aria-busy")).toBe(false);
     expect(spinnerLayer().querySelector(".dds-button__spinner")).not.toBeNull();
 
@@ -287,6 +332,40 @@ describe("Button 로딩 전환", () => {
 });
 
 describe("Button asChild", () => {
+  it("disabled 링크는 비활성으로 읽히고 이동도 핸들러 호출도 하지 않는다", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onLinkClick = vi.fn();
+    const { rerender } = render(
+      <Button asChild disabled onClick={onClick}>
+        <a href="#moved" onClick={onLinkClick}>
+          다음
+        </a>
+      </Button>,
+    );
+
+    const link = screen.getByRole("link", { name: "다음" });
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("data-disabled")).toBe("");
+    await user.click(link);
+    link.focus();
+    await user.keyboard("{Enter}");
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onLinkClick).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("");
+
+    rerender(
+      <Button asChild onClick={onClick}>
+        <a href="#moved">다음</a>
+      </Button>,
+    );
+    expect(link.hasAttribute("aria-disabled")).toBe(false);
+    await user.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).toBe("#moved");
+    window.location.hash = "";
+  });
+
   it("asChild면 자식 엘리먼트로 렌더하고 클래스를 넘긴다", () => {
     render(
       <Button asChild intent="neutral" variant="ghost">

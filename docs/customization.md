@@ -46,6 +46,8 @@ react 0.20.0의 List·PropertyField는 tokens 0.10.0의 목록·설정 행 역�
 
 react 0.23.0의 xsmall 입력(TextField·TextArea·Select·MultiSelect)은 tokens 0.11.0의 `field-xsmall` 역할(`--dds-size-field-xsmall-height`·`--dds-space-field-xsmall-inset`·`--dds-radius-field-xsmall`·`--dds-font-size-field-xsmall`·`--dds-line-height-field-xsmall`)을 읽는다 — **react 0.23.0 이상은 tokens 0.11.0 이상과 함께 올린다.**
 
+react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-color-bg-layer-floating`을 읽는다. 이 변수가 없으면 패널 배경이 투명해진다 — **react 0.32.0 이상은 tokens 0.14.0 이상과 함께 올린다.** `createTheme` 결과를 파일로 저장해 쓰는 앱은 새 tokens로 다시 생성한다.
+
 ## 다크 모드와 중첩 스코프
 
 `<html data-dds-theme="dark">`가 문서 전체를 다크로 바꾼다. 하위 요소에 `data-dds-theme="light"` 또는 `"dark"`를 붙이면 그 서브트리만 해당 모드가 된다 — 다크 안의 라이트, 라이트 안의 다크, 여러 겹 중첩 모두 **가장 가까운 조상의 값**을 따른다(tokens 0.8.0부터).
@@ -58,7 +60,11 @@ react 0.23.0의 xsmall 입력(TextField·TextArea·Select·MultiSelect)은 token
 </html>
 ```
 
-`tokens.css`는 `:root`(라이트 기본값) 외에 `[data-dds-theme="light"]`·`[data-dds-theme="dark"]` 두 블록이 semantic 색을 전부 재정의한다. palette·스케일은 모드 무관이라 스코프 블록에 없다. 스코프가 먹는 조건 둘:
+`tokens.css`는 `:root`(라이트 기본값) 외에 `[data-dds-theme="light"]`·`[data-dds-theme="dark"]` 두 블록이 semantic 색을 전부 재정의한다. palette·스케일은 모드 무관이라 스코프 블록에 없다. 세 블록은 `color-scheme`도 함께 정해서 네이티브 날짜 입력·스크롤바·자동완성 배경이 테마를 따른다(tokens 0.14.0부터). 앱이 `color-scheme`을 직접 정하려면 `tokens.css` 뒤에서 `@layer` 밖의 `:root`나 `[data-dds-theme="…"]` 규칙으로 적는다. `html { … }`은 명시도가 낮고 Tailwind `scheme-*` 유틸은 레이어 안이라 둘 다 진다.
+
+면은 두 층이다. 페이지·카드는 `--dds-color-bg-layer-default`, 그 위에 떠 있는 면은 `--dds-color-bg-layer-floating`이다. 라이트에서는 둘 다 흰색이고 다크에서는 떠 있는 면이 한 단계 밝다. 앱이 직접 만드는 팝업에도 뒤의 것을 쓴다.
+
+스코프가 먹는 조건 둘:
 
 - **값은 `--dds-color-*`로 직접 참조한다.** 앱 CSS에서 `:root`에 별칭(`--my-bg: var(--dds-color-bg-layer-default)`)을 정의하면 그 별칭은 루트에서 한 번 해석돼 하위 스코프를 따라가지 않는다. Tailwind 브릿지는 이 문제 때문에 `@theme inline`으로 방출한다 — 유틸 클래스가 `var(--dds-color-*)`를 직접 쓴다. 같은 이유로 Tailwind의 `--color-*` 변수를 `var()`로 직접 쓰면 루트 모드 값에 고정된다.
 - **토큰을 손으로 오버라이드하면 스코프 셀렉터도 같이 적는다** — 아래 예시 ① 참고.
@@ -85,9 +91,10 @@ react 0.23.0의 xsmall 입력(TextField·TextArea·Select·MultiSelect)은 token
 | `--dds-radius-select-panel` · `option` · `menu` · `menu-item` · `chip` · `sheet` · `setting-row` | 12 · 4 · 12 · 6 · 6 · 0 · 14 | 같음 |
 | `--dds-font-size-field` · `body` / `--dds-line-height-body` | 14 · 14 / 19 | 16 · 16 / 24 |
 
-값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`·`--dds-font-size-body`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 나머지는 컴포넌트가 읽는다 — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
+값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
 
 - **루트에만 붙인다.** 테마와 달리 하위 요소 중첩을 지원하지 않는다 — Dialog·Popover 같은 포털은 `body`에 붙어 하위 스코프를 벗어나므로, 화면 일부만 모바일로 두면 그 안에서 연 오버레이가 데스크톱 값으로 열린다.
+- **속성이 없어도 터치 기기(`pointer: coarse`)에서는 네 값이 모바일 값이 된다**: `--dds-size-touch-target`(44), `--dds-font-size-field`·`--dds-font-size-field-xsmall`(16), `--dds-line-height-field-xsmall`(24). iOS는 16px 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 입력 높이는 데스크톱 값 그대로다.
 - 언제 모바일로 둘지(뷰포트 폭, 기기, 사용자 설정)는 소비 앱이 정한다.
 - 역할 토큰을 `:root`에서 오버라이드하면 그 값이 밀도와 상관없이 쓰인다(tokens.css보다 나중에 로드되면 같은 명시도의 밀도 블록을 이긴다). 밀도마다 다르게 두려면 `:root:not([data-dds-density="mobile"])`과 `[data-dds-density="mobile"]`에 나눠 적는다.
 
@@ -143,7 +150,7 @@ npx @dg-design/tokens --brand "#6D28D9" -o dds-tokens.css
 
 실패 시 exit 1 + 진단 stderr. 함수·CLI 모두 의존성 0.
 
-> 유채색이면 어떤 hue든 통과한다(360개 전수 스윕이 빌드마다 이를 고정한다). 무채색 hex는 hue를 추출할 수 없어 거부된다. 배경 결정은 [스펙](specs/archive/2026-08-19-theme-generator.md)과 [구현 결정 기록](decisions/2026-08-19-theme-generator-implementation.md) 참조.
+> 유채색이면 어떤 hue든 통과한다(360개 전수 스윕이 빌드마다 이를 고정한다). 무채색에 가까운 hex(OKLCH 채도 0.05 미만 — `#6b7280` 같은 회색, `#0f172a` 같은 짙은 남색, 거의 검정·흰색)는 에러로 거부된다. hue만 쓰므로 그대로 두면 회색 브랜드가 형광 파랑이 된다. 이런 브랜드는 함께 쓰는 강조색을 넣거나 기본 `tokens.css`에서 토큰을 직접 덮어쓴다(아래 예시 ①). 배경 결정은 [스펙](specs/archive/2026-08-19-theme-generator.md)과 [구현 결정 기록](decisions/2026-08-19-theme-generator-implementation.md) 참조.
 
 ## 비공개 표면
 
@@ -162,6 +169,8 @@ semantic 토큰끼리도 서로 `var()`로 참조하지 않는다는 점을 함�
 `createTheme`은 brand·gray hue만 바꾼다(intent 4종·radius·spacing·타이포·모션은 고정). 그리고 **고채도 노랑 계열(대략 hue 60~100°, `#FFD400`급)은 지원 대상이 아니다** — DDS의 warning intent가 이미 겪은 문제와 같다: 어두운 스텝의 OKLCH lightness를 낮추면 노랑은 다른 hue보다 훨씬 빨리 갈색·올리브로 보인다. 예를 들어 `#FFD400`을 brand로 넣으면 `brand-700`이 `#645416`(짙은 올리브)로 나온다 — 노란 브랜드가 아니라 갈색 브랜드다.
 
 DDS 자신도 이 문제를 warning에서만 반전 규칙(밝은 스텝을 solid로 쓰고 글자를 어둡게)으로 풀었다. `createTheme`은 brand에 이 반전을 적용하지 않는다 — hue마다 다른 매핑 규칙을 얹으면 테마 축이 하나 늘어나기 때문이다(스펙이 명시적으로 범위 밖으로 둔 결정). 대비·gamut 검사는 수치만 보고 "노랑처럼 보이는가"는 판단하지 않으므로, 이 갈색화는 검사 통과 여부와 무관하게 일어날 수 있다 — 노랑 계열 hue를 넣은 결과가 갈색·올리브에 가깝다면 검사를 통과했더라도 의도한 지원 범위 밖으로 받아들이고 hue를 조정하라.
+
+**빨강 계열(대략 hue 10~40°, `#E11D48`·`#FF0000`급)은 critical과 겹친다.** critical hue(25°)는 고정이라, 이 범위의 브랜드를 넣으면 주 버튼과 삭제 버튼, 포커스 테두리와 오류 테두리가 거의 같은 색이 된다. 대비 검사는 통과하므로 에러 없이 생성되고 콘솔 경고만 나온다. 이런 브랜드에서는 파괴적 동작을 색으로 구분하지 말고 버튼 문구("삭제")와 확인 Dialog로 구분하고, 오류에는 `Field.ErrorMessage` 문구를 반드시 함께 쓴다.
 
 ## 예시 3종
 

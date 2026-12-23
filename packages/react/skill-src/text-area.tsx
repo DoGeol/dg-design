@@ -66,7 +66,10 @@ export function AutoResize() {
   );
 }
 
-/** 모바일 밀도 — box·line은 mobile 스코프 안에서만 적용 */
+/**
+ * 모바일 밀도 — box·line은 mobile 스코프 안에서만 적용.
+ * 여기서는 한 화면에 보이려고 div에 붙였다. 앱에서는 `<html>`에만 붙인다(오버레이는 body에 그려져 하위 밀도를 못 받는다).
+ */
 export function MobileVariants() {
   return (
     <div

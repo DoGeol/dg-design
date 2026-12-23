@@ -35,6 +35,23 @@ import "@dg-design/tokens/tokens.css";
 
 Tailwind v4를 같이 쓰면 대신 `@layer theme, base, dds, components, utilities;`를 맨 위에 둔다. `dds`가 `base`보다 앞이면 Tailwind의 리셋(preflight)이 컴포넌트를 이긴다. 이 CSS는 컴포넌트를 쓰는 파일보다 먼저 import한다(예: `main.tsx`의 첫 import). 나중에 읽히면 `dds`가 먼저 등록돼 순서가 뒤집힌다. 자세한 내용은 [로드 순서](https://github.com/DoGeol/dg-design/blob/main/docs/customization.md#로드-순서)에 있다.
 
+### 모바일 밀도
+
+화면 폭으로 자동 전환하지 않는다. 켜지 않으면 휴대폰에서도 입력 높이가 데스크톱 값(40px)이다. 터치 기기에서 저절로 바뀌는 것은 입력 글자(16px)와 일부 컨트롤의 조작 영역(44px)뿐이다. 모바일 화면이면 앱이 `<html>`에 `data-dds-density="mobile"`을 붙인다(입력 높이 56px, 버튼·목록·간격도 함께 바뀐다). 폭에 따라 바꾸려면:
+
+```js
+const mobile = matchMedia("(max-width: 767px)");
+const applyDensity = () => {
+  if (mobile.matches) document.documentElement.setAttribute("data-dds-density", "mobile");
+  else document.documentElement.removeAttribute("data-dds-density");
+};
+applyDensity();
+mobile.addEventListener("change", applyDensity);
+```
+
+- 하위 요소가 아니라 `<html>`에만 붙인다. Select 목록·Dialog 같은 오버레이는 `body`에 그려져 하위 요소의 밀도를 받지 못한다.
+- SSR이면 이 코드를 `<head>`의 인라인 스크립트로 넣는다. 하이드레이션 뒤에 붙이면 데스크톱 치수가 먼저 보인다. React가 `<html>`을 그리면 속성이 서버 마크업과 달라지므로 `<html suppressHydrationWarning>`을 함께 준다.
+
 ## 사용
 
 컴포넌트는 배럴(`@dg-design/react`)과 서브패스(`@dg-design/react/<컴포넌트>`) 두 방식으로 가져올 수 있다. 배럴에서 컴포넌트 하나만 가져올 때 쓰지 않는 컴포넌트의 CSS까지 번들에 실리는지는 번들러에 따라 다르다(예: Vite는 쓰는 것만, esbuild는 전부 싣는다). 서브패스는 번들러와 상관없이 그 컴포넌트가 쓰는 CSS만 실으므로 서브패스를 권장한다.
@@ -50,7 +67,7 @@ import { Button } from "@dg-design/react/button";
 ```
 
 - `intent`: `"brand" | "neutral" | "critical"` (기본 `"brand"`). `critical`은 삭제·탈퇴처럼 되돌릴 수 없는 실행에만 쓴다
-- `variant`: `"solid" | "weak" | "ghost"` (기본 `"solid"`)
+- `variant`: `"solid" | "weak" | "outline" | "ghost"` (기본 `"solid"`)
 - `size`: `"xsmall" | "small" | "medium" | "large"` (기본 `"medium"`)
 - `iconOnly`: 아이콘만 있는 정사각 버튼. 접근 이름은 `aria-label`로 준다
 - `disabled`: native `disabled` 속성
@@ -102,7 +119,7 @@ import { Button, Dialog, Select } from "@dg-design/react";
 
 컴포넌트 CSS는 side-effect import(`import "./button.css"`)로 자동 로드된다. **`.css` import를 처리하는 번들러(Vite, webpack, Next.js 등)가 있어야 하며**, 없는 환경(Jest 기본 설정, 순수 Node 실행, `tsx` 스크립트 등)에서는 스타일이 빠지는 게 아니라 `ERR_UNKNOWN_FILE_EXTENSION`으로 **크래시한다**.
 
-Jest에서는 `moduleNameMapper`로 CSS import를 빈 모듈로 돌린다:
+Jest에서는 `moduleNameMapper`로 CSS import를 빈 모듈로 돌리고, 이 패키지를 변환 대상에 넣는다. ESM으로만 배포하는데 Jest는 기본으로 `node_modules`를 변환하지 않아, 빼면 `Must use import to load ES Module`로 실패한다:
 
 ```js
 // jest.config.js
@@ -110,6 +127,7 @@ module.exports = {
   moduleNameMapper: {
     "\\.css$": "<rootDir>/test/style-mock.js",
   },
+  transformIgnorePatterns: ["/node_modules/(?!(.pnpm/)?@dg-design)"],
 };
 ```
 

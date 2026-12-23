@@ -2,8 +2,13 @@
   .dds-badge {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    /* 부모보다 긴 글자는 앞부분을 남기고 자른다. 말줄임표가 필요하면 truncate를 쓴다.
+       하한 12em은 아바타·아이콘 모서리에 절대 배치한 배지가 그 폭으로 잘리지 않게 한다. */
+    justify-content: safe center;
+    max-width: max(100%, 12em);
+    overflow-x: clip;
     box-sizing: border-box;
+    height: var(--dds-badge-height);
     font-family: inherit;
     white-space: nowrap;
     --dds-badge-border: 0px;
@@ -78,23 +83,24 @@
   }
 
   /* size: height, radius, typography, padding — none in spec, chosen smaller
-     than Button (small x9/r2/t3) since Badge is a compact text label */
+     than Button (small x9/r2/t3) since Badge is a compact text label.
+     높이는 px, 글자는 rem이라 글자를 키우면 줄 높이가 더 커진다 — 큰 쪽을 쓴다. */
   .dds-badge--size_small {
-    height: var(--dds-dimension-x4);
+    --dds-badge-height: max(var(--dds-dimension-x4), var(--dds-line-height-t1));
     border-radius: var(--dds-radius-r1);
     font-size: var(--dds-font-size-t1);
     line-height: var(--dds-line-height-t1);
     padding-inline: var(--dds-dimension-x1);
   }
   .dds-badge--size_medium {
-    height: var(--dds-dimension-x5);
+    --dds-badge-height: max(var(--dds-dimension-x5), var(--dds-line-height-t1));
     border-radius: var(--dds-radius-r1);
     font-size: var(--dds-font-size-t1);
     line-height: var(--dds-line-height-t1);
     padding-inline: var(--dds-dimension-x1_5);
   }
   .dds-badge--size_large {
-    height: var(--dds-dimension-x6);
+    --dds-badge-height: max(var(--dds-dimension-x6), var(--dds-line-height-t2));
     border-radius: var(--dds-radius-r1_5);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
@@ -108,14 +114,6 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .dds-badge--truncate.dds-badge--size_small {
-    line-height: calc(var(--dds-dimension-x4) - 2 * var(--dds-badge-border));
-  }
-  .dds-badge--truncate.dds-badge--size_medium {
-    line-height: calc(var(--dds-dimension-x5) - 2 * var(--dds-badge-border));
-  }
-  .dds-badge--truncate.dds-badge--size_large {
-    line-height: calc(var(--dds-dimension-x6) - 2 * var(--dds-badge-border));
+    line-height: calc(var(--dds-badge-height) - 2 * var(--dds-badge-border));
   }
 }

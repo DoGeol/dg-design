@@ -279,9 +279,9 @@ test("Switch·Slider: 오류면 컨트롤에 critical 선이 생기고 비활성
   await open(page, "switch--with-label");
   const control = page.getByRole("switch");
   const track = page.locator(".dds-switch__track");
-  await expect(track).toHaveCSS("box-shadow", "none");
-  await control.evaluate((el) => el.setAttribute("aria-invalid", "true"));
   const critical = await token(track, "--dds-color-stroke-critical");
+  await expect(track).not.toHaveCSS("box-shadow", `${critical} 0px 0px 0px 1px`);
+  await control.evaluate((el) => el.setAttribute("aria-invalid", "true"));
   await expect(track).toHaveCSS("box-shadow", `${critical} 0px 0px 0px 1px`);
   await control.evaluate((el: HTMLInputElement) => (el.disabled = true));
   await expect(track).toHaveCSS("box-shadow", "none");

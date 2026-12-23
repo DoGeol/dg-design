@@ -18,6 +18,15 @@ export interface CopyButtonProps
   children?: React.ReactNode;
 }
 
+/** 접근 이름이 될 글자가 있는지. 컴포넌트가 안에서 그리는 글자는 알 수 없어 기본 이름이 남는다. */
+function hasText(node: React.ReactNode): boolean {
+  return React.Children.toArray(node).some((child) =>
+    React.isValidElement<{ children?: React.ReactNode; "aria-hidden"?: boolean | "true" | "false" }>(child)
+      ? String(child.props["aria-hidden"]) !== "true" && hasText(child.props.children)
+      : String(child).trim() !== "",
+  );
+}
+
 /**
  * 단독 및 블록 헤더에 사용할 수 있는 접근성 준수 복사 버튼.
  * role="status" 실시간 영역과 연결되어 합쇼체 피드백을 전달합니다.
@@ -63,21 +72,19 @@ const InternalCopyButton = React.forwardRef<
 
       setStatus("pending");
 
+      let success = false;
       try {
         if (text === undefined) throw new Error("복사할 원문이 없습니다.");
         await navigator.clipboard.writeText(text);
-        setStatus("copied");
-        onCopy?.(true);
-        timerRef.current = setTimeout(() => {
-          setStatus("idle");
-        }, 2000);
+        success = true;
       } catch {
-        setStatus("error");
-        onCopy?.(false);
-        timerRef.current = setTimeout(() => {
-          setStatus("idle");
-        }, 4000);
+        /* 아래에서 실패로 알린다 */
       }
+
+      setStatus(success ? "copied" : "error");
+      timerRef.current = setTimeout(() => setStatus("idle"), success ? 2000 : 4000);
+      // try 밖이라 onCopy가 던진 예외를 복사 실패로 바꾸거나 삼키지 않는다.
+      onCopy?.(success);
     };
 
     const feedbackMessage =
@@ -87,8 +94,12 @@ const InternalCopyButton = React.forwardRef<
           ? "복사하지 못했습니다. 코드를 선택해 직접 복사하십시오."
           : "";
 
-    const resolvedAriaLabel =
-      status === "copied" ? "복사됨" : (ariaLabelProp ?? "코드 복사");
+    // 글자를 바꿔 넣으면 보이는 글자가 이름이다(WCAG 2.5.3). 아이콘만 넣은 경우는 기본 이름을 지킨다.
+    const resolvedAriaLabel = hasText(children)
+      ? ariaLabelProp
+      : status === "copied"
+        ? "복사됨"
+        : (ariaLabelProp ?? "코드 복사");
 
     return (
       <>

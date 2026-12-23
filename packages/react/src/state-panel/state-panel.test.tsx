@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { StatePanel } from "./StatePanel";
 
@@ -34,6 +34,13 @@ describe("StatePanel", () => {
     // Spinner가 렌더되는지 확인
     const spinner = statusPanel.querySelector(".dds-spinner");
     expect(spinner).not.toBeNull();
+  });
+
+  it("Loading의 label에 블록 요소를 넣어도 잘못된 HTML 경고가 없다", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<StatePanel.Loading label={<div>불러오는 중이에요</div>} />);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
   it("Root의 minHeight prop을 number 또는 string으로 지정하면 스타일에 반영된다", () => {

@@ -30,6 +30,7 @@
  *
  * - 코드 스크롤 영역은 키보드 사용자 탐색을 위해 `role="region"`, `tabIndex={0}`, 명확한 `aria-label`을 가집니다.
  * - 복사 성공 시 `"코드를 복사했습니다."`, 실패 시 `"복사하지 못했습니다. 코드를 선택해 직접 복사하십시오."` 합쇼체 표준 안내를 `role="status"` 라이브 영역으로 전달합니다.
+ * - `CopyButton`에 글자를 `children`으로 넣으면 (`<span>`으로 감싼 글자 포함) 그 글자가 접근 이름이 됩니다. 아이콘만 넣으면 이름은 "코드 복사"이고 `aria-label`로 바꿉니다. 글자를 안에서 그리는 컴포넌트(`<Label />` 등)를 넣으면 그 글자를 알 수 없으므로 `aria-label`을 함께 줍니다.
  * - 전역 접근성 규칙에 따라 `role="status"`에 불필요한 `aria-live` 속성을 중복 부여하지 않습니다.
  */
 import { CodeBlock, CopyButton } from "@dg-design/react/code-block";

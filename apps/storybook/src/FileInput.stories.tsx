@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Field, FileInput } from "@dg-design/react";
+import { Button, Field, FileInput, UploadIcon } from "@dg-design/react";
 import * as React from "react";
 
 // MultiSelect·Select와 같은 이유로 component를 지정하지 않는다 — barrel엔 FileInput 객체
@@ -22,7 +22,7 @@ function MatrixCell({ label, children }: { label: string; children: React.ReactN
 
 const dropzoneBody = (
   <>
-    <span style={{ fontSize: 24 }}>📎</span>
+    <UploadIcon size={24} />
     <span>파일 선택 또는 끌어놓기</span>
   </>
 );

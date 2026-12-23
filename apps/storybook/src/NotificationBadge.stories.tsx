@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NotificationBadge } from "@dg-design/react";
+import { BellIcon } from "@dg-design/react/icon";
 
 const INTENTS = ["critical", "brand"] as const;
 
@@ -75,7 +76,7 @@ export const AttachmentDemo: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 32 }}>
       <div style={{ position: "relative", display: "inline-flex" }}>
-        <span style={{ fontSize: 28, lineHeight: 1 }}>🔔</span>
+        <BellIcon size={24} />
         <NotificationBadge
           count={5}
           intent="critical"

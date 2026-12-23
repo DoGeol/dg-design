@@ -55,9 +55,14 @@
   }
 
   /* 호버 및 드래깅 활성 피드백 */
-  .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):is(:hover, [data-hover]),
-  .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled]))[data-dragging] {
+  .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):is([data-hover], [data-dragging]) {
     background-color: var(--dds-color-fg-brand);
+  }
+
+  @media (hover: hover) {
+    .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):hover {
+      background-color: var(--dds-color-fg-brand);
+    }
   }
 
   /* 키보드 포커스 링 (비입력 2px 외곽 링) */

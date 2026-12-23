@@ -16,12 +16,15 @@
     isolation: isolate;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "leading title trailing" "leading meta trailing";
-    grid-template-rows: auto auto;
+    /* 좁으면 남는 폭을 열마다 똑같이 나눈다. 본문이 네 칸이라 8rem까지 먼저 채우고 trailing이 줄바꿈한다.
+       trailing은 가장 넓은 항목보다 좁아지지 않아 제목을 덮지 않고, 그때는 제목이 준다.
+       repeat()로 묶으면 Chromium이 자리가 있어도 trailing을 덜 키워 줄바꿈시킨다. */
+    grid-template-columns:
+      max-content minmax(0, auto) minmax(0, auto) minmax(0, auto) minmax(0, auto) minmax(auto, max-content);
+    /* 메타가 없으면 한 줄 — 빈 메타 줄이 trailing 높이를 받아 제목이 위로 뜨지 않게 한다. */
+    grid-template-rows: auto;
     align-content: center;
     align-items: center;
-    column-gap: var(--dds-space-list-leading-gap);
     min-height: var(--dds-size-list-row-1);
     padding-block: var(--dds-dimension-x2);
     padding-inline: var(--dds-space-list-inset);
@@ -29,13 +32,8 @@
   }
 
   .dds-list__item:has(> .dds-list__meta) {
+    grid-template-rows: auto auto;
     min-height: var(--dds-size-list-row-2);
-  }
-
-  /* 메타가 없으면 한 줄 — 빈 메타 줄이 trailing 높이를 받아 제목이 위로 뜨지 않게 한다. */
-  .dds-list__item:not(:has(> .dds-list__meta)) {
-    grid-template-areas: "leading title trailing";
-    grid-template-rows: auto;
   }
 
   /* 구분선은 좌우 여백 안에서 시작한다. */
@@ -48,15 +46,26 @@
   }
 
   .dds-list__leading {
-    grid-area: leading;
+    grid-area: 1 / 1 / -1;
     display: inline-flex;
     align-items: center;
+    /* column-gap으로 두면 leading이 없는 행도 그만큼 들여써진다. */
+    margin-inline-end: var(--dds-space-list-leading-gap);
+  }
+
+  /* 열 크기를 정할 때는 %가 무시돼 min(글자 길이, 8rem)만 요구하고, 정해진 뒤에는 min-width가 이겨 칸을 채운다.
+     width가 없으면 WebKit이 min-width의 %를 칸이 아니라 행 폭으로 잰다(align-items: center일 때). */
+  .dds-list__title,
+  .dds-list__meta {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 100%;
+    max-width: 8rem;
   }
 
   .dds-list__title {
-    grid-area: title;
+    grid-area: 1 / 2 / auto / -2;
     overflow: hidden;
-    min-width: 0;
     color: inherit;
     font-size: var(--dds-font-size-body);
     line-height: var(--dds-line-height-body);
@@ -70,10 +79,9 @@
   }
 
   .dds-list__meta {
-    grid-area: meta;
+    grid-area: 2 / 2 / auto / -2;
     align-self: start;
     overflow: hidden;
-    min-width: 0;
     color: var(--dds-color-fg-neutral-weak);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
@@ -85,11 +93,13 @@
   .dds-list__trailing {
     position: relative;
     z-index: 1;
-    grid-area: trailing;
+    grid-area: 1 / -2 / -1;
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--dds-dimension-x2);
-    margin-inline-start: var(--dds-dimension-x2);
+    margin-inline-start: calc(var(--dds-dimension-x2) + var(--dds-space-list-leading-gap));
   }
 
   /* 행이 링크면 trailing의 배지·글자는 누름을 행에 넘기고, 조작 요소만 따로 눌린다. */
@@ -119,6 +129,11 @@
     inset: 0;
   }
 
+  .dds-list__action:is(:disabled, [disabled], [data-disabled]) {
+    color: var(--dds-color-fg-disabled);
+    cursor: not-allowed;
+  }
+
   .dds-list__action:focus-visible {
     outline: none;
   }
@@ -129,12 +144,14 @@
     transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  .dds-list__item:has(> .dds-list__action:hover) {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-list__item:has(> .dds-list__action:hover:not(:is(:disabled, [disabled], [data-disabled]))) {
+      background-color: var(--dds-list-row-hover, var(--dds-color-bg-transparent-hover));
+    }
   }
 
-  .dds-list__item:has(> .dds-list__action:active) {
-    background-color: var(--dds-color-bg-transparent-pressed);
+  .dds-list__item:has(> .dds-list__action:active:not(:is(:disabled, [disabled], [data-disabled]))) {
+    background-color: var(--dds-list-row-pressed, var(--dds-color-bg-transparent-pressed));
   }
 
   .dds-list__item:has(> .dds-list__action:focus-visible) {
@@ -142,6 +159,8 @@
   }
 
   .dds-list__item[data-current] {
+    --dds-list-row-hover: var(--dds-color-bg-neutral-weak-hover);
+    --dds-list-row-pressed: var(--dds-color-bg-neutral-weak-pressed);
     background-color: var(--dds-color-bg-neutral-weak);
   }
 
@@ -162,6 +181,8 @@
 
   .dds-list-section-header__text {
     min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .dds-list-section-header__heading {
@@ -196,12 +217,15 @@
     background: none;
     color: inherit;
     font: inherit;
+    text-align: start;
     cursor: pointer;
     transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  .dds-list-section-header__toggle:hover {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-list-section-header__toggle:hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   .dds-list-section-header__toggle:focus-visible {

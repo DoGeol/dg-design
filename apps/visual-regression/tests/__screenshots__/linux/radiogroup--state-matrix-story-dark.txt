@@ -1,165 +1,165 @@
 dds-radio-group dds-radio-group--variant_default dds-radio-group--orientation_vertical | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio-group dds-radio-group--variant_default dds-radio-group--orientation_vertical | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio-group dds-radio-group--variant_default dds-radio-group--orientation_horizontal | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio-group dds-radio-group--variant_default dds-radio-group--orientation_horizontal | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(241, 246, 246) | rgb(96, 100, 100) | none | rgb(241, 246, 246) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio__dot | rgb(241, 246, 246) | rgb(137, 141, 141) | none | rgb(241, 246, 246) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio-group dds-radio-group--variant_default dds-radio-group--orientation_vertical | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(240, 70, 70) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(240, 70, 70) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_xsmall | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_small | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_large | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group__indicator | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgba(0, 0, 0, 0.1) 0px 1px 3px 0px
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
 dds-radio__dot | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
 dds-radio__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
 dds-radio | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-radio__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-radio__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
 dds-radio__box | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
 dds-radio__dot | rgb(174, 178, 178) | rgb(15, 18, 18) | none | rgb(174, 178, 178) | none
 dds-radio__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
 dds-radio-group dds-radio-group--variant_segmented dds-radio-group--orientation_horizontal dds-radio-group--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
 dds-radio-group__indicator | rgb(241, 246, 246) | rgb(58, 62, 62) | none | rgb(241, 246, 246) | none
-dds-radio | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
-dds-radio__box | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(96, 100, 100) | rgb(96, 100, 100) | none | rgb(96, 100, 100) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-radio | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(96, 100, 100) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
-dds-radio__box | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-radio__dot | rgb(96, 100, 100) | rgb(96, 100, 100) | none | rgb(96, 100, 100) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-radio | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-radio__input | rgb(84, 84, 84) | rgba(0, 0, 0, 0) | none | rgb(84, 84, 84) | none
-dds-radio__box | rgb(96, 100, 100) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-radio__dot | rgb(96, 100, 100) | rgb(96, 100, 100) | none | rgb(96, 100, 100) | none
-dds-radio__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-radio | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
+dds-radio__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
+dds-radio__dot | rgb(137, 141, 141) | rgb(137, 141, 141) | none | rgb(137, 141, 141) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-radio | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(137, 141, 141) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
+dds-radio__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
+dds-radio__dot | rgb(137, 141, 141) | rgb(137, 141, 141) | none | rgb(137, 141, 141) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-radio | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
+dds-radio__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
+dds-radio__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
+dds-radio__dot | rgb(137, 141, 141) | rgb(137, 141, 141) | none | rgb(137, 141, 141) | none
+dds-radio__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none

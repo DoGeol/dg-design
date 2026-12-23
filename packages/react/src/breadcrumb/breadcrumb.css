@@ -4,9 +4,12 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--dds-dimension-x1_5);
+    /* 링크의 넓힌 누름 영역(z-index: -1)을 목록 안에 가둔다. */
+    isolation: isolate;
     list-style: none;
     margin: 0;
-    padding: 0;
+    /* 넓힌 누름 영역만큼 실제 자리를 둔다 — 바로 위아래 링크·입력의 누름을 가로채지 않게. */
+    padding: max(0px, calc((var(--dds-size-touch-target) - var(--dds-line-height-t3)) / 2)) 0;
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
   }
@@ -15,17 +18,44 @@
     display: flex;
     align-items: center;
     gap: var(--dds-dimension-x1);
+    min-width: 0;
+    word-break: keep-all;
+    /* anywhere는 최소 폭을 한 글자로 낮춰, 넓은 이웃과 한 줄에 두면 단어가 끊긴다. */
+    overflow-wrap: break-word;
   }
 
+  .dds-breadcrumb__item > * {
+    min-width: 0;
+  }
+
+  /* asChild로 button이 와도 링크처럼 보이게 브라우저 기본 모양을 지운다. */
   .dds-breadcrumb__link {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--dds-color-fg-neutral-weak);
+    font: inherit;
+    text-align: start;
     text-decoration: none;
+    cursor: pointer;
     border-radius: var(--dds-radius-r1);
     transition: color var(--dds-duration-fast) var(--dds-easing-out);
   }
-  .dds-breadcrumb__link:hover {
-    color: var(--dds-color-fg-neutral);
-    text-decoration: underline;
+  /* 보이는 크기는 그대로, 누르는 영역만 24(터치 44)로 넓힌다. 줄바꿈된 경로에서 윗줄 링크를 덮지 않게 글자 뒤에 둔다. */
+  .dds-breadcrumb__link::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+    inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+  @media (hover: hover) {
+    .dds-breadcrumb__link:hover {
+      color: var(--dds-color-fg-neutral);
+      text-decoration: underline;
+    }
   }
   .dds-breadcrumb__link:focus-visible {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);

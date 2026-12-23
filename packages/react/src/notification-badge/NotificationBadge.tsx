@@ -33,11 +33,13 @@ export const NotificationBadge = React.forwardRef<HTMLSpanElement, NotificationB
     { className, count, max = 99, isShowEmpty = false, intent = "critical", ...props },
     ref,
   ) => {
-    // count === 0 && !isShowEmpty는 컴포넌트 전체를 렌더하지 않는다(빈 span도 아님).
-    if (count === 0 && !isShowEmpty) return null;
-
+    // 낙관적 갱신의 -1이나 아직 없는 집계(NaN)는 0으로 본다. 생략(undefined)만 dot이다.
     const isDot = count === undefined;
-    const label = isDot ? undefined : count === 0 ? "0" : count > max ? `${max}+` : String(count);
+    const safeCount = isDot ? undefined : Math.max(0, count) || 0;
+    // count === 0 && !isShowEmpty는 컴포넌트 전체를 렌더하지 않는다(빈 span도 아님).
+    if (safeCount === 0 && !isShowEmpty) return null;
+
+    const label = safeCount === undefined || safeCount <= max ? safeCount : `${max}+`;
 
     return (
       <span

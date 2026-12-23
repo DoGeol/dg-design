@@ -99,7 +99,7 @@ export function MockupState({ label, children, span = 1, minHeight, force }: {
 export function MockupSpec({ rows }: { rows: readonly (readonly [part: string, value: string, token?: string])[] }) {
   return (
     <section className="mk-section">
-      <div className="mk-section-head"><h2 className="mk-section-title">스펙</h2></div>
+      <div className="mk-section-head"><h2 className="mk-section-title">스펙</h2><p className="mk-note">시안 A를 확정한 2026-10-02 기록입니다. 이후 바뀐 값은 위 렌더와 다를 수 있습니다.</p></div>
       <table className="mk-spec">
         <thead><tr><th scope="col">부위</th><th scope="col">값</th><th scope="col">토큰</th></tr></thead>
         <tbody>

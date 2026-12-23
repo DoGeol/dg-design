@@ -132,8 +132,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       const box = (await slider.boundingBox())!;
       // 트랙 배경은 가상 요소라 computed로 읽을 수 없다 — 같은 크기 조각의 픽셀을 비교한다.
       const patch = (x: number, y: number) =>
-        page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 8, height: 2 } });
-      const middle = box.y + box.height / 2 - 1;
+        page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 8, height: 6 } });
+      const middle = box.y + box.height / 2 - 3;
       const filled = await patch(box.x + box.width * 0.25, middle);
       const rest = await patch(box.x + box.width * 0.75, middle);
       const blank = await patch(box.x + box.width * 0.25, box.y);

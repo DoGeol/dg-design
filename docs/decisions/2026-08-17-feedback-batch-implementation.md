@@ -30,6 +30,7 @@
 
 ## Button loading
 
+- 2026-12-23 개정: loading은 native `disabled` 대신 `aria-disabled`를 쓴다(포커스 유지). [전체 리뷰 수정](2026-12-23-review-fixes.md)
 - `[data-loading]`을 disabled 3중 매칭 셀렉터 11곳 전부에 합류. 하나라도 빠지면 loading 중 hover 색이 뜬다
 - `asChild`와 배타. 타입으로 막지 않고 런타임 경고 — 조건부 prop 타입은 소비자 추론을 망친다
 

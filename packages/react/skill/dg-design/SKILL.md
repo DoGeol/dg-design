@@ -31,8 +31,9 @@ pnpm add @dg-design/react @dg-design/tokens
 ## 테마와 밀도
 
 - 다크: `<html data-dds-theme="dark">`. 하위 요소에 `data-dds-theme="light"|"dark"`를 붙이면 그 영역만 바뀐다.
-- 밀도: 모바일 화면이면 앱 루트(`<html>`)에 `data-dds-density="mobile"`. **앱이 명시적으로 고른다** — 화면 폭으로 자동 전환하지 않는다. 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`만 44px이 된다.
+- 밀도: 모바일 화면이면 앱 루트(`<html>`)에 `data-dds-density="mobile"`. **앱이 명시적으로 고른다** — 화면 폭으로 자동 전환하지 않는다. 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`(44px)과 입력 글자(16px)만 바뀌고 입력 높이는 그대로다.
 - 색·간격은 px·hex 대신 토큰을 쓴다: `var(--dds-color-fg-neutral)`, `var(--dds-space-field-gap)`, `var(--dds-dimension-x4)`. palette(`--dds-color-palette-*`)는 내부 구현이라 쓰지 않는다.
+- 직접 만드는 팝업처럼 페이지 위에 떠 있는 면의 배경은 `--dds-color-bg-layer-floating`, 페이지·카드는 `--dds-color-bg-layer-default`를 쓴다.
 
 ## layout 최소 권장
 
@@ -61,7 +62,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Avatar](references/avatar.md) | `@dg-design/react/avatar` | 사람·프로젝트를 나타내는 원형 이미지. 이미지가 없거나 실패하면 Fallback이 대신 보인다. |
 | [Badge](references/badge.md) | `@dg-design/react/badge` | 항목의 상태·분류를 짧게 알려 주는 읽기 전용 라벨. |
 | [Breadcrumb](references/breadcrumb.md) | `@dg-design/react/breadcrumb` | 현재 페이지가 계층 어디에 있는지 보여 주고 상위로 이동시키는 경로 표시. |
-| [Button](references/button.md) | `@dg-design/react/button` | 누르면 바로 실행되는 행동 하나. 주 행동은 brand solid, 나머지는 neutral weak·ghost. |
+| [Button](references/button.md) | `@dg-design/react/button` | 누르면 바로 실행되는 행동 하나. 주 행동은 brand solid, 나머지는 neutral weak·outline·ghost. |
 | [Card](references/card.md) | `@dg-design/react/card` | 관련 내용을 테두리 있는 면으로 묶는 단순 컨테이너. 스타일만 있고 구조는 없다. |
 | [Checkbox](references/checkbox.md) | `@dg-design/react/checkbox` | 여러 항목 중 해당하는 것을 각각 켜고 끄는 체크박스. 부분 선택(indeterminate)을 지원한다. |
 | [Chip](references/chip.md) | `@dg-design/react/chip` | 사용자가 고른 값을 보여 주는 Chip(제거 가능)과 켜고 끄는 필터 FilterChip. |

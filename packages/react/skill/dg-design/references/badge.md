@@ -22,7 +22,7 @@
 | `intent` | `neutral`(기본) · `brand` · `critical` · `positive` · `warning` · `informative` | 의미 |
 | `variant` | `weak`(기본) · `solid` · `outline` | 강조 단계 |
 | `size` | `small`(16) · `medium`(기본) · `large` | |
-| `truncate` | boolean | 좁은 곳에서 말줄임 |
+| `truncate` | boolean | 좁은 곳에서 말줄임. 태그·파일명처럼 사용자가 넣은 글자에는 켠다 — 끄면 부모보다 긴 글자가 말줄임표 없이 잘린다 |
 | `asChild` | boolean | 자식 요소에 Badge 모양을 입힌다 |
 
 ## 접근성

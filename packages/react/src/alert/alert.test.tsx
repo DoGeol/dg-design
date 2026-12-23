@@ -73,6 +73,33 @@ describe("Alert", () => {
     expect(screen.queryByText("본문 내용")).toBeTruthy();
   });
 
+  it("false·빈 문자열은 빈 줄을 남기지 않고 숫자 0은 보인다", () => {
+    const { container, rerender } = render(<Alert title="제목" description={false} actions={false} />);
+    expect(container.querySelector(".dds-alert__body")?.children).toHaveLength(1);
+
+    rerender(<Alert title="제목" description="" actions="" />);
+    expect(container.querySelector(".dds-alert__body")?.children).toHaveLength(1);
+
+    rerender(<Alert title="제목" description={0} />);
+    expect(container.querySelector(".dds-alert__description")?.textContent).toBe("0");
+  });
+
+  it("title·description에 블록 요소를 넣어도 잘못된 HTML 경고가 없다", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Alert
+        title={<h2>저장하지 못했어요</h2>}
+        description={
+          <ul>
+            <li>이름을 입력하세요</li>
+          </ul>
+        }
+      />,
+    );
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it("role은 소비자가 덮어쓸 수 없다 (politeness prop 미제공)", () => {
     // @ts-expect-error — AlertProps는 role을 타입에서 제거했다
     render(<Alert intent="critical" title="위험" role="status" />);

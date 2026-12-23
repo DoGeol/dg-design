@@ -43,7 +43,7 @@ dds-table__cell | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rg
 dds-data-table__cell-content | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-table__cell dds-data-table__pinned | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-data-table__cell-content | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(15, 74, 23) | rgb(231, 252, 231) | none | rgb(15, 74, 23) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(15, 74, 23) | rgb(237, 249, 237) | none | rgb(15, 74, 23) | none
 dds-table__row dds-data-table__row | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-table__cell dds-data-table__pinned dds-data-table__select | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-checkbox dds-checkbox--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
@@ -73,7 +73,7 @@ dds-table__cell | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rg
 dds-data-table__cell-content | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
 dds-table__cell dds-data-table__pinned | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-data-table__cell-content | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(15, 74, 23) | rgb(231, 252, 231) | none | rgb(15, 74, 23) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(15, 74, 23) | rgb(237, 249, 237) | none | rgb(15, 74, 23) | none
 dds-table__row dds-data-table__row | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-table__cell dds-data-table__pinned dds-data-table__select | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) rgb(36, 39, 39) rgb(228, 233, 232) | none
 dds-checkbox dds-checkbox--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none

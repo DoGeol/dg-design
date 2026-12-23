@@ -64,6 +64,7 @@ node -p "require('@dg-design/react/package.json').version" > .claude/skills/dg-d
 
 1. 페이지 구조: 헤더·사이드바·콘텐츠 폭·그리드 같은 공통 틀이 있는가, 어느 컴포넌트·파일이 맡는가
 2. 밀도: 모바일 밀도(`data-dds-density="mobile"`)를 쓰는가, 어떤 조건에서 루트에 붙이는가
+   - 자동 전환이 없어 안 붙이면 휴대폰에서도 입력 높이 40px 같은 데스크톱 치수로 그려진다고 알린다(터치 기기에서 저절로 바뀌는 것은 입력 글자 16px과 일부 조작 영역 44px뿐이다). 모바일 화면이 있으면 `<html>`에 붙이는 코드를 넣자고 제안한다(예와 SSR 주의는 패키지 `README.md`의 "모바일 밀도")
 3. 테마: 다크 모드를 지원하는가, `data-dds-theme`를 어디서 바꾸는가
 4. 브랜드: 기본 tokens.css인가, `createTheme`으로 만든 CSS인가(파일 위치)
 5. 스타일 도구: Tailwind 브릿지(`@dg-design/tokens/tailwind.css`)를 쓰는가, 아니면 CSS 파일·모듈인가

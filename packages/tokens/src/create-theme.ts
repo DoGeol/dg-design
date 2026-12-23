@@ -9,11 +9,10 @@
 import { checkContrast, maxChroma, tokensCss, type Palette } from "./color-core.ts";
 import {
   CHROMA_RATIO_PROFILE,
-  GRAY_CHROMA,
+  INTENT_HUES,
   LIGHTNESS,
   STEPS,
   palette as basePalette,
-  type Oklch,
 } from "./tokens.ts";
 
 export interface CreateThemeOptions {
@@ -44,6 +43,9 @@ function parseHex(input: string): [number, number, number] {
   ];
 }
 
+/** #6b7280(0.028)·#0f172a(0.041)는 막고, 채도가 낮은 실제 브랜드 색은 통과시키는 하한. */
+const MIN_CHROMA = 0.05;
+
 /** sRGB 8비트 → OKLCH hue. color-core의 OKLCH→sRGB와 같은 OKLab 행렬의 역방향. */
 function hexToHue(rgb8: [number, number, number]): number {
   const [r, g, b] = rgb8.map((v) => {
@@ -58,10 +60,12 @@ function hexToHue(rgb8: [number, number, number]): number {
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
 
-  // 무채색(a≈b≈0)은 hue가 무의미하다 — 임의값을 조용히 쓰는 대신 거부한다.
-  if (Math.hypot(a, bb) < 1e-4) {
+  // hue만 쓰고 채도는 버리므로, 회색·짙은 남색 톤을 받으면 형광 파랑 같은 엉뚱한 브랜드가 나온다 — 거부한다.
+  const chroma = Math.hypot(a, bb);
+  if (chroma < MIN_CHROMA) {
     throw new Error(
-      "무채색에 가까운 hex라 hue를 추출할 수 없다 — 채도가 있는 브랜드 색을 달라.",
+      `무채색에 가까운 hex라 브랜드 색을 만들 수 없다(채도 ${chroma.toFixed(3)}, 최소 ${MIN_CHROMA}) — ` +
+        "hue만 쓰기 때문에 결과가 입력과 전혀 다른 선명한 색이 된다. 더 선명한 브랜드 색을 달라.",
     );
   }
   return ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
@@ -74,15 +78,27 @@ function hexToHue(rgb8: [number, number, number]): number {
 export function createTheme(options: CreateThemeOptions): CreateThemeResult {
   const hue = hexToHue(parseHex(options.brand));
 
+  // critical은 hue 고정이라 빨강 브랜드와 겹친다. 막을 일은 아니어서 알리기만 한다.
+  if (Math.abs(hue - INTENT_HUES.critical) <= 15) {
+    console.warn(
+      `createTheme: brand "${options.brand.trim()}"(hue ${hue.toFixed(1)})가 critical(hue ${INTENT_HUES.critical})과 거의 같은 빨강이다. ` +
+        "주 버튼과 삭제 버튼, 포커스와 오류 테두리가 구분되지 않으니 파괴적 동작은 문구와 확인 단계로 구분하라.",
+    );
+  }
+
   const brandRamp: Palette = {};
-  const grayRamp: Palette = {};
   STEPS.forEach((step, i) => {
     const l = LIGHTNESS[i]!;
     brandRamp[`brand-${step}`] = { l, c: maxChroma(l, hue) * CHROMA_RATIO_PROFILE[i]!, h: hue };
-    // gray는 brand hue를 따라간다(차가운/따뜻한 중성 자동 연동) — 기본 팔레트와 같은 규칙.
-    // lightness는 기본 팔레트에서 읽는다 — gray 전용 보정(600)이 여기서도 유지되게.
-    grayRamp[`gray-${step}`] = { l: basePalette[`gray-${step}`]!.l, c: GRAY_CHROMA, h: hue };
   });
+
+  // gray는 brand hue를 따라간다(차가운/따뜻한 중성 자동 연동). 나머지는 기본 팔레트에서 읽는다 —
+  // gray 전용 보정(600)과 추가 스텝(00·950)이 여기서도 유지되게.
+  const grayRamp: Palette = Object.fromEntries(
+    Object.entries(basePalette)
+      .filter(([name]) => name.startsWith("gray-"))
+      .map(([name, color]) => [name, { ...color, h: hue }]),
+  );
 
   // intent 4종은 의미색이라 브랜드와 독립 — 기본 팔레트 값을 그대로 쓴다.
   const intents: Palette = Object.fromEntries(
@@ -93,7 +109,6 @@ export function createTheme(options: CreateThemeOptions): CreateThemeResult {
 
   const themePalette: Palette = {
     ...brandRamp,
-    "gray-00": { l: 1, c: 0, h: hue } satisfies Oklch,
     ...grayRamp,
     ...intents,
   };

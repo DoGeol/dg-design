@@ -15,9 +15,9 @@ pnpm add @dg-design/tokens
 ```ts
 import "@dg-design/tokens/tokens.css";
 ```
-다크 모드는 `<html data-dds-theme="dark">`로 전환한다. 시스템 감지는 소비 앱 책임이다. 하위 요소에 `data-dds-theme="light"`/`"dark"`를 붙이면 그 영역만 모드가 바뀌고, 중첩되면 가장 가까운 조상을 따른다([중첩 스코프](../../docs/customization.md#다크-모드와-중첩-스코프)).
+다크 모드는 `<html data-dds-theme="dark">`로 전환한다. 시스템 감지는 소비 앱 책임이다. 하위 요소에 `data-dds-theme="light"`/`"dark"`를 붙이면 그 영역만 모드가 바뀌고, 중첩되면 가장 가까운 조상을 따른다. 네이티브 컨트롤과 스크롤바도 같이 바뀐다(`color-scheme` 포함)([중첩 스코프](../../docs/customization.md#다크-모드와-중첩-스코프)).
 
-모바일 밀도는 `<html data-dds-density="mobile">`로 전환한다. 역할 토큰(`--dds-space-*`·`--dds-size-*`·역할 radius 등)만 바뀌고 색·스케일은 그대로다. 루트에만 붙인다([밀도](../../docs/customization.md#밀도)).
+모바일 밀도는 `<html data-dds-density="mobile">`로 전환한다. 역할 토큰(`--dds-space-*`·`--dds-size-*`·역할 radius 등)만 바뀌고 색·스케일은 그대로다. 루트에만 붙인다. 속성이 없어도 터치 기기에서는 조작 영역(44)과 입력 글자(16px)가 커진다([밀도](../../docs/customization.md#밀도)).
 
 ## Tailwind v4 브릿지
 
@@ -33,7 +33,9 @@ import "@dg-design/tokens/tokens.css";
 
 맨 위 한 줄은 `@dg-design/react`를 같이 쓸 때 필요하다. 컴포넌트 CSS(`dds`)가 Tailwind의 리셋(`base`)은 이기고 유틸(`utilities`)에는 지게 한다([로드 순서](../../docs/customization.md#로드-순서)).
 
-유틸 예시: `<div class="bg-bg-brand-solid">`, `gap-field-gap`, `rounded-field`, `duration-fast`, `z-overlay` (Tailwind 4.3.3에서 컴파일 확인)
+유틸 예시: `<div class="bg-bg-brand-solid">`, `gap-field-gap`, `rounded-field`, `duration-fast`, `z-overlay` (Tailwind 4.3.3에서 컴파일 확인), `shadow-overlay`, `font-regular`
+
+`text-field`는 글자 크기만 바꾼다. 다른 `text-*`와 달리 줄 높이 짝이 없다. `spin`과 `r-full`은 내보내지 않는다. Tailwind 기본 `animate-spin`과 `rounded-full`이 같은 값이다.
 
 ## 토큰 문법
 
@@ -49,4 +51,4 @@ import "@dg-design/tokens/tokens.css";
 
 ## 커스터마이즈
 
-브랜드 hex 하나로 전체 토큰 CSS를 새로 생성하는 `createTheme`(+ CLI), 토큰 오버라이드, `@layer` 규칙은 [docs/customization.md](../../docs/customization.md)에서 다룬다.
+브랜드 hex 하나로 전체 토큰 CSS를 새로 생성하는 `createTheme`(+ CLI, 회색에 가까운 색은 거부하고 빨강 계열은 경고한다), 토큰 오버라이드, `@layer` 규칙은 [docs/customization.md](../../docs/customization.md)에서 다룬다.

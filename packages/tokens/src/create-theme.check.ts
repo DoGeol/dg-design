@@ -4,9 +4,13 @@
  */
 import { strict as assert } from "node:assert";
 
-import { roleEntries, tokensCss } from "./color-core.ts";
+import { roleEntries, tailwindCss, tokensCss } from "./color-core.ts";
 import { createTheme } from "./create-theme.ts";
 import { palette, roles, semanticColors } from "./tokens.ts";
+
+// 빨강 경고는 2번에서 내용을 확인한다. hue 스윕(3번)이 콘솔을 채우지 않게 여기 모은다.
+const warnings: string[] = [];
+console.warn = (message: string) => void warnings.push(message);
 
 /** 블록 하나의 semantic 색 변수 → 값. palette·스케일은 뺀다. */
 function semanticBlock(css: string, selector: string): Map<string, string> {
@@ -29,10 +33,38 @@ function assertLightScope(css: string, label: string) {
   assert.equal(root.size, Object.keys(semanticColors).length, `${label}: :root semantic 개수`);
   assert.deepEqual([...light.keys()].sort(), [...dark.keys()].sort(), `${label}: 라이트·다크 키 불일치`);
   assert.deepEqual(light, root, `${label}: 라이트 스코프 값이 :root와 다름`);
+  // 네이티브 컨트롤도 같은 스코프를 따른다. :root가 먼저 나오므로 순서까지 고정된다.
+  assert.deepEqual(
+    [...css.matchAll(/^  color-scheme: (\w+);$/gm)].map((m) => m[1]),
+    ["light", "light", "dark"],
+    `${label}: color-scheme`,
+  );
 }
 
 // ── 0. 기본 tokens.css의 라이트 스코프
 assertLightScope(tokensCss(palette), "tokens.css");
+
+// intent 강도: 옅은 면은 완료가 오류·정보보다 진하지 않고, 다크 오류 글자는 본문색과 갈린다.
+{
+  const chroma = (token: string, mode: "light" | "dark") => palette[semanticColors[token]![mode]]!.c;
+  const done = chroma("bg-positive-weak", "light");
+  for (const intent of ["critical", "informative"])
+    assert.ok(chroma(`bg-${intent}-weak`, "light") >= done * 0.9, `${intent} weak가 positive보다 흐리다`);
+  for (const intent of ["critical", "informative"])
+    assert.ok(chroma(`fg-${intent}`, "dark") >= 0.07, `다크 fg-${intent}가 무채색에 가깝다`);
+}
+
+// Tailwind 브릿지: semantic 색이 빠짐없이 같은 이름으로 나오고, 그림자·굵기 유틸이 있다.
+{
+  const bridge = tailwindCss();
+  for (const line of [
+    ...Object.keys(semanticColors).map((name) => `--color-${name}: var(--dds-color-${name});`),
+    "--shadow-overlay: var(--dds-shadow-overlay);",
+    "--font-weight-regular: var(--dds-font-weight-regular);",
+    "--font-weight-bold: var(--dds-font-weight-bold);",
+  ])
+    assert.ok(bridge.includes(line), `tailwind.css에 없음: ${line}`);
+}
 
 // ── 1. 임의 브랜드(보라)로 전량 생성 + 구조 확인
 {
@@ -49,11 +81,21 @@ assertLightScope(tokensCss(palette), "tokens.css");
   assertLightScope(css, "createTheme");
 }
 
-// ── 2. hex 경계: 축약형 허용, 쓰레기 문자열·무채색 거부
+// ── 2. hex 경계: 축약형 허용, 쓰레기 문자열·무채색 거부, 빨강 경고
 {
   assert.ok(createTheme({ brand: "#f60" }).css.length > 0, "#RGB 축약형이 거부됨");
   assert.throws(() => createTheme({ brand: "notacolor" }), /hex여야 한다/);
-  assert.throws(() => createTheme({ brand: "#808080" }), /무채색/);
+  // 회색·짙은 남색·거의 검정·거의 흰색 — hue만 쓰면 형광 파랑·보라·올리브가 된다.
+  for (const brand of ["#808080", "#6b7280", "#0f172a", "#1a1a1b", "#FAFAF9", "#818080"])
+    assert.throws(() => createTheme({ brand }), /무채색/, brand);
+  // 저채도 실제 브랜드 색(짙은 남색·올리브)은 통과한다.
+  for (const brand of ["#0a2540", "#1550A9", "#5b6b3a"]) assert.ok(createTheme({ brand }).css, brand);
+
+  assert.deepEqual(warnings, [], "빨강이 아닌 브랜드에 경고함");
+  createTheme({ brand: "#e11d48" });
+  createTheme({ brand: "#FF0000" });
+  assert.equal(warnings.length, 2, "빨강 브랜드 경고 없음");
+  assert.match(warnings[0]!, /critical/);
 }
 
 // ── 3. hue 전수 스윕 — 검사에 걸리는 hue가 있으면 진단 메시지 형식을 검증하고,
@@ -119,13 +161,18 @@ assertLightScope(tokensCss(palette), "tokens.css");
     const mobile = vars(css, '[data-dds-density="mobile"]');
     assert.deepEqual(mobile, expected, `${label}: mobile 밀도 블록이 역할 표와 다름`);
     for (const name of mobile) assert.ok(root.has(name), `${label}: ${name}이 :root에 없음`);
-    // 터치 기기 폴백: touch-target 하나만, mobile 값으로, :root 뒤에.
+    // 터치 기기 폴백: touch-target과 입력 글자만, mobile 값으로, :root 뒤에.
     const coarse = css.indexOf("@media (pointer: coarse) {");
     assert.ok(coarse > css.indexOf(":root {"), `${label}: pointer: coarse 블록이 없거나 :root보다 앞`);
     const coarseBody = css.slice(coarse, css.indexOf("\n}", coarse));
     assert.deepEqual(
       [...coarseBody.matchAll(/(--dds-[\w-]+): ([^;]+);/g)].map((m) => `${m[1]}: ${m[2]}`),
-      [`--dds-size-touch-target: ${roles.size["touch-target"].mobile}`],
+      [
+        `--dds-size-touch-target: ${roles.size["touch-target"].mobile}`,
+        `--dds-font-size-field: ${roles["font-size"].field.mobile}`,
+        `--dds-font-size-field-xsmall: ${roles["font-size"]["field-xsmall"].mobile}`,
+        `--dds-line-height-field-xsmall: ${roles["line-height"]["field-xsmall"].mobile}`,
+      ],
       `${label}: pointer: coarse 블록 내용이 다름`,
     );
   }

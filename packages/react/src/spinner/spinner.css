@@ -4,6 +4,7 @@
      그대로 따라간다 — 별도 색 지정이 없어 신규 색 토큰도 0. */
   .dds-spinner {
     display: inline-block;
+    flex-shrink: 0;
     box-sizing: border-box;
     border-radius: var(--dds-radius-r-full);
     border-style: solid;

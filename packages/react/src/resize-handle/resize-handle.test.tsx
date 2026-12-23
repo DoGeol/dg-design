@@ -1,9 +1,16 @@
+/// <reference types="vite/client" />
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ResizeHandle, useResizeHandle } from "./ResizeHandle";
+
+// 예제는 rootDir 밖이라 정적 import하면 typecheck가 막는다(skill-examples.test.tsx와 같은 방식).
+const { GridSplit } = Object.values(
+  import.meta.glob<{ GridSplit: React.ComponentType }>("../../skill-src/resize-handle.tsx", { eager: true }),
+)[0]!;
 
 function ControlledResizeHandle(
   props: Partial<React.ComponentProps<typeof ResizeHandle>> & {
@@ -385,6 +392,105 @@ describe("ResizeHandle 포인터 드래그 및 초기화", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(100);
     expect(handle.getAttribute("aria-valuenow")).toBe("100");
   });
+});
+
+describe("ResizeHandle 드래그 중단", () => {
+  const press = { keys: "[MouseLeft>]", coords: { clientX: 100 } };
+
+  it("드래그 중 Escape는 시작 값으로 되돌리고 바깥으로 새지 않는다", async () => {
+    const user = userEvent.setup();
+    const onOutsideKeyDown = vi.fn();
+    document.addEventListener("keydown", onOutsideKeyDown);
+    render(<ControlledResizeHandle initialValue={50} />);
+    const handle = screen.getByTestId("handle");
+    await user.pointer([{ ...press, target: handle }, { coords: { clientX: 120 } }]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("70");
+    await user.keyboard("{Escape}");
+    expect(handle.getAttribute("aria-valuenow")).toBe("50");
+    expect(handle.hasAttribute("data-dragging")).toBe(false);
+    expect(onOutsideKeyDown).not.toHaveBeenCalled();
+    await user.pointer([{ target: handle, coords: { clientX: 130 } }, { keys: "[/MouseLeft]" }]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("50");
+    // 끌고 있지 않을 때의 Escape는 바깥 오버레이 몫이다.
+    await user.keyboard("{Escape}");
+    expect(onOutsideKeyDown).toHaveBeenCalledTimes(1);
+    document.removeEventListener("keydown", onOutsideKeyDown);
+  });
+
+  it("드래그 중 disabled가 되면 그 자리에서 끝나고 다시 켜면 새로 끌 수 있다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ControlledResizeHandle initialValue={50} />);
+    const handle = screen.getByTestId("handle");
+    await user.pointer([{ ...press, target: handle }, { coords: { clientX: 110 } }]);
+    rerender(<ControlledResizeHandle initialValue={50} disabled />);
+    expect(handle.hasAttribute("data-dragging")).toBe(false);
+    await user.pointer([{ target: handle, coords: { clientX: 130 } }, { keys: "[/MouseLeft]" }]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("60");
+    rerender(<ControlledResizeHandle initialValue={50} />);
+    await user.pointer([
+      { ...press, target: handle },
+      { coords: { clientX: 105 } },
+      { keys: "[/MouseLeft]" },
+    ]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("65");
+  });
+
+  it("두 번째 손가락은 첫 손가락의 드래그를 바꾸지도 끝내지도 않는다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<ResizeHandle aria-label="분할" value={100} min={0} max={400} onValueChange={onValueChange} />);
+    const handle = screen.getByRole("separator");
+    await user.pointer([
+      { keys: "[TouchA>]", target: handle, coords: { clientX: 100 } },
+      { pointerName: "TouchA", target: handle, coords: { clientX: 150 } },
+      { keys: "[TouchB>]", target: handle, coords: { clientX: 300 } },
+      { pointerName: "TouchB", target: handle, coords: { clientX: 320 } },
+      { pointerName: "TouchA", target: handle, coords: { clientX: 160 } },
+      { keys: "[/TouchB]", target: handle },
+      { pointerName: "TouchA", target: handle, coords: { clientX: 170 } },
+      { keys: "[/TouchA]", target: handle },
+    ]);
+    expect(onValueChange.mock.calls.flat()).toEqual([150, 160, 170]);
+  });
+
+  it("캡처를 잃으면 드래그를 끝내고 소비자의 onLostPointerCapture도 부른다", async () => {
+    const user = userEvent.setup();
+    const onLostPointerCapture = vi.fn();
+    render(<ControlledResizeHandle initialValue={50} onLostPointerCapture={onLostPointerCapture} />);
+    const handle = screen.getByTestId("handle");
+    await user.pointer([{ ...press, target: handle }, { coords: { clientX: 110 } }]);
+    const pointerId = 1; // user-event의 마우스 포인터
+    // user-event는 캡처 상실을 만들지 못한다.
+    React.act(() => {
+      handle.dispatchEvent(new PointerEvent("lostpointercapture", { bubbles: true, pointerId }));
+    });
+    expect(handle.hasAttribute("data-dragging")).toBe(false);
+    expect(onLostPointerCapture).toHaveBeenCalledTimes(1);
+    expect(handle.getAttribute("aria-valuenow")).toBe("60");
+  });
+
+  it("앱이 값을 받아들이지 않으면 aria-valuenow도 그대로다", async () => {
+    const user = userEvent.setup();
+    render(<ResizeHandle aria-label="분할" value={100} min={0} max={400} onValueChange={() => {}} />);
+    const handle = screen.getByRole("separator");
+    await user.pointer([{ ...press, target: handle }, { coords: { clientX: 160 } }, { keys: "[/MouseLeft]" }]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("100");
+  });
+});
+
+it("퍼센트 분할 예제는 포인터 이동량만큼만 비율이 바뀐다", async () => {
+  const user = userEvent.setup();
+  // jsdom은 레이아웃이 없어 컨테이너 폭을 정해 준다.
+  const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
+  render(<GridSplit />);
+  const handle = screen.getByRole("separator", { name: "열 비율 조절" });
+  await user.pointer([
+    { keys: "[MouseLeft>]", target: handle, coords: { clientX: 0 } },
+    { coords: { clientX: 80 } },
+    { keys: "[/MouseLeft]" },
+  ]);
+  expect(handle.getAttribute("aria-valuenow")).toBe("50");
+  width.mockRestore();
 });
 
 describe("useResizeHandle 저수준 훅", () => {

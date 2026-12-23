@@ -19,6 +19,8 @@ const button = cva("dds-button", {
       solid: "dds-button--variant_solid",
       weak: "dds-button--variant_weak",
       ghost: "dds-button--variant_ghost",
+      /** 테두리만 있는 보조 버튼. weak 버튼이 묻히는 중성 weak 표면(StatePanel 등) 위에서 쓴다. */
+      outline: "dds-button--variant_outline",
     },
     size: {
       xsmall: "dds-button--size_xsmall",
@@ -43,12 +45,18 @@ export interface ButtonProps
     VariantProps<typeof button> {
   /** 자식 엘리먼트에 버튼 스타일만 입힌다 — 링크를 버튼처럼 보이게 할 때. */
   asChild?: boolean;
-  /** true면 Spinner 표시 + disabled + aria-busy를 함께 켠다. asChild와는 배타적(asChild 우선, loading 무시 + 개발 환경 경고). */
+  /** true면 Spinner 표시 + aria-disabled + aria-busy를 함께 켜고 누르기를 막는다. 포커스는 남는다. asChild와는 배타적(asChild 우선, loading 무시 + 개발 환경 경고). */
   loading?: boolean;
   /** 기본값 "auto" — 로딩이 바뀔 때 라벨과 중앙 Spinner가 150ms 교차 페이드한다.
    * "none"이면 즉시 바뀐다(폭 안정화는 그대로). asChild 경로에는 해당 없음. */
   motion?: "auto" | "none";
 }
+
+// 캡처에서 막아야 소비자·자식의 onClick, 폼 제출, 링크 이동이 함께 멈춘다.
+const blockPress = (event: React.SyntheticEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -95,6 +103,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // `{false}{children}` 형태도 배열 2개로 세어 Children.only가 실패한다.
       // Slot의 props 타입에는 disabled가 없다(자식으로 그대로 흘려보낼 뿐) — 예전처럼 느슨하게 넘긴다.
       const Comp = Slot as React.ElementType;
+      // <a>에는 네이티브 disabled가 없다 — 의미와 누르기 차단을 직접 준다. 가운데 버튼은 auxclick으로 온다.
+      const blocked = disabled
+        ? { "aria-disabled": true, "data-disabled": "", onClickCapture: blockPress, onAuxClickCapture: blockPress }
+        : undefined;
       return (
         <Comp
           ref={ref}
@@ -102,6 +114,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           disabled={disabled}
           onTransitionEnd={onTransitionEnd}
           {...props}
+          {...blocked}
         >
           {children}
         </Comp>
@@ -112,11 +125,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={classes}
-        disabled={disabled || isLoading}
+        disabled={disabled}
         aria-busy={isLoading || undefined}
         data-loading={isLoading || undefined}
         data-motion={motion === "auto" ? "" : undefined}
         {...props}
+        // 로딩에 네이티브 disabled를 쓰면 누른 버튼이 포커스를 잃는다. 대신 누르기만 막고,
+        // 포커스가 남아 새로 들어오게 된 키 핸들러(메뉴 트리거의 방향키 등)도 쉬게 한다.
+        aria-disabled={isLoading || props["aria-disabled"]}
+        {...(isLoading && { onClickCapture: blockPress, onKeyDown: undefined })}
         onTransitionEnd={(event) => {
           onTransitionEnd?.(event);
           // 버튼 자신의 색·누름 전환은 레이어 교차와 끝나는 시점이 달라 거른다.

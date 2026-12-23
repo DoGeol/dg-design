@@ -9,6 +9,8 @@
     font-family: inherit;
     background-color: var(--dds-alert-bg);
     color: var(--dds-alert-fg);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     /* 읽던 화면 안에 안내가 뚝 끼어들지 않게 한 칸 아래에서 올라온다. 흐름 안 요소라
        presence 배선 없이 @starting-style만으로 된다 — 퇴장은 소비자가 거둬 가므로 없다. */
     transition:
@@ -85,6 +87,8 @@
     box-sizing: border-box;
     width: var(--dds-dimension-x6);
     height: var(--dds-dimension-x6);
+    /* hover 원 24, 배치는 20 — 닫기가 있어도 높이가 같고 X가 제목 줄 가운데에 선다(Toast와 같은 방식). */
+    margin: calc(var(--dds-dimension-x0_5) * -1);
     padding: 0;
     border: none;
     /* 닫기·제거 X의 hover 표시는 원 — 사각이면 아이콘에 꽉 끼어 보인다. */
@@ -94,8 +98,10 @@
     cursor: pointer;
   }
 
-  .dds-alert__close:hover {
-    background-color: var(--dds-color-bg-transparent-hover);
+  @media (hover: hover) {
+    .dds-alert__close:hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
   }
 
   .dds-alert__close:active {

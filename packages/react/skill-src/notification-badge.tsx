@@ -16,7 +16,7 @@
  *
  * | prop | 값 | 메모 |
  * | --- | --- | --- |
- * | `count` | number | 생략하면 dot. `0`이면 아무것도 렌더하지 않는다 |
+ * | `count` | number | 생략하면 dot. `0`이면 아무것도 렌더하지 않는다. 음수와 `NaN`은 `0`으로 본다 |
  * | `max` | number(기본 99) | 초과하면 `99+` 식으로 표시 |
  * | `isShowEmpty` | boolean | `count={0}`일 때도 "0"을 표시 |
  * | `intent` | `critical`(기본) · `brand` | |
