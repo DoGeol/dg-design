@@ -39,6 +39,12 @@ function typecheckColumnTags() {
 }
 void typecheckColumnTags;
 
+/** 머리글의 이름 필터를 열고 입력칸을 돌려준다. */
+async function openNameFilter(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /^이름 필터/ }));
+  return screen.getByRole<HTMLInputElement>("textbox", { name: "이름 필터" });
+}
+
 describe("DataTable", () => {
   it("빈 열과 중복 열 ID를 사용 전에 알린다", () => {
     expect(() => render(<DataTable data={people} rowKey="id" caption="사람" columns={[]} />)).toThrow(/at least one column/);
@@ -80,7 +86,9 @@ describe("DataTable", () => {
       </DataTable>,
     );
 
-    expect(screen.getByRole("table").outerHTML).toBe(arrayTable);
+    // useId는 렌더마다 다르다.
+    const withoutIds = (html: string) => html.replace(/ id="[^"]*"/g, "");
+    expect(withoutIds(screen.getByRole("table").outerHTML)).toBe(withoutIds(arrayTable));
     expect(screen.getAllByRole("row")).toHaveLength(3);
   });
 
@@ -93,12 +101,12 @@ describe("DataTable", () => {
     expect(screen.getByRole("columnheader", { name: /이름/ }).getAttribute("aria-sort")).toBe("ascending");
 
     await user.click(screen.getByRole("checkbox", { name: "사람 1 선택" }));
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "beta");
+    await user.type(await openNameFilter(user), "beta");
     expect(screen.getAllByRole("row")).toHaveLength(2);
     await user.click(screen.getByRole("checkbox", { name: "사람 필터 결과 전체 선택" }));
     expect((screen.getByRole("checkbox", { name: "사람 2 선택" }) as HTMLInputElement).checked).toBe(true);
 
-    await user.clear(screen.getByRole("searchbox", { name: "이름 필터" }));
+    await user.clear(await openNameFilter(user));
     expect((screen.getByRole("checkbox", { name: "사람 1 선택" }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole("checkbox", { name: "사람 2 선택" }) as HTMLInputElement).checked).toBe(true);
     expect(people.map((person) => person.id)).toEqual([2, 1]);
@@ -132,10 +140,10 @@ describe("DataTable", () => {
         onSelectedKeysChange={onSelectedKeysChange}
       />,
     );
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "a");
+    await user.type(await openNameFilter(user), "a");
     await user.click(screen.getByRole("checkbox", { name: "사람 1 선택" }));
     await user.click(screen.getByRole("button", { name: "이름 정렬" }));
-    expect((screen.getByRole("searchbox", { name: "이름 필터" }) as HTMLInputElement).value).toBe("a");
+    expect(screen.getByRole("button", { name: "이름 필터: a" })).toBeTruthy();
     expect((screen.getByRole("checkbox", { name: "사람 1 선택" }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByRole("columnheader", { name: /이름/ }).getAttribute("aria-sort")).toBe("ascending");
     expect(onFiltersChange).toHaveBeenCalled();
@@ -172,12 +180,12 @@ describe("DataTable", () => {
     await user.click(screen.getByRole("button", { name: "이름 정렬" }));
     await user.click(screen.getByRole("checkbox", { name: "사람 2 선택" }));
     await user.click(screen.getByRole("checkbox", { name: "사람 1 선택" }));
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "al");
+    await user.type(await openNameFilter(user), "al");
     expect(screen.getAllByRole("row")).toHaveLength(2);
 
     await user.click(screen.getByRole("button", { name: "초기화" }));
     expect(screen.getByRole("columnheader", { name: /이름/ }).getAttribute("aria-sort")).toBe("none");
-    expect(screen.getByRole<HTMLInputElement>("searchbox", { name: "이름 필터" }).value).toBe("");
+    expect((await openNameFilter(user)).value).toBe("");
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "사람 2 선택" }).checked).toBe(false);
     await user.click(screen.getByRole("checkbox", { name: "사람 1 선택" }));
     expect(onSelectedKeysChange).toHaveBeenLastCalledWith([1]);
@@ -331,6 +339,7 @@ describe("DataTable", () => {
           sort: (header) => `Sort by ${header}`,
           filterAll: "All",
           filterResult: (count) => `${count} results`,
+          filterClear: "Clear",
           selectAll: (caption) => `Select all ${caption}`,
           selectRow: (caption, key) => `Select ${caption} ${String(key)}`,
           scroll: (caption) => `${caption} scroll area`,
@@ -339,11 +348,13 @@ describe("DataTable", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "Sort by 이름" })).toBeTruthy();
-    expect(screen.getByRole("option", { name: "All" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "상태 필터" }));
+    expect(screen.getByRole("radio", { name: "All" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Select all People" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Select People 1" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "People scroll area" })).toBeTruthy();
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "beta");
+    await user.type(await openNameFilter(user), "beta");
     expect(screen.getByRole("status").textContent).toBe("1 results");
   });
 
@@ -351,9 +362,10 @@ describe("DataTable", () => {
     const user = userEvent.setup();
     const { rerender } = render(<DataTable data={people} rowKey="id" caption="사람" columns={columns} />);
     expect(screen.getByRole("status").textContent).toBe("");
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "nobody");
+    const input = await openNameFilter(user);
+    await user.type(input, "nobody");
     expect(screen.getByRole("status").textContent).toBe("필터 결과 0건");
-    await user.clear(screen.getByRole("searchbox", { name: "이름 필터" }));
+    await user.clear(input);
     expect(screen.getByRole("status").textContent).toBe("");
     rerender(<DataTable data={people} rowKey="id" caption="사람" columns={[{ field: "name", header: "이름" }]} />);
     expect(screen.queryByRole("status")).toBeNull();
@@ -372,7 +384,7 @@ describe("DataTable", () => {
   it("필터 결과가 없으면 표 안에 안내한다", async () => {
     const user = userEvent.setup();
     render(<DataTable data={people} rowKey="id" caption="사람" columns={columns} />);
-    await user.type(screen.getByRole("searchbox", { name: "이름 필터" }), "nobody");
+    await user.type(await openNameFilter(user), "nobody");
     expect(within(screen.getByRole("table")).getByText("표시할 데이터가 없습니다.")).toBeTruthy();
   });
 });

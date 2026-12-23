@@ -71,6 +71,8 @@ const DEFAULT_LABELS: DataTableLabels = {
   filter: (header) => `${header} 필터`,
   filterAll: "전체",
   filterResult: (count) => `필터 결과 ${count}건`,
+  filterClear: "지우기",
+  filterDone: "완료",
   selectAll: (caption) => `${caption} 필터 결과 전체 선택`,
   selectRow: (caption, key) => `${caption} ${String(key)} 선택`,
   scroll: (caption) => `${caption} 스크롤`,
@@ -141,6 +143,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), selectable ? 44 : 0)
     : undefined;
   const filterable = orderedColumns.some((column) => column.filter);
+  const filterResult = loading ? null : labels.filterResult(state.rows.length);
   const filtered = orderedColumns.some((column) => column.filter && state.filters[columnId(column)]);
 
   return (
@@ -155,7 +158,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       onFocus={revealFocus}
     >
       {/* 필터 결과는 포커스 밖에서 바뀐다. 내용이 바뀌기 전부터 있어야 읽히므로 필터가 없을 때도 빈 채로 둔다. */}
-      {filterable ? <span role="status" className="dds-data-table__sr-only">{filtered && !loading ? labels.filterResult(state.rows.length) : null}</span> : null}
+      {filterable ? <span role="status" className="dds-data-table__sr-only">{filtered ? filterResult : null}</span> : null}
       <table
         className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
@@ -177,6 +180,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           someSelected={state.someSelected}
           sort={state.sort}
           filters={state.filters}
+          filterResult={filterResult}
           virtual={isVirtual}
           pinStyle={pinStyle}
           onSort={state.onSort}

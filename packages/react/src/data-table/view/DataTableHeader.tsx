@@ -2,8 +2,8 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { Checkbox } from "../../checkbox/Checkbox";
-import { ChevronDownIcon } from "../../icon/chevron-down-icon";
 import { alignClass, columnId, type DataColumn, type DataTableFilters, type DataTableLabels, type DataTableSort } from "../model/data-table-model";
+import { DataTableColumnFilter } from "./DataTableColumnFilter";
 
 type DataTableHeaderProps<T> = {
   columns: readonly DataColumn<T>[];
@@ -15,6 +15,8 @@ type DataTableHeaderProps<T> = {
   someSelected: boolean;
   sort: DataTableSort;
   filters: DataTableFilters;
+  /** 필터 창에 보일 결과 건수. 불러오는 중이면 null. */
+  filterResult: string | null;
   virtual: boolean;
   pinStyle: (column: DataColumn<T>) => React.CSSProperties | undefined;
   onSort: (id: string) => void;
@@ -32,6 +34,7 @@ export function DataTableHeader<T>({
   someSelected,
   sort,
   filters,
+  filterResult,
   virtual,
   pinStyle,
   onSort,
@@ -70,18 +73,17 @@ export function DataTableHeader<T>({
                     <span className="dds-data-table__heading-label">{column.header}</span><SortIcon direction={direction} />
                   </button>
                 ) : <span className="dds-data-table__heading-label">{column.header}</span>}
+                {column.filter ? (
+                  <DataTableColumnFilter
+                    header={column.header}
+                    filter={column.filter}
+                    value={filters[id] ?? ""}
+                    labels={labels}
+                    result={filterResult}
+                    onChange={(value) => onFilter(id, value)}
+                  />
+                ) : null}
               </div>
-              {column.filter ? column.filter === "text" ? (
-                <input className="dds-data-table__filter" type="search" aria-label={labels.filter(column.header)} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)} />
-              ) : (
-                <div className="dds-data-table__filter-select">
-                  <select className="dds-data-table__filter" aria-label={labels.filter(column.header)} value={filters[id] ?? ""} onChange={(event) => onFilter(id, event.target.value)}>
-                    <option value="">{labels.filterAll}</option>
-                    {column.filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                  </select>
-                  <ChevronDownIcon size={16} className="dds-data-table__filter-caret" />
-                </div>
-              ) : null}
             </th>
           );
         })}

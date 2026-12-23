@@ -11,8 +11,9 @@ const isPinned = (cell: Element) => cell.classList.contains("dds-data-table__pin
  */
 export function revealFocus({ currentTarget: view, target }: React.FocusEvent<HTMLDivElement>): void {
   const cell = target.closest("td, th");
-  // 누르는 도중 표가 움직이면 클릭이 빗나간다. 입력칸은 마우스로 눌러도 :focus-visible이라 :active도 본다.
-  if (!cell?.parentElement || !view.contains(cell) || !target.matches(":focus-visible:not(:active)")) return;
+  // 누르는 도중 표가 움직이면 클릭이 빗나간다. 열린 필터는 다른 버튼을 누른 순간 자기 버튼으로 포커스를 돌려주니
+  // 포커스 대상만이 아니라 표 안에서 눌린 것이 있는지를 본다.
+  if (!cell?.parentElement || !view.contains(cell) || !target.matches(":focus-visible") || view.querySelector(":active")) return;
   const box = target.getBoundingClientRect();
 
   if (!isPinned(cell)) {

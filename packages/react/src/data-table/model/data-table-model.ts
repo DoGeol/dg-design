@@ -7,12 +7,16 @@ export type DataTableSelection = readonly React.Key[];
 export type DataTableLabels = {
   /** 정렬 버튼 이름 */
   sort: (header: string) => string;
-  /** 필터 칸 이름 */
+  /** 필터 버튼·창·입력칸 이름. 걸린 필터의 버튼은 뒤에 값이 붙는다("이름 필터: 김") */
   filter: (header: string) => string;
   /** 선택형 필터의 첫 항목 */
   filterAll: string;
-  /** 필터가 걸린 동안 스크린리더에 알리는 결과 건수 */
+  /** 필터 창에 보이고, 필터가 걸린 동안 스크린리더에 알리는 결과 건수 */
   filterResult: (count: number) => string;
+  /** 필터 창의 지우기 버튼 */
+  filterClear: string;
+  /** 필터 Sheet의 닫기 버튼 */
+  filterDone: string;
   selectAll: (caption: string) => string;
   selectRow: (caption: string, key: React.Key) => string;
   /** 스크롤 영역 이름 */
@@ -32,7 +36,7 @@ type ColumnWidth =
 
 type ColumnBase = {
   header: string;
-  /** 머리글·본문·필터 칸의 가로 정렬. 숫자 열은 end — 머리글의 정렬 아이콘이 라벨 앞으로 와 라벨 끝이 숫자 끝선에 맞는다. */
+  /** 머리글·본문의 가로 정렬. 숫자 열은 end — 머리글의 정렬·필터 아이콘이 라벨 앞으로 와 라벨 끝이 숫자 끝선에 맞는다. */
   align?: "start" | "center" | "end";
 } & ColumnWidth;
 

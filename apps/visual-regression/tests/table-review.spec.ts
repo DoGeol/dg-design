@@ -80,7 +80,7 @@ test("휴대폰 폭에서는 열 고정이 풀려 가운데 열을 볼 수 있�
     const table = await openStory(page, id);
     const region = table.locator("..");
     await region.evaluate((element) => { element.scrollLeft = 190; });
-    await expect.poll(() => isUncovered(table.getByRole("searchbox", { name: "이메일 필터" })), id).toBe(true);
+    await expect.poll(() => isUncovered(table.getByRole("button", { name: "이메일 필터" })), id).toBe(true);
   }
 
   await page.setViewportSize({ width: 700, height: 844 });
@@ -108,44 +108,6 @@ test("고정 열 경계선은 그 밑으로 내용이 지나가는 쪽에만 보
   expect(await line(row.locator("td").first())).toBe(false);
 });
 
-test("모바일 밀도에서 정렬 버튼은 44px로 눌리고 필터는 입력 크기를 따른다", async ({ page }) => {
-  const table = await openStory(page, "datatable--functional-demo", "density:mobile");
-  const filter = table.getByRole("searchbox", { name: "이름 필터" });
-  await expect(filter).toHaveCSS("font-size", "16px");
-  expect((await filter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const hit = await table.getByRole("button", { name: "이름 정렬" }).evaluate((button) => {
-    const { left, right, top, bottom } = button.getBoundingClientRect();
-    const middle = (top + bottom) / 2;
-    const isHit = (y: number) => button.contains(document.elementFromPoint((left + right) / 2, y));
-    return [isHit(middle - 21.5), isHit(middle + 21.5)];
-  });
-  expect(hit).toEqual([true, true]);
-  expect(await isUncovered(filter)).toBe(true);
-});
-
-test("필터는 TextField·Select와 같은 테두리를 쓰고 선택형은 DDS 화살표를 그린다", async ({ page }) => {
-  const table = await openStory(page, "datatable--functional-demo");
-  const stroke = await page.evaluate(() => {
-    const probe = document.body.appendChild(document.createElement("i"));
-    probe.style.color = "var(--dds-color-stroke-neutral)";
-    const { color } = getComputedStyle(probe);
-    probe.remove();
-    return color;
-  });
-  const select = table.getByRole("combobox", { name: "상태 필터" });
-  for (const filter of [select, table.getByRole("searchbox", { name: "이름 필터" })]) {
-    await expect(filter).toHaveCSS("border-top-color", stroke);
-    await expect(filter).toHaveCSS("height", "28px");
-    await expect(filter).toHaveCSS("appearance", "none");
-  }
-  // 화살표는 세로 가운데에 있고, 그 위를 눌러도 셀렉트가 받는다.
-  expect(await select.evaluate((element) => {
-    const caret = element.parentElement!.querySelector("svg")!.getBoundingClientRect();
-    const box = element.getBoundingClientRect();
-    return [caret.top + caret.bottom - box.top - box.bottom, document.elementFromPoint(caret.left + 8, caret.top + 8) === element];
-  })).toEqual([0, true]);
-});
-
 test("빈 문구는 좁은 화면에서도 보이는 폭의 가운데에 있다", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const table = await openStory(page, "datatable--empty");
@@ -171,7 +133,8 @@ test("0건이 된 표가 옆 패널을 누르지 않고 화면을 따라 다시 
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ];
   expect(await widths()).toEqual([200, 0]);
-  await table.getByRole("searchbox", { name: "이름 필터" }).fill("zz");
+  await table.getByRole("button", { name: "이름 필터" }).click();
+  await page.getByRole("textbox", { name: "이름 필터" }).fill("zz");
   await expect(table.getByText("조건에 맞는 사용자가 없습니다.")).toBeVisible();
   await expect.poll(widths).toEqual([200, 0]);
   await page.setViewportSize({ width: 600, height: 844 });
@@ -196,21 +159,41 @@ test("빈 표의 폭이 바뀌어도 ResizeObserver loop 오류가 나지 않는
   expect(errors).toEqual({ found: [], wrapped: true });
 });
 
-test("고정 열에 반쯤 덮인 필터의 지우기를 마우스로 누르면 표가 움직이지 않고 지워진다", async ({ page }) => {
+test("고정 열에 반쯤 덮인 필터 버튼을 마우스로 누르면 표가 움직이지 않고 열린다", async ({ page }) => {
   await page.setViewportSize({ width: 570, height: 844 });
   const table = await openStory(page, "datatable--functional-demo");
   const region = table.locator("..");
-  const filter = table.getByRole("searchbox", { name: "이메일 필터" });
-  await filter.fill("example");
-  await filter.blur();
-  await region.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  const filter = table.getByRole("button", { name: "이메일 필터" });
+  const pinned = (await table.getByRole("columnheader", { name: /이름/ }).boundingBox())!;
+  const start = (await filter.boundingBox())!;
+  await region.evaluate((element, by) => { element.scrollLeft = by; }, start.x + start.width / 2 - pinned.x - pinned.width);
+  await expect.poll(() => isUncovered(filter)).toBe(false);
   const left = await region.evaluate((element) => element.scrollLeft);
-  expect(left).toBeGreaterThan(0);
-  expect(await isUncovered(filter)).toBe(false);
   const box = (await filter.boundingBox())!;
-  await page.mouse.click(box.x + box.width - 16, box.y + box.height / 2);
-  await expect(filter).toHaveValue("");
+  await page.mouse.click(box.x + box.width - 4, box.y + box.height / 2);
+  await expect(page.getByRole("textbox", { name: "이메일 필터" })).toBeFocused();
   expect(await region.evaluate((element) => element.scrollLeft)).toBe(left);
+});
+
+test("필터에 입력하고 표를 옆으로 옮긴 뒤 다른 버튼을 누르면, 표가 되감기지 않고 그 버튼이 눌린다", async ({ page }) => {
+  for (const press of [/^상태 필터/, "요금제 정렬"]) {
+    const table = await openStory(page, "datatable--filter-headers");
+    const region = table.locator("..");
+    await region.evaluate((element) => { element.style.width = "360px"; });
+    const email = table.getByRole("button", { name: /이메일 주소 필터/ });
+    await email.click();
+    await expect(page.getByRole("textbox", { name: /이메일 주소 필터/ })).toBeFocused();
+    await page.keyboard.type("example");
+    // 방금 쓴 버튼이 화면 밖으로 나가야 닫힐 때 표를 되감을 이유가 생긴다.
+    await region.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+    await expect.poll(() => isUncovered(email)).toBe(false);
+    const left = await region.evaluate((element) => element.scrollLeft);
+    const box = (await table.getByRole("button", { name: press }).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    if (press === "요금제 정렬") await expect(table.getByRole("columnheader", { name: /요금제/ })).toHaveAttribute("aria-sort", "ascending");
+    else await expect(page.getByRole("radio", { name: "대기" })).toBeFocused();
+    expect(await region.evaluate((element) => element.scrollLeft)).toBe(left);
+  }
 });
 
 test("칸 안 버튼의 포커스 링이 잘리지 않는다", async ({ page }) => {

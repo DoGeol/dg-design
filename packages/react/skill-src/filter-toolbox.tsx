@@ -11,7 +11,7 @@
  *
  * - 필터가 하나뿐이면 `Select`나 `FilterChip` 하나로 충분하다.
  * - 검색어 입력은 `TextField`. 복잡한 조건식 편집 UI는 별도 화면.
- * - DataTable의 열 필터는 DataTable 자체가 가진다.
+ * - 표를 훑어보다가 한두 열로 좁히는 정도면 DataTable 열의 `filter`(머리글 깔때기)로 충분하다. 찾는 일이 화면의 주된 목적이거나 걸린 조건이 늘 보여야 하면 표 위에 이 막대를 둔다. 표와 함께 쓰는 예제는 DataTable 문서의 `FilterBarAbove`.
  *
  * ## 핵심 API
  *
@@ -28,6 +28,7 @@
  *
  * - 묶음 이름은 필수다. 칩만 늘어서면 무엇을 거르는지 읽히지 않는다.
  * - 결과 수는 `Count`에 넣어 스크린 리더가 변경을 알게 한다. 별도 `aria-live`는 얹지 않는다.
+ * - 칩에는 `상태: 진행 중`처럼 속성 이름과 값을 함께 보인다. 값만 있으면 무엇을 거르는지 알 수 없다. `Select.Trigger`의 children으로 넣고 `aria-label`에는 속성 이름을 준다.
  * - 칩 제거 버튼의 `removeLabel`에는 대상 이름을 넣는다.
  */
 import { Button } from "@dg-design/react/button";
@@ -35,6 +36,8 @@ import { Chip, FilterChip } from "@dg-design/react/chip";
 import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { Select } from "@dg-design/react/select";
 import * as React from "react";
+
+const STATUS: Record<string, string> = { all: "전체", open: "진행 중", done: "완료" };
 
 /** 고정 필터(Select chip) + 추가한 필터(Chip) + 결과 수 + 초기화 */
 export function ListFilters() {
@@ -45,11 +48,15 @@ export function ListFilters() {
     <FilterToolbox.Root aria-label="문서 필터">
       <FilterToolbox.Chips>
         <Select.Root value={status} onValueChange={setStatus}>
-          <Select.Trigger variant="chip" active={status !== "all"} aria-label="상태" />
+          <Select.Trigger variant="chip" active={status !== "all"} aria-label="상태">
+            {`상태: ${STATUS[status]}`}
+          </Select.Trigger>
           <Select.Content>
-            <Select.Option value="all">전체 상태</Select.Option>
-            <Select.Option value="open">진행 중</Select.Option>
-            <Select.Option value="done">완료</Select.Option>
+            {Object.entries(STATUS).map(([value, label]) => (
+              <Select.Option key={value} value={value}>
+                {label}
+              </Select.Option>
+            ))}
           </Select.Content>
         </Select.Root>
         {tags.map((tag) => (
