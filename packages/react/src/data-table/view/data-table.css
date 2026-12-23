@@ -13,7 +13,7 @@
     table-layout: fixed;
     min-width: 100%;
     width: max-content;
-    /* 머리글 라벨 줄. 모바일은 위아래 간격(x2)까지 합쳐 정렬 버튼의 누르는 영역이 44가 되고 아래 필터를 덮지 않는다. */
+    /* 머리글 라벨 줄. 모바일은 위아래 간격(x2)까지 합쳐 정렬·필터 버튼의 누르는 영역이 44가 된다. */
     --dds-data-heading-height: max(
       var(--dds-line-height-t3),
       calc(var(--dds-size-touch-target) - 2 * var(--dds-dimension-x2))
@@ -61,9 +61,11 @@
   .dds-data-table .dds-table__head,
   .dds-data-table .dds-table__cell {
     overflow: hidden;
+    /* 머리글은 flex라 글 방향을 따른다. 칸도 같은 끝에 맞춘다. */
+    text-align: start;
   }
 
-  /* 필터가 있는 머리글은 라벨이 위에 붙는다 — 머리글을 모두 위 정렬해 칸끼리 라벨 줄을 맞춘다. */
+  /* 좁은 열은 필터 버튼이 둘째 줄로 내려간다 — 머리글을 모두 위 정렬해 칸끼리 라벨 줄을 맞춘다. */
   .dds-data-table thead th {
     vertical-align: top;
   }
@@ -78,8 +80,18 @@
   }
 
   .dds-data-table__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* 두 줄이 되면 위아래 버튼의 누르는 영역이 맞닿기만 하는 간격 */
+    gap: max(0px, calc(var(--dds-size-touch-target) - var(--dds-data-heading-height))) var(--dds-dimension-x1);
     line-height: var(--dds-data-heading-height);
     white-space: nowrap;
+  }
+  /* 라벨은 두 글자까지 줄어들고, 그보다 좁으면 필터가 다음 줄로 간다. 남는 폭은 글 길이까지만 쓴다. */
+  .dds-data-table__heading > :is(.dds-data-table__heading-label, .dds-data-table__sort) {
+    flex: 1 1 2em;
+    max-width: max-content;
   }
 
   /* 글자만 줄인다 — 정렬 아이콘은 남고, 버튼의 포커스 링도 잘리지 않는다. */
@@ -96,14 +108,16 @@
   .dds-data-table .dds-data-table--align_end {
     text-align: end;
   }
-  .dds-data-table--align_end .dds-data-table__filter {
-    text-align: end;
+  .dds-data-table--align_center .dds-data-table__heading,
+  .dds-data-table--align_center .dds-data-table__sort {
+    justify-content: center;
   }
 
   .dds-data-table__sort {
     position: relative;
     display: inline-flex;
-    max-width: 100%;
+    /* 짧은 라벨도 누르는 영역이 옆 필터 버튼을 덮지 않고 제 폭으로 채운다. */
+    min-width: var(--dds-size-touch-target);
     align-items: center;
     gap: var(--dds-dimension-x1);
     border: 0;
@@ -117,11 +131,17 @@
   .dds-data-table__sort::before {
     content: "";
     position: absolute;
-    inset: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+  /* 두 글자 + 간격 + 정렬 아이콘 */
+  .dds-data-table__heading > .dds-data-table__sort {
+    flex-basis: calc(2em + var(--dds-dimension-x1) + 16px);
   }
 
   /* 정렬하지 않은 열은 아이콘만 흐리게, 정렬 중인 열은 머리글 글자까지 진하게 — 어느 열로 정렬했는지 바로 보인다 */
-  /* 끝 정렬 열은 정렬 아이콘을 라벨 앞으로 — 라벨 끝이 숫자 끝선에 맞는다. */
+  /* 끝 정렬 열은 정렬·필터 아이콘을 라벨 앞으로 — 라벨 끝이 숫자 끝선에 맞는다. */
+  .dds-data-table--align_end .dds-data-table__heading,
   .dds-data-table--align_end .dds-data-table__sort {
     flex-direction: row-reverse;
   }
@@ -139,66 +159,81 @@
   }
 
   .dds-data-table__sort:focus-visible,
+  .dds-data-table__filter:focus-visible,
   .dds-data-table__wrapper:focus-visible {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }
 
-  /* TextField·Select의 xsmall과 같은 외관. 머리글의 bold는 물려받지 않는다. */
   .dds-data-table__filter {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--dds-size-touch-target);
+    height: var(--dds-size-touch-target);
+    /* 라벨 줄보다 커도 머리글 높이를 늘리지 않고, 끝쪽은 칸 여백을 쓴다. */
+    margin-block: calc((var(--dds-data-heading-height) - var(--dds-size-touch-target)) / 2);
+    margin-inline-end: calc(-1 * var(--dds-dimension-x3));
+    border: 0;
+    /* 누르는 영역만 44로 넓히고 칠하는 면은 데스크톱과 같은 24로 둔다. */
+    --_inset: calc((var(--dds-size-touch-target) - var(--dds-dimension-x6)) / 2);
     box-sizing: border-box;
-    display: block;
-    width: 100%;
-    /* 글자는 rem이라 브라우저 글꼴을 키우면 줄이 px 높이를 넘친다. 2px는 위아래 테두리. */
-    height: max(
-      var(--dds-size-field-xsmall-height),
-      var(--dds-size-touch-target),
-      calc(var(--dds-line-height-field-xsmall) + 2px)
-    );
-    margin: var(--dds-dimension-x2) 0 0;
-    padding: 0 var(--dds-space-field-xsmall-inset);
-    appearance: none;
-    border: 1px solid var(--dds-color-stroke-neutral);
-    border-radius: var(--dds-radius-field-xsmall);
-    background-color: var(--dds-color-bg-layer-default);
-    color: var(--dds-color-fg-neutral);
-    font: inherit;
-    font-size: var(--dds-font-size-field-xsmall);
-    font-weight: var(--dds-font-weight-regular);
-    line-height: var(--dds-line-height-field-xsmall);
-    transition: border-color var(--dds-duration-fast) var(--dds-easing-out);
-  }
-
-  .dds-data-table__filter:hover {
-    border-color: var(--dds-color-fg-neutral);
-  }
-
-  .dds-data-table__filter-select {
-    position: relative;
-  }
-  .dds-data-table__filter-select > .dds-data-table__filter {
-    padding-inline-end: calc(var(--dds-space-field-xsmall-inset) + var(--dds-dimension-x5));
-    text-overflow: ellipsis;
+    padding: var(--_inset);
+    border-radius: calc(var(--dds-radius-r1_5) + var(--_inset));
+    background: transparent content-box;
+    color: var(--dds-color-fg-neutral-weak);
     cursor: pointer;
   }
-  .dds-data-table__filter-caret {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: var(--dds-space-field-xsmall-inset);
-    margin-block: auto;
-    color: var(--dds-color-fg-neutral);
-    pointer-events: none;
-  }
-
-  .dds-data-table__filter::placeholder {
-    color: var(--dds-color-fg-neutral-weak);
-  }
-
-  /* 입력류 focus 관습: 바깥 링 없이 테두리 2px 브랜드(테두리 1px + 안쪽 1px 그림자, 레이아웃 변화 없음) */
   .dds-data-table__filter:focus-visible {
-    outline: none;
-    border-color: var(--dds-color-stroke-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
+    outline-offset: calc(var(--dds-dimension-x0_5) - var(--_inset));
+  }
+  .dds-data-table--align_end .dds-data-table__filter {
+    margin-inline: calc(-1 * var(--dds-dimension-x3)) 0;
+  }
+  .dds-data-table__filter[data-filtered] {
+    background-color: var(--dds-color-bg-brand-weak);
+    color: var(--dds-color-fg-brand);
+  }
+  .dds-data-table__filter[data-filtered] path {
+    fill: currentColor;
+  }
+  @media (hover: hover) {
+    .dds-data-table__filter:hover {
+      background-color: var(--dds-color-bg-neutral-weak);
+    }
+    .dds-data-table__filter[data-filtered]:hover {
+      background-color: var(--dds-color-bg-brand-weak-hover);
+    }
+  }
+
+  .dds-data-table__filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dds-dimension-x3);
+    /* 글자를 키우면 14rem이 화면보다 넓어진다. 뺀 값은 Popover의 화면 여백·안쪽 여백·테두리. */
+    min-width: min(14rem, calc(100vw - 3 * var(--dds-dimension-x4) - 2px));
+    min-height: 0;
+    /* 선택지가 많으면 목록만 스크롤한다. 뺀 값은 Popover의 위아래 여백과 테두리. */
+    max-height: min(24rem, calc(var(--dds-overlay-available-height, 100dvh) - 2 * var(--dds-dimension-x4) - 2px));
+  }
+  .dds-data-table__filter-options {
+    /* 스크롤 상자가 라디오의 포커스 링을 자르지 않게 넓힌다. */
+    margin: calc(-1 * var(--dds-dimension-x1));
+    padding: var(--dds-dimension-x1);
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .dds-data-table__filter-footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--dds-dimension-x2);
+  }
+  .dds-data-table__filter-result {
+    flex: 1;
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
   }
 
   /* 체크박스만으로는 선택 행이 잘 안 보인다 — 고정 열 배경까지 함께 덮는다 */
@@ -213,7 +248,6 @@
     width: 44px;
     min-width: 44px;
     padding-inline: 0;
-    text-align: center;
   }
   /* Checkbox는 inline-flex라 글자 기준선에 붙어 옆 칸 글자 중심보다 2px쯤 위에 뜬다. 블록 flex로 칸 가운데에 둔다. */
   .dds-data-table__select > .dds-checkbox {

@@ -35,7 +35,7 @@
   .dds-table__cell {
     box-sizing: border-box;
     padding: var(--dds-dimension-x3) var(--dds-dimension-x4);
-    text-align: left;
+    text-align: start;
     /* 한글이 글자마다 끊기면 칸이 한 글자 폭까지 눌린다. 단어 폭을 지키고 넘치면 가로 스크롤한다. */
     word-break: keep-all;
   }
@@ -61,6 +61,6 @@
     color: var(--dds-color-fg-neutral-weak);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
-    text-align: left;
+    text-align: start;
   }
 }

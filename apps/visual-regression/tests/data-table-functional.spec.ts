@@ -33,9 +33,11 @@ test("columns prop과 Column 태그는 같은 표·정렬·필터·선택 결과
     await sort.click();
     await expect(nameHeader).toHaveAttribute("aria-sort", "none");
 
-    await table.getByRole("searchbox", { name: "이름 필터" }).fill("김");
+    await table.getByRole("button", { name: "이름 필터" }).click();
+    await page.getByRole("textbox", { name: "이름 필터" }).fill("김");
     await expect(rows).toHaveCount(2);
     const filtered = await rows.allInnerTexts();
+    await page.keyboard.press("Escape");
     await table.getByRole("checkbox", { name: "사용자 목록 U-1001 선택" }).locator("..").click();
     const selected = await table.getByRole("checkbox", { name: "사용자 목록 U-1001 선택" }).isChecked();
 
@@ -52,12 +54,15 @@ test("columns prop과 Column 태그는 같은 표·정렬·필터·선택 결과
 test("필터 결과 전체 선택은 화면의 행 ID를 따르고 필터 해제 후에도 보존된다", async ({ page }) => {
   await openStory(page, STORIES.columns);
   const table = page.getByRole("table", { name: "사용자 목록" });
-  const status = table.getByRole("combobox", { name: "상태 필터" });
-  await status.selectOption("활성");
+  const status = table.getByRole("button", { name: /^상태 필터/ });
+  await status.click();
+  await page.getByRole("radio", { name: "활성" }).locator("..").click();
   await expect(table.getByRole("row")).toHaveCount(3);
+  await page.keyboard.press("Escape");
 
   await table.getByRole("checkbox", { name: "사용자 목록 필터 결과 전체 선택" }).locator("..").click();
-  await status.selectOption("");
+  await status.click();
+  await page.getByRole("radio", { name: "전체" }).locator("..").click();
   await expect(table.getByRole("row")).toHaveCount(5);
   for (const key of ["U-1001", "U-1003"]) {
     await expect(table.getByRole("checkbox", { name: `사용자 목록 ${key} 선택` })).toBeChecked();
@@ -115,7 +120,8 @@ test("1만 행은 보이는 행만 마운트하고 9,000번째 행의 실제 인
   const [viewport, row] = await Promise.all([region.boundingBox(), row9000.boundingBox()]);
   expect(viewport && row && row.y < viewport.y + viewport.height && row.y + row.height > viewport.y).toBe(true);
 
-  await table.getByRole("searchbox", { name: "이름 필터" }).fill("사용자 1");
+  await table.getByRole("button", { name: "이름 필터" }).click();
+  await page.getByRole("textbox", { name: "이름 필터" }).fill("사용자 1");
   await expect.poll(() => region.evaluate((element) => element.scrollTop)).toBe(0);
   await expect(realRows.first()).toContainText("사용자 1");
   await expect(realRows.first()).toHaveAttribute("aria-rowindex", "2");

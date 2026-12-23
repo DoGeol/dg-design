@@ -13,7 +13,7 @@ Fixes:
 
 - DatePicker: typed dates move the calendar, more locale formats parse, presets and typed text stay in sync, a rejected value explains why on the closed field, form reset and `disabled` work, and the panel no longer closes when an unchanged input loses focus.
 - DateRangePicker: the first click shows as the start, and you can drag either end.
-- DataTable: pinned columns no longer cover the middle columns on narrow screens, empty values sort last in both directions, filters look like other fields, long cells and focused cells stay visible, and the result count is announced.
+- DataTable: pinned columns no longer cover the middle columns on narrow screens, empty values sort last in both directions, long cells and focused cells stay visible, and the result count is announced.
 - Table: Korean words no longer break in the middle of a cell, and only body rows change color on hover.
 - `@internationalized/date` is now `^3.12.4`, so an app with a newer 3.x shares one copy.
 

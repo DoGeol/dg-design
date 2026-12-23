@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar } from "@dg-design/react/avatar";
 import { Badge } from "@dg-design/react/badge";
 import { Button } from "@dg-design/react/button";
-import { DataTable, type DataColumn } from "@dg-design/react/data-table";
+import { DataTable, type DataColumn, type DataTableFilters } from "@dg-design/react/data-table";
+import { FilterToolbox } from "@dg-design/react/filter-toolbox";
+import { SearchIcon } from "@dg-design/react/icon";
+import { Select } from "@dg-design/react/select";
+import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
 const meta = {
@@ -217,6 +221,89 @@ export const PinnedActions: StoryObj<typeof meta> = {
             action("복제"),
             action("공유"),
             { field: "status", header: "상태", width: 80, pin: "right" },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
+/** 64px 열, 끝·가운데 정렬, 잘리는 머리글의 필터. 화면 밖 열에 걸린 필터까지 버튼 하나로 지운다. */
+export const FilterHeaders: StoryObj<typeof meta> = {
+  name: "Filter headers",
+  render: function FilterHeadersStory() {
+    const [filters, setFilters] = React.useState<DataTableFilters>({ status: "대기" });
+    return (
+      <div style={{ display: "grid", gap: 8, justifyItems: "start", width: 620 }}>
+        <Button size="small" intent="neutral" variant="ghost" disabled={Object.keys(filters).length === 0} onClick={() => setFilters({})}>
+          필터 모두 지우기
+        </Button>
+        <DataTable
+          data={users}
+          rowKey="id"
+          caption="정렬별 필터"
+          selectable
+          filters={filters}
+          onFiltersChange={setFilters}
+          columns={[
+            { field: "name", header: "이름", sortable: true, filter: "text", width: 64 },
+            { field: "email", header: "회사에서 쓰는 대표 이메일 주소", sortable: true, filter: "text", width: 160 },
+            { id: "seats", header: "좌석", align: "end", cell: (user) => user.id.slice(2), sortable: (a, b) => a.id.localeCompare(b.id), filter: "text", filterValue: (user) => user.id, width: 120 },
+            { id: "plan", header: "요금제", align: "center", cell: () => "기본", sortable: () => 0, filter: "text", filterValue: () => "기본", width: 140 },
+            { field: "status", header: "상태", filter: { options: statusOptions }, width: 120 },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
+/** 찾는 일이 화면의 주된 목적이면 열 필터 대신 표 위에 막대를 둔다. 거르는 코드는 앱이 갖는다. */
+export const FilterBar: StoryObj<typeof meta> = {
+  name: "Filter bar above the table",
+  render: function FilterBarStory() {
+    const [query, setQuery] = React.useState("");
+    const [status, setStatus] = React.useState("전체");
+    const rows = users.filter(
+      (user) => `${user.name} ${user.email}`.includes(query) && (status === "전체" || user.status === status),
+    );
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, maxWidth: 660 }}>
+        <FilterToolbox.Root aria-label="사용자 필터">
+          <FilterToolbox.Chips>
+            <TextField
+              aria-label="사용자 검색"
+              placeholder="이름, 이메일 검색"
+              prefix={<SearchIcon size={16} />}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              style={{ flex: "1 1 12rem", maxWidth: "16rem" }}
+            />
+            <Select.Root value={status} onValueChange={setStatus} presentation="auto">
+              <Select.Trigger variant="chip" active={status !== "전체"} aria-label="상태">{`상태: ${status}`}</Select.Trigger>
+              <Select.Content title="상태">
+                {["전체", "활성", "대기", "정지"].map((option) => (
+                  <Select.Option key={option} value={option}>{option}</Select.Option>
+                ))}
+              </Select.Content>
+            </Select.Root>
+          </FilterToolbox.Chips>
+          <FilterToolbox.Count>{rows.length}건</FilterToolbox.Count>
+          <FilterToolbox.Actions>
+            <Button size="small" intent="neutral" variant="ghost" disabled={!query && status === "전체"} onClick={() => { setQuery(""); setStatus("전체"); }}>
+              초기화
+            </Button>
+          </FilterToolbox.Actions>
+        </FilterToolbox.Root>
+        <DataTable
+          data={rows}
+          rowKey="id"
+          caption="사용자 목록"
+          emptyText="조건에 맞는 사용자가 없습니다."
+          columns={[
+            { field: "name", header: "이름", sortable: true, width: 160 },
+            { field: "email", header: "이메일", width: 280 },
+            { field: "status", header: "상태", width: 140 },
           ]}
         />
       </div>

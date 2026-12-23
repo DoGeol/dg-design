@@ -16,6 +16,12 @@
 - 서버 쪽 정렬·페이지가 필요하면 DataTable은 불러온 행만 처리한다 — `sort`·`filters`를 controlled로 두고 직접 요청하거나 `Table` + `Pagination`.
 - 제목 + 메타 + 행 동작의 객체 목록은 `List`.
 
+## 필터를 어디에 둘까
+
+- **머리글 필터**(열의 `filter`): 행을 훑어보다가 한두 열로 좁히는 관리 화면. 코드가 필요 없고 자리를 차지하지 않는다. 깔때기 버튼을 누르면 창이 열린다.
+- **표 위 막대**(`FilterToolbox`, 아래 `FilterBarAbove` 예제): 찾는 일이 화면의 주된 목적이거나, 여러 열을 한 번에 검색하거나, 걸린 조건이 늘 보여야 할 때. 거르는 코드는 앱이 갖고 `data`에 걸러 낸 행을 넘긴다. 열에는 `filter`를 주지 않는다 — 같은 조건이 두 곳에 생긴다.
+- 가로로 스크롤되는 표에서는 화면 밖 열에 걸린 머리글 필터를 놓치기 쉽다. 표 위 막대를 쓰거나, `filters`를 직접 들고 표 위에 "필터 모두 지우기" 버튼을 둔다(`setFilters({})`, 아래 `ClearAllFilters` 예제).
+
 ## 핵심 API
 
 | prop | 값 | 메모 |
@@ -26,14 +32,16 @@
 | `columns` | `DataColumn<T>[]` | 또는 `children` render prop의 `Column` (둘 중 하나만) |
 | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
 | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |
-| `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | |
+| `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | 걸린 열만 담긴다. 모두 지우려면 `{}` |
 | `loading` | boolean | 행 자리에 Skeleton을 그리고 표에 `aria-busy`를 단다. 갖고 있던 행도 가리니, 이전 행을 남기는 재조회에는 주지 않는다 |
 | `emptyText` | ReactNode | 보여 줄 행이 없을 때의 문구 |
 | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
-| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`selectAll`·`selectRow`·`scroll` |
+| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`scroll` |
 | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |
 
 `DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수).
+`filter`를 준 열은 머리글에 깔때기 버튼이 생긴다. `"text"`는 입력칸, `{ options }`는 `전체`를 포함한 라디오이고 고르거나 입력하는 즉시 반영된다. 데스크톱은 Popover, 모바일 밀도(`data-dds-density="mobile"`)는 하단 Sheet다.
+`sortable`과 `filter`를 함께 준 열은 `width`를 130px 이상으로 둔다. 터치 화면에서 세 글자 머리글까지 보이는 폭이고, 더 길면 한 글자에 12px씩 더한다. 모자라면 머리글이 말줄임되고(터치로는 전체를 볼 수 없다), 120px보다 좁으면 필터 버튼이 라벨 아래 줄로 내려가 머리글이 높아진다.
 열에 `width`를 하나도 안 주면 열이 내용만큼 넓어진다(가상 스크롤 제외). 하나라도 주면 표 폭이 고정돼 넘치는 글은 말줄임하고, `width`가 없는 열은 남는 폭을 똑같이 나눠 갖는다(최소 120px) — 글이 긴 열에는 `width`를 준다. 모든 열에 `width`가 있고 표가 합계보다 넓으면 비율대로 늘어난다.
 말줄임된 칸은 마우스를 올리면 전체 글이 툴팁으로 뜬다. 키보드·터치로는 볼 수 없으니 꼭 읽어야 하는 글이면 `width`를 넉넉히 준다.
 고정 열(`pin`) 옆에 열 하나(120px)도 보이지 않을 만큼 좁아지면 고정이 모두 풀려 함께 가로 스크롤된다. 넓어지면 다시 고정된다.
@@ -47,8 +55,8 @@
 ## 접근성
 
 - `caption`이 표 이름이 된다. 스크롤 영역은(`virtual`이거나 내용이 넘칠 때) `"{caption} 스크롤"` region으로 키보드 포커스를 받는다.
-- 정렬 가능한 머리글은 `"{header} 정렬"` 버튼이며 `aria-sort`가 반영된다. 필터 입력은 `"{header} 필터"` 이름을 가진다.
-- 필터가 걸리면 `role="status"`로 결과 건수를 알린다. 이 이름과 문구는 모두 `labels`로 바꾼다.
+- 정렬 가능한 머리글은 `"{header} 정렬"` 버튼이며 `aria-sort`가 반영된다. 필터 버튼은 `"{header} 필터"`이고 걸리면 `"{header} 필터: {값}"`이 된다.
+- 필터가 걸리면 `role="status"`로 결과 건수를 알린다. 열린 필터 창에도 같은 문구가 보인다. 이 이름과 문구는 모두 `labels`로 바꾼다.
 - 행 선택 체크박스 이름은 `"{caption} {rowKey} 선택"`이라 `rowKey`는 사람이 읽을 수 있는 값이 좋다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
 
 ## 예제
@@ -56,7 +64,11 @@
 ```tsx
 import { Badge } from "@dg-design/react/badge";
 import { Button } from "@dg-design/react/button";
-import { type DataColumn, DataTable } from "@dg-design/react/data-table";
+import { type DataColumn, DataTable, type DataTableFilters } from "@dg-design/react/data-table";
+import { FilterToolbox } from "@dg-design/react/filter-toolbox";
+import { SearchIcon } from "@dg-design/react/icon";
+import { Select } from "@dg-design/react/select";
+import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
 type Project = { id: string; name: string; owner: string; tasks: number; status: "active" | "idle" };
@@ -85,6 +97,98 @@ const columns: DataColumn<Project>[] = [
 /** 열 배열로 정의 — 정렬·텍스트 필터, 숫자 열은 end 정렬 */
 export function SortableAndFilterable() {
   return <DataTable data={projects} rowKey="id" caption="프로젝트 목록" columns={columns} defaultSort={{ id: "name", direction: "asc" }} />;
+}
+
+const STATUS = { active: "진행 중", idle: "대기" };
+
+/** 머리글 필터를 부모가 들고 한 번에 지운다 — 가로로 긴 표에서 화면 밖 열의 필터를 놓치지 않는다 */
+export function ClearAllFilters() {
+  const [filters, setFilters] = React.useState<DataTableFilters>({ status: "active" });
+  return (
+    <div style={{ display: "grid", gap: "var(--dds-dimension-x2)", justifyItems: "start" }}>
+      <Button size="small" intent="neutral" variant="ghost" disabled={Object.keys(filters).length === 0} onClick={() => setFilters({})}>
+        필터 모두 지우기
+      </Button>
+      <DataTable
+        data={projects}
+        rowKey="id"
+        caption="필터가 걸린 프로젝트"
+        filters={filters}
+        onFiltersChange={setFilters}
+        columns={[
+          { field: "name", header: "이름", filter: "text", width: 240 },
+          { field: "owner", header: "담당", filter: "text", width: 160 },
+          {
+            field: "status",
+            header: "상태",
+            width: 140,
+            cell: (row) => STATUS[row.status],
+            filter: { options: Object.entries(STATUS).map(([value, label]) => ({ value, label })) },
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** 표 위 필터 막대 — 검색 + 속성 이름이 보이는 칩 + 결과 수 + 초기화. 거르는 코드는 앱이 갖는다 */
+export function FilterBarAbove() {
+  const [query, setQuery] = React.useState("");
+  const [status, setStatus] = React.useState<"all" | Project["status"]>("all");
+  const rows = projects.filter(
+    (row) => `${row.name} ${row.owner}`.includes(query) && (status === "all" || row.status === status),
+  );
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dds-dimension-x3)" }}>
+      <FilterToolbox.Root aria-label="프로젝트 필터">
+        <FilterToolbox.Chips>
+          <TextField
+            aria-label="프로젝트 검색"
+            placeholder="이름, 담당 검색"
+            prefix={<SearchIcon size={16} />}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            style={{ flex: "1 1 12rem", maxWidth: "16rem" }}
+          />
+          <Select.Root value={status} onValueChange={(value) => setStatus(value as typeof status)} presentation="auto">
+            <Select.Trigger variant="chip" active={status !== "all"} aria-label="상태">
+              {`상태: ${status === "all" ? "전체" : STATUS[status]}`}
+            </Select.Trigger>
+            <Select.Content title="상태">
+              <Select.Option value="all">전체</Select.Option>
+              <Select.Option value="active">{STATUS.active}</Select.Option>
+              <Select.Option value="idle">{STATUS.idle}</Select.Option>
+            </Select.Content>
+          </Select.Root>
+        </FilterToolbox.Chips>
+        <FilterToolbox.Count>{rows.length}건</FilterToolbox.Count>
+        <FilterToolbox.Actions>
+          <Button
+            size="small"
+            intent="neutral"
+            variant="ghost"
+            disabled={!query && status === "all"}
+            onClick={() => {
+              setQuery("");
+              setStatus("all");
+            }}
+          >
+            초기화
+          </Button>
+        </FilterToolbox.Actions>
+      </FilterToolbox.Root>
+      <DataTable
+        data={rows}
+        rowKey="id"
+        caption="검색한 프로젝트"
+        emptyText="조건에 맞는 프로젝트가 없습니다."
+        columns={[
+          { field: "name", header: "이름", sortable: true },
+          { field: "owner", header: "담당", sortable: true },
+        ]}
+      />
+    </div>
+  );
 }
 
 /** 행 선택 — 선택 키를 부모가 들고 일괄 작업에 쓴다 */
@@ -124,6 +228,8 @@ export function LoadingAndLabels() {
           sort: (header) => `Sort by ${header}`,
           filter: (header) => `Filter by ${header}`,
           filterResult: (count) => `${count} results`,
+          filterClear: "Clear",
+          filterDone: "Done",
         }}
       />
     </div>
