@@ -1,16 +1,18 @@
 /**
  * @title TextField
- * @summary 한 줄 텍스트 입력. 이메일·비밀번호·검색·숫자 등 type과 앞뒤 장식(prefix·suffix)을 지원한다.
+ * @summary 한 줄 텍스트 입력. 이메일·비밀번호·검색 등 type과 앞뒤 장식(prefix·suffix)을 지원한다.
  *
  * ## 언제 쓰나
  *
- * - 이름, 이메일, 검색어, 금액 같은 한 줄 입력.
+ * - 이름, 이메일, 검색어 같은 한 줄 입력.
+ * - 전화번호·우편번호·송장 번호처럼 앞자리 0이 있는 번호는 `inputMode="numeric"`을 준다.
  * - 단위·아이콘이 붙는 입력은 `prefix`·`suffix`.
  * - 모바일 밀도 앱은 `variant="box"|"line"`으로 모양을 바꾼다.
  *
  * ## 쓰지 말 때
  *
  * - 여러 줄 입력은 `TextArea`.
+ * - 금액·수량·크기처럼 값이 숫자면 `NumberField`. `type="number"`는 붙여넣은 "3만"을 경고 없이 3으로 바꾸고 쉼표를 보일 수 없다.
  * - 정해진 목록에서 고르기는 `Select`, 날짜는 `DatePicker`.
  * - 파일은 `FileInput`.
  *
@@ -18,7 +20,7 @@
  *
  * | prop | 값 | 메모 |
  * | --- | --- | --- |
- * | `type` | `text`(기본) · `email` · `password` · `tel` · `url` · `search` · `number` | |
+ * | `type` | `text`(기본) · `email` · `password` · `tel` · `url` · `search` · `number` | 숫자는 `number` 대신 `NumberField`를 쓴다 |
  * | `size` | `xsmall`(28) · `medium`(기본) · `large` | `small`은 없다. `xsmall`은 데스크톱 표 툴바·필터 줄에서 Button `xsmall`(28) 옆에 둔다. 모바일 밀도에서는 `medium`으로 그린다(16px 미만 입력은 iOS가 확대). `large`(52)는 밀도와 무관해 모바일 밀도의 `medium`(56)보다 낮다. 모바일 화면은 `medium`을 쓴다 |
  * | `variant` | `outline`(기본) · `box` · `line` | `box`·`line`은 `[data-dds-density="mobile"]` 안에서만 적용된다 |
  * | `prefix`·`suffix` | ReactNode | 둘 중 하나라도 넘기면(값이 `null`·`undefined`여도) wrapper가 생긴다. `className`·`style`은 wrapper에, `ref`와 나머지 prop은 input에 붙는다. 글자만 있는 장식은 전체 폭의 60%를 넘으면 말줄임되니 긴 안내는 `Field.Description`에 둔다. 입력 도중 나타나는 장식은 `suffix={value ? <지우기 버튼> : null}`처럼 prop을 늘 넘긴다. prop 자체를 넣고 빼면 input이 다시 마운트돼 포커스와 값을 잃는다 |
@@ -55,13 +57,13 @@ export function WithFieldError() {
   );
 }
 
-/** 앞뒤 장식 — 단위와 검색 아이콘 */
+/** 앞뒤 장식 — 고정된 글자와 검색 아이콘. 단위가 붙는 숫자는 `NumberField`에 같은 `suffix`를 준다 */
 export function PrefixSuffix() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--dds-space-field-gap)" }}>
       <Field.Root>
-        <Field.Label>예산</Field.Label>
-        <TextField type="number" defaultValue={100} suffix="만원" />
+        <Field.Label>회사 이메일</Field.Label>
+        <TextField defaultValue="dogeol" suffix="@example.com" />
       </Field.Root>
       <TextField
         type="search"

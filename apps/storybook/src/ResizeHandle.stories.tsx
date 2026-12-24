@@ -19,10 +19,13 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   render: function Render() {
     const [open, setOpen] = React.useState(false);
     const [leftWidth, setLeftWidth] = React.useState(220);
+    const [locked, setLocked] = React.useState(false);
+    const [saved, setSaved] = React.useState({ width: 220, count: 0 });
+    const save = (width: number) => setSaved((prev) => ({ width, count: prev.count + 1 }));
 
     return (
       <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-        <div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -37,6 +40,17 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
           >
             {open ? "패널 데모 닫기" : "패널 데모 열기"}
           </button>
+          <label>
+            <input
+              type="checkbox"
+              checked={locked}
+              onChange={(event) => setLocked(event.currentTarget.checked)}
+            />{" "}
+            잠금
+          </label>
+          <span data-testid="saved">
+            저장한 너비 {saved.width}px · 저장 {saved.count}번
+          </span>
         </div>
 
         {open && (
@@ -66,8 +80,13 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
               min={120}
               max={360}
               step={10}
+              disabled={locked}
               onValueChange={setLeftWidth}
-              onReset={() => setLeftWidth(220)}
+              onValueCommit={save}
+              onReset={() => {
+                setLeftWidth(220);
+                save(220);
+              }}
             />
             <div style={{ flex: 1, padding: 16 }}>본문 영역</div>
           </div>

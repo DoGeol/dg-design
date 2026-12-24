@@ -373,3 +373,53 @@ it("열린 채 Field 라벨을 다시 누르면 닫히고 바로 다시 열리�
   expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   expect(screen.queryByRole("listbox")).toBeNull();
 });
+
+describe("Select 비어 있음을 고르는 옵션", () => {
+  function Assignee(props: Partial<React.ComponentProps<typeof Select.Root>>) {
+    return (
+      <form data-testid="form">
+        <Select.Root name="assignee" defaultValue="kim" {...props}>
+          <Select.Trigger placeholder="선택하세요" />
+          <Select.Content>
+            <Select.Option value="">담당자 없음</Select.Option>
+            <Select.Option value="kim">김철수</Select.Option>
+            <Select.Option value="lee">이영희</Select.Option>
+          </Select.Content>
+        </Select.Root>
+      </form>
+    );
+  }
+
+  it("Home과 Enter로 비우면 빈 문자열로 알리고, 이름이 보이고, required는 채우지 못한다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Assignee required onValueChange={onValueChange} />);
+    await user.click(trigger());
+    await user.keyboard("{Home}{Enter}");
+    expect(onValueChange.mock.calls).toEqual([[""]]);
+    expect(document.activeElement).toBe(trigger());
+    expect(trigger().textContent).toBe("담당자 없음");
+    expect(trigger().querySelector("[data-placeholder]")).toBeNull();
+    expect(submitted()).toEqual([["assignee", ""]]);
+    expect(form().checkValidity()).toBe(false);
+
+    await user.click(trigger());
+    const empty = screen.getByRole("option", { name: "담당자 없음" });
+    expect(empty.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(empty);
+    await user.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("검색형은 다른 이름을 치면 숨기고, 그 이름을 찾아 Enter로 비운다", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Assignee search="content" onValueChange={onValueChange} />);
+    await user.click(trigger());
+    await user.keyboard("이영");
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["이영희"]);
+    await user.keyboard("{Backspace}{Backspace}없음{Enter}");
+    expect(onValueChange.mock.calls).toEqual([[""]]);
+    expect(trigger().textContent).toBe("담당자 없음");
+  });
+});

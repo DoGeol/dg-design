@@ -337,6 +337,7 @@ markFieldControl(SelectTrigger);
 export interface SelectOptionProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value">,
     OptionLabelProps {
+  /** `""`는 "없음"·"전체"처럼 비어 있음을 고르는 옵션이다. `required`는 채우지 못한다. */
   value: string;
 }
 

@@ -1,0 +1,44 @@
+@layer dds {
+  .dds-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    /* min-width가 flex 항목의 자동 최소 폭을 없애, 좁은 버튼에서 상자만 글자보다 작게 눌린다. */
+    flex-shrink: 0;
+    min-width: var(--dds-dimension-x5);
+    min-height: var(--dds-dimension-x5);
+    padding-inline: var(--dds-dimension-x1);
+    border: 1px solid var(--dds-color-stroke-neutral-weak);
+    border-radius: var(--dds-radius-r1);
+    /* 배경과 글자색을 함께 정해 진한 버튼·Tooltip 위에서도 부모 색을 물려받지 않고 읽히게 한다. */
+    background-color: var(--dds-color-bg-neutral-weak);
+    color: var(--dds-color-fg-neutral);
+    font-family: inherit;
+    font-size: var(--dds-font-size-t1);
+    font-weight: var(--dds-font-weight-regular);
+    line-height: var(--dds-line-height-t1);
+    white-space: nowrap;
+    /* RTL 문장에서 "⌘1"처럼 기호로 시작하는 키가 뒤집히지 않게 한다. */
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .dds-kbd[hidden] {
+    display: none;
+  }
+
+  .dds-kbd + .dds-kbd {
+    margin-left: var(--dds-dimension-x1);
+  }
+
+  /* 자기 direction이 늘 ltr라 margin-inline-start가 바깥 방향을 따르지 못한다. */
+  [dir="rtl"] .dds-kbd + .dds-kbd {
+    margin-left: 0;
+    margin-right: var(--dds-dimension-x1);
+  }
+  [dir="rtl"] [dir="ltr"] .dds-kbd + .dds-kbd {
+    margin-left: var(--dds-dimension-x1);
+    margin-right: 0;
+  }
+}

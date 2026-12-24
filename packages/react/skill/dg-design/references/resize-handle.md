@@ -27,6 +27,7 @@
 | `step` | `number` | `1` | 키보드 1회 이동량 |
 | `fromDrag` | `(startValue: number, deltaPixels: number) => number \| null` | 픽셀 더하기 | 포인터 이동량을 값의 단위·방향으로 변환한 뒤 범위를 제한. null은 무시 |
 | `onValueChange` | `(value: number) => void` | 필수 | 조절 중 실시간 호출되는 변경 콜백 |
+| `onValueCommit` | `(value: number) => void` | 선택 | 조절이 끝나고 값이 달라졌을 때 호출. 끌기는 놓을 때 한 번, 키보드는 누를 때마다. 취소하면 호출되지 않음 |
 | `onReset` | `() => void` | 선택 | 더블클릭 또는 Enter/Space 키 입력 시 호출되는 초기화 콜백 |
 | `disabled` | `boolean` | `false` | 조작 비활성화 여부 |
 
@@ -36,7 +37,7 @@
 - 키보드 포커스 시 포인터 방향과 같게 ArrowLeft/ArrowUp으로 -step, ArrowRight/ArrowDown으로 +step, Home/End로 하한/상한 이동을 지원합니다.
 - Enter 또는 Space 키를 눌러 기본값(`onReset`)으로 복원할 수 있습니다.
 - 드래그 중 Escape를 누르면 끌기 전 값으로 되돌립니다.
-- 비율·rem 패널에는 `fromDrag`로 포인터 px를 값 단위로 변환합니다. 변경 콜백은 이동 중 호출되므로 저장 시점은 소비자가 관리합니다.
+- 비율·rem 패널에는 `fromDrag`로 포인터 px를 값 단위로 변환합니다. `onValueChange`는 끄는 동안 계속 호출되므로 저장은 `onValueCommit`에서 합니다. `onReset`은 확정 콜백을 부르지 않으니 초기화한 값은 직접 저장합니다.
 
 ## 예제
 
@@ -49,13 +50,13 @@ import * as React from "react";
  *
  * localStorage 연동 패턴:
  * - 패널 너비 저장은 브라우저 설정이므로 문서 저장과 분리하여 다룹니다.
- * - onValueChange 시 debounce하여 localStorage에 저장하거나, 드래그 종료 시 동기화합니다.
+ * - 끄는 동안에는 화면만 바꾸고, 조절이 끝나면 onValueCommit에서 한 번 저장합니다.
  */
 export function FlexSplit() {
   const DEFAULT_WIDTH = 240;
   const [sidebarWidth, setSidebarWidth] = React.useState(DEFAULT_WIDTH);
 
-  // 로컬 스토리지 연동 예시 (마운트 시 로드, 변경 시 저장)
+  // 로컬 스토리지 연동 예시 (마운트 시 로드, 조절이 끝나면 저장)
   React.useEffect(() => {
     try {
       const saved = localStorage.getItem("app:sidebar-width");
@@ -70,8 +71,7 @@ export function FlexSplit() {
     }
   }, []);
 
-  const handleValueChange = (newWidth: number) => {
-    setSidebarWidth(newWidth);
+  const saveWidth = (newWidth: number) => {
     try {
       localStorage.setItem("app:sidebar-width", String(newWidth));
     } catch {
@@ -106,8 +106,12 @@ export function FlexSplit() {
         min={160}
         max={400}
         step={10}
-        onValueChange={handleValueChange}
-        onReset={() => handleValueChange(DEFAULT_WIDTH)}
+        onValueChange={setSidebarWidth}
+        onValueCommit={saveWidth}
+        onReset={() => {
+          setSidebarWidth(DEFAULT_WIDTH);
+          saveWidth(DEFAULT_WIDTH);
+        }}
       />
       <main style={{ flex: 1, padding: 16 }}>
         <strong>본문 영역</strong>

@@ -109,6 +109,10 @@
       "types": "./dist/icon/Icon.d.ts",
       "default": "./dist/icon/Icon.js"
     },
+    "./kbd": {
+      "types": "./dist/kbd/Kbd.d.ts",
+      "default": "./dist/kbd/Kbd.js"
+    },
     "./list": {
       "types": "./dist/list/List.d.ts",
       "default": "./dist/list/List.js"
@@ -116,6 +120,10 @@
     "./multi-select": {
       "types": "./dist/multi-select/MultiSelect.d.ts",
       "default": "./dist/multi-select/MultiSelect.js"
+    },
+    "./number-field": {
+      "types": "./dist/number-field/NumberField.d.ts",
+      "default": "./dist/number-field/NumberField.js"
     },
     "./notification-badge": {
       "types": "./dist/notification-badge/NotificationBadge.d.ts",

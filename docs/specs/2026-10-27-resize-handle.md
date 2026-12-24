@@ -85,6 +85,7 @@ export function CustomSeparator() {
 | `step` | `number`, 기본 1 (키보드 1회 이동량) |
 | `fromDrag` | `(startValue: number, deltaPixels: number) => number \| null`, 선택. 값 단위로 변환 후 min/max를 적용한다. null은 해당 이동을 무시한다. 생략하면 기존처럼 px를 더한다 |
 | `onValueChange` | `(value: number) => void`, 필수 변경 콜백 |
+| `onValueCommit` | `(value: number) => void`, 선택. 조절이 끝나고 값이 달라졌을 때 호출한다(2026-12-24 추가) |
 | `onReset` | `() => void`, 선택; 더블클릭 또는 리셋 키 시 호출 |
 | `disabled` | `boolean`, 기본 false |
 | HTML 속성 | div ref·className·style 전달, role·tabIndex·aria-value는 내부가 소유 |
@@ -105,7 +106,7 @@ export function CustomSeparator() {
 - **캡처 해제:** `onPointerUp` 또는 `onPointerCancel` 시 `releasePointerCapture`를 호출하고 드래그 상태를 정리한다.
 - **취소 복구:** `onPointerCancel`이 발생하면 드래그 직전의 확정 값으로 복구한다.
 - **단위 무관성:** `value`는 px·rem·fr·% 등 특정 단위에 구애받지 않는 숫자다. `fromDrag` 훅 옵션/prop으로 픽셀을 소비자 단위로 환산한 뒤 제한한다(2026-10-27 합동 개선).
-- **저장 분리:** localStorage 키나 직렬화 로직은 컴포넌트가 알지 못한다. 저장은 `onValueChange`나 `onReset`을 듣는 소비자가 수행한다.
+- **저장 분리:** localStorage 키나 직렬화 로직은 컴포넌트가 알지 못한다. 저장은 `onValueCommit`이나 `onReset`을 듣는 소비자가 수행한다. `onValueChange`는 끄는 동안 계속 불린다([확정 콜백 스펙](2026-12-24-resize-handle-commit.md), 2026-12-24).
 
 ## 상태 축·키보드·접근성
 
@@ -119,7 +120,7 @@ export function CustomSeparator() {
 | ArrowLeft / ArrowRight | vertical: -step / +step (min·max 제한) |
 | ArrowUp / ArrowDown | horizontal: -step / +step — 포인터(아래로 끌면 +)와 같은 방향 (2026-11-07 수정) |
 | Home / End | min 하한 / max 상한으로 즉시 이동 |
-| Enter / Space | `onReset`이 정의되어 있으면 기본값 복원 호출 |
+| Enter / Space | `onReset`이 정의되어 있으면 기본값 복원 호출. 끄는 중이면 끌기도 끝낸다(2026-12-24) |
 | DoubleClick | `onReset`이 정의되어 있으면 기본값 복원 호출 |
 
 - ARIA 명세: `role="separator"`, `aria-orientation`, `aria-valuenow={Math.round(value)}`, `aria-valuemin={min}`, `aria-valuemax={max}`.

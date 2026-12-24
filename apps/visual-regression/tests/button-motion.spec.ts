@@ -70,7 +70,7 @@ test.describe("Button 모션", () => {
     expectSameBox(before.box, loaded.box);
 
     await expect.poll(async () => (await opacities(wrapper)).spinner).toBe(1);
-    expect((await opacities(wrapper)).content).toBe(0);
+    await expect.poll(async () => (await opacities(wrapper)).content).toBe(0);
 
     // 복귀도 같은 크기로 돌아오고, 전환이 끝나면 Spinner가 내려간다.
     await page.getByTestId("toggle-loading").click();
