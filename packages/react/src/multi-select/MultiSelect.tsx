@@ -77,9 +77,12 @@ export interface MultiSelectRootProps {
   searchProps?: MultiSelectSearchInputProps;
   /** 기본은 라벨 텍스트의 NFKD 소문자 포함 비교라 조합 중인 한글도 맞는다. `null`이면 필터하지 않는다(서버 검색). */
   filter?: MultiSelectFilter | null;
-  /** 앞뒤 공백을 뗀 질의를 받는다. resolve가 옵션을 주면 선택에 추가하고 질의를 비운다. void면 아무것도 하지 않는다. */
+  /**
+   * 앞뒤 공백을 뗀 질의를 받는다. resolve가 옵션을 주면 선택에 추가하고 질의를 비운다. void면 아무것도 하지 않는다.
+   * 패널·Sheet 안 검색의 Enter는 이름이 같은 옵션을 고르고, 없으면 만든다.
+   */
   onCreate?: MultiSelectCreate;
-  /** `onCreate`와 함께 줄 때만 "만들기" 항목이 생긴다 — 문구는 소비자 소유다. */
+  /** `onCreate`와 함께 줄 때만 "만들기" 항목이 생긴다 — 문구는 소비자 소유다. 빈 값을 돌려주면 항목도 없다. Sheet에서 그 항목만 남으면 아래 버튼 문구로도 쓴다. */
   createLabel?: (query: string) => React.ReactNode;
   /** 없으면 실패해도 문구를 띄우지 않고 항목만 복구한다. */
   createErrorLabel?: (error: unknown, query: string) => React.ReactNode;

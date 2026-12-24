@@ -151,3 +151,50 @@ test("아직 옵션이 없는 묶음은 제목과 불러오는 중 문구를 보
   await expect(page.getByText("우리 팀")).toBeVisible();
   await expect(page.getByText("불러오는 중")).toBeVisible();
 });
+
+test("Sheet에서 새 옵션: 만들기만 남으면 아래 버튼이 만들기가 되고, Enter로도 만든다. Sheet는 열린 채다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "sheet-create-demo", "density:mobile");
+  await combobox(page, "태그").click();
+  const search = page.getByRole("searchbox", { name: "태그 검색" });
+  const button = page.getByRole("dialog").getByRole("button");
+  await search.fill("등산");
+  await expect(button).toHaveText("완료");
+
+  await search.fill("실패");
+  await expect(button).toHaveText('"실패" 추가');
+  const width = (await box(button)).width;
+  await button.click();
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByRole("alert")).toHaveText("실패 태그를 추가하지 못했습니다. 다시 누르세요.");
+  await button.click();
+  await expect(button).toHaveText("완료");
+  expect((await box(button)).width).toBe(width);
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("option", { name: "실패", exact: true })).toHaveAttribute("aria-selected", "true");
+
+  await search.fill("산책");
+  await search.press("Enter");
+  await expect(search).toHaveValue("");
+  await search.fill("주말");
+  await search.press("Enter");
+  await search.press("Enter");
+  await expect(page.getByRole("option", { name: "주말", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.type("산책");
+  await expect(search).toHaveValue("산책");
+  await button.click();
+  await expect(combobox(page, "태그")).toHaveText("3개 선택됨");
+});
+
+test("만들기 버튼의 긴 글자는 끝까지 보이고, 검색 입력과 버튼은 낮은 화면에서도 화면 안에 있다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 380 });
+  await open(page, "sheet-create-demo", "density:mobile");
+  await combobox(page, "태그").click();
+  const search = page.getByRole("searchbox", { name: "태그 검색" });
+  await search.fill("띄어쓰기없이아주길게적은새태그이름".repeat(3));
+  const button = page.getByRole("dialog").getByRole("button");
+  await expect(button).toContainText("추가");
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await expect(search).toBeInViewport({ ratio: 1 });
+  expect(await button.evaluate((node) => [node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight])).toEqual([0, 0]);
+});

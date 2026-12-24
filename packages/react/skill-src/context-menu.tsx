@@ -9,7 +9,7 @@
  *
  * ## 쓰지 말 때
  *
- * - **마우스 전용**이다 — 브라우저가 `contextmenu` 이벤트를 내면 메뉴 키로도 열리지만, 키보드·터치 long-press로 열린다고 보장하지 않는다. 같은 행동이 화면의 버튼이나 `DropdownMenu`로도 닿아야 한다(`RowMenuWithMore` 예제).
+ * - **마우스 전용**이다 — 브라우저가 `contextmenu` 이벤트를 내면 메뉴 키로도 열리지만, 키보드·터치 long-press로 열린다고 보장하지 않는다. 같은 행동이 화면의 버튼이나 `DropdownMenu`로도 닿아야 한다.
  * - 버튼으로 여는 메뉴 — `DropdownMenu`.
  * - 값 고르기 — `Select`.
  *
@@ -28,7 +28,7 @@
  * ## 접근성
  *
  * - 연 뒤의 키보드(화살표·Enter·Esc·Tab)와 하위 메뉴는 DropdownMenu와 같다.
- * - 우클릭 말고는 여는 경로를 보장하지 않으니 메뉴의 행동을 다른 UI로도 제공한다.
+ * - 우클릭 말고는 여는 경로를 보장하지 않으니 메뉴의 행동을 다른 UI로도 제공한다(아래 `RowMenuWithMore` 예제).
  * - `ContextMenu.Content`에 `aria-label`로 무엇의 메뉴인지 적는다.
  * - 서버 컴포넌트 파일에서는 named export(`ContextMenuItem`)를 쓴다.
  */

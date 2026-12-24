@@ -56,6 +56,39 @@ describe("DatePicker input formats", () => {
     }
     expect(normalizeTimeInput("25:30", format)).toMatchObject({ error: { code: "invalid-input" } });
   });
+
+  it.each([
+    ["19시", "19:00"], ["0시", "00:00"], ["오후 3시", "15:00"], ["오전 12시", "00:00"], ["오후 7시 30분", "19:30"],
+    ["오후3시5분", "15:05"], ["오후 7시 30", "19:30"], ["오후 3시 반", "15:30"], ["19시 05분", "19:05"],
+  ])("한국어로 쓴 %s를 읽는다", (text, value) => {
+    for (const hourCycle of [undefined, 12, 24] as const) {
+      expect(normalizeTimeInput(text, { locale: "ko-KR", hourCycle }), `${hourCycle}`).toEqual({ valid: true, value });
+    }
+  });
+
+  it("오전·오후가 없는 한국어 시각은 24시간제 칸에서만 그대로 읽는다", () => {
+    for (const [text, value] of [["7시", "07:00"], ["7시 30분", "07:30"]] as const) {
+      expect(normalizeTimeInput(text, { locale: "ko-KR" })).toMatchObject({ error: { code: "incomplete-input", missingPeriod: true } });
+      expect(normalizeTimeInput(text, { locale: "ko-KR", hourCycle: 24 })).toEqual({ valid: true, value });
+    }
+    expect(normalizeTimeInput("오후 19시", { locale: "ko-KR" })).toMatchObject({ error: { code: "invalid-input" } });
+    expect(normalizeTimeInput("오후 3시 75분", { locale: "ko-KR" })).toEqual({ valid: true, value: "15:75" });
+  });
+
+  it("한국어 시각을 조합하는 중간 글자는 미완성이라 오류를 띄우지 않는다", () => {
+    // 두벌식 입력기가 "오후 3시 30분", "오전 3시반"을 만들며 거치는 글자들
+    const typing = ["ㅇ", "오", "옿", "오후", "오후 3", "오후 3ㅅ", "오후 3시 3", "오후 3시 30ㅂ", "오후 3시 30부",
+      "옺", "오저", "오전 3십", "오전 3시바", "오전 3시 ㅂ"];
+    for (const hourCycle of [12, 24] as const) {
+      for (const text of typing) {
+        expect(normalizeTimeInput(text, { locale: "ko-KR", hourCycle }), `${hourCycle} ${text}`)
+          .toMatchObject({ error: { code: "incomplete-input" } });
+      }
+    }
+    for (const text of ["1", "19", "19ㅅ", "19시 3", "19십"]) {
+      expect(normalizeTimeInput(text, { locale: "ko-KR", hourCycle: 24 }), text).toMatchObject({ error: { code: "incomplete-input" } });
+    }
+  });
 });
 
 it("입력칸의 연·월·일을 뒤섞는 방향 표시 글자를 넣지 않는다", () => {

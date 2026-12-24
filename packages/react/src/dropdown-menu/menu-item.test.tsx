@@ -137,3 +137,31 @@ describe.each([
     expect(screen.getByRole("menu")).toBeTruthy();
   });
 });
+
+describe.each([
+  ["DropdownMenu", DropdownMenu, "[MouseLeft]"],
+  ["ContextMenu", ContextMenu, "[MouseRight]"],
+] as const)("%s 닫히는 동안", (_, Menu, openKeys) => {
+  it("두 번째 누름을 버리고 포커스를 트리거에 남긴다", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onClickCapture = vi.fn();
+    render(
+      <Menu.Root>
+        <Menu.Trigger asChild>
+          <button type="button">트리거</button>
+        </Menu.Trigger>
+        <Menu.Content style={{ animationDuration: "150ms" }} onClickCapture={onClickCapture}>
+          <Menu.Item onSelect={onSelect}>삭제</Menu.Item>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+    trigger().focus();
+    await user.pointer([{ target: trigger() }, { keys: openKeys }]);
+    await user.dblClick(screen.getByRole("menuitem", { name: "삭제" }));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onClickCapture).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(trigger());
+  });
+});

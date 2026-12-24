@@ -78,9 +78,12 @@ describe("달력은 날짜만 바꾼다", () => {
   it.each([
     ["ko-KR", "시간", "3:30", "적용", "오전·오후를 입력하세요. 예: 오후 01:30"],
     ["en-US", "Time", "3:30", "Apply", "Add AM or PM, for example 01:30 PM."],
-    ["ko-KR", "시간", "3:3", "적용", "시간을 입력하세요. 예: 오후 01:30"],
+    ["ko-KR", "시간", "7시", "적용", "오전·오후를 입력하세요. 예: 오후 01:30"],
+    ["ko-KR", "시간", "3:3", "적용", "시간을 읽을 수 없습니다. 예: 오후 01:30"],
+    ["ko-KR", "시간", "저녁 7시", "적용", "시간을 읽을 수 없습니다. 예: 오후 01:30"],
+    ["en-US", "Time", "noon", "Apply", "This time cannot be read. Example: 01:30 PM."],
     ["ko-KR", "시간", "3:75", "적용", "올바른 시간을 입력하세요."],
-  ])("%s %s 칸에 %s: 시각은 읽혔고 오전·오후만 없으면 그것을 묻는다", async (locale, name, text, apply, message) => {
+  ])("%s %s 칸에 %s: 빈 칸·못 읽은 글자·빠진 오전·오후를 가려 말한다", async (locale, name, text, apply, message) => {
     const user = userEvent.setup();
     render(<DatePicker kind="local-date-time" locale={locale} label="예약" defaultOpen defaultValue={null} />);
     await user.click(document.querySelector<HTMLElement>("[data-date]:not([data-outside])")!);
@@ -98,7 +101,7 @@ describe("달력은 날짜만 바꾼다", () => {
     expect(alerts()).toEqual([]);
     await user.click(press("적용"));
     expect(alerts()).toEqual(["시간을 입력하세요. 예: 오후 01:30"]);
-    expect([box("예약"), box("시간")].map((input) => input.getAttribute("aria-invalid"))).toEqual(["false", "true"]);
+    expect([box("날짜"), box("시간")].map((input) => input.getAttribute("aria-invalid"))).toEqual(["false", "true"]);
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -108,7 +111,7 @@ describe("달력은 날짜만 바꾼다", () => {
     render(<DatePicker kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
       defaultValue={parseZonedDateTime("2026-03-05T02:30:00-05:00[America/New_York]")} />);
     await user.click(day("2026-03-08"));
-    expect(box("Call").value).toBe("03/08/2026");
+    expect(box("Date").value).toBe("03/08/2026");
     expect(selected()).toEqual(["2026-03-08"]);
     expect(alerts()).toEqual(["This time does not exist in this time zone."]);
     await user.clear(box("Time"));
@@ -134,10 +137,10 @@ describe("오류 문구", () => {
   it("잘못된 값은 칸 옆에 한 번만 알린다", async () => {
     const user = userEvent.setup();
     render(<DatePicker kind="local-date-time" locale="ko-KR" label="예약" defaultOpen defaultValue={null} />);
-    await user.type(box("예약"), "2026.13.01");
+    await user.type(box("날짜"), "2026.13.01");
     expect(alerts()).toEqual(["올바른 날짜를 입력하세요."]);
-    await user.clear(box("예약"));
-    await user.type(box("예약"), "2026.12.01");
+    await user.clear(box("날짜"));
+    await user.type(box("날짜"), "2026.12.01");
     // 날짜 칸을 떠나 시간 칸으로 가는 길이다.
     await user.tab();
     expect(alerts()).toEqual([]);
@@ -351,8 +354,8 @@ it("서머타임 중복 시각은 한 묶음으로 이름과 함께 묻는다", 
   const onValueChange = vi.fn();
   render(<DatePicker kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
     defaultValue={parseZonedDateTime("2026-10-31T01:30:00-04:00[America/New_York]")} />);
-  await user.clear(box("Call"));
-  await user.type(box("Call"), "11/01/2026");
+  await user.clear(box("Date"));
+  await user.type(box("Date"), "11/01/2026");
   const group = screen.getByRole("group", { name: "Choose a time zone offset" });
   expect(within(group).getAllByRole("radio")).toHaveLength(2);
   expect(screen.getAllByRole("radio")).toHaveLength(2);

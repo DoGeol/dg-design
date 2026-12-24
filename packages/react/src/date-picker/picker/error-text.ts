@@ -49,7 +49,12 @@ export function errorText(error: InputError | null, props: PickerProps): string 
   if (!error) return null;
   const custom = props.errorMessages?.[error.code];
   if (custom) return custom;
-  const ko = isKorean(props.locale ?? "en-US");
+  const locale = props.locale ?? "en-US";
+  const ko = isKorean(locale);
+  if (error.unreadable) {
+    const example = timeInputPlaceholder({ locale, hourCycle: props.hourCycle });
+    return ko ? `시간을 읽을 수 없습니다. 예: ${example}` : `This time cannot be read. Example: ${example}.`;
+  }
   if (error.code === "invalid-preset" && error.cause && error.cause !== "invalid-preset") {
     const reason = errorText({ code: error.cause, date: error.date }, props);
     return ko ? `빠른 선택을 사용할 수 없습니다: ${reason}` : `Preset unavailable: ${reason}`;

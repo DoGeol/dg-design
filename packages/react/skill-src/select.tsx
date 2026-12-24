@@ -7,7 +7,7 @@
  * - 선택지가 5개부터이고 하나만 고를 때. 15개쯤까지는 그대로, 그보다 많으면(담당자·시간대) `search="content"`로 패널 안 검색을 켠다.
  * - 후보를 서버에서 받으면 `search="content"` + `filter={null}` + `onSearchChange`.
  * - 툴바 필터처럼 칩 모양 트리거가 필요하면 `Select.Trigger variant="chip"`. 필터 칩과 속성 행(`PropertyField`)은 4개 이하여도 Select를 쓴다.
- * - 비워도 되는 값이면 `value=""`인 옵션을 맨 앞에 하나 둔다(`Clearable`). 문구는 "지우기"가 아니라 "담당자 없음"처럼 상태로 쓰고, 비어 있을 때 `undefined`가 아니라 `""`를 준다.
+ * - 비워도 되는 값이면 `value=""`인 옵션을 맨 앞에 하나 둔다. 문구는 "지우기"가 아니라 "담당자 없음"처럼 상태로 쓰고, 비어 있을 때 `undefined`가 아니라 `""`를 준다.
  * - 모바일 밀도 앱은 `presentation="auto"`로 목록을 하단 Sheet로 연다.
  *
  * ## 쓰지 말 때
@@ -15,6 +15,7 @@
  * - 2~4개 중 하나이고 모두 보여도 되면 `RadioGroup`.
  * - 여러 개 고르기는 `MultiSelect`.
  * - 행동(명령) 고르기는 `DropdownMenu` — Select는 값을 고른다.
+ * - 목록이나 표의 행 안에서 역할이나 상태처럼 값 하나를 바꾸는 자리는 `DropdownMenu.RadioGroup`.
  * - 날짜는 `DatePicker`.
  *
  * ## 핵심 API

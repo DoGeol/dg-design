@@ -2,6 +2,7 @@
  * 하위 경로 가드. build 뒤 dist를 정적 import 그래프로 훑는다(의존성 0).
  * 배럴(dist/index.js)은 모든 컴포넌트와 CSS를 import한다. 하위 경로 진입점이 배럴에 닿으면
  * 컴포넌트 하나만 써도 전부 딸려오므로 실패시킨다. 하위 경로마다 닿는 폴더·CSS도 출력한다.
+ * 타입에만 있고 JS에는 없는 export도 실패시킨다. 앱의 타입 검사는 통과하고 실행할 때 깨진다.
  * d.ts에 확장자 없는 상대 경로가 남아도 실패한다. nodenext 소비자는 그 타입을 오류 없이 any로 받는다.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -32,6 +33,25 @@ function reach(entry) {
     }
   }
   return seen;
+}
+
+/** `export { a, b as c }`와 `export declare const d`가 내보내는 값의 이름. 타입은 뺀다. */
+function exportedValues(file) {
+  const src = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const lists = [...src.matchAll(/export\s*\{([^}]*)\}/g)].flatMap(([, list]) => list.split(","));
+  return [
+    ...lists.map((name) => name.trim()).filter((name) => name && !name.startsWith("type ")).map((name) => name.split(/\s+as\s+/).pop()),
+    ...[...src.matchAll(/export\s+(?:declare\s+)?(?:const|function|class)\s+(\w+)/g)].map(([, name]) => name),
+  ];
+}
+
+const typeOnly = entries.flatMap(([subpath, target]) => {
+  const runtime = new Set(exportedValues(join(root, target.default)));
+  return exportedValues(join(root, target.types)).filter((name) => !runtime.has(name)).map((name) => `${subpath}: ${name}`);
+});
+if (typeOnly.length > 0) {
+  console.error(`타입에만 있고 JS에 없는 export:\n  ${typeOnly.join("\n  ")}`);
+  process.exit(1);
 }
 
 const failures = [];

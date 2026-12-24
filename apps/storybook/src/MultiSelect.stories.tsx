@@ -99,6 +99,48 @@ export const SearchContentDemo: StoryObj<typeof meta> = {
   ),
 };
 
+function SheetCreate() {
+  const [tags, setTags] = React.useState(["주말", "주말 등산", "평일 저녁"]);
+  const failed = React.useRef(false);
+  return (
+    <MultiSelect.Root
+      presentation="sheet"
+      search="content"
+      searchProps={{ "aria-label": "태그 검색", placeholder: "검색 또는 추가" }}
+      createLabel={(query) => `"${query}" 추가`}
+      createErrorLabel={(_, query) => `${query} 태그를 추가하지 못했습니다. 다시 누르세요.`}
+      onCreate={async (query) => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        if (query === "실패" && !failed.current) {
+          failed.current = true;
+          throw new Error("서버");
+        }
+        setTags((prev) => [...prev, query]);
+        return { value: query, label: query };
+      }}
+    >
+      <MultiSelect.Trigger aria-label="태그" placeholder="태그 고르기" />
+      <MultiSelect.Content title="태그">
+        {tags.map((tag) => (
+          <MultiSelect.Option key={tag} value={tag}>
+            {tag}
+          </MultiSelect.Option>
+        ))}
+      </MultiSelect.Content>
+    </MultiSelect.Root>
+  );
+}
+
+/** Sheet에서 새 옵션 만들기. "실패"는 처음 한 번 실패한다. Playwright가 `multiselect--sheet-create-demo`를 쓴다. */
+export const SheetCreateDemo: StoryObj<typeof meta> = {
+  name: "Sheet create demo",
+  render: () => (
+    <div style={{ padding: 24, maxWidth: 360 }}>
+      <SheetCreate />
+    </div>
+  ),
+};
+
 function MatrixCell({
   label,
   children,

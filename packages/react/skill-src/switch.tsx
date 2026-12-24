@@ -31,6 +31,7 @@
  * - 모바일 밀도에서는 라벨이 있는 행의 높이가 44다.
  */
 import { Field } from "@dg-design/react/field";
+import { Separator } from "@dg-design/react/separator";
 import { Switch } from "@dg-design/react/switch";
 import * as React from "react";
 
@@ -53,6 +54,26 @@ export function SettingRow() {
       </Switch>
       <Field.Description>편집 내용을 30초마다 저장합니다.</Field.Description>
     </Field.Root>
+  );
+}
+
+/** 설정 행 묶음 — 행 사이에 Separator를 둔다 */
+export function SettingGroup() {
+  return (
+    <Field.Set>
+      <Field.Legend>알림</Field.Legend>
+      <Field.Root>
+        <Switch labelPlacement="start" defaultChecked>
+          댓글
+        </Switch>
+        <Field.Description>내 글에 댓글이 달리면 알립니다.</Field.Description>
+      </Field.Root>
+      <Separator />
+      <Field.Root>
+        <Switch labelPlacement="start">주간 요약</Switch>
+        <Field.Description>월요일 아침에 보냅니다.</Field.Description>
+      </Field.Root>
+    </Field.Set>
   );
 }
 

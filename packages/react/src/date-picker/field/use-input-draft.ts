@@ -6,8 +6,11 @@ import type { DatePickerKind, DatePickerResult, DatePickerValidationError, DateP
 import { formatDateInput, formatTimeInput, normalizeDateInput, normalizeTimeInput, type InputFormat } from "./format";
 
 export type InputPart = "date" | "time";
-/** `part`는 오류가 난 칸 — 문구가 날짜와 시간을 가려 말한다. `missingPeriod`는 시각은 읽었는데 오전·오후만 없을 때다. */
-export type InputError = DatePickerValidationError & { part?: InputPart; missingPeriod?: true };
+/**
+ * `part`는 오류가 난 칸 — 문구가 날짜와 시간을 가려 말한다.
+ * `missingPeriod`는 시각은 읽었는데 오전·오후만 없을 때, `unreadable`은 글자가 있는데 시각으로 읽지 못했을 때다.
+ */
+export type InputError = DatePickerValidationError & { part?: InputPart; missingPeriod?: true; unreadable?: true };
 type InputResult =
   | { valid: true; value: DatePickerValue | null }
   | (Omit<Extract<DatePickerResult<never>, { valid: false }>, "error"> & { error: InputError });

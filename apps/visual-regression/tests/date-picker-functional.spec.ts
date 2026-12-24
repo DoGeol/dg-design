@@ -36,6 +36,10 @@ test.describe("DatePicker 기능", () => {
     await dialog.getByRole("textbox", { name: "종료일" }).fill("2026-10-05");
     await dialog.getByRole("button", { name: "적용" }).click();
     await expect(dialog.getByRole("alert")).toContainText("선택할 수 없는 날짜");
+    const end = dialog.getByRole("textbox", { name: "종료일" });
+    await expect(end).toBeFocused();
+    await expect(end).toHaveAttribute("aria-invalid", "true");
+    await expect(end).toHaveAccessibleDescription(/선택할 수 없는 날짜/);
     await dialog.getByRole("button", { name: "취소" }).click();
     await expect(trigger).toContainText("9. 27");
   });
@@ -65,11 +69,11 @@ test.describe("DatePicker 기능", () => {
     const trigger = page.locator("#storybook-root").getByRole("button", { name: /Meeting time/ });
     const original = await trigger.textContent();
     await trigger.click();
-    await page.getByRole("textbox", { name: "Meeting time" }).fill("09/28/2026");
+    await page.getByRole("textbox", { name: "Date" }).fill("09/28/2026");
     await page.setViewportSize({ width: 375, height: 667 });
     const mobileDialog = page.getByRole("dialog", { name: "Meeting time" });
     await expect(mobileDialog).toHaveAttribute("aria-modal", "true");
-    await expect(mobileDialog.getByRole("textbox", { name: "Meeting time" })).toHaveValue(/09\/28\/2026/);
+    await expect(mobileDialog.getByRole("textbox", { name: "Date" })).toHaveValue(/09\/28\/2026/);
     await mobileDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(trigger).toHaveText(original ?? "");
   });

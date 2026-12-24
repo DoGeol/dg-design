@@ -15,6 +15,7 @@
 - 선택지가 5개부터는 `Select`.
 - 여러 개 선택은 `Checkbox` 또는 `MultiSelect`.
 - 켜기/끄기 하나는 `Switch`.
+- 목록이나 표의 행 안에서 역할이나 상태처럼 값 하나를 바꾸는 자리는 `DropdownMenu.RadioGroup`.
 
 ## 핵심 API
 

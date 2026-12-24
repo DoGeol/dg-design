@@ -13,7 +13,7 @@ export interface NumberFieldProps
   /** `null`은 빈 칸이다. */
   value?: number | null;
   defaultValue?: number | null;
-  /** 칸을 떠나거나 Enter를 눌러 값이 확정됐을 때. 치는 동안에는 부르지 않는다. */
+  /** 칸을 떠나거나 Enter 또는 버튼을 눌러 값이 확정됐을 때. 치는 동안에는 부르지 않는다. */
   onValueChange?: (value: number | null) => void;
   /** 확정할 때 이보다 작은 수는 이 값으로 고친다. 0 이상이면 휴대폰에서 숫자판이 뜬다. */
   min?: number;

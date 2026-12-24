@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, Badge, Button, DropdownMenu, List } from "@dg-design/react";
+import { Avatar, Badge, Button, DropdownMenu, List, Select } from "@dg-design/react";
 
 import { MoreIcon } from "./mockups/c-overlay/icons";
 import { Caption, DensityColumns } from "./new-kinds-frame";
@@ -91,6 +91,53 @@ export const EdgeRowsDemo: StoryObj<typeof meta> = {
             <Badge intent="neutral" variant="weak">외부 검토 진행 중</Badge>
             <Button size="small" intent="neutral" variant="ghost">편집</Button>
             <Button size="small" intent="critical" variant="ghost">삭제</Button>
+          </List.Trailing>
+        </List.Item>
+      </List.Root>
+    </div>
+  ),
+};
+
+function RoleSelect({ name, labels }: { name: string; labels: readonly [string, string] }) {
+  return (
+    <Select.Root defaultValue="0">
+      <Select.Trigger size="xsmall" aria-label={`${name} 역할`} />
+      <Select.Content>
+        <Select.Option value="0">{labels[0]}</Select.Option>
+        <Select.Option value="1">{labels[1]}</Select.Option>
+      </Select.Content>
+    </Select.Root>
+  );
+}
+
+/** trailing의 Select와 버튼 — 자리가 있으면 한 줄, 좁은 행의 긴 값은 버튼만 다음 줄로 보낸다. 앱이 trailing에 준 폭은 넘지 않는다. */
+export const TrailingSelectDemo: StoryObj<typeof meta> = {
+  name: "Trailing select demo",
+  render: () => (
+    <div style={{ display: "grid", gap: 24, padding: 16 }}>
+      {[640, 288].map((width) => (
+        <List.Root key={width} aria-label={`${width}px`} style={{ width }}>
+          {(
+            [
+              ["김도걸", ["관리자", "구성원"]],
+              ["아주 긴 이름을 가진 구성원", ["결제와 구성원 초대를 함께 맡는 관리자", "구성원"]],
+            ] as const
+          ).map(([name, labels]) => (
+            <List.Item key={name}>
+              <List.Title>{name}</List.Title>
+              <List.Trailing>
+                <RoleSelect name={name} labels={labels} />
+                <Button size="xsmall" intent="critical" variant="ghost">내보내기</Button>
+              </List.Trailing>
+            </List.Item>
+          ))}
+        </List.Root>
+      ))}
+      <List.Root aria-label="폭을 준 trailing" style={{ width: 640 }}>
+        <List.Item>
+          <List.Title>김도걸</List.Title>
+          <List.Trailing style={{ maxWidth: 160 }}>
+            <RoleSelect name="김도걸" labels={["결제와 구성원 초대를 함께 맡는 관리자", "구성원"]} />
           </List.Trailing>
         </List.Item>
       </List.Root>

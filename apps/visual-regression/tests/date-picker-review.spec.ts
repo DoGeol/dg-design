@@ -98,12 +98,34 @@ test("덜 친 칸에서 달력을 눌러도 오류 문구에 밀려 클릭을 �
   await expect(cell).not.toHaveAttribute("data-date", before);
   const date = (await cell.getAttribute("data-date"))!;
   await cell.click();
-  await expect(dialog.getByRole("textbox", { name: "회의 시작" })).toHaveValue(new RegExp(date.replaceAll("-", ". ").replaceAll(".", "\\.")));
+  await expect(dialog.getByRole("textbox", { name: "날짜" })).toHaveValue(new RegExp(date.replaceAll("-", ". ").replaceAll(".", "\\.")));
   await expect(dialog.getByRole("textbox", { name: "시각" })).toHaveValue("14:30");
   await dialog.getByRole("button", { name: "적용" }).click();
   await expect(page.locator('input[name="meetingStart"]')).toHaveValue(`${date}T14:30:00`);
   await expect(trigger(page)).toContainText("14:30");
 });
+
+for (const width of [1280, 375]) {
+  test(`${width}px: 적용이 막히면 첫 틀린 칸으로 가고, 조합 중인 한글 시각은 그대로 둔다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    const dialog = await openPicker(page, "datepicker--entry-options");
+    const time = dialog.getByRole("textbox", { name: "시각" });
+    await dialog.getByRole("textbox", { name: "날짜" }).fill("2026.10.09");
+    await dialog.getByRole("button", { name: "적용" }).click();
+    await expect(time).toBeFocused();
+    await expect(time).toBeInViewport({ ratio: 1 });
+    const cdp = await page.context().newCDPSession(page);
+    await page.keyboard.insertText("오후 7");
+    for (const text of ["ㅅ", "시"]) {
+      await cdp.send("Input.imeSetComposition", { text, selectionStart: 1, selectionEnd: 1 });
+      await expect(time).toHaveValue(`오후 7${text}`);
+      await expect(dialog.getByRole("alert")).toHaveCount(0);
+    }
+    // 조합을 끝내지 않은 채 바로 누른다.
+    await dialog.getByRole("button", { name: "적용" }).click();
+    await expect(page.locator('input[name="meetingStart"]')).toHaveValue("2026-10-09T19:00:00");
+  });
+}
 
 test("앱 오류는 닫힌 필드에 테두리와 문구로 보인다", async ({ page }) => {
   await page.goto(story("datepicker--entry-options"));

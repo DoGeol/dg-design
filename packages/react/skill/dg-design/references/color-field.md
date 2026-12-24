@@ -20,7 +20,7 @@
 | prop | 값 | 메모 |
 | --- | --- | --- |
 | `value`·`defaultValue` | `string \| null` | 소문자 `#rrggbb`. `null`이 빈 칸이다. `undefined`는 비제어라 빈 칸을 뜻하지 않으니 저장값이 없으면 `value={color ?? null}`로 준다 |
-| `onValueChange` | `(value: string \| null) => void` | 값이 바뀔 때. **고르기 창에서는 고르는 동안 계속**, 친 글자는 칸을 떠나거나 Enter를 누를 때 한 번 부른다. **값은 여기서 저장한다** |
+| `onValueChange` | `(value: string \| null) => void` | 값이 바뀔 때. **고르기 창에서는 고르는 동안 계속**, 친 글자는 칸을 떠나거나 Enter 또는 버튼을 누를 때 한 번 부른다. **값은 여기서 저장한다** |
 | `onValueCommit` | `(value: string \| null) => void` | 고르기를 마쳤을 때. 최근 색 목록처럼 놓치거나 여러 번 불려도 괜찮은 일에만 쓴다. 저장 버튼의 클릭보다 늦거나 오지 않을 수 있고, Safari는 창을 닫기 전에도 여러 번 부를 수 있다 |
 | `placeholder` | string | 비웠을 때 쓰이는 기본색(`#2b7fff`)을 준다. 네모 칸도 그 색을 보인다. 색이 아니면 네모 칸은 사선이다 |
 | 나머지 | `TextField`와 같다 | `size`·`variant`·`suffix`·`disabled`·`readOnly`·`required`·`name`. `prefix`는 받지 않는다. `ref`는 글자 칸이고 `onChange`는 글자를 칠 때만 불린다 |
@@ -33,8 +33,9 @@
 
 ## 저장
 
-- 폼 제출로 저장하면 읽지 못한 글자가 있을 때 브라우저가 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 `#rrggbb`가, 비었으면 빈 문자열이 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 저장하기 전에 `ref`의 `validity.valid`를 확인한다.
-- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다. `onBlur`에서는 `validity.customError`이거나 `document.activeElement`가 아직 그 칸이면 켜 둔다. 다른 창으로 옮긴 것이라 친 글자가 확정되지 않았다.
+- 버튼을 누르면 포커스가 칸에 남아 있어도 `onClick`과 제출보다 먼저 친 색이 정해진다.
+- 폼 제출로 저장하면 읽지 못한 글자가 있을 때 브라우저가 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 `#rrggbb`가, 비었으면 빈 문자열이 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 먼저 `ref`의 `validity.valid`를 확인한다.
+- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`, 초기화, 저장, `onBlur`, `onKeyDown`의 Escape(한글 조합 중은 제외)에서 끈다. 버튼을 눌러 정해져도 값이 그대로면 `onValueChange`가 오지 않는다. 저장과 `onBlur`에서 `validity.customError`면 켜 둔다. `onBlur`는 다른 창으로 갈 때도 온다. `document.activeElement`가 아직 그 칸이면 켜 둔다.
 - 저장 단축키는 [NumberField](number-field.md)의 `SaveShortcut`처럼 만든다. 포커스가 네모 칸에 있을 수 있으니 오류는 글자 칸의 `ref`로 확인한다.
 - 고르는 동안 `onValueChange`가 수십 번 불린다. 서버 저장은 앱이 늦춰서 모아 보내고, 되돌리기 기록도 앱이 묶는다.
 

@@ -11,12 +11,12 @@
 - 버튼을 여러 개 둘 때는 `FileInput.Actions`에 넣는다. Root에 부품이 아닌 요소를 직접 두면 부품 사이 간격(8px)을 주지 않는다.
 - 제출 폼에 실으려면 `name`을 준다.
 - 새로 고른 파일은 앞선 선택을 **교체**한다(`multiple`이어도 누적하지 않는다). 전부 거부되면 앞선 선택이 그대로 남는다.
-- 고른 파일을 목록에서 하나씩 지우려면 `name` 대신 앱 상태와 `resetKey`를 쓴다(`UploadList`). `name`을 두면 화면에서 지운 파일이 그대로 제출된다.
-- 고르는 즉시 올리는 화면은 서버가 준 번호를 숨은 입력으로 제출한다(`UploadList`). 올리는 중이거나 실패한 파일은 제출값에 없으므로, 제출할 때 앱이 막거나 빠지는 파일을 알린다.
+- 고른 파일을 목록에서 하나씩 지우려면 `name` 대신 앱 상태와 `resetKey`를 쓴다. `name`을 두면 화면에서 지운 파일이 그대로 제출된다.
+- 고르는 즉시 올리는 화면은 서버가 준 번호를 숨은 입력으로 제출한다. 올리는 중이거나 실패한 파일은 제출값에 없으므로, 제출할 때 앱이 막거나 빠지는 파일을 알린다.
 
 ## 쓰지 말 때
 
-- 업로드 진행률·미리보기 생성은 컴포넌트가 하지 않는다 — `UploadList` 예제처럼 `List`와 `Progress`로 직접 그린다. 진행률을 알 수 없는 전송(`fetch`)이면 `Progress indeterminate`로 두고 퍼센트를 지운다. 미리보기는 `List.Leading`에 `<img alt="" style={{ width: 40, height: 40, objectFit: "cover" }}>`처럼 크기를 정해 둔다. 정하지 않으면 사진이 원본 크기로 나와 줄과 화면을 넘친다. `URL.createObjectURL`로 만든 주소는 줄을 지우거나 화면을 떠날 때 `URL.revokeObjectURL`로 푼다.
+- 업로드 진행률·미리보기 생성은 컴포넌트가 하지 않는다 — `List`와 `Progress`로 직접 그린다. 진행률을 알 수 없는 전송(`fetch`)이면 `Progress indeterminate`로 두고 퍼센트를 지운다. 미리보기는 `List.Leading`에 `<img alt="" style={{ width: 40, height: 40, objectFit: "cover" }}>`처럼 크기를 정해 둔다. 정하지 않으면 사진이 원본 크기로 나와 줄과 화면을 넘친다. `URL.createObjectURL`로 만든 주소는 줄을 지우거나 화면을 떠날 때 `URL.revokeObjectURL`로 푼다.
 - 텍스트 값 입력은 `TextField`.
 
 ## 핵심 API

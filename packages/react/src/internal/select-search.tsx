@@ -72,6 +72,8 @@ export interface SelectSearchState {
   hidden: ReadonlySet<string>;
   /** 열린 목록에 보이는 항목(만들기 포함)이 하나도 없다. */
   empty: boolean;
+  /** 열린 목록에 보이는 항목이 만들기뿐이다. */
+  createOnly: boolean;
   /** 옵션이 붙거나 떨어졌다고 알린다 — 옵션을 감싼 컴포넌트만 다시 렌더되면 Root는 모른다. */
   optionsChanged: () => void;
   activeValue: string | undefined;
@@ -103,6 +105,7 @@ export function useSelectSearch({
   const queryRef = useLatestRef(query);
   const [activeValue, setActiveValue] = React.useState<string | undefined>(undefined);
   const [empty, setEmpty] = React.useState(false);
+  const [createOnly, setCreateOnly] = React.useState(false);
   const [, optionsChanged] = React.useReducer((count: number) => count + 1, 0);
 
   const hidden = React.useMemo(() => {
@@ -128,7 +131,9 @@ export function useSelectSearch({
   useIsomorphicLayoutEffect(() => {
     if (!enabled) return;
     const content = open ? contentRef.current : null;
-    setEmpty(content !== null && !content.querySelector(`[role="${OPTION_ROLE}"]:not([hidden])`));
+    const shown = content?.querySelectorAll(`[role="${OPTION_ROLE}"]:not([hidden])`);
+    setEmpty(shown?.length === 0);
+    setCreateOnly(shown?.length === 1 && !shown[0]?.hasAttribute(VALUE_ATTR));
     if (!activeDescendant) return;
     const candidates = candidatesIn(content);
     const key = JSON.stringify([query, candidates]);
@@ -185,7 +190,18 @@ export function useSelectSearch({
     [contentRef],
   );
 
-  return { query, setQuery, clearQuery, hidden, empty, optionsChanged, activeValue, moveActive, optionId };
+  return {
+    query,
+    setQuery,
+    clearQuery,
+    hidden,
+    empty,
+    createOnly,
+    optionsChanged,
+    activeValue,
+    moveActive,
+    optionId,
+  };
 }
 
 /** Safari는 조합을 확정하는 Enter를 isComposing=false로 보내 keyCode 229까지 본다. */

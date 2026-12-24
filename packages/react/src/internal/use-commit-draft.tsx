@@ -1,11 +1,13 @@
 import "../field/field.css";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { FieldContext } from "../field/field-context";
 import type { TextFieldProps } from "../text-field/TextField";
 import { mergeRefs } from "./merge-refs";
 import { useFormReset } from "./select-form";
+import { useLatestRef } from "./use-latest-ref";
 
 // React 18 서버 렌더는 useLayoutEffect에 경고를 낸다.
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
@@ -25,7 +27,7 @@ interface CommitDraftOptions {
   onOtherKey?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
-/** 치는 글자를 따로 들고 있다가 칸을 떠나거나 Enter를 누를 때 확정하는 한 줄 입력(NumberField·ColorField)의 공용 배선. */
+/** 치는 글자를 따로 들고 있다가 칸을 떠나거나, Enter를 누르거나, 칸 밖을 누를 때 확정하는 한 줄 입력(NumberField·ColorField)의 공용 배선. */
 export function useCommitDraft(
   props: Omit<TextFieldProps, "value" | "defaultValue">,
   ref: React.ForwardedRef<HTMLInputElement>,
@@ -47,12 +49,12 @@ export function useCommitDraft(
     if (failing) return register?.(errorId, "control-error");
   }, [register, errorId, failing]);
 
-  const write = React.useCallback((text: string | null, message: string | null = null) => {
+  const write = React.useCallback((text: string | null, message: string | null = null, clicked = false) => {
     draftRef.current = text;
     setDraft(text);
     // 다음 렌더를 기다리지 않아야 앱이 blur()를 부른 직후에 읽어도 맞다.
     inputRef.current?.setCustomValidity(message ?? "");
-    if (!message || !document.querySelector(":active")) {
+    if (!message || clicked || !document.querySelector(":active")) {
       setError(message);
       return;
     }
@@ -71,9 +73,9 @@ export function useCommitDraft(
       document.addEventListener(type, reveal, { capture: true, signal: released.signal });
     }
   }, []);
-  const edit = (text: string | null, message?: string) => {
+  const edit = (text: string | null, message?: string, clicked?: boolean) => {
     onEdit?.();
-    write(text, message);
+    write(text, message, clicked);
   };
 
   // 값이 밖에서 바뀌면 치던 글자는 옛 값을 고치던 것이다.
@@ -83,19 +85,40 @@ export function useCommitDraft(
     onReset();
   });
 
-  /** 읽을 수 없으면 오류를 보이고 false. */
-  const commit = (input: HTMLInputElement): boolean => {
+  /** 읽을 수 없으면 오류를 보이고 false. `clicked`는 click에서 불렀다는 뜻이라 손을 뗄 때를 기다리지 않는다. */
+  const commit = (input: HTMLInputElement, clicked?: boolean): boolean => {
     const text = draftRef.current;
     if (text === null) return true;
     const result = read(text, input);
     if (typeof result === "string") {
-      edit(text, result);
+      edit(text, result, clicked);
       return false;
     }
     edit(null);
     result();
     return true;
   };
+
+  // 버튼을 눌러도 포커스가 칸에 남을 수 있다(mousedown을 막은 버튼. iOS Safari도 그럴 것으로 보지만 실기기로 확인하지 못했다). 그러면 blur가 오지 않아
+  // 버튼의 onClick과 뒤따르는 submit이 옛 값을 읽는다. 둘보다 먼저 확정하고 다시 그린다.
+  const commitRef = useLatestRef(commit);
+  const typing = draft !== null;
+  React.useEffect(() => {
+    if (!typing) return;
+    const onClick = (event: MouseEvent) => {
+      const input = inputRef.current;
+      if (!input || draftRef.current === null || document.activeElement !== input) return;
+      const target = event.target as Element;
+      // 칸에서 글자를 끌어 고르다 밖에서 손을 떼면 click은 칸을 품은 요소로 온다. 아무것도 누르지 않은 것이다.
+      if (target.contains(input)) return;
+      // 라벨과 칸 안의 단위·빈 자리를 누른 것은 칸을 떠난 것이 아니다.
+      const pressed = target.closest?.("a, button, input, label, .dds-text-field__wrapper");
+      if (pressed?.contains(input) || (pressed as HTMLLabelElement | null | undefined)?.control === input) return;
+      flushSync(() => commitRef.current(input, true));
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [typing, commitRef]);
 
   const inputProps = {
     ...props,

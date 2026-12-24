@@ -2,15 +2,17 @@ import type { VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
 
+import { Button } from "../button/Button";
 import { Chip } from "../chip/Chip";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { mergeRefs } from "../internal/merge-refs";
-import { moveFocus } from "../internal/roving-focus";
+import { getItems, moveFocus } from "../internal/roving-focus";
 import {
   closeOnTab,
   nodeToText,
   OPTION_ROLE,
   selectTrigger,
+  VALUE_ATTR,
   type OptionEntry,
 } from "../internal/select-core";
 import {
@@ -62,6 +64,11 @@ export interface MultiSelectSearchState extends SelectSearchState {
   mode: "trigger" | "content" | undefined;
   /** Enter·클릭 확정. 만들기 항목이면 생성 흐름을 탄다. */
   activate: (value: string) => void;
+  /**
+   * 패널 안 검색의 Enter. 이름이 같은 보이는 옵션을 고르고(true), 없으면 만들기를 탄다. 부분만 맞는 옵션은 고르지 않는다.
+   * `onCreate`가 없으면 없다 — Enter는 아무 일도 하지 않는다.
+   */
+  commitQuery: (() => boolean) | undefined;
   showCreate: boolean;
   createNode: React.ReactNode;
   createPending: boolean;
@@ -114,13 +121,15 @@ export function useMultiSelectSearch({
 
   const name = query.trim();
   const isSameName = (option: OptionEntry) => normalize(option.text) === normalize(name);
-  const showCreate =
+  const canCreate =
     onCreate !== undefined &&
-    createLabel !== undefined &&
     name !== "" &&
     !options.some((option) => !hidden.has(option.value) && isSameName(option)) &&
     // 만든 직후에는 소비자가 목록에 넣기 전이라 칩으로만 보인다 — 같은 이름을 또 만들지 않는다.
     !createdOptions.some((option) => isSelected(option.value) && isSameName(option));
+  const createNode = canCreate ? createLabel?.(name) : undefined;
+  // 문구가 비면(undefined·null·false·"") 만들기도 없다 — 이름 없는 항목과 버튼을 두지 않는다.
+  const showCreate = Boolean(createNode);
 
   React.useEffect(() => setCreateError(null), [query]);
 
@@ -169,12 +178,25 @@ export function useMultiSelectSearch({
     [runCreate, toggleValue, mode, clearQuery],
   );
 
+  const commitQuery = () => {
+    // 등록 목록에는 사라진 옵션도 남아 있어 고를 수 있는 것을 DOM에서 읽는다.
+    const shown = getItems(contentRef.current, OPTION_ROLE).map((item) => item.getAttribute(VALUE_ATTR));
+    const same = options.find((option) => shown.includes(option.value) && isSameName(option));
+    if (name !== "" && same) {
+      addValue(same.value);
+      return true;
+    }
+    if (showCreate) void runCreate();
+    return false;
+  };
+
   return {
     ...search,
     mode,
     activate,
+    commitQuery: onCreate && commitQuery,
     showCreate,
-    createNode: showCreate && createLabel ? createLabel(name) : null,
+    createNode,
     createPending,
     createErrorNode:
       createError !== null && createErrorLabel
@@ -338,15 +360,22 @@ MultiSelectSearchTrigger.displayName = "MultiSelect.Trigger";
 /** search="content"의 검색 입력. ↓로 목록에 들어간다. */
 export function MultiSelectContentSearch() {
   const context = useMultiSelectContext("MultiSelect.Content");
+  const search = context.search as MultiSelectSearchState;
 
   return (
     <SelectSearchInput
-      search={context.search as MultiSelectSearchState}
+      search={search}
       sheet={context.sheet}
       setOpen={context.setOpen}
       aria-controls={context.contentId}
       className="dds-multi-select__search dds-multi-select__search--content"
       onNavigate={(event) => {
+        if (event.key === "Enter" && search.commitQuery) {
+          event.preventDefault();
+          // 고른 옵션이 보이게 검색어는 두고, 이어 치면 바뀌게 글자를 선택해 둔다. 누르고 있는 키는 실패한 만들기를 되풀이한다.
+          if (!event.repeat && search.commitQuery()) event.currentTarget.select();
+          return;
+        }
         if (event.key !== "ArrowDown") return;
         event.preventDefault();
         moveFocus(context.contentRef.current, OPTION_ROLE, "ArrowDown");
@@ -391,6 +420,28 @@ export function MultiSelectCreateItem() {
       <span className="dds-select__option-label">{search.createNode}</span>
       {search.createPending ? <Spinner size="small" /> : null}
     </button>
+  );
+}
+
+/**
+ * Sheet 아래 버튼. 골라도 닫히지 않으니 끝낼 버튼이 있어야 한다 — 터치 스크린리더에는 Escape가 없다.
+ * 만들기만 남았으면 친 글자가 말없이 버려지지 않게 만들기 버튼이 된다. 같은 요소로 두어 바뀌어도 포커스가 남는다.
+ */
+export function MultiSelectSheetButton() {
+  const { search, setOpen } = useMultiSelectContext("MultiSelect.Content");
+  const create = search?.showCreate && search.createOnly ? search : undefined;
+  return (
+    <Button
+      className="dds-multi-select__done"
+      loading={create?.createPending}
+      onClick={(event) => {
+        if (create) create.activate(CREATE_VALUE);
+        // 만들기를 두 번 연달아 누르면 둘째 누름은 이미 "완료"가 된 버튼에 온다.
+        else if (event.detail < 2) setOpen(false);
+      }}
+    >
+      {create ? <span>{create.createNode}</span> : "완료"}
+    </Button>
   );
 }
 

@@ -4,7 +4,7 @@
  *
  * ## 언제 쓰나
  *
- * - 목록에서 항목을 눌러 여는 상세·편집 패널 — `side="right"`(기본). "옆으로 여는 Dialog" 대신 Sheet를 쓴다.
+ * - 목록에서 항목을 눌러 여는 상세·편집 패널 — `side="right"`(기본). "옆으로 여는 Dialog" 대신 Sheet를 쓴다. 포커스와 불러오기는 [목록에서 상세 열기](guides/open-detail.md)를 따른다.
  * - 모바일 하단 시트 — `side="bottom"`. `size`로 `fit`(내용 높이) → `tall` → `full` 단계 전환.
  * - Dialog와 같은 작업형 부품(`Toolbar`·`Body`·`Aside`·`Footer`)을 쓴다. Body만 스크롤된다.
  *

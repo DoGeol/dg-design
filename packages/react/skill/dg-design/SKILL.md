@@ -28,20 +28,41 @@ pnpm add @dg-design/react @dg-design/tokens
 - 레이어 순서를 선언한 CSS는 컴포넌트를 쓰는 파일보다 먼저 import한다(예: `main.tsx`의 첫 import). 나중에 읽히면 `dds`가 먼저 등록돼 순서가 뒤집힌다.
 - 브랜드 색 교체는 tokens.css 대신 `createTheme({ brand: "#hex" })`가 만든 CSS(또는 `npx @dg-design/tokens --brand "#hex" -o dds-tokens.css`)를 로드한다.
 
+- Vite 8은 앱을 묶을 때 `[MODULE_LEVEL_DIRECTIVE] … "use client"` 경고를 파일마다 낸다. 브라우저용 묶음에서는 무해하다. 서버 컴포넌트를 쓰는 도구만 이 지시문을 읽는다. 다른 경고가 묻히지 않게 이것만 거른다.
+  ```ts
+  // vite.config.ts
+  build: {
+    rolldownOptions: {
+      onLog(level, log, defaultHandler) {
+        if (log.code === "MODULE_LEVEL_DIRECTIVE" && log.message.includes('"use client"')) return;
+        defaultHandler(level, log);
+      },
+    },
+  },
+  ```
+
 ## 테마와 밀도
 
 - 다크: `<html data-dds-theme="dark">`. 하위 요소에 `data-dds-theme="light"|"dark"`를 붙이면 그 영역만 바뀐다.
-- 밀도: 모바일 화면이면 `<html>`에 `data-dds-density="mobile"`을 붙인다(하위 요소에 붙이면 오버레이가 받지 못한다). **DDS가 스스로 바꾸지 않는다.** 폭에 따라 바꾸려면 앱이 이렇게 한다.
-  ```js
-  const mobile = matchMedia("(max-width: 767px)");
-  const applyDensity = () => {
-    if (mobile.matches) document.documentElement.setAttribute("data-dds-density", "mobile");
-    else document.documentElement.removeAttribute("data-dds-density");
-  };
-  applyDensity();
-  mobile.addEventListener("change", applyDensity);
+- 밀도: 모바일 화면이면 `<html>`에 `data-dds-density="mobile"`을 붙인다(하위 요소에 붙이면 오버레이가 받지 못한다). **DDS가 스스로 바꾸지 않는다.**
+- 다크를 기기 설정에, 밀도를 폭에 맞추려면 앱이 `<head>`의 인라인 스크립트로 넣는다. 앱 코드에서 붙이면 첫 화면이 라이트와 데스크톱 치수로 잠깐 보인다.
+  ```html
+  <script>
+    for (const [query, name, value] of [
+      ["(prefers-color-scheme: dark)", "data-dds-theme", "dark"],
+      ["(max-width: 767px)", "data-dds-density", "mobile"],
+    ]) {
+      const media = matchMedia(query);
+      const apply = () => {
+        if (media.matches) document.documentElement.setAttribute(name, value);
+        else document.documentElement.removeAttribute(name);
+      };
+      apply();
+      media.addEventListener("change", apply);
+    }
+  </script>
   ```
-  SSR이면 `<head>`의 인라인 스크립트로 넣고 `<html suppressHydrationWarning>`을 준다.
+  다크를 지원하지 않으면 첫 줄을 뺀다. 사용자가 테마를 고르는 앱은 저장한 값을 먼저 보고, 고른 값이 있으면 기기 설정을 따르지 않는다. SSR이면 `<html suppressHydrationWarning>`을 준다. 바탕색은 앱이 `body`에 `--dds-color-bg-layer-default`로 준다.
 - 밀도를 켜면 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`(44px)과 입력 글자(16px)만 바뀌고 입력 높이는 그대로다.
 - 색·간격은 px·hex 대신 토큰을 쓴다: `var(--dds-color-fg-neutral)`, `var(--dds-space-field-gap)`, `var(--dds-dimension-x4)`. 이름은 [토큰 이름표](references/tokens.md)에서 찾는다. palette(`--dds-color-palette-*`)는 내부 구현이라 쓰지 않는다.
 - 직접 만드는 팝업처럼 페이지 위에 떠 있는 면의 배경은 `--dds-color-bg-layer-floating`, 페이지·카드는 `--dds-color-bg-layer-default`를 쓴다.
@@ -68,7 +89,12 @@ pnpm add @dg-design/react @dg-design/tokens
 <!-- guides:start -->
 | 할 일 | 한 줄 |
 | --- | --- |
+| [자동 저장하기](references/guides/auto-save.md) | 고치면 저절로 저장하는 설정 화면 — 모아 보내기, 요청 순서, 실패와 다시 시도, 떠날 때. |
+| [여러 건 처리하기](references/guides/bulk-actions.md) | 표에서 여러 행을 골라 한 번에 처리하는 흐름 — 막대 자리, 섞인 행, 확인, 일부 실패, 응답을 잃었을 때, 끝난 뒤 포커스. |
 | [행 삭제하기](references/guides/delete-row.md) | 목록의 한 행을 지우는 흐름 — 확인, 요청, 실패, 지운 뒤 포커스와 알림. |
+| [여러 조건으로 거르기](references/guides/filter-list.md) | 표 위에 라벨 있는 필터를 여러 칸 두는 흐름 — 상태·기간·금액, 걸린 조건 보이기, 초기화, 빈 결과, 모바일에서 묶기. |
+| [목록에서 상세 열기](references/guides/open-detail.md) | 표의 한 행을 옆 패널로 여는 흐름 — 첫 칸 버튼, 상세 불러오기와 실패, 확인 창 겹치기, 닫은 뒤 포커스. |
+| [폼 저장하기](references/guides/save-form.md) | 저장 버튼이 있는 폼의 흐름 — 틀린 칸 알리기, 저장 중 고친 글자, 실패, 성공 뒤 이동, 저장하지 않고 나가기. |
 <!-- guides:end -->
 
 ## 컴포넌트
@@ -102,7 +128,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [List](references/list.md) | `@dg-design/react/list` | 제목 + 메타 + 행 동작으로 이루어진 객체 목록. 행 전체가 주 행동, 보조 행동은 Trailing. |
 | [MultiSelect](references/multi-select.md) | `@dg-design/react/multi-select` | 목록에서 여러 값을 고르는 드롭다운. 검색·새 항목 만들기·모바일 Sheet 표시를 지원한다. |
 | [NotificationBadge](references/notification-badge.md) | `@dg-design/react/notification-badge` | 읽지 않은 알림 개수나 새 항목 점. 다른 요소 모서리에 겹쳐 쓴다. |
-| [NumberField](references/number-field.md) | `@dg-design/react/number-field` | 금액·수량·각도처럼 값이 숫자인 한 줄 입력. 칸을 떠나거나 Enter를 누르면 값이 정해진다. |
+| [NumberField](references/number-field.md) | `@dg-design/react/number-field` | 금액·수량·각도처럼 값이 숫자인 한 줄 입력. 칸을 떠나거나 Enter 또는 버튼을 누르면 값이 정해진다. |
 | [Pagination](references/pagination.md) | `@dg-design/react/pagination` | 페이지 이동 링크 묶음. 현재 쪽 표시와 이전/다음/생략 부품만 제공하고 계산은 앱이 한다. |
 | [Popover](references/popover.md) | `@dg-design/react/popover` | 트리거를 클릭하면 옆에 뜨는 비모달 패널 — 폼·옵션 같은 인터랙티브 콘텐츠용. |
 | [Progress](references/progress.md) | `@dg-design/react/progress` | 작업 진행률을 막대로 보여 주는 progressbar. |

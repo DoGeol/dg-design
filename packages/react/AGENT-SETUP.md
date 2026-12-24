@@ -74,12 +74,15 @@ node -p "require('@dg-design/react/package.json').version" > .claude/skills/dg-d
 2. 밀도: 모바일 밀도(`data-dds-density="mobile"`)를 쓰는가, 어떤 조건에서 루트에 붙이는가
    - 자동 전환이 없어 안 붙이면 휴대폰에서도 입력 높이 40px 같은 데스크톱 치수로 그려진다고 알린다(터치 기기에서 저절로 바뀌는 것은 입력 글자 16px과 일부 조작 영역 44px뿐이다). 모바일 화면이 있으면 `<html>`에 붙이는 코드를 넣자고 제안한다(예와 SSR 주의는 SKILL.md의 "테마와 밀도")
 3. 테마: 다크 모드를 지원하는가, `data-dds-theme`를 어디서 바꾸는가
+   - 기기 설정을 따르면 밀도와 한 스크립트로 `<head>`에 넣자고 제안한다(SKILL.md의 "테마와 밀도"). 앱 코드에서 붙이면 다크 기기에서 첫 화면이 하얗게 번쩍인다
 4. 브랜드: 기본 tokens.css인가, `createTheme`으로 만든 CSS인가(파일 위치)
 5. 스타일 도구: Tailwind 브릿지(`@dg-design/tokens/tailwind.css`)를 쓰는가, 아니면 CSS 파일·모듈인가
    - Tailwind를 쓰면 진입점 CSS 맨 위가 `@layer theme, base, dds, components, utilities;`인지, 그 CSS를 컴포넌트를 쓰는 파일보다 먼저 import하는지 확인한다
    - 레이어 밖 전역 리셋(`* { padding: 0 }`, `button { … }`)이 있으면 컴포넌트 모양이 깨진다고 알리고, SKILL.md "설치와 로드"대로 레이어 안으로 옮기자고 제안한다
-6. React 서버 컴포넌트를 쓰는가(쓰면 compound는 named export로 import)
-7. 그 밖에 정한 규칙(금지 패턴, 자주 쓰는 조합, 문구 규칙)
+6. Vite 8로 묶는가
+   - 빌드 로그에 `"use client"` 경고가 100건 넘게 나와 다른 경고를 가린다고 알리고, SKILL.md "설치와 로드"의 거르는 설정을 제안한다
+7. React 서버 컴포넌트를 쓰는가(쓰면 compound는 named export로 import)
+8. 그 밖에 정한 규칙(금지 패턴, 자주 쓰는 조합, 문구 규칙)
 
 형식 예:
 

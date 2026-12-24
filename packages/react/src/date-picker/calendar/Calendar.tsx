@@ -200,7 +200,10 @@ function RangeCalendar(props: DateRangePickerCalendarProps) {
       rangeState.setAnchorDate(date);
     },
   };
-  const anchor = value && !value.end ? value.start : null;
+  // 한계 밖의 날을 anchor로 두면 isDateUnavailable이 있을 때 react-stately가 뒤집힌 범위에 포커스를 맞추느라 렌더를 끝내지 못한다.
+  const outOfBounds = value?.start && ((props.minValue && value.start.compare(props.minValue) < 0) ||
+    (props.maxValue && value.start.compare(props.maxValue) > 0));
+  const anchor = value && !value.end && !outOfBounds ? value.start : null;
   const anchorKey = anchor?.toString();
   // 입력칸이 원본이다 — 글자·프리셋·지우기로 시작·종료가 바뀌면 달력의 고르는 중 상태도 따라간다.
   React.useEffect(() => { rangeState.setAnchorDate(anchor); }, [anchorKey]);

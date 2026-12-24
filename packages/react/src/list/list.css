@@ -102,6 +102,12 @@
     margin-inline-start: calc(var(--dds-dimension-x2) + var(--dds-space-list-leading-gap));
   }
 
+  /* 트리거의 width: 100%는 여기서 trailing 전체 폭이라, 자리가 있어도 옆 버튼을 다음 줄로 민다. 앱이 trailing 폭을 줄이면 값이 말줄임된다. */
+  .dds-list__trailing > .dds-select__trigger {
+    width: auto;
+    max-width: 100%;
+  }
+
   /* 행이 링크면 trailing의 배지·글자는 누름을 행에 넘기고, 조작 요소만 따로 눌린다. */
   .dds-list__item:has(> .dds-list__action) > .dds-list__trailing {
     pointer-events: none;

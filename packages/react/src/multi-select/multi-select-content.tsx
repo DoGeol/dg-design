@@ -2,7 +2,6 @@ import clsx from "clsx";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { Button } from "../button/Button";
 import { mergeRefs } from "../internal/merge-refs";
 import { closeOnTab, handleOpenKeyDown } from "../internal/select-core";
 import { SelectSheet } from "../internal/select-sheet";
@@ -11,6 +10,7 @@ import {
   MultiSelectContentSearch,
   MultiSelectCreateItem,
   MultiSelectSearchFeedback,
+  MultiSelectSheetButton,
 } from "./multi-select-search";
 
 export interface MultiSelectContentProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -106,10 +106,7 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
           labelledBy={context.labelledBy ?? triggerId}
         >
           {body}
-          {/* 골라도 닫히지 않으니 끝낼 버튼이 있어야 한다 — 터치 스크린리더에는 Escape가 없다. */}
-          <Button className="dds-multi-select__done" onClick={() => context.setOpen(false)}>
-            완료
-          </Button>
+          <MultiSelectSheetButton />
         </SelectSheet>
       ) : inPanel ? (
         <div

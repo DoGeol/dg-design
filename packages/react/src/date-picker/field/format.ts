@@ -1,3 +1,4 @@
+import { isKorean } from "../model/messages";
 import type { DatePickerResult, DatePickerValue } from "../model/types";
 import type { InputError } from "./use-input-draft";
 
@@ -74,7 +75,10 @@ export function normalizeDateInput(text: string, format: InputFormat): DatePicke
   return { valid: true, value: `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` };
 }
 
-export function normalizeTimeInput(text: string, format: InputFormat): DatePickerResult<string> | { valid: false; error: InputError } {
+export function normalizeTimeInput(text: string, { locale, hourCycle }: InputFormat): DatePickerResult<string> | { valid: false; error: InputError } {
+  const korean = isKorean(locale);
+  // 오전·오후를 적으면 24시간제 칸에서도 뜻이 하나다. "ㅇ"·"옿"·"옺"은 그 말을 조합하는 중간 글자다.
+  const format = { locale, hourCycle: korean && /^[ㅇ오옿옺]/.test(text.trim()) ? 12 : hourCycle } as const;
   const timeFormatter = formatter(format, true);
   const usesPeriod = timeFormatter.resolvedOptions().hour12;
   // Intl은 토큰 안 공백에 U+202F를 쓰기도 한다("a.\u202Fm."). 친 글자와 같은 공백으로 맞춘다.
@@ -92,6 +96,12 @@ export function normalizeTimeInput(text: string, format: InputFormat): DatePicke
       break;
     }
   }
+  if (korean) {
+    input = input.replace(/^(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(\d{2})|(반))?$/, (_, hour, minute, bare, half) =>
+      `${hour}:${(minute ?? bare ?? (half ? "30" : "0")).padStart(2, "0")}`);
+  }
+  // "3시 30분"·"3시 반"을 조합하는 중간 글자다. "3시"에 "반"을 이어 치면 "3십"을 거친다.
+  const composing = korean && /^\d{1,2}\s*(?:ㅅ|십|시\s*(?:ㅂ|바|\d{1,2}\s*[ㅂ부]?))$/.test(input);
   const parts = timeFormatter.formatToParts(new Date(Date.UTC(2000, 0, 1, 13, 30)));
   // 시와 분 사이 글자는 ":" 대신 쓰는 구분자다("10.30", "10 h 30").
   const separator = parts[parts.findIndex((part) => part.type === "minute") - 1]?.value.trim();
@@ -99,7 +109,8 @@ export function normalizeTimeInput(text: string, format: InputFormat): DatePicke
   const match = /^(\d{1,2})\s*:\s*(\d{2})$/.exec(stripLiterals(input, parts));
   if (!match) {
     // 오전·오후를 아직 못 읽었으면 치는 중이다 — 한글은 조합 중에 "옿"처럼 다른 글자가 된다.
-    return (usesPeriod && period === undefined) || (/^[\d\s:]*$/.test(input) && input.length < 5) ? incomplete() : invalid();
+    const typing = composing || (usesPeriod && period === undefined) || (/^[\d\s:]*$/.test(input) && input.length < 5);
+    return { valid: false, error: { code: typing ? "incomplete-input" : "invalid-input", unreadable: true } };
   }
   let hour = Number(match[1]);
   if (usesPeriod) {

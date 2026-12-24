@@ -27,6 +27,9 @@
 
 `onValueChange`는 선택이 바뀔 때 한 번 불린다. 이미 선택된 탭을 다시 누르면 불리지 않는다.
 
+다른 탭에 고칠 칸이 있으면 탭 이름 뒤에 `AlertCircleIcon`을 `label`과 critical 색으로 보인다. `CriticalIcon`은 X 모양이라 탭 닫기로 보인다.
+없을 때도 `visibility: hidden`으로 자리를 둔다. 빼면 나타날 때 다음 탭이 밀린다.
+
 탭이 많아 넘치면 목록만 가로로 스크롤되고 선택한 탭이 보이게 따라간다. 앱에서 스크롤 래퍼를 따로 만들지 않는다.
 
 ## 접근성
@@ -40,7 +43,10 @@
 ## 예제
 
 ```tsx
+import { Field } from "@dg-design/react/field";
+import { AlertCircleIcon } from "@dg-design/react/icon";
 import { Tabs } from "@dg-design/react/tabs";
+import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
 /** 비제어 기본 탭 */
@@ -72,6 +78,35 @@ export function ControlledTabs() {
       </Tabs.List>
       <Tabs.Content value="summary">현재 탭: {tab}</Tabs.Content>
       <Tabs.Content value="activity">최근 활동 목록</Tabs.Content>
+    </Tabs.Root>
+  );
+}
+
+/** 고칠 칸이 있는 탭 표시 — 자리를 늘 비워 두어 다음 탭이 밀리지 않는다 */
+export function TabWithProblem() {
+  const [name, setName] = React.useState("");
+  const invalid = !name.trim();
+  return (
+    <Tabs.Root defaultValue="alarm">
+      <Tabs.List aria-label="팀 설정">
+        <Tabs.Trigger value="basic">
+          기본 정보
+          <AlertCircleIcon
+            size={16}
+            label="고칠 칸 있음"
+            style={{ color: "var(--dds-color-fg-critical)", visibility: invalid ? "visible" : "hidden" }}
+          />
+        </Tabs.Trigger>
+        <Tabs.Trigger value="alarm">알림</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="basic">
+        <Field.Root required>
+          <Field.Label>팀 이름</Field.Label>
+          <TextField value={name} onChange={(event) => setName(event.target.value)} />
+          {invalid && <Field.ErrorMessage>팀 이름을 입력하세요.</Field.ErrorMessage>}
+        </Field.Root>
+      </Tabs.Content>
+      <Tabs.Content value="alarm">알림을 관리합니다.</Tabs.Content>
     </Tabs.Root>
   );
 }

@@ -24,6 +24,7 @@ export interface DatePickerFieldProps {
   error?: string | null;
   /** 오류가 난 칸. 없으면 두 칸 모두다. */
   errorPart?: InputPart;
+  inputRef?: (part: InputPart, input: HTMLInputElement | null) => void;
   onTextChange: (part: InputPart, text: string) => void;
   onLeave: (part: InputPart, event: React.FocusEvent<HTMLInputElement>) => void;
   onEnter: (event: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -31,16 +32,20 @@ export interface DatePickerFieldProps {
 
 export function DatePickerField({
   kind, draft, locale, hourCycle, timeZone, label, timeLabel, hideLabel, id, disabled, readOnly,
-  required, error, errorPart, onTextChange, onLeave, onEnter,
+  required, error, errorPart, inputRef, onTextChange, onLeave, onEnter,
 }: DatePickerFieldProps) {
   const generatedId = React.useId();
   const baseId = id ?? generatedId;
   const errorId = `${baseId}-error`;
   const inputProps = (part: InputPart) => ({
+    ref: (input: HTMLInputElement | null) => { inputRef?.(part, input); },
     id: `${baseId}-${part}`, type: "text" as const, disabled, readOnly, required,
     "aria-invalid": Boolean(error) && (errorPart ?? part) === part, "aria-describedby": error ? errorId : undefined,
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => onTextChange(part, event.target.value),
-    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter") onEnter(event); },
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      // "7시"처럼 한글로 끝나는 입력은 조합을 끝내는 Enter가 온다. Safari는 그 키를 isComposing=false로 보내 229까지 본다.
+      if (event.key === "Enter" && !event.nativeEvent.isComposing && event.keyCode !== 229) onEnter(event);
+    },
     onBlur: (event: React.FocusEvent<HTMLInputElement>) => onLeave(part, event),
   });
 
