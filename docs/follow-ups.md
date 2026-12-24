@@ -83,6 +83,7 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | Command(명령 팔레트) | [설계 확정](specs/2026-12-24-command.md), 미구현. 쓰는 곳이 dg-studio 어드민 실험실 하나다 | 문서 사이트 ⌘K 검색처럼 쓰는 화면이 하나 더 생기면 |
 | Calendar(펼친 달력) | [설계 확정](specs/2026-12-24-calendar.md), 미구현. 쓰는 곳이 어드민 실험실 일정 화면 하나다 | 예약·일정 화면이 하나 더 생기면 |
 | dg-studio 숫자 칸·손잡이 교체 | 이미지 편집기와 주문 화면의 숫자 칸은 [`NumberField`](specs/2026-12-24-number-field.md), 두 편집기의 폭 조절은 [`ResizeHandle`](specs/2026-12-24-resize-handle-commit.md)로 바꿀 수 있다. 교체 예가 각 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |
+| dg-studio 색 칸 교체 | 이력서 강조색과 사진 글자색을 [`ColorField`](specs/2026-12-24-color-field.md)로 바꿀 수 있다. 정할 것 두 가지와 교체 예가 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |
 
 ## 알아두면 첫 시도에서 안 틀리는 것
 

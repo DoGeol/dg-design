@@ -119,6 +119,7 @@
 | [2026-12-24 올린 파일 목록 예제 스펙](specs/2026-12-24-file-list-example.md) | 구현 완료 | 새 부품 없이 `List`·`Progress`를 조합한 `UploadList` 예제, 목록과 폼 값, 삭제 뒤 포커스 |
 | [2026-12-24 Select 값 비우기 스펙](specs/2026-12-24-select-empty-option.md) | 구현 완료 | `value=""` 옵션으로 비운다. X 버튼·새 prop 없음 |
 | [2026-12-24 NumberField 스펙](specs/2026-12-24-number-field.md) | 구현 완료 | `number \| null` 입력, blur·Enter에 확정, 범위 밖은 가까운 값으로, 쉼표 기본 |
+| [2026-12-24 ColorField 스펙](specs/2026-12-24-color-field.md) | 승인 · 구현 전 | 네이티브 색 칸 + `#rrggbb` 글자 칸, 글자는 blur·Enter에 확정, 고르다 취소하면 처음 값 |
 | [2026-12-24 ResizeHandle 확정 콜백 스펙](specs/2026-12-24-resize-handle-commit.md) | 구현 완료 | `onValueCommit`으로 조절이 끝났을 때 한 번 저장, 취소하면 부르지 않음 |
 | [2026-10-27 Icon 스펙](specs/2026-10-27-icon.md) | 승인 · 구현 전 | 자체 SVG 세트 `react/icon`, B1a 새 하위 경로 · B1b 내부 SVG 교체 |
 | [2026-10-27 ToggleGroup 스펙](specs/2026-10-27-toggle-group.md) | 승인 · 구현 전 | single·multiple 토글 묶음, react-aria useToggleButtonGroup |
