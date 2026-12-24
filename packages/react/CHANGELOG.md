@@ -1,5 +1,33 @@
 # @dg-design/react
 
+## 0.35.0
+
+### Minor Changes
+
+- 11970a1: Add `Dialog.Actions` (`DialogActions`), the button row of a short confirmation dialog. It aligns the buttons to the end and wraps them. Unlike `Dialog.Footer`, it does not change `Dialog.Content` to the work layout. Use `Dialog.Actions` for a short confirmation and `Dialog.Footer` for a work panel.
+
+### Patch Changes
+
+- 11970a1: Add a "delete a row" guide to the skill, and update the Dialog reference.
+  
+  - The guide has the rules and one runnable example: row menu, confirmation, pending request, failure and retry, focus after the row is gone, and a toast.
+  - The Dialog reference now says how to open without a trigger, where focus goes when the trigger is removed, and when to use `Dialog.Actions` or `Dialog.Footer`.
+- 11970a1: Fix six layout, error message and keyboard problems.
+  
+  - `NumberField`, `ColorField`: while the field shows its own error, the `Field.ErrorMessage` in the same `Field.Root` is hidden and is not in `aria-describedby`. It comes back when the field error clears. Both errors now show in the same place, below the description.
+  - `Switch`: with `labelPlacement="start"` in a stretched row, the label is at the start and the switch is at the end. Before, both were at the end.
+  - `DatePicker`, `DateRangePicker`: the label height and the gaps now match `Field`, so fields side by side line up. The closed field is a few pixels shorter.
+  - `DataTable`: an `xsmall` button in a cell has a 44px touch area in the mobile density. Before, the cell cut it to 36px.
+  - `DatePicker`: a time such as `3:30` without AM or PM now asks for AM or PM. Before, it showed the same message as an empty field.
+  - `DropdownMenu`, `ContextMenu`: holding Enter no longer activates the first item again and again after the menu opens.
+- 11970a1: Improve the usage guide skill in the package.
+  
+  - Add a table of public token names with their use and default values (`references/tokens.md`), and a list of task guides in `SKILL.md`.
+  - `SKILL.md` shows how to turn on the mobile density by screen width.
+  - `AGENT-SETUP.md` adds a line for the agent rule file and an optional check for internal classes, palette tokens, and barrel imports.
+  - Use `RadioGroup` for two to four options and `Select` from five.
+  - Correct the guides of `FileInput`, `List`, `NumberField`, `ColorField`, `FilterToolbox`, and `DataTable`.
+
 ## 0.34.0
 
 ### Minor Changes
