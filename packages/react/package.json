@@ -83,7 +83,7 @@
     },
     "./date-picker": {
       "types": "./dist/date-picker/DatePicker.d.ts",
-      "default": "./dist/date-picker/picker/DatePicker.js"
+      "default": "./dist/date-picker/DatePicker.js"
     },
     "./dialog": {
       "types": "./dist/dialog/Dialog.d.ts",

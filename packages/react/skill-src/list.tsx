@@ -32,8 +32,9 @@
  *
  * - 행의 주 행동 안에 버튼·링크를 중첩하지 않는다. 보조 행동은 `List.Trailing`(Action의 형제)에 둔다. 탭 순서는 Action, Trailing 버튼, 다음 행.
  * - 행동이 둘을 넘으면 Trailing에 `DropdownMenu` 하나로 모은다. 아이콘 버튼은 `aria-label`에 대상 이름을 넣는다.
+ * - 행 안에서 역할이나 상태처럼 값 하나를 바꿀 때는 `Select`나 `RadioGroup`이 아니라 `DropdownMenu.RadioGroup`을 쓴다. [DropdownMenu](dropdown-menu.md)의 `MemberRole` 예제를 따른다.
  * - 좁은 행에서 Trailing은 줄바꿈하지만 가장 넓은 항목보다 좁아지지는 않고, 모자란 만큼 제목이 준다. `ToggleGroup`·넓은 입력은 제목을 밀어내므로 좁은 화면에서는 폭을 정해 주거나 메뉴로 바꾼다.
- * - 말줄임은 CSS로만 하고 `List.Action` 안의 텍스트는 전체 제목을 유지한다.
+ * - 말줄임은 CSS로만 하고 `List.Action` 안의 텍스트는 전체 제목을 유지한다. 이메일처럼 끝까지 봐야 하는 글자는 줄바꿈한다. `List.Title`·`List.Meta`에 `className`을 주고 `white-space: normal; overflow-wrap: anywhere`를 쓴다.
  * - `List.Root`에 이름이 없고 Section도 없으면 `aria-label`을 준다.
  */
 import { Badge } from "@dg-design/react/badge";

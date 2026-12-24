@@ -2,7 +2,7 @@
 
 # NumberField
 
-금액·수량·각도처럼 값이 숫자인 한 줄 입력. 칸을 떠나거나 Enter를 누르면 값이 정해진다.
+금액·수량·각도처럼 값이 숫자인 한 줄 입력. 칸을 떠나거나 Enter 또는 버튼을 누르면 값이 정해진다.
 
 ## 언제 쓰나
 
@@ -33,15 +33,16 @@
 
 ## 저장
 
-- **고친 값이 그대로 저장된다.** 최대 50,000원인데 500,000을 치고 바로 저장을 누르면 50,000이 제출된다. 화면의 숫자만 바뀌고 안내 문구는 없다. 환불·송금처럼 되돌릴 수 없는 행동은 확정된 금액을 다시 보여 주는 확인 창을 두거나, 고치면 안 되는 한계는 `max`로 주지 말고 앱이 검사해 `Field.ErrorMessage`로 알린다.
-- 저장은 폼 제출로 한다. 읽지 못한 글자가 있으면 브라우저가 제출을 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 쉼표 없는 숫자가 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 저장하기 전에 `input.validity.valid`를 확인한다. 그러지 않으면 마지막으로 확정한 값이나 빈 필수 칸이 저장된다. `validity.customError`는 읽지 못한 글자와 값을 지운 필수 칸만 찾고, 처음부터 빈 필수 칸은 찾지 못한다.
-- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다. `onBlur`에서는 `validity.customError`이거나 `document.activeElement`가 아직 그 칸이면 켜 둔다. 다른 창으로 옮긴 것이라 친 글자가 확정되지 않았다.
-- 저장 단축키는 저장하기 전에 칸에서 포커스를 뺐다가 되돌린다. 빼지 않으면 방금 친 숫자가 빠지고, 되돌리지 않으면 키보드 위치를 잃는다(아래 `SaveShortcut`).
+- **고친 값이 그대로 저장된다.** 최대 50,000원인데 500,000을 치고 바로 저장을 누르면 50,000이 제출된다. 안내 문구는 없다. 그래서 환불·송금의 한도처럼 고치면 안 되는 한계는 `max`로 주지 않고, 앱이 검사해 `Field.ErrorMessage`로 알린다(아래 `RefundAmount`).
+- 버튼을 누르면 포커스가 칸에 남아 있어도 `onClick`과 제출보다 먼저 값이 정해진다.
+- 저장은 폼 제출로 한다. 읽지 못한 글자가 있으면 브라우저가 제출을 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 쉼표 없는 숫자가 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 먼저 `input.validity.valid`를 확인한다. 읽지 못한 글자가 있으면 옛 값이 저장되기 때문이다. `validity.customError`는 읽지 못한 글자와 값을 지운 필수 칸만 찾고, 처음부터 빈 필수 칸은 찾지 못한다.
+- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`, 초기화, 저장, `onBlur`, `onKeyDown`의 Escape(한글 조합 중은 제외)에서 끈다. 버튼을 눌러 정해져도 값이 그대로면 `onValueChange`가 오지 않는다. 저장과 `onBlur`에서 `validity.customError`면 켜 둔다. `onBlur`는 다른 창으로 갈 때도 온다. `document.activeElement`가 아직 그 칸이면 켜 둔다.
+- 저장 단축키는 클릭이 아니므로 저장하기 전에 칸에서 포커스를 뺐다가 되돌린다. 빼지 않으면 방금 친 숫자가 빠지고, 되돌리지 않으면 키보드 위치를 잃는다(아래 `SaveShortcut`). 폼 전체는 [폼 저장하기](guides/save-form.md)를 따른다.
 
 ## 접근성
 
 - `Field.Label`이나 `aria-label`이 필요하다. `suffix`의 단위는 이름에 들어가지 않으니 중요하면 라벨에도 적는다.
-- 범위는 낭독되지 않는다. 고쳐질 수 있는 한계는 `Field.Description`에 "1원부터 50,000원까지"처럼 적는다.
+- 범위는 낭독되지 않는다. 한계는 `Field.Description`에 "1원부터 50,000원까지"처럼 적는다.
 - 고친 값과 ↑↓로 바뀐 값은 부품이 화면에 안 보이는 `role="status"`로 알린다.
 
 ## 예제
@@ -53,22 +54,27 @@ import { Field } from "@dg-design/react/field";
 import { NumberField } from "@dg-design/react/number-field";
 import * as React from "react";
 
-/** 금액 — 되돌릴 수 없는 행동은 확정된 금액을 확인 창에서 다시 보여 준다 */
+/** 금액 — 한도를 max로 주지 않고 오류로 알린다. 되돌릴 수 없으니 확인 창에서 금액을 다시 보여 준다 */
 export function RefundAmount({ left = 50_000, onRefund }: { left?: number; onRefund?: (amount: number) => void }) {
   const [amount, setAmount] = React.useState<number | null>(left);
   const [confirming, setConfirming] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const limit = `1원부터 ${left.toLocaleString("ko-KR")}원까지 환불할 수 있습니다.`;
+  const wrong = amount !== null && (amount < 1 || amount > left);
   return (
     <form
       style={{ display: "grid", gap: "var(--dds-space-field-gap)" }}
       onSubmit={(event) => {
         event.preventDefault();
-        setConfirming(true);
+        if (wrong) inputRef.current?.focus();
+        else setConfirming(true);
       }}
     >
       <Field.Root required>
         <Field.Label>환불 금액</Field.Label>
-        <NumberField name="amount" min={1} max={left} suffix="원" value={amount} onValueChange={setAmount} />
-        <Field.Description>1원부터 {left.toLocaleString("ko-KR")}원까지 환불할 수 있습니다.</Field.Description>
+        <NumberField ref={inputRef} name="amount" min={0} suffix="원" value={amount} onValueChange={setAmount} />
+        {/* 설명 자리에 오류를 보여야 누르던 버튼이 밀리지 않는다. */}
+        {wrong ? <Field.ErrorMessage>{limit}</Field.ErrorMessage> : <Field.Description>{limit}</Field.Description>}
       </Field.Root>
       <Button type="submit">환불하기</Button>
       <Dialog.Root open={confirming} onOpenChange={setConfirming}>

@@ -227,6 +227,43 @@ test("List: 제목이 짧으면 남는 자리를 trailing이 써서 한 줄에 �
   expect(edit.top).toBe(more.top);
 });
 
+test("List: trailing의 Select와 버튼은 자리가 있으면 한 줄이고, 모자라면 버튼만 내려가 제목을 덮지 않는다", async ({ page }) => {
+  await open(page, "list--trailing-select-demo");
+  const parts = async (list: string, index: number) => {
+    const row = page.getByRole("list", { name: list }).getByRole("listitem").nth(index);
+    return {
+      row: await box(row),
+      title: await box(row.locator(".dds-list__title")),
+      select: await box(row.getByRole("combobox")),
+      button: await box(row.getByRole("button", { name: "내보내기" })),
+    };
+  };
+  for (const [list, index] of [["640px", 0], ["640px", 1], ["288px", 0]] as const) {
+    const { select, button } = await parts(list, index);
+    expect(select.top, `${list} ${index}`).toBe(button.top);
+    expect(button.left - select.right, `${list} ${index}`).toBeCloseTo(8, 0);
+  }
+  const narrow = await parts("288px", 1);
+  expect(narrow.select.left - narrow.title.right).toBeGreaterThanOrEqual(15.5);
+  expect(narrow.button.top).toBeGreaterThanOrEqual(narrow.select.bottom);
+  expect(narrow.select.right).toBeLessThanOrEqual(narrow.row.right);
+
+  const limited = page.getByRole("list", { name: "폭을 준 trailing" });
+  expect((await box(limited.getByRole("combobox"))).left).toBeGreaterThanOrEqual((await box(limited.locator(".dds-list__trailing"))).left);
+});
+
+for (const globals of ["", "density:mobile"]) {
+  test(`FilterToolbox: 라벨 있는 입력이 한 줄을 다 쓰면 결과 수는 왼쪽, 초기화는 오른쪽 끝이다 ${globals}`, async ({ page }) => {
+    await open(page, "filtertoolbox--labeled-fields-demo", globals);
+    for (const name of ["주문 필터", "결과 수가 빈 주문 필터", "결과 수가 없는 주문 필터"]) {
+      const root = page.getByRole("group", { name, exact: true });
+      const [outer, reset] = [await box(root), await box(root.getByRole("button"))];
+      expect(reset.right, name).toBeCloseTo(outer.right, 0);
+      if (name !== "결과 수가 없는 주문 필터") expect((await box(root.getByRole("status"))).left, name).toBeCloseTo(outer.left, 0);
+    }
+  });
+}
+
 test("List: 아이콘 없는 행의 제목이 섹션 제목·구분선과 같은 선에서 시작한다", async ({ page }) => {
   await open(page, "list--edge-rows-demo");
   const row = page.getByRole("listitem").first();

@@ -13,7 +13,7 @@ export interface ColorFieldProps extends Omit<TextFieldProps, "type" | "value" |
   /** `#rrggbb`. `null`은 빈 칸이다. */
   value?: string | null;
   defaultValue?: string | null;
-  /** 값이 바뀔 때. 색 고르기 창에서는 고르는 동안 계속, 글자는 칸을 떠나거나 Enter를 눌렀을 때 부른다. */
+  /** 값이 바뀔 때. 색 고르기 창에서는 고르는 동안 계속, 글자는 칸을 떠나거나 Enter 또는 버튼을 눌렀을 때 부른다. */
   onValueChange?: (value: string | null) => void;
   /** 고르기를 마쳤을 때(창을 닫음, 글자 확정). 되돌리기 기록이나 최근 색에 쓴다. 늦거나 오지 않을 수 있고 Safari는 여러 번 부를 수 있으니 값은 `onValueChange`로 저장한다. */
   onValueCommit?: (value: string | null) => void;

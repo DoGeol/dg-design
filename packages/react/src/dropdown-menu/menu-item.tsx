@@ -32,6 +32,17 @@ export function ignoreHeldEnter(event: React.KeyboardEvent) {
   if (event.key === "Enter" && event.repeat) event.preventDefault();
 }
 
+/**
+ * 닫히는 동안에도 패널은 화면에 남아 두 번째 누름이 항목에 닿는다. 삭제가 두 번 가고 포커스가 트리거를 떠난다.
+ * pointer-events로 막으면 누름이 메뉴 아래의 것에 닿으므로 받아서 버린다.
+ */
+export function ignoreWhileClosing(
+  open: boolean,
+  { onClickCapture, onMouseDown }: Pick<React.HTMLAttributes<HTMLDivElement>, "onClickCapture" | "onMouseDown">,
+): React.HTMLAttributes<HTMLDivElement> {
+  return open ? { onClickCapture, onMouseDown } : { onClickCapture: block, onMouseDown: (event) => event.preventDefault() };
+}
+
 /** DropdownMenu.Item과 ContextMenu.Item이 함께 쓴다. 메뉴를 닫는 법만 각자 넘긴다. */
 export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps & { close: () => void }>(
   (

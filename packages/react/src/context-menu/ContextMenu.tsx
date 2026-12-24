@@ -23,7 +23,7 @@ import {
   DropdownMenuRadioItem,
   MENU_ITEM_ROLES,
 } from "../dropdown-menu/menu-choice-items";
-import { MenuItem, type MenuItemProps } from "../dropdown-menu/menu-item";
+import { ignoreWhileClosing, MenuItem, type MenuItemProps } from "../dropdown-menu/menu-item";
 import { DropdownMenuSubContent, DropdownMenuSubTrigger, MenuSub } from "../dropdown-menu/menu-sub";
 import {
   ContextMenuContext,
@@ -237,6 +237,7 @@ export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuCo
           if (moveFocus(context.contentRef.current, MENU_ITEM_ROLES, event.key)) event.preventDefault();
         }}
         {...props}
+        {...ignoreWhileClosing(context.open, props)}
       />,
       context.container,
     );

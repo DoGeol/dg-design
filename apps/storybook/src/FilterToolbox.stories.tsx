@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Chip, FilterChip, FilterToolbox, Select } from "@dg-design/react";
+import { Button, Chip, Field, FilterChip, FilterToolbox, Select, TextField } from "@dg-design/react";
 import * as React from "react";
 
 import { DensityColumns } from "./new-kinds-frame";
@@ -78,6 +78,37 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   render: () => (
     <div style={{ maxWidth: 640, padding: 24 }}>
       <Toolbox />
+    </div>
+  ),
+};
+
+/** 라벨 있는 입력이 한 줄을 다 쓰는 필터. 결과 수와 초기화는 다음 줄의 양 끝에 선다. 결과 수가 없어도 초기화는 오른쪽 끝이다. */
+export const LabeledFieldsDemo: StoryObj<typeof meta> = {
+  name: "Labeled fields demo",
+  render: () => (
+    <div style={{ display: "grid", gap: 32, maxWidth: 800, padding: 24 }}>
+      {(
+        [
+          ["주문 필터", "16건"],
+          ["결과 수가 빈 주문 필터", ""],
+          ["결과 수가 없는 주문 필터", null],
+        ] as const
+      ).map(([name, count]) => (
+        <FilterToolbox.Root key={name} aria-label={name}>
+          <FilterToolbox.Chips style={{ flexBasis: "100%" }}>
+            {["주문 번호", "받는 사람", "상품"].map((label) => (
+              <Field.Root key={label} style={{ flex: "1 1 11rem" }}>
+                <Field.Label>{label}</Field.Label>
+                <TextField />
+              </Field.Root>
+            ))}
+          </FilterToolbox.Chips>
+          {count === null ? null : <FilterToolbox.Count>{count}</FilterToolbox.Count>}
+          <FilterToolbox.Actions>
+            <Button size="small" intent="neutral" variant="ghost">초기화</Button>
+          </FilterToolbox.Actions>
+        </FilterToolbox.Root>
+      ))}
     </div>
   ),
 };

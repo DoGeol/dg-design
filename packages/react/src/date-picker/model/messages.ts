@@ -1,13 +1,13 @@
 import type { DatePickerMessages } from "./types";
 
 const KO: DatePickerMessages = {
-  title: "날짜 선택", empty: "선택 안 함", required: "필수", time: "시간", presets: "빠른 선택",
+  title: "날짜 선택", empty: "선택 안 함", required: "필수", date: "날짜", time: "시간", presets: "빠른 선택",
   clear: "지우기", cancel: "취소", apply: "적용",
   previousYear: "이전 연도", previousMonth: "이전 달", nextMonth: "다음 달", nextYear: "다음 연도",
   offset: "시간대 오프셋 선택", startOffset: "시작 시간 오프셋 선택", endOffset: "종료 시간 오프셋 선택",
 };
 const EN: DatePickerMessages = {
-  title: "Choose date", empty: "No date selected", required: "Required", time: "Time", presets: "Quick selections",
+  title: "Choose date", empty: "No date selected", required: "Required", date: "Date", time: "Time", presets: "Quick selections",
   clear: "Clear", cancel: "Cancel", apply: "Apply",
   previousYear: "Previous year", previousMonth: "Previous month", nextMonth: "Next month", nextYear: "Next year",
   offset: "Choose a time zone offset", startOffset: "Choose start time zone offset", endOffset: "Choose end time zone offset",

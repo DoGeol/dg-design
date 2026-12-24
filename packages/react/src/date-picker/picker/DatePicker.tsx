@@ -15,6 +15,11 @@ import type { DatePickerPreset, DatePickerProps, DateRangePickerProps } from "..
 import { errorText, formatValue, offsetLabel } from "./error-text";
 import { isRange, usePickerState, type PickerProps, type Selection } from "./use-picker-state";
 
+// 앱이 피커와 같은 벌의 패키지로 값을 만든다. 서브패스의 런타임 진입점이 이 파일이다.
+export {
+  getLocalTimeZone, now, parseAbsolute, parseDate, parseDateTime, parseZonedDateTime, toCalendarDateTime, today,
+} from "@internationalized/date";
+
 function useMobile() {
   const [mobile, setMobile] = React.useState(false);
   React.useEffect(() => {
@@ -26,6 +31,25 @@ function useMobile() {
     return () => query.removeEventListener("change", update);
   }, []);
   return mobile;
+}
+
+/** 오류와 행동 줄. 팝오버에서는 스크롤 위에 떠 있어, 높이를 알려 포커스된 날짜·프리셋을 덮지 않게 한다. */
+function PanelFooter({ children }: { children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const footer = ref.current;
+    const panel = footer?.closest<HTMLElement>(".dds-date-picker__popover");
+    if (!footer || !panel || typeof ResizeObserver === "undefined") return;
+    // 오류 문구가 나타나거나 버튼이 두 줄이 되면 높이가 달라진다.
+    const observer = new ResizeObserver(() => {
+      panel.style.setProperty("--_footer", `${footer.offsetHeight}px`);
+      const focused = panel.querySelector(":focus");
+      if (!footer.contains(focused)) focused?.scrollIntoView({ block: "nearest" });
+    });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="dds-date-picker__footer">{children}</div>;
 }
 
 function Picker({ props, range }: { props: PickerProps; range: boolean }) {
@@ -71,7 +95,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
       <div className="dds-date-picker__fields" role={range ? "group" : undefined}
         aria-label={range ? title : undefined}>
         <DatePickerField {...inputProps} {...fieldProps("start")} error={errorText(startError, props)} errorPart={startError?.part}
-          label={range ? ("startLabel" in props && props.startLabel) || (ko ? "시작" : "Start") : title}
+          label={range ? ("startLabel" in props && props.startLabel) || (ko ? "시작" : "Start") : props.kind === "date" ? title : text.date}
           hideLabel={mobile && !range && props.kind === "date"}
           id={range && "startId" in props ? props.startId : props.id} />
         {range && <DatePickerField {...inputProps} {...fieldProps("end")} error={errorText(endError, props)} errorPart={endError?.part}
@@ -98,6 +122,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
         </label>)}
       </fieldset>)}
       </div>
+      <PanelFooter>
       {generalError && <p className="dds-date-picker__error" role="alert">{errorText(generalError, props)}</p>}
       <div className="dds-date-picker__actions">
         <Button type="button" variant="weak" intent="neutral" disabled={props.disabled || props.readOnly}
@@ -107,6 +132,7 @@ function Picker({ props, range }: { props: PickerProps; range: boolean }) {
           <Button type="button" onClick={apply} disabled={!canApply || props.disabled || props.readOnly}>{text.apply}</Button>
         </>}
       </div>
+      </PanelFooter>
     </div>
     </FieldContext.Provider>
   );

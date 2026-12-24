@@ -68,7 +68,7 @@ test.describe("DatePicker 직접 입력", () => {
 
   test("중간 글자를 고쳐도 커서가 끝으로 튀지 않는다", async ({ page }) => {
     const dialog = await openPicker(page, "datepicker--local-date-time");
-    const input = dialog.getByRole("textbox", { name: "Meeting time" });
+    const input = dialog.getByRole("textbox", { name: "Date" });
     await input.click();
     await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(5, 5));
     await page.keyboard.press("Backspace");
@@ -151,6 +151,63 @@ test.describe("DatePicker 낮은 화면", () => {
         await target.scrollIntoViewIfNeeded();
         await expect(target).toBeInViewport({ ratio: 1 });
       }
+    });
+  }
+
+  for (const id of ["datepicker--local-date-time", "daterangepicker--local-date-time-range", "daterangepicker--functional-demo"]) {
+    for (const density of ["desktop", "mobile"]) {
+      test(`팝오버 ${id} · ${density}: 화면보다 크면 행동 줄은 남고 입력·달력만 스크롤한다`, async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 460 });
+        const dialog = await openPicker(page, id, `&globals=density:${density}`);
+        const metrics = () => dialog.evaluate((element) => {
+          const box = (target: Element) => {
+            const { top, bottom } = target.getBoundingClientRect();
+            return { top, bottom };
+          };
+          const buttons = [...element.querySelectorAll(".dds-date-picker__actions button")];
+          return {
+            panel: box(element), actions: box(element.querySelector(".dds-date-picker__actions")!),
+            focused: box(document.activeElement!), hidden: element.scrollHeight - element.clientHeight,
+            // 스크롤되는 내용에 덮이지 않고 눌린다.
+            pressable: buttons.every((button) => {
+              const { x, y, width, height } = button.getBoundingClientRect();
+              return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+            }),
+          };
+        });
+        const opened = await metrics();
+        expect(opened.hidden).toBeGreaterThan(0);
+        expect(opened.pressable).toBe(true);
+        expect(opened.actions.bottom).toBeLessThanOrEqual(opened.panel.bottom);
+        // 선택일이 행동 줄 뒤에 숨지 않는다.
+        expect(opened.focused.top).toBeGreaterThanOrEqual(opened.panel.top);
+        expect(opened.focused.bottom).toBeLessThanOrEqual(opened.actions.top + 0.5);
+        for (const edge of [0, 9999]) {
+          await dialog.evaluate((element, top) => { element.scrollTop = top; }, edge);
+          const scrolled = await metrics();
+          expect(scrolled.actions).toEqual(opened.actions);
+          expect(scrolled.pressable).toBe(true);
+        }
+      });
+    }
+  }
+
+  for (const [name, target] of [["선택일", '[data-date][tabindex="0"]'], ["프리셋", ".dds-date-picker__presets button"]] as const) {
+    test(`팝오버: 행동 줄이 높아져도 포커스된 ${name}을 덮지 않는다`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 460 });
+      const dialog = await openPicker(page, "datepicker--functional-demo");
+      const focused = dialog.locator(target);
+      await focused.focus();
+      const footer = dialog.locator(".dds-date-picker__footer");
+      const before = (await footer.boundingBox())!.height;
+      // 이 스토리에는 거부되는 프리셋이 없어, 오류 문구나 긴 버튼 글자가 높이를 늘린 것을 흉내 낸다.
+      await footer.evaluate((element) => { element.style.minHeight = "140px"; });
+      expect((await footer.boundingBox())!.height).toBeGreaterThan(before + 60);
+      await expect.poll(async () => {
+        const box = (await focused.boundingBox())!;
+        return box.y + box.height - (await footer.boundingBox())!.y;
+      }).toBeLessThanOrEqual(0);
+      await expect(focused).toBeFocused();
     });
   }
 

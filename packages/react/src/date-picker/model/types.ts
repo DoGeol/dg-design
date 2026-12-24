@@ -56,6 +56,8 @@ export interface DatePickerMessages {
   empty: string;
   /** `required`일 때 트리거 설명으로 읽히는 말. 화면에는 라벨 옆 별표로 보인다. */
   required: string;
+  /** 시간이 있는 단일 피커의 날짜 입력칸 라벨. 날짜만 받는 피커는 `label`을 쓴다. */
+  date: string;
   /** 시간 입력칸 라벨 */
   time: string;
   /** 빠른 선택 묶음의 이름 */
