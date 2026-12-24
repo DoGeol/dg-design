@@ -7,6 +7,7 @@
  * - 한 번에 하나만 고른다. 5~15개쯤이면 그대로, 그보다 많으면(담당자·시간대) `search="content"`로 패널 안 검색을 켠다.
  * - 후보를 서버에서 받으면 `search="content"` + `filter={null}` + `onSearchChange`.
  * - 툴바 필터처럼 칩 모양 트리거가 필요하면 `Select.Trigger variant="chip"`.
+ * - 비워도 되는 값이면 `value=""`인 옵션을 맨 앞에 하나 둔다(`Clearable`). 문구는 "지우기"가 아니라 "담당자 없음"처럼 상태로 쓰고, 비어 있을 때 `undefined`가 아니라 `""`를 준다.
  * - 모바일 밀도 앱은 `presentation="auto"`로 목록을 하단 Sheet로 연다.
  *
  * ## 쓰지 말 때
@@ -24,7 +25,7 @@
  * | `Select.Root` | `search`(`content`)·`filter`·`onSearchChange`·`searchProps` | 목록 위에 검색 입력을 둔다. 기본 필터는 `textValue`(없으면 표시 글자)에 검색어가 들어 있는지 본다. `filter={null}`이면 거르지 않는다(서버 검색). 닫으면 검색어를 비우며 `onSearchChange("")`를 부른다. `searchProps`는 `placeholder`·`aria-label`·핸들러 |
  * | `Select.Trigger` | `placeholder`·`variant`(`field` 기본·`chip`)·`size`·`active` | 선택 값의 표시 이름을 보여 준다. `size`는 variant마다 다르다 — `field`: `xsmall`(28, 모바일 밀도에서는 `medium`)·`medium` 기본·`large`, `chip`: `small`(20, 모바일은 `medium`)·`medium` 기본 |
  * | `Select.Content` | `title`·`emptyText` | `title`은 Sheet 표시일 때 보이는 제목, `emptyText`는 옵션이 하나도 없을 때(불러오는 중 등) 보일 문구. 검색을 켜면 보일 옵션이 없을 때의 문구이고 기본은 "검색 결과가 없습니다."(`null`이면 없음). 검색 팝오버에서 `className`·`style`은 패널에, `ref`와 나머지는 목록에 붙는다 |
- * | `Select.Option` | `value`·`disabled`·`label`·`textValue` | `label`: 트리거에 보일 이름(children이 풍부할 때), `textValue`: 타이핑 검색용 |
+ * | `Select.Option` | `value`·`disabled`·`label`·`textValue` | `label`: 트리거에 보일 이름(children이 풍부할 때), `textValue`: 타이핑 검색용. `value=""`는 비어 있음을 고르는 옵션이다 — `required`는 채우지 못한다 |
  * | `Select.Group` · `Select.Label` | — | 옵션 묶음과 묶음 제목 |
  *
  * ## 접근성
@@ -35,6 +36,7 @@
  * - 검색을 켜면 포커스는 검색 입력에 남고 화살표가 활성 옵션을 옮긴다. Enter는 활성 옵션(검색어를 치면 첫 결과)을 고르고 닫는다. 한글 조합 중 Enter는 글자 확정에만 쓰인다. 닫힌 트리거의 글자 키는 열기만 한다.
  * - 검색 입력의 이름은 `Field.Label`(없으면 트리거)이다. 바꾸려면 `searchProps`의 `aria-label`.
  * - 서버 검색은 `onSearchChange`에서 바로 옵션을 비우고 로딩 문구로 바꾼다. 옛 옵션을 남기면 Enter가 그것을 고른다. 지연·재요청·응답 순서는 앱이 맡는다.
+ * - `value=""` 옵션도 글자로 찾고, 다른 이름을 치면 숨는다. `filter`에서 늘 보이게 하지 않는다 — 첫 결과가 되어 Enter가 값을 지운다. 서버 검색이면 검색어가 비었을 때만 넣는다.
  * - 서버 검색의 초깃값은 아직 본 적 없는 옵션이라 값 문자열로 보인다. 이름을 `Select.Trigger` children으로 준다.
  */
 import { Field } from "@dg-design/react/field";
@@ -143,6 +145,27 @@ const people = [
   { id: "kim", name: "김철수", email: "cs.kim@example.com" },
   { id: "lee", name: "이영희", email: "yh.lee@example.com" },
 ];
+
+/** 비울 수 있는 값 — `value=""` 옵션을 맨 앞에 둔다. 앱 상태의 null은 `""`로 바꿔 준다 */
+export function Clearable() {
+  const [assigneeId, setAssigneeId] = React.useState<string | null>("kim");
+  return (
+    <Field.Root>
+      <Field.Label>담당자</Field.Label>
+      <Select.Root name="assignee" value={assigneeId ?? ""} onValueChange={(next) => setAssigneeId(next || null)}>
+        <Select.Trigger />
+        <Select.Content>
+          <Select.Option value="">담당자 없음</Select.Option>
+          {people.map((person) => (
+            <Select.Option key={person.id} value={person.id}>
+              {person.name}
+            </Select.Option>
+          ))}
+        </Select.Content>
+      </Select.Root>
+    </Field.Root>
+  );
+}
 
 /** 후보가 많을 때 — 패널 안 검색. 이름뿐 아니라 이메일로도 찾는다 */
 export function Searchable() {

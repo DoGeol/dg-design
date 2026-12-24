@@ -11,7 +11,7 @@
 
 ## 쓰지 말 때
 
-- 정확한 숫자를 입력해야 하면 `TextField type="number"`.
+- 정확한 숫자를 입력해야 하면 `NumberField`.
 - 몇 개 안 되는 이산 선택지는 `RadioGroup variant="segmented"`.
 - 진행률 표시는 `Progress`(입력이 아니다).
 

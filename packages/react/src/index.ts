@@ -276,6 +276,7 @@ export {
   MoreVerticalIcon,
   RefreshIcon,
 } from "./icon/Icon";
+export { Kbd, type KbdProps } from "./kbd/Kbd";
 export {
   List,
   ListRoot,
@@ -308,6 +309,7 @@ export {
   type MultiSelectOptionProps,
 } from "./multi-select/MultiSelect";
 export { NotificationBadge, type NotificationBadgeProps } from "./notification-badge/NotificationBadge";
+export { NumberField, type NumberFieldProps } from "./number-field/NumberField";
 export {
   Pagination,
   PaginationRoot,

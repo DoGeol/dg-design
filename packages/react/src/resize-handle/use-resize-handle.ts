@@ -15,6 +15,8 @@ export interface UseResizeHandleOptions {
   fromDrag?: (startValue: number, deltaPixels: number) => number | null;
   /** 값이 변경되었을 때 호출되는 콜백 */
   onValueChange: (value: number) => void;
+  /** 조절이 끝나 값이 달라졌을 때 한 번 호출된다. 끌기는 놓을 때, 키보드는 누를 때마다. 취소하면 호출되지 않는다. */
+  onValueCommit?: (value: number) => void;
   /** 더블클릭 또는 Enter/Space 키 입력 시 기본값 복원을 위한 콜백 */
   onReset?: () => void;
   /** 비활성화 여부 */
@@ -75,16 +77,24 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
     startX: number;
     startY: number;
     startValue: number;
+    lastValue: number;
     hasMoved: boolean;
     pointerId: number;
   } | null>(null);
 
+  /** 드래그가 남긴 값을 확정한다. 시작 값과 같으면 확정할 것이 없다. */
+  const commitDrag = React.useCallback((state: typeof dragStateRef.current) => {
+    if (state && state.lastValue !== state.startValue) optionsRef.current.onValueCommit?.(state.lastValue);
+  }, []);
+
   // 드래그 중에 잠기면 그 자리에서 끝낸다.
   React.useEffect(() => {
     if (!disabled) return;
+    const state = dragStateRef.current;
     dragStateRef.current = null;
     setIsDragging(false);
-  }, [disabled]);
+    commitDrag(state);
+  }, [disabled, commitDrag]);
 
   const handlePointerDown = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -92,6 +102,7 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
       if (disabled || event.button !== 0) return;
       // 두 번째 손가락은 무시한다. 같은 포인터면 up을 놓친 것이라 다시 시작한다.
       if (dragStateRef.current && dragStateRef.current.pointerId !== event.pointerId) return;
+      commitDrag(dragStateRef.current);
 
       try {
         event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -106,12 +117,13 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
         startX: event.clientX,
         startY: event.clientY,
         startValue: value,
+        lastValue: value,
         hasMoved: false,
         pointerId: event.pointerId,
       };
       setIsDragging(true);
     },
-    [disabled, value],
+    [disabled, value, commitDrag],
   );
 
   const handlePointerMove = React.useCallback(
@@ -137,7 +149,8 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
       if (converted === null || !Number.isFinite(converted)) return;
       state.hasMoved = true;
       // aria-valuenow는 소비자가 받아들인 value로 렌더가 갱신한다.
-      currentOnValueChange(clampResizeValue(converted, currentMin, currentMax));
+      state.lastValue = clampResizeValue(converted, currentMin, currentMax);
+      currentOnValueChange(state.lastValue);
     },
     [],
   );
@@ -158,11 +171,13 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
   /** up뿐 아니라 캡처를 잃은 때도 부른다 — 상태가 남으면 다음 손가락이 드래그를 시작하지 못한다. */
   const handlePointerEnd = React.useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (dragStateRef.current?.pointerId !== event.pointerId) return;
+      const state = dragStateRef.current;
+      if (state?.pointerId !== event.pointerId) return;
       releasePointer(event.currentTarget);
+      commitDrag(state);
       // 이동량이 0인 단순 클릭은 값을 확정 변경하지 않고 double click 이벤트가 발생할 수 있도록 둔다.
     },
-    [releasePointer],
+    [releasePointer, commitDrag],
   );
 
   // 스펙 요구사항: 취소하면 드래그 직전의 확정 값으로 복구한다.
@@ -210,8 +225,15 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
         max: currentMax,
         step: currentStep = 1,
         onValueChange: currentOnValueChange,
+        onValueCommit,
         onReset: currentOnReset,
       } = optionsRef.current;
+      const change = (next: number) => {
+        currentOnValueChange(next);
+        // 끄는 중의 키 입력은 놓을 때 함께 확정한다 — 바로 확정하면 Escape로 되돌릴 수 없다.
+        if (dragStateRef.current) dragStateRef.current.lastValue = next;
+        else if (next !== value) onValueCommit?.(next);
+      };
 
       const isVertical = currentOrientation === "vertical";
       // 포인터와 같은 방향 — 오른쪽·아래로 끌면 값이 커진다.
@@ -220,24 +242,25 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
 
       if (isDecrease) {
         event.preventDefault();
-        currentOnValueChange(clampResizeValue(value - currentStep, currentMin, currentMax));
+        change(clampResizeValue(value - currentStep, currentMin, currentMax));
       } else if (isIncrease) {
         event.preventDefault();
-        currentOnValueChange(clampResizeValue(value + currentStep, currentMin, currentMax));
+        change(clampResizeValue(value + currentStep, currentMin, currentMax));
       } else if (event.key === "Home") {
         event.preventDefault();
-        currentOnValueChange(currentMin);
+        change(currentMin);
       } else if (event.key === "End") {
         event.preventDefault();
-        currentOnValueChange(currentMax);
+        change(currentMax);
       } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
         if (currentOnReset) {
           event.preventDefault();
+          releasePointer(event.currentTarget);
           currentOnReset();
         }
       }
     },
-    [disabled, value, cancelDrag],
+    [disabled, value, cancelDrag, releasePointer],
   );
 
   return {

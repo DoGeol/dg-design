@@ -114,10 +114,16 @@
 | [2026-12-24 Select 검색 스펙](specs/2026-12-24-select-search.md) | 구현 완료 | `search="content"`, 서버 검색, MultiSelect와 공용 훅 |
 | [2026-12-24 하위 메뉴 스펙](specs/2026-12-24-submenu.md) | 구현 완료 | `Sub`·`SubTrigger`·`SubContent`, 좁으면 아래로 |
 | [2026-12-24 Toast 갱신 스펙](specs/2026-12-24-toast-update.md) | 구현 완료 | `toast()`가 `update`·`close`를 돌려준다 |
+| [2026-12-24 Command·Kbd 스펙](specs/2026-12-24-command.md) | Kbd 구현 완료 · Command 구현 보류 | `<kbd>` 표시 하나, 명령 팔레트는 쓰는 화면이 하나 더 생기면 착수 |
+| [2026-12-24 Calendar 스펙](specs/2026-12-24-calendar.md) | 설계 확정 · 구현 보류 | 펼친 달력, 쓰는 화면이 하나 더 생기면 착수 |
+| [2026-12-24 올린 파일 목록 예제 스펙](specs/2026-12-24-file-list-example.md) | 구현 완료 | 새 부품 없이 `List`·`Progress`를 조합한 `UploadList` 예제, 목록과 폼 값, 삭제 뒤 포커스 |
+| [2026-12-24 Select 값 비우기 스펙](specs/2026-12-24-select-empty-option.md) | 구현 완료 | `value=""` 옵션으로 비운다. X 버튼·새 prop 없음 |
+| [2026-12-24 NumberField 스펙](specs/2026-12-24-number-field.md) | 구현 완료 | `number \| null` 입력, blur·Enter에 확정, 범위 밖은 가까운 값으로, 쉼표 기본 |
+| [2026-12-24 ResizeHandle 확정 콜백 스펙](specs/2026-12-24-resize-handle-commit.md) | 구현 완료 | `onValueCommit`으로 조절이 끝났을 때 한 번 저장, 취소하면 부르지 않음 |
 | [2026-10-27 Icon 스펙](specs/2026-10-27-icon.md) | 승인 · 구현 전 | 자체 SVG 세트 `react/icon`, B1a 새 하위 경로 · B1b 내부 SVG 교체 |
 | [2026-10-27 ToggleGroup 스펙](specs/2026-10-27-toggle-group.md) | 승인 · 구현 전 | single·multiple 토글 묶음, react-aria useToggleButtonGroup |
 | [2026-10-27 TableOfContents 스펙](specs/2026-10-27-table-of-contents.md) | 승인 · 구현 전 | inline·collapsible 목차, aria-current=location, 선택형 관찰 훅 |
-| [2026-10-27 ResizeHandle 스펙](specs/2026-10-27-resize-handle.md) | 승인 · 구현 전 | role=separator 크기 조절 손잡이 + useResizeHandle |
+| [2026-10-27 ResizeHandle 스펙](specs/2026-10-27-resize-handle.md) | 구현 완료 | role=separator 크기 조절 손잡이 + useResizeHandle |
 | [2026-10-27 CodeBlock 스펙](specs/2026-10-27-code-block.md) | 승인 · 구현 전 | 이름 있는 스크롤 영역, filename, 복사(CopyButton) |
 | [2026-10-09 P3 접근성·API 스펙](specs/2026-10-09-p3-a11y-api.md) | npm 0.19.0 배포 | 메뉴 체크·라디오 항목, 옵션 label·textValue, DataTable align, Toast action |
 | [사용 가이드 스킬](decisions/2026-10-09-usage-skill.md) · [설정 가이드](../packages/react/AGENT-SETUP.md) | npm react 0.21.0 배포 | P7 — 컴포넌트 42개 예제(`packages/react/skill-src`) → 패키지 스킬 `skill/dg-design` |

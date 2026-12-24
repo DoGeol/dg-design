@@ -1,0 +1,23 @@
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_neutral dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_neutral dds-button--variant_outline dds-button--size_xsmall | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | rgb(96, 100, 100) 0px 0px 0px 1px inset
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(137, 141, 141) | none
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
+dds-tooltip__content | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-kbd | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(228, 233, 232) | none
+dds-tooltip__arrow | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none

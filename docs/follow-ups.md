@@ -79,7 +79,10 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 전체 화면·네이티브 `<dialog>` 안의 Toast | viewport를 마운트 때 `body`에 한 번 만들어 그 안에서 띄운 토스트가 가려진다. 다른 오버레이는 고쳤다 | 사용처가 생기면. 띄우는 순간 붙일 곳을 정한다 |
 | Safari의 `filter`가 걸린 네이티브 `<dialog>` | `filter`·`backdrop-filter`가 dialog 자체에 있으면 목록이 dialog 위치만큼 어긋난다. floating-ui가 WebKit에서 두 속성을 배치 기준으로 보지 않는다 | floating-ui가 고치거나 사용처에서 보고되면 |
 | Safari RTL 표의 진행 막대 | 가로로 스크롤하면 막대가 표와 함께 밀린다 | RTL 표를 쓰게 되면 |
-| 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결 | 실기기 QA 때 |
+| 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결, `Kbd` 기호(⌘·⇧) 읽기, `UploadList` 예제의 진행률·개수 안내, `NumberField`의 고친 값·화살표 값 낭독과 휴대폰 숫자판의 점·빼기 키, iPhone에서 칸을 고친 채 저장을 바로 눌렀을 때 새 값이 저장되는지 | 실기기 QA 때 |
+| Command(명령 팔레트) | [설계 확정](specs/2026-12-24-command.md), 미구현. 쓰는 곳이 dg-studio 어드민 실험실 하나다 | 문서 사이트 ⌘K 검색처럼 쓰는 화면이 하나 더 생기면 |
+| Calendar(펼친 달력) | [설계 확정](specs/2026-12-24-calendar.md), 미구현. 쓰는 곳이 어드민 실험실 일정 화면 하나다 | 예약·일정 화면이 하나 더 생기면 |
+| dg-studio 숫자 칸·손잡이 교체 | 이미지 편집기와 주문 화면의 숫자 칸은 [`NumberField`](specs/2026-12-24-number-field.md), 두 편집기의 폭 조절은 [`ResizeHandle`](specs/2026-12-24-resize-handle-commit.md)로 바꿀 수 있다. 교체 예가 각 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |
 
 ## 알아두면 첫 시도에서 안 틀리는 것
 
