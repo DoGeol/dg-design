@@ -75,6 +75,20 @@ describe("달력은 날짜만 바꾼다", () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(new CalendarDateTime(year!, month!, date!, 14, 30));
   });
 
+  it.each([
+    ["ko-KR", "시간", "3:30", "적용", "오전·오후를 입력하세요. 예: 오후 01:30"],
+    ["en-US", "Time", "3:30", "Apply", "Add AM or PM, for example 01:30 PM."],
+    ["ko-KR", "시간", "3:3", "적용", "시간을 입력하세요. 예: 오후 01:30"],
+    ["ko-KR", "시간", "3:75", "적용", "올바른 시간을 입력하세요."],
+  ])("%s %s 칸에 %s: 시각은 읽혔고 오전·오후만 없으면 그것을 묻는다", async (locale, name, text, apply, message) => {
+    const user = userEvent.setup();
+    render(<DatePicker kind="local-date-time" locale={locale} label="예약" defaultOpen defaultValue={null} />);
+    await user.click(document.querySelector<HTMLElement>("[data-date]:not([data-outside])")!);
+    await user.type(box(name), text);
+    await user.click(press(apply));
+    expect(alerts()).toEqual([message]);
+  });
+
   it("시간이 비어 있으면 자정을 채우지 않고 적용할 때 시간을 묻는다", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

@@ -4,6 +4,7 @@ import * as React from "react";
 import { CheckIcon } from "../icon/check-icon";
 import { DotIcon } from "../icon/dot-icon";
 import { useControllableState } from "../internal/use-controllable-state";
+import { ignoreHeldEnter } from "./menu-item";
 
 /**
  * 메뉴의 체크·라디오 항목. 설정을 여러 개 이어서 바꾸는 흐름이라 골라도 메뉴를 닫지 않는다 —
@@ -29,7 +30,7 @@ export interface DropdownMenuCheckboxItemProps extends Omit<ItemButtonProps, "on
 }
 
 export const DropdownMenuCheckboxItem = React.forwardRef<HTMLButtonElement, DropdownMenuCheckboxItemProps>(
-  ({ className, checked, defaultChecked = false, onCheckedChange, onClick, children, ...props }, ref) => {
+  ({ className, checked, defaultChecked = false, onCheckedChange, onClick, onKeyDown, children, ...props }, ref) => {
     const [on, setOn] = useControllableState({ value: checked, defaultValue: defaultChecked, onChange: onCheckedChange });
     return (
       <button
@@ -42,6 +43,10 @@ export const DropdownMenuCheckboxItem = React.forwardRef<HTMLButtonElement, Drop
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOn(!on);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          ignoreHeldEnter(event);
         }}
         {...props}
       >
@@ -85,7 +90,7 @@ export interface DropdownMenuRadioItemProps extends ItemButtonProps {
 }
 
 export const DropdownMenuRadioItem = React.forwardRef<HTMLButtonElement, DropdownMenuRadioItemProps>(
-  ({ className, value, onClick, children, ...props }, ref) => {
+  ({ className, value, onClick, onKeyDown, children, ...props }, ref) => {
     const group = React.useContext(RadioGroupContext);
     if (!group) throw new Error("DropdownMenu.RadioItem은 DropdownMenu.RadioGroup 안에 둔다");
     return (
@@ -99,6 +104,10 @@ export const DropdownMenuRadioItem = React.forwardRef<HTMLButtonElement, Dropdow
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) group.setValue(value);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          ignoreHeldEnter(event);
         }}
         {...props}
       >

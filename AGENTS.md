@@ -5,7 +5,7 @@
 # dg-design
 
 Dogeol Design System. daangn/seed-design 참고.
-**react 0.33.0 · tokens 0.14.0 배포.** npm org `dg-design`, 리모트 `github.com/DoGeol/dg-design`.
+**react 0.34.0 · tokens 0.14.0 배포.** npm org `dg-design`, 리모트 `github.com/DoGeol/dg-design`.
 
 ## 절대 규칙
 
@@ -22,7 +22,7 @@ Dogeol Design System. daangn/seed-design 참고.
 - `pnpm typecheck` — 3개 프로젝트 `tsc --noEmit`; 빌드가 놓치는 타입 에러 검출
 - React test는 vitest. 인터랙션은 fireEvent 금지, user-event 사용(jsdom disabled 차단 미구현)
 - `pnpm vr` — Playwright 시각 회귀(png + 색 텍스트 스냅샷 txt) + 기능 테스트. **기준은 CI에서만 생성·갱신**(visual-baseline 워크플로 수동 트리거, 로컬 `-u`는 가드가 막음). VR은 `*--state-matrix`를 우선 집으니 **기능 데모 스토리는 닫힌 상태로**
-- 사용 가이드 스킬: 예제 원본 `packages/react/skill-src/<컴포넌트>.tsx` → `pnpm --filter @dg-design/react run build:skill`이 `skill/dg-design/references`·SKILL.md 표를 만든다(생성물 커밋, CI `check:skill`). **컴포넌트 API를 바꾸면 그 예제도 같이 고친다** — 예제는 typecheck(하위 경로 import, dist 타입)와 vitest 스모크를 탄다
+- 사용 가이드 스킬: 예제 원본 `packages/react/skill-src/<컴포넌트>.tsx` → `pnpm --filter @dg-design/react run build:skill`이 `skill/dg-design/references`·SKILL.md 표를 만든다(생성물 커밋, CI `check:skill`). 여러 컴포넌트를 엮는 흐름은 `skill-src/guides/`에 할 일 이름으로 둔다. 토큰 이름표도 여기서 나오니 **공개 토큰을 더하면 `packages/tokens/src/usage.ts`에 쓰임을 적고** `build:skill`을 돌린다. **컴포넌트 API를 바꾸면 그 예제도 같이 고친다** — 예제는 typecheck(하위 경로 import, dist 타입)와 vitest 스모크를 탄다
 - `pnpm build` — 전체 빌드(Vite lib + preserveModules). publint는 `pnpm --filter @dg-design/react exec publint`
 - CI: job 2개 병렬 — `checks`(install → generate → build → check:subpaths·check:skill → test → typecheck → publint)와 `visual-regression`(install → generate → build → vr, CI에선 Playwright workers 100%). main push에서는 `release.yml`이 `ci.yml`을 불러 돌리고, 통과해야 Version PR·publish로 넘어간다. 같은 PR의 새 push는 이전 실행을 취소한다. tokens dist가 gitignore라 generate 선행, storybook typecheck가 react dist 참조라 build 뒤
 - 배포: changesets + `release.yml`(npm trusted publishing). **changeset frontmatter의 `@` 키는 따옴표 인용.** changeset 커밋이 main에 오르면 봇이 Version PR을 만들고 **그 PR 머지가 배포 승인**. 로컬 `changeset version/publish`·수동 태그 금지. Version PR의 CI는 봇 실행이라 승인 대기로 남다가 머지 때 job 0개 failure로 닫힌다 — 정상이니 무시한다(원래 커밋 CI를 본다). publish만 실패하면 워크플로 re-run이 복구. 상세는 [배포 자동화 결정](docs/decisions/2026-09-06-release-automation.md)

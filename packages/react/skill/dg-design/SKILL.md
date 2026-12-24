@@ -1,11 +1,11 @@
 ---
 name: dg-design
-description: Use when writing or changing React UI that uses @dg-design/react (Dogeol Design System) — picking a component, wiring forms with Field, overlays (Dialog, Sheet, Popover, Menu), lists, tables, or applying tokens, dark mode and mobile density. Read the matching file in references/ before using a component.
+description: Use when writing or changing React UI that uses @dg-design/react (Dogeol Design System) — picking a component, wiring forms with Field, overlays (Dialog, Sheet, Popover, Menu), lists, tables, or applying tokens, dark mode and mobile density. Read the matching file in references/ before using a component, and the task guide in references/guides/ when one matches the task.
 ---
 
 # dg-design 사용 가이드
 
-`@dg-design/react` 컴포넌트와 `@dg-design/tokens` 토큰으로 화면을 만들 때 쓴다. 컴포넌트를 쓰기 전에 아래 목록에서 해당 `references/*.md`를 읽는다 — 목적, 쓰지 말 때, 핵심 API, 접근성 주의, 타입 검사를 통과한 예제가 들어 있다.
+`@dg-design/react` 컴포넌트와 `@dg-design/tokens` 토큰으로 화면을 만들 때 쓴다. 하려는 일이 [할 일별 가이드](#할-일별-가이드)에 있으면 그 문서부터 읽는다. 컴포넌트를 쓰기 전에는 [컴포넌트](#컴포넌트) 표에서 해당 `references/*.md`를 읽는다 — 목적, 쓰지 말 때, 핵심 API, 접근성 주의, 타입 검사를 통과한 예제가 들어 있다.
 
 **프로젝트 로컬 규칙이 먼저다.** 프로젝트 루트에 `dg-design.local.md`(설정 가이드가 만드는 파일)가 있으면 먼저 읽고, 이 스킬과 다르면 로컬 규칙을 따른다. 페이지 구조·layout·브랜드는 프로젝트 소유다. 이 스킬 파일은 고치지 않는다(패키지에서 온다).
 
@@ -31,8 +31,19 @@ pnpm add @dg-design/react @dg-design/tokens
 ## 테마와 밀도
 
 - 다크: `<html data-dds-theme="dark">`. 하위 요소에 `data-dds-theme="light"|"dark"`를 붙이면 그 영역만 바뀐다.
-- 밀도: 모바일 화면이면 앱 루트(`<html>`)에 `data-dds-density="mobile"`. **앱이 명시적으로 고른다** — 화면 폭으로 자동 전환하지 않는다. 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`(44px)과 입력 글자(16px)만 바뀌고 입력 높이는 그대로다.
-- 색·간격은 px·hex 대신 토큰을 쓴다: `var(--dds-color-fg-neutral)`, `var(--dds-space-field-gap)`, `var(--dds-dimension-x4)`. palette(`--dds-color-palette-*`)는 내부 구현이라 쓰지 않는다.
+- 밀도: 모바일 화면이면 `<html>`에 `data-dds-density="mobile"`을 붙인다(하위 요소에 붙이면 오버레이가 받지 못한다). **DDS가 스스로 바꾸지 않는다.** 폭에 따라 바꾸려면 앱이 이렇게 한다.
+  ```js
+  const mobile = matchMedia("(max-width: 767px)");
+  const applyDensity = () => {
+    if (mobile.matches) document.documentElement.setAttribute("data-dds-density", "mobile");
+    else document.documentElement.removeAttribute("data-dds-density");
+  };
+  applyDensity();
+  mobile.addEventListener("change", applyDensity);
+  ```
+  SSR이면 `<head>`의 인라인 스크립트로 넣고 `<html suppressHydrationWarning>`을 준다.
+- 밀도를 켜면 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`(44px)과 입력 글자(16px)만 바뀌고 입력 높이는 그대로다.
+- 색·간격은 px·hex 대신 토큰을 쓴다: `var(--dds-color-fg-neutral)`, `var(--dds-space-field-gap)`, `var(--dds-dimension-x4)`. 이름은 [토큰 이름표](references/tokens.md)에서 찾는다. palette(`--dds-color-palette-*`)는 내부 구현이라 쓰지 않는다.
 - 직접 만드는 팝업처럼 페이지 위에 떠 있는 면의 배경은 `--dds-color-bg-layer-floating`, 페이지·카드는 `--dds-color-bg-layer-default`를 쓴다.
 
 ## layout 최소 권장
@@ -51,6 +62,14 @@ pnpm add @dg-design/react @dg-design/tokens
 - 폼 입력은 `Field.Root` 안에 둔다. 라벨·설명·오류 id와 `aria-invalid`가 자동으로 연결된다. 오류는 `Field.ErrorMessage`를 렌더하면 켜진다(`invalid` prop이 따로 없다).
 - 외관 조정은 `className`(+ 토큰)까지만 공개 계약이다. `.dds-*` 내부 클래스 이름을 선택자로 쓰지 않는다.
 - 상태 알림: 실패만 `role="alert"`, 나머지는 `role="status"`. 컴포넌트(`Alert`, `Toast`, `SaveStatus`)가 이미 맞춰 둔다.
+
+## 할 일별 가이드
+
+<!-- guides:start -->
+| 할 일 | 한 줄 |
+| --- | --- |
+| [행 삭제하기](references/guides/delete-row.md) | 목록의 한 행을 지우는 흐름 — 확인, 요청, 실패, 지운 뒤 포커스와 알림. |
+<!-- guides:end -->
 
 ## 컴포넌트
 

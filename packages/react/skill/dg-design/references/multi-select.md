@@ -55,6 +55,8 @@ export function WithField() {
           <MultiSelect.Option value="design">디자인</MultiSelect.Option>
           <MultiSelect.Option value="dev">개발</MultiSelect.Option>
           <MultiSelect.Option value="ops">운영</MultiSelect.Option>
+          <MultiSelect.Option value="marketing">마케팅</MultiSelect.Option>
+          <MultiSelect.Option value="hr">인사</MultiSelect.Option>
         </MultiSelect.Content>
       </MultiSelect.Root>
       {tags.length === 0 ? <Field.ErrorMessage>태그를 하나 이상 고르세요.</Field.ErrorMessage> : null}
@@ -103,6 +105,9 @@ export function MobileSheet() {
         <MultiSelect.Trigger placeholder="선택하세요" />
         <MultiSelect.Content title="공유 대상">
           <MultiSelect.Option value="team">팀</MultiSelect.Option>
+          <MultiSelect.Option value="dev">개발실</MultiSelect.Option>
+          <MultiSelect.Option value="sales">영업실</MultiSelect.Option>
+          <MultiSelect.Option value="partner">협력사</MultiSelect.Option>
           <MultiSelect.Option value="org">조직 전체</MultiSelect.Option>
         </MultiSelect.Content>
       </MultiSelect.Root>

@@ -41,6 +41,18 @@ test.describe("DatePicker 트리거 요약", () => {
   });
 });
 
+test("라벨의 높이와 입력 상자까지의 간격이 Field와 같다", async ({ page }) => {
+  await page.goto(story("datepicker--field-states"));
+  const measure = async (label: string, control: string) => {
+    const top = (await page.locator(label).first().boundingBox())!;
+    const box = (await page.locator(control).first().boundingBox())!;
+    return { label: top.height, gap: box.y - top.y - top.height };
+  };
+  expect(await measure(".dds-date-picker__label", ".dds-date-picker__trigger")).toEqual(
+    await measure(".dds-field__label", ".dds-field > .dds-date-picker"),
+  );
+});
+
 test.describe("DatePicker 직접 입력", () => {
   test("ko-KR에서 한 글자씩 친 날짜를 확정한다", async ({ page }) => {
     const dialog = await openPicker(page, "datepicker--functional-demo");

@@ -66,4 +66,9 @@
     line-height: var(--dds-line-height-t3);
     overflow-wrap: anywhere;
   }
+
+  /* 입력 바로 뒤에 그려지지만 ErrorMessage와 같은 자리에 보인다. 두 오류가 바뀔 때 설명이 오르내리지 않는다. */
+  .dds-field > .dds-field__error-message--control {
+    order: 1;
+  }
 }

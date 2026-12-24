@@ -46,7 +46,7 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
           <Dialog.Description>
             해지하면 다음 결제일부터 요금이 청구되지 않습니다.
           </Dialog.Description>
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Dialog.Close asChild>
               <Button variant="weak" intent="neutral">
                 취소
@@ -55,7 +55,7 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
             <Dialog.Close asChild>
               <Button>해지하기</Button>
             </Dialog.Close>
-          </div>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
     </div>
@@ -167,14 +167,14 @@ function FormDialog() {
             <TextField type="email" defaultValue="dg@example.com" />
             <Field.Description>회사 이메일만 허용됩니다.</Field.Description>
           </Field.Root>
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Dialog.Close asChild>
               <Button type="button" variant="weak" intent="neutral">
                 취소
               </Button>
             </Dialog.Close>
             <Button type="submit">저장</Button>
-          </div>
+          </Dialog.Actions>
         </form>
       </Dialog.Content>
     </Dialog.Root>
@@ -205,12 +205,12 @@ export const StateMatrixStory: StoryObj<typeof meta> = {
           <Dialog.Description>
             해지하면 다음 결제일부터 요금이 청구되지 않습니다.
           </Dialog.Description>
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Button variant="weak" intent="neutral">
               취소
             </Button>
             <Button>해지하기</Button>
-          </div>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
     </div>
@@ -352,7 +352,7 @@ export const ConfirmDemo: StoryObj<typeof meta> = {
               <Select.Option value="mistake">잘못 만듦</Select.Option>
             </Select.Content>
           </Select.Root>
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Dialog.Close asChild>
               <Button autoFocus variant="weak" intent="neutral">
                 취소
@@ -361,7 +361,7 @@ export const ConfirmDemo: StoryObj<typeof meta> = {
             <Dialog.Close asChild>
               <Button intent="critical">삭제</Button>
             </Dialog.Close>
-          </div>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
     </div>

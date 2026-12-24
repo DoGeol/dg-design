@@ -124,6 +124,20 @@ describe("글자 칸", () => {
     expect(box().validity.valid).toBe(true);
   });
 
+  it("자기 오류가 있는 동안 같은 Field.Root의 앱 오류를 가린다", async () => {
+    render(
+      <Field.Root>
+        <Field.Label>강조색</Field.Label>
+        <ColorField defaultValue="#112233" />
+        <Field.ErrorMessage>배경과 구분되는 색을 고르세요.</Field.ErrorMessage>
+      </Field.Root>,
+    );
+    await enter("파랑");
+    expect(alertText()).toBe("#2b7fff처럼 입력하세요.");
+    await userEvent.keyboard("{Escape}");
+    expect(alertText()).toBe("배경과 구분되는 색을 고르세요.");
+  });
+
   it("비우면 null이고, required면 오류다", async () => {
     const change = vi.fn();
     const { unmount } = render(<Controlled onValueChange={change} />);

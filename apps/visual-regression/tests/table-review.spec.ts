@@ -212,6 +212,17 @@ test("칸 안 버튼의 포커스 링이 잘리지 않는다", async ({ page }) 
   expect(clipped).toEqual([]);
 });
 
+test("칸 안 xsmall 버튼: 모바일 밀도에서 이웃 행을 덮지 않고 조작 영역이 44다", async ({ page }) => {
+  const table = await openStory(page, "datatable--pinned-actions", "density:mobile");
+  const button = table.getByRole("button", { name: "U-00002 편집" });
+  await button.scrollIntoViewIfNeeded();
+  const hits = await button.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [-23, -21, 21, 23].map((dy) => element.contains(document.elementFromPoint(x + width / 2, y + height / 2 + dy)));
+  });
+  expect(hits).toEqual([false, true, true, false]);
+});
+
 test("말줄임된 칸에 마우스를 올리면 전체 글을 툴팁으로 보인다", async ({ page }) => {
   const table = await openStory(page, "datatable--long-content");
   const long = table.getByText("a.very.long.address");

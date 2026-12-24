@@ -90,6 +90,14 @@
     line-height: var(--dds-line-height-t4);
   }
 
+  /* 위 간격은 Content의 gap이 맡는다. */
+  .dds-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--dds-dimension-x2);
+  }
+
   @keyframes dds-dialog-content-in {
     from {
       opacity: 0;

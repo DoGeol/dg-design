@@ -26,6 +26,8 @@
  * | `List.Section` | `collapsible` · `open` · `defaultOpen` · `onOpenChange` | 묶음. 접힌 목록은 `hidden` |
  * | `List.SectionHeader` | `title`(필수) · `count` · `description` · `action` · `as`(`h2`·`h3`·`h4`) | `action` 이름에 대상 종류를 넣는다("초안 추가"). `count`는 단위까지 준다("2개") — 숫자만 주면 단위 없이 읽힌다 |
  *
+ * 행과 묶음 제목은 좌우에 `--dds-space-list-inset` 여백을 갖는다. 글자를 페이지 여백에 맞추려면 `List.Root`(묶음이면 `List.Section`)에 `style={{ marginInline: "calc(-1 * var(--dds-space-list-inset))" }}`를 준다.
+ *
  * ## 접근성
  *
  * - 행의 주 행동 안에 버튼·링크를 중첩하지 않는다. 보조 행동은 `List.Trailing`(Action의 형제)에 둔다. 탭 순서는 Action, Trailing 버튼, 다음 행.

@@ -4,7 +4,7 @@ import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { getDialogStack, registerNotificationLayer } from "../internal/dialog-stack";
-import { Dialog } from "./Dialog";
+import { Dialog, DialogActions } from "./Dialog";
 
 function Basic(props: React.ComponentProps<typeof Dialog.Root>) {
   return (
@@ -33,6 +33,20 @@ function Nested() {
     </Dialog.Root>
   );
 }
+
+it("Actions는 Content 직속이어도 작업형 부품이 아니고 div 속성을 받는다", () => {
+  render(
+    <Dialog.Root defaultOpen>
+      <Dialog.Content aria-label="확인">
+        <Dialog.Actions className="mine" data-testid="actions">
+          <Dialog.Close>취소</Dialog.Close>
+        </Dialog.Actions>
+      </Dialog.Content>
+    </Dialog.Root>,
+  );
+  expect(screen.getByTestId("actions").className).toBe("dds-dialog__actions mine");
+  expect(Dialog.Actions).toBe(DialogActions);
+});
 
 describe("Dialog 상태", () => {
   it("uncontrolled: Trigger로 열고 Close로 닫는다", async () => {

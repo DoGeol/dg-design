@@ -23,7 +23,7 @@
  * | `Field.Root` | 컨트롤 id·라벨 id·describedby를 context로 전파. `invalid` prop은 없다. `required`를 주면 라벨 옆에 `*`가 붙고 컨트롤이 필수가 된다(컨트롤에 직접 준 `required`가 우선) |
  * | `Field.Label` | 안의 컨트롤에 연결되는 `<label>`. 컨트롤에 `id`를 직접 줘도 그 id를 따라간다 |
  * | `Field.Description` | 도움말. 렌더되면 컨트롤의 `aria-describedby`에 들어간다 |
- * | `Field.ErrorMessage` | **렌더하는 순간** 컨트롤이 `aria-invalid`가 되고 오류 스타일이 켜진다. 내용이 비면(`undefined`·`""`·`false`) 렌더되지 않고 오류로 치지 않는다. 여러 개를 함께 둘 수 있다 |
+ * | `Field.ErrorMessage` | **렌더하는 순간** 컨트롤이 `aria-invalid`가 되고 오류 스타일이 켜진다. 내용이 비면(`undefined`·`""`·`false`) 렌더되지 않고 오류로 치지 않는다. 여러 개를 함께 둘 수 있다. `NumberField`·`ColorField`가 자기 오류를 보이는 동안에는 숨는다 |
  * | `Field.Set` | 컨트롤 여러 개의 묶음(`<fieldset>`). `disabled`면 안쪽 컨트롤이 모두 꺼지고 폼 값에서도 빠진다. `Field.Root`로 감싸지 않은 Description·ErrorMessage는 묶음의 설명이 된다 |
  * | `Field.Legend` | 묶음의 이름(`<legend>`). `Field.Set`의 직계 자식으로 맨 앞에 둔다 |
  *

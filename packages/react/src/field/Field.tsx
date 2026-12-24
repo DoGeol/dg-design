@@ -43,10 +43,11 @@ function useFieldParts() {
     return () => setParts((prev) => prev.filter((other) => other !== part));
   }, []);
 
-  const describedBy =
-    parts.filter((part) => part.kind !== "control").map((part) => part.id).join(" ") || undefined;
+  return { parts, register };
+}
 
-  return { parts, register, describedBy };
+function joinIds(parts: ReadonlyArray<{ id: string; kind: FieldPartKind }>, kinds: readonly FieldPartKind[]) {
+  return parts.filter((part) => kinds.includes(part.kind)).map((part) => part.id).join(" ") || undefined;
 }
 
 export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -62,15 +63,17 @@ export const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
     const [customLabelId, setCustomLabelId] = React.useState<string>();
     const labelId = customLabelId ?? findLabelId(children) ?? defaultLabelId;
 
-    const { parts, register, describedBy } = useFieldParts();
+    const { parts, register } = useFieldParts();
     const invalid = parts.some((part) => part.kind === "error");
+    const controlError = parts.some((part) => part.kind === "control-error");
+    const describedBy = joinIds(parts, controlError ? ["description"] : ["description", "error"]);
     // 등록은 effect라 서버 렌더에 없다 — children에 보이는 컨트롤은 바로 읽고, 감싼 컴포넌트 안의 것만 등록에 기댄다.
     const control = findControl(children) ?? parts.find((part) => part.kind === "control");
     const controlId = control?.id ?? inputId;
 
     const value = React.useMemo<FieldContextValue>(
-      () => ({ inputId, controlId, labelId, defaultLabelId, setCustomLabelId, describedBy, invalid, required, register }),
-      [inputId, controlId, labelId, defaultLabelId, describedBy, invalid, required, register],
+      () => ({ inputId, controlId, labelId, defaultLabelId, setCustomLabelId, describedBy, invalid, controlError, required, register }),
+      [inputId, controlId, labelId, defaultLabelId, describedBy, invalid, controlError, required, register],
     );
 
     return (
@@ -156,7 +159,8 @@ export const FieldErrorMessage = React.forwardRef<HTMLParagraphElement, FieldErr
       return register?.(resolvedId, "error");
     }, [register, resolvedId, empty]);
 
-    if (empty) return null;
+    // 등록은 그대로라 같은 Field의 다른 칸은 계속 invalid다.
+    if (empty || ctx?.controlError) return null;
 
     return (
       <p
@@ -179,7 +183,8 @@ export interface FieldSetProps extends React.FieldsetHTMLAttributes<HTMLFieldSet
  */
 export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(
   ({ className, "aria-describedby": ariaDescribedBy, ...props }, ref) => {
-    const { register, describedBy } = useFieldParts();
+    const { parts, register } = useFieldParts();
+    const describedBy = joinIds(parts, ["description", "error"]);
     const value = React.useMemo<FieldContextValue>(
       () => ({ describedBy: undefined, invalid: false, required: undefined, register }),
       [register],

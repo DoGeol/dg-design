@@ -31,7 +31,7 @@
 
 ## 접근성
 
-- `Field.Root` 안에서는 설명·오류가 Dropzone·Trigger에 `aria-describedby`·`aria-invalid`로 연결된다. `Field.Label`은 숨은 file input을 가리키므로 Dropzone·Trigger의 이름은 그 안의 텍스트다 — 텍스트에 무엇을 고르는지 적는다. 거부 사유는 `Field.ErrorMessage`로 보여 준다.
+- `Field.Root` 안에서는 설명·오류가 Dropzone·Trigger에 `aria-describedby`·`aria-invalid`로 연결된다. Dropzone·Trigger의 이름은 `Field.Label`과 안쪽 글자를 이은 것이다("첨부 이미지 파일 선택"). 그래서 글자에는 행동만 적는다. 라벨이 없으면 "PDF 선택"처럼 대상까지 적는다. 거부 사유는 `Field.ErrorMessage`로 보여 준다.
 - Dropzone은 `role="button"`이고 키보드로 열 수 있다. 허용 형식·크기는 `Field.Description`에 적는다.
 - `Field.Root required`면 파일 없이 제출할 때 브라우저가 막고 안내를 띄운다. 이미 올린 파일이 있거나 고른 파일을 상태로 옮기고 `resetKey`로 비우는 화면에서는 `FileInput.Root`에 `required={files.length === 0}`을 준다. 직접 준 값이 `Field.Root`보다 우선하고 필수 표시는 남는다.
 - `fieldset disabled` 안에서는 함께 비활성이 된다.

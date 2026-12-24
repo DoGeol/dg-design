@@ -27,14 +27,15 @@
 
 - `#` 생략, 대문자, 앞뒤 공백, 3자리(`#abc`)를 읽어 `#aabbcc`로 고친다. 투명도가 붙은 4·8자리와 `red` 같은 이름은 읽지 못한다.
 - 비우면 `null`이다. `required`면 오류다.
-- 읽지 못한 글자와 값을 지운 필수 칸은 부품이 스스로 오류 문구를 그린다. 글자는 남고 `onValueChange`는 불리지 않는다. 오류 문구는 입력 바로 다음 형제이므로 가로로 늘어놓을 때는 칸마다 `Field.Root`로 감싼다.
+- 읽지 못한 글자와 값을 지운 필수 칸은 부품이 스스로 오류 문구를 그린다. 그동안 같은 `Field.Root`의 `Field.ErrorMessage`는 보이지 않는다. 글자는 남고 `onValueChange`는 불리지 않는다. 오류 문구는 입력 바로 다음 형제이므로 가로로 늘어놓을 때는 칸마다 `Field.Root`로 감싼다.
 - 고르기 창에서 취소하면 창을 열기 전 값으로 돌아간다. 비어 있었으면 다시 빈 칸이다. 그래서 빈 칸에서는 창에 처음 보이는 색을 고를 수 없다. 그 색을 직접 지정하려면 글자로 친다.
-- 값이 밖에서 바뀌면 치던 글자를 버린다. 같은 칸을 다른 대상에 다시 쓰면 `key={대상 id}`를 준다.
+- 값이 밖에서 바뀌면 치던 글자를 버린다. 같은 칸을 다른 대상에 다시 쓰면 `key={대상 id}`를 준다. 초기화할 값이 지금 값과 같으면(`null` 포함) 치던 글자가 남으니, 초기화할 때 `key`도 바꾼다.
 
 ## 저장
 
 - 폼 제출로 저장하면 읽지 못한 글자가 있을 때 브라우저가 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 `#rrggbb`가, 비었으면 빈 문자열이 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 저장하기 전에 `ref`의 `validity.valid`를 확인한다.
-- 저장 단축키는 먼저 blur를 부른다. 그러지 않으면 방금 친 색이 빠진다(아래 `SaveShortcut`).
+- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다. `onBlur`에서는 `validity.customError`이거나 `document.activeElement`가 아직 그 칸이면 켜 둔다. 다른 창으로 옮긴 것이라 친 글자가 확정되지 않았다.
+- 저장 단축키는 [NumberField](number-field.md)의 `SaveShortcut`처럼 만든다. 포커스가 네모 칸에 있을 수 있으니 오류는 글자 칸의 `ref`로 확인한다.
 - 고르는 동안 `onValueChange`가 수십 번 불린다. 서버 저장은 앱이 늦춰서 모아 보내고, 되돌리기 기록도 앱이 묶는다.
 
 ## 접근성
@@ -85,39 +86,6 @@ export function RecentColors() {
           </Button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** 저장 단축키 — 포커스를 한 번 빼서 치던 색을 확정하고, 최신 값을 ref로 읽는다 */
-export function SaveShortcut({ onSave }: { onSave?: (color: string | null) => void }) {
-  const [color, setColor] = React.useState<string | null>("#112233");
-  const latest = React.useRef(color);
-  const field = React.useRef<HTMLInputElement>(null);
-  return (
-    <div
-      onKeyDown={(event) => {
-        if (event.key !== "s" || !(event.metaKey || event.ctrlKey)) return;
-        event.preventDefault();
-        const focused = event.target as HTMLElement;
-        focused.blur();
-        focused.focus({ preventScroll: true });
-        // 처리기가 붙잡은 color는 blur 전의 값이라 ref로 읽는다. 오류는 네모 칸이 아니라 글자 칸에 있다.
-        if (!field.current?.validity.customError) onSave?.(latest.current);
-      }}
-    >
-      <Field.Root>
-        <Field.Label>배경색</Field.Label>
-        <ColorField
-          ref={field}
-          value={color}
-          onValueChange={(next) => {
-            latest.current = next;
-            setColor(next);
-          }}
-        />
-        <Field.Description>Ctrl+S로 저장합니다.</Field.Description>
-      </Field.Root>
     </div>
   );
 }

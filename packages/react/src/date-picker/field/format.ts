@@ -1,4 +1,5 @@
 import type { DatePickerResult, DatePickerValue } from "../model/types";
+import type { InputError } from "./use-input-draft";
 
 export interface InputFormat {
   locale: string;
@@ -73,7 +74,7 @@ export function normalizeDateInput(text: string, format: InputFormat): DatePicke
   return { valid: true, value: `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` };
 }
 
-export function normalizeTimeInput(text: string, format: InputFormat): DatePickerResult<string> {
+export function normalizeTimeInput(text: string, format: InputFormat): DatePickerResult<string> | { valid: false; error: InputError } {
   const timeFormatter = formatter(format, true);
   const usesPeriod = timeFormatter.resolvedOptions().hour12;
   // Intl은 토큰 안 공백에 U+202F를 쓰기도 한다("a.\u202Fm."). 친 글자와 같은 공백으로 맞춘다.
@@ -104,8 +105,8 @@ export function normalizeTimeInput(text: string, format: InputFormat): DatePicke
   if (usesPeriod) {
     if (period === undefined) {
       // 13~23시와 0시는 24시간제로만 읽힌다. 1~12시는 오전·오후를 알 수 없어 계속 묻는다.
-      if (hour > 23) return invalid();
-      if (hour >= 1 && hour <= 12) return incomplete();
+      if (hour > 23 || Number(match[2]) > 59) return invalid();
+      if (hour >= 1 && hour <= 12) return { valid: false, error: { code: "incomplete-input", missingPeriod: true } };
     } else {
       if (hour < 1 || hour > 12) return invalid();
       hour = hour % 12 + period;

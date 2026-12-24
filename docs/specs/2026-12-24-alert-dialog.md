@@ -78,7 +78,7 @@
 ### 그 밖
 
 - 제어·비제어: 지금과 같다. 메뉴 항목에서 열 때는 `open`·`onOpenChange`를 쓴다.
-- 로딩·오류: 삭제 요청이 끝날 때까지 열어 두려면 제어 모드로 닫힘을 막고 삭제 버튼에 `loading`을 준다(`skill-src/dialog.tsx`의 `Controlled`). 실패 문구는 창 안의 `Alert intent="critical"`이 맡는다.
+- 로딩·오류: 삭제 요청이 끝날 때까지 열어 두려면 제어 모드로 닫힘을 막고 삭제 버튼에 `loading`을 준다(`skill-src/guides/delete-row.tsx`). 실패 문구는 창 안의 `Alert intent="critical"`이 맡는다.
 - 터치·모바일 밀도: 치수는 기존 Dialog 그대로다. 탭도 같은 바깥 누름 규칙을 따른다.
 - SSR: 열릴 때만 그려지고 역할은 누르는 순간 읽어 hydration과 무관하다.
 - 접근성 이름: Title이 이름, Description이 설명이다. 여는 버튼의 `aria-haspopup="dialog"`는 그대로 둔다.
