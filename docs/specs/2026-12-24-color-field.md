@@ -2,7 +2,7 @@
 
 ## 메타
 
-- 생성: 2026-12-24 · 상태: **승인 · 구현 전.** 시제품과 시험으로 아래 계약을 확인했다
+- 생성: 2026-12-24 · 상태: **구현 완료(2026-12-24)**
 - 유형: 새 leaf 하나. 새 하위 경로 `@dg-design/react/color-field`. 새 의존성·토큰 없음. react minor
 - 규모: 작음. TSX 114줄, 색 읽기 `hex.ts` 8줄, CSS 51줄. NumberField와 함께 쓸 훅 127줄을 새로 빼고 NumberField는 200줄에서 106줄로 준다. 시험 346줄. 예제·스토리 별도
 - 판단: **지금 만든다(사용자 결정).** 검토의 추천은 ‘기다리기’였다. 쓰는 화면이 둘이고 색 코드를 치는 곳은 하나라는 한계를 알고 정했다
@@ -188,7 +188,7 @@ import { ColorField } from "@dg-design/react/color-field";
 - **RTL**: 글자 칸은 `dir="ltr"`이다. 그러지 않으면 `#`이 뒤로 간다. 네모는 오른쪽, 글자는 왼쪽 끝에 놓인다(화면 확인).
 - **SSR**: 서버와 브라우저의 첫 화면이 같고 라벨이 직접 준 `id`를 가리킨다.
 - **휴대폰**: 고르기 창은 운영체제의 것이다. Android Firefox는 정해진 색만 고를 수 있어 글자 칸이 유일한 길이다(호환 자료). 화면 키보드는 일반 자판이다.
-- **좁은 자리**: 네모와 글자를 떼어 쓸 수 없다. `medium`은 약 120px, `large`는 약 150px이 필요하다. 그보다 좁으면 `#000000`의 끝이 잘린다. 이미지 편집기의 두 칸짜리 줄은 패널이 300px이면 칸이 112px이라 빠듯하다. 사진 위 툴바에는 쓰지 않는다.
+- **좁은 자리**: 네모와 글자를 떼어 쓸 수 없다. `medium`은 약 120px(모바일 밀도는 약 140px), `large`는 약 150px이 필요하다. 그보다 좁으면 `#000000`의 끝이 잘린다. 이미지 편집기의 두 칸짜리 줄은 패널이 300px이면 칸이 112px이라 빠듯하다. 사진 위 툴바에는 쓰지 않는다.
 
 ## 재사용할 기존 코드와 새 코드
 
@@ -197,7 +197,7 @@ import { ColorField } from "@dg-design/react/color-field";
 | 기존 코드 | 쓰임 |
 | --- | --- |
 | `text-field/TextField.tsx:117` `prefix` 자리 | 네모 칸을 넣는다. 크기·상태·Field 연결을 그대로 쓴다. 고치지 않는다 |
-| `number-field/NumberField.tsx:63-140`, `:148-196` | 초안·확정·키·오류. 훅으로 옮긴다 |
+| `number-field/NumberField.tsx:63-140`, `:148-196` | 초안·확정·키·오류. 훅으로 옮겼다(줄 번호는 옮기기 전 기준) |
 | `field/field-context.ts` `FieldContext`·`markFieldControl` | 네모 칸의 이름에 쓸 라벨 id, `id`와 라벨 연결 |
 | `internal/use-controllable-state.ts:10` · `internal/use-latest-ref.ts:6` · `internal/select-form.tsx:48` `useFormReset` | 제어/비제어, 최신 콜백, reset |
 | `resize-handle/use-resize-handle.ts:19` | `onValueCommit`의 이름과 "취소하면 부르지 않음" |
@@ -315,7 +315,7 @@ const registerColorField = useCallback(
 
 ## 합격 조건
 
-시제품에서 이미 확인한 것은 [x]다. 레포에 넣을 때 다시 돌린다.
+[x]는 확인한 것이다. vitest와 `color-field.spec.ts`는 레포의 코드로 다시 돌렸다. 시험 망가뜨리기 21가지, 고대비·RTL 화면, dg-studio 사본은 시제품에서 확인했고 코드가 같아 다시 하지 않았다.
 
 vitest(user-event. 고르기 창·조합 이벤트만 `fireEvent`):
 
@@ -333,15 +333,16 @@ vitest(user-event. 고르기 창·조합 이벤트만 `fireEvent`):
 - [x] NumberField의 기존 시험이 한 줄도 바뀌지 않고 통과한다.
 - [x] 구현을 21가지로 망가뜨리면 시험이 모두 잡는다.
 
-Playwright(`color-field.spec.ts`):
+Playwright(`color-field.spec.ts`. macOS의 Chromium에서 8번씩 되풀이해 모두 통과했다. WebKit은 고르기 창을 키보드로 다룰 수 없어 그 시험 6개를 건너뛴다. CI의 Linux에서는 아직 돌리지 않았다):
 
 - [x] Chromium의 실제 고르기 창에서 화살표, Enter, Escape가 위 표대로 부른다. Dialog가 열린 채다.
 - [x] 빈 칸에서 고르다 Escape를 누르면 빈 칸이다(기본색 있음·없음). 글자를 치다 네모를 누르면 그 글자가 먼저 확정되고, Escape는 그 색으로 돌아간다.
-- [x] 창을 연 채 저장 버튼을 누르면 `onValueChange`로 받은 새 색이 저장된다. `onValueCommit`은 그 뒤에 온다.
+- [x] 창을 연 채 저장 버튼을 누르면 `onValueChange`로 받은 새 색이 저장된다. `onValueCommit`은 그 뒤에 온다. 순서는 창이 닫히는 때에 달려 있어 레포의 시험은 둘 다 새 색으로 오는지만 본다.
 - [x] 잘못 친 채 아래 버튼을 한 번 눌러도 클릭이 되고, 저장은 막히며 포커스가 칸으로 온다.
 - [x] 누르는 자리가 24px·44px이고 320px 폭에서 넘치지 않는다. 라벨을 눌러도 창이 열리지 않는다.
 - [x] 라이트·다크·모바일 밀도·고대비·RTL 화면을 눈으로 봤다. 처음에는 Chromium 데스크톱에서 포커스 링이 1px로 잘려 고쳤다.
 - [x] dg-studio 이력서 편집기 사본: 치고 바로 Cmd+S, 치고 저장 누름, 잘못 치고 저장, 미지정에서 고르다 취소. 두 브라우저에서 맞다.
+- [x] StateMatrix 스토리(크기 3종 × 상태 8종 × 밀도 2종)를 라이트·다크로 봤고 `#000000`이 잘리지 않는다. 사용 가이드 예제 세 개가 경고 없이 그려진다.
 - [ ] StateMatrix 스토리의 시각 기준. NumberField 시각 기준이 바뀌지 않음. `build:skill`·`check:skill`·`check:subpaths` 통과.
 - [ ] 실기기: Safari에서 `onValueCommit`이 몇 번 오는지, iPhone·Android의 고르기 창, 두 칸의 이름과 오류 낭독.
 

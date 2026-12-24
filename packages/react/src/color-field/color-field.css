@@ -1,0 +1,51 @@
+@layer dds {
+  /* 누르는 자리는 --dds-size-touch-target이고 색은 그보다 작게 그린다. 늘어난 만큼 앞으로 당겨 글자 시작선에 맞춘다. */
+  .dds-color-field__swatch {
+    --dds-swatch-inset: calc((var(--dds-size-touch-target) - var(--dds-dimension-x5)) / 2);
+    appearance: none;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: var(--dds-size-touch-target);
+    height: var(--dds-size-touch-target);
+    margin: 0;
+    margin-inline: calc(-1 * var(--dds-swatch-inset));
+    padding: var(--dds-swatch-inset);
+    border: 0;
+    border-radius: calc(var(--dds-radius-r1) + var(--dds-swatch-inset));
+    background: transparent;
+    cursor: pointer;
+  }
+  [data-dds-density="mobile"] .dds-color-field__swatch {
+    --dds-swatch-inset: calc((var(--dds-size-touch-target) - var(--dds-dimension-x7)) / 2);
+  }
+  .dds-color-field__swatch:disabled {
+    cursor: not-allowed;
+  }
+
+  /* 경계는 stroke-neutral이다 — weak는 라이트의 흰색·다크의 검은색 칸이 배경에 묻힌다(1.23:1, 1.74:1). */
+  .dds-color-field__swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .dds-color-field__swatch::-webkit-color-swatch {
+    border: 1px solid var(--dds-color-stroke-neutral);
+    border-radius: var(--dds-radius-r1);
+  }
+  .dds-color-field__swatch::-moz-color-swatch {
+    border: 1px solid var(--dds-color-stroke-neutral);
+    border-radius: var(--dds-radius-r1);
+  }
+
+  /* 링은 누르는 자리가 아니라 색에 붙인다. 안쪽 swatch에 그리면 Chromium이 요소 밖을 잘라 1px만 남는다. */
+  .dds-color-field__swatch:focus-visible {
+    outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
+    outline-offset: calc(1px - var(--dds-swatch-inset));
+  }
+
+  /* 빈 칸: 네이티브 칸은 빈 값이 없어 검은색이 된다. 사선으로 덮는다(인라인 색을 이겨야 해 !important). */
+  .dds-color-field__swatch[data-empty]::-webkit-color-swatch {
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--dds-color-stroke-neutral) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 1px)) !important;
+  }
+  .dds-color-field__swatch[data-empty]::-moz-color-swatch {
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--dds-color-stroke-neutral) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 1px)) !important;
+  }
+}

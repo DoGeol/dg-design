@@ -1,0 +1,127 @@
+import "../field/field.css";
+
+import * as React from "react";
+
+import type { TextFieldProps } from "../text-field/TextField";
+import { mergeRefs } from "./merge-refs";
+import { useFormReset } from "./select-form";
+
+interface CommitDraftOptions {
+  /** 확정된 값. 밖에서 바뀌면 치던 글자를 버린다. */
+  value: unknown;
+  /** 확정된 값을 칸에 쓰는 글자. */
+  shown: string;
+  /** 친 글자를 읽는다. 읽을 수 없으면 오류 문구를, 읽었으면 값을 확정하는 함수를 돌려준다. */
+  read: (text: string, input: HTMLInputElement) => string | (() => void);
+  /** 폼 reset. 초안은 이미 버렸다. */
+  onReset: () => void;
+  /** 초안이 바뀌거나 버려질 때. 값이 밖에서 바뀌어 버릴 때는 부르지 않는다. */
+  onEdit?: () => void;
+  /** Enter·Escape가 아닌 키. 조합 중이거나 앱이 막은 키는 오지 않는다. */
+  onOtherKey?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+}
+
+/** 치는 글자를 따로 들고 있다가 칸을 떠나거나 Enter를 누를 때 확정하는 한 줄 입력(NumberField·ColorField)의 공용 배선. */
+export function useCommitDraft(
+  props: Omit<TextFieldProps, "value" | "defaultValue">,
+  ref: React.ForwardedRef<HTMLInputElement>,
+  { value, shown, read, onReset, onEdit, onOtherKey }: CommitDraftOptions,
+) {
+  /** 고치는 중인 글자. `null`이면 값을 보인다. */
+  const [draft, setDraft] = React.useState<string | null>(null);
+  /** 다음 렌더 전에 blur가 또 와도 확정한 초안을 다시 확정하지 않는다. */
+  const draftRef = React.useRef<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const setRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref]);
+  const errorId = React.useId();
+
+  const write = React.useCallback((text: string | null, message: string | null = null) => {
+    draftRef.current = text;
+    setDraft(text);
+    // 다음 렌더를 기다리지 않아야 앱이 blur()를 부른 직후에 읽어도 맞다.
+    inputRef.current?.setCustomValidity(message ?? "");
+    if (!message || !document.querySelector(":active")) {
+      setError(message);
+      return;
+    }
+    // 누르는 도중에 문구가 끼어들면 누르던 버튼이 밀려 클릭을 놓친다. 손을 뗀 뒤에 보인다.
+    const released = new AbortController();
+    const reveal = () => {
+      released.abort();
+      setTimeout(() => {
+        const input = inputRef.current;
+        // 그 사이 값이 비워졌으면 validationMessage는 브라우저의 required 문구다.
+        if (input?.validity.customError) setError(input.validationMessage);
+      });
+    };
+    // pointerdown을 막은 화면(캔버스)에는 mouseup이 없고, 터치는 pointerup 뒤에 blur가 온다. 끌기는 dragend로만 끝난다.
+    for (const type of ["pointerup", "mouseup", "dragend"]) {
+      document.addEventListener(type, reveal, { capture: true, signal: released.signal });
+    }
+  }, []);
+  const edit = (text: string | null, message?: string) => {
+    onEdit?.();
+    write(text, message);
+  };
+
+  // 값이 밖에서 바뀌면 치던 글자는 옛 값을 고치던 것이다.
+  React.useEffect(() => write(null), [value, write]);
+  useFormReset(inputRef, () => {
+    edit(null);
+    onReset();
+  });
+
+  /** 읽을 수 없으면 오류를 보이고 false. */
+  const commit = (input: HTMLInputElement): boolean => {
+    const text = draftRef.current;
+    if (text === null) return true;
+    const result = read(text, input);
+    if (typeof result === "string") {
+      edit(text, result);
+      return false;
+    }
+    edit(null);
+    result();
+    return true;
+  };
+
+  const inputProps = {
+    ...props,
+    ref: setRef,
+    value: draft ?? shown,
+    "aria-invalid": error ? true : props["aria-invalid"],
+    "aria-describedby": [props["aria-describedby"], error && errorId].filter(Boolean).join(" ") || undefined,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      props.onChange?.(event);
+      edit(event.target.value === shown ? null : event.target.value);
+    },
+    onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
+      // 다른 창으로 갔을 때는 칸을 떠난 것이 아니다.
+      if (document.activeElement !== event.target) commit(event.target);
+      props.onBlur?.(event);
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      props.onKeyDown?.(event);
+      // Safari는 조합을 끝내는 키를 isComposing=false로 보내 229까지 본다.
+      if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.key === "Enter") {
+        // 브라우저 검증을 끈 폼도 읽지 못한 채 제출하지 않는다.
+        if (!commit(event.currentTarget)) event.preventDefault();
+      } else if (event.key === "Escape") {
+        if (draft === null) return;
+        // Dialog는 preventDefault된 Escape로 닫히지 않는다.
+        event.preventDefault();
+        edit(null);
+      } else onOtherKey?.(event);
+    },
+  } satisfies TextFieldProps & React.RefAttributes<HTMLInputElement>;
+
+  const errorMessage = error ? (
+    <p id={errorId} role="alert" className="dds-field__error-message">
+      {error}
+    </p>
+  ) : null;
+
+  return { inputProps, edit, errorMessage };
+}

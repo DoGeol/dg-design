@@ -13,6 +13,7 @@
  *
  * - 여러 줄 입력은 `TextArea`.
  * - 금액·수량·크기처럼 값이 숫자면 `NumberField`. `type="number"`는 붙여넣은 "3만"을 경고 없이 3으로 바꾸고 쉼표를 보일 수 없다.
+ * - `#2b7fff` 같은 색 코드는 `ColorField`.
  * - 정해진 목록에서 고르기는 `Select`, 날짜는 `DatePicker`.
  * - 파일은 `FileInput`.
  *
