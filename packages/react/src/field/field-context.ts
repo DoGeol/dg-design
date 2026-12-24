@@ -18,13 +18,15 @@ export interface FieldContextValue {
   describedBy: string | undefined;
   /** ErrorMessage가 마운트돼 있으면 true */
   invalid: boolean;
+  /** 컨트롤이 자기 오류를 보이는 중. 그동안 Field.Root의 ErrorMessage는 숨는다. Field.Set은 주지 않는다 */
+  controlError?: boolean;
   /** Field.Root의 required. Field.Set은 주지 않는다 */
   required: boolean | undefined;
   /** id를 등록하고, 언마운트 시 호출할 해제 함수를 돌려준다 */
   register: (id: string, kind: FieldPartKind) => () => void;
 }
 
-export type FieldPartKind = "description" | "error" | "control";
+export type FieldPartKind = "description" | "error" | "control" | "control-error";
 
 export const FieldContext = React.createContext<FieldContextValue | undefined>(undefined);
 

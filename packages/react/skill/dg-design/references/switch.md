@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | `children` | ReactNode | 라벨 |
 | `size` | `small` · `medium`(기본) · `large` | `small`(28×16)은 Button `xsmall` 줄, `large`는 모바일 |
-| `labelPlacement` | `end`(기본) · `start` | 라벨 위치. 설정 행은 `start`로 오른쪽 정렬 |
+| `labelPlacement` | `end`(기본) · `start` | 라벨 위치. `start`면 라벨이 앞이고, 폭이 늘어난 행에서는 스위치가 끝에 선다(설정 행) |
 | `checked`·`defaultChecked`·`onChange`·`name`·`disabled` | input 표준 | controlled/uncontrolled 모두 가능 |
 | `className`·`style`·`hidden` | | 라벨까지 감싼 바깥 요소에 붙는다. 나머지 속성과 `ref`는 `input`에 붙는다 |
 

@@ -186,7 +186,6 @@ export function FilterBarAbove() {
             size="small"
             intent="neutral"
             variant="ghost"
-            disabled={!query && status === "all"}
             onClick={() => {
               setQuery("");
               setStatus("all");

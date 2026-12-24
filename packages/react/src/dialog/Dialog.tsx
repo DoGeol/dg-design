@@ -190,6 +190,16 @@ export const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>
 );
 DialogClose.displayName = "Dialog.Close";
 
+export interface DialogActionsProps extends React.HTMLAttributes<HTMLDivElement> {}
+
+/** 짧은 확인 창의 버튼 줄. Footer와 달리 Content를 작업형 배치로 바꾸지 않는다. */
+export const DialogActions = React.forwardRef<HTMLDivElement, DialogActionsProps>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={clsx("dds-dialog__actions", className)} {...props} />
+  ),
+);
+DialogActions.displayName = "Dialog.Actions";
+
 const parts = createPanelParts("Dialog");
 export const DialogToolbar = parts.Toolbar;
 export const DialogBody = parts.Body;
@@ -197,7 +207,7 @@ export const DialogAside = parts.Aside;
 export const DialogFooter = parts.Footer;
 
 /**
- * compound: Dialog.Root/Trigger/Overlay/Content/Title/Description/Close + 작업형 Toolbar/Body/Aside/Footer.
+ * compound: Dialog.Root/Trigger/Overlay/Content/Title/Description/Actions/Close + 작업형 Toolbar/Body/Aside/Footer.
  * 로직(상태·presence·스택·inert·포커스)은 Sheet와 공유하는 `internal/use-modal-root`에 있고 여기는 조립과 스타일만 맡는다.
  */
 export const Dialog = {
@@ -207,6 +217,7 @@ export const Dialog = {
   Content: DialogContent,
   Title: DialogTitle,
   Description: DialogDescription,
+  Actions: DialogActions,
   Close: DialogClose,
   Toolbar: DialogToolbar,
   Body: DialogBody,

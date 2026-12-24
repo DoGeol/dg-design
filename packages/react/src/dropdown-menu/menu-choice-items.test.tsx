@@ -153,3 +153,27 @@ describe("ContextMenu 체크·라디오 항목", () => {
     expect(screen.getByRole("menu")).toBeTruthy();
   });
 });
+
+it("메뉴를 연 Enter를 누르고 있어도 첫 항목이 눌리지 않는다", async () => {
+  const onPress = vi.fn();
+  const user = userEvent.setup();
+  for (const first of [
+    <DropdownMenu.CheckboxItem onCheckedChange={onPress}>줄바꿈</DropdownMenu.CheckboxItem>,
+    <DropdownMenu.RadioGroup onValueChange={onPress}>
+      <DropdownMenu.RadioItem value="new">최신순</DropdownMenu.RadioItem>
+    </DropdownMenu.RadioGroup>,
+    <DropdownMenu.Item onSelect={onPress}>이름 바꾸기</DropdownMenu.Item>,
+  ]) {
+    const { unmount } = render(
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>열기</DropdownMenu.Trigger>
+        <DropdownMenu.Content>{first}</DropdownMenu.Content>
+      </DropdownMenu.Root>,
+    );
+    screen.getByRole("button", { name: "열기" }).focus();
+    await user.keyboard("{Enter>4/}");
+    expect(screen.getByRole("menu").contains(document.activeElement)).toBe(true);
+    expect(onPress).not.toHaveBeenCalled();
+    unmount();
+  }
+});

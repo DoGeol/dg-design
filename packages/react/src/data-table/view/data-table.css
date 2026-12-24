@@ -274,9 +274,10 @@
 
   .dds-data-table__cell-content {
     display: block;
-    /* 말줄임이 안쪽 버튼의 포커스 링(2px + 간격 2px)까지 자르지 않게, 자리는 그대로 두고 자르는 상자만 넓힌다. */
-    margin: calc(-1 * var(--dds-dimension-x1));
-    padding: var(--dds-dimension-x1);
+    /* 말줄임이 안쪽 버튼의 포커스 링(2px + 간격 2px)과 xsmall 버튼(28)의 모바일 조작 영역 44까지 자르지 않게,
+       자리는 그대로 두고 자르는 상자만 넓힌다. */
+    margin: calc(-1 * var(--dds-dimension-x2));
+    padding: var(--dds-dimension-x2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

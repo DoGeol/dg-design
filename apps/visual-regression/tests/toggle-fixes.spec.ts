@@ -275,6 +275,15 @@ test("FilterChip: 긴 글자는 말줄임하고, 켜고 꺼도 폭이 같고, �
   expect(await page.locator(".dds-chip--filter").evaluate((el) => [el.clientWidth, el.scrollWidth])).toEqual([200, 200]);
 });
 
+test("Switch labelPlacement=start: 폭이 늘어나면 라벨은 앞, 트랙은 끝에 선다", async ({ page }) => {
+  await open(page, "switch--state-matrix-story");
+  const row = page.locator(".dds-switch--label_start");
+  const [view, label, track] = [await box(row), await box(row.locator(".dds-switch__label")), await box(row.locator(".dds-switch__track"))];
+  expect(view.width).toBe(240);
+  expect(label.x).toBe(view.x);
+  expect(track.x + track.width).toBe(view.x + view.width);
+});
+
 test("Switch·Slider: 오류면 컨트롤에 critical 선이 생기고 비활성이면 생기지 않는다", async ({ page }) => {
   await open(page, "switch--with-label");
   const control = page.getByRole("switch");

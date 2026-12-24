@@ -27,6 +27,11 @@ const disabledChildProps = {
   onAuxClickCapture: block,
 };
 
+/** 메뉴를 연 Enter를 계속 누르고 있으면 포커스를 받은 첫 항목이 되풀이해 눌린다. */
+export function ignoreHeldEnter(event: React.KeyboardEvent) {
+  if (event.key === "Enter" && event.repeat) event.preventDefault();
+}
+
 /** DropdownMenu.Item과 ContextMenu.Item이 함께 쓴다. 메뉴를 닫는 법만 각자 넘긴다. */
 export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps & { close: () => void }>(
   (
@@ -57,6 +62,7 @@ export const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps & { cl
         // 트리거 버튼이 같은 Space의 나머지를 받아 메뉴를 다시 연다.
         onKeyDown={(event: React.KeyboardEvent<HTMLButtonElement>) => {
           onKeyDown?.(event);
+          ignoreHeldEnter(event);
           spaceDownRef.current =
             event.key === " " && !event.defaultPrevented && event.currentTarget.tagName !== "BUTTON";
           if (spaceDownRef.current) event.preventDefault();

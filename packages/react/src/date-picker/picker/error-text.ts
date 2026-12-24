@@ -32,9 +32,10 @@ export function offsetLabel(value: ZonedDateTime, locale = "en-US") {
   return `${formatOffset(value.offset)}${name ? ` (${name})` : ""}`;
 }
 
-function incompleteText({ part, endpoint }: InputError, { locale = "en-US", hourCycle }: PickerProps): [string, string] {
+function incompleteText({ part, endpoint, missingPeriod }: InputError, { locale = "en-US", hourCycle }: PickerProps): [string, string] {
   if (part === "time") {
     const example = timeInputPlaceholder({ locale, hourCycle });
+    if (missingPeriod) return [`오전·오후를 입력하세요. 예: ${example}`, `Add AM or PM, for example ${example}.`];
     return [`시간을 입력하세요. 예: ${example}`, `Enter a time, for example ${example}.`];
   }
   if (endpoint) {

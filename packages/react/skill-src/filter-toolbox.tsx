@@ -30,6 +30,7 @@
  * - 결과 수는 `Count`에 넣어 스크린 리더가 변경을 알게 한다. 별도 `aria-live`는 얹지 않는다.
  * - 칩에는 `상태: 진행 중`처럼 속성 이름과 값을 함께 보인다. 값만 있으면 무엇을 거르는지 알 수 없다. `Select.Trigger`의 children으로 넣고 `aria-label`에는 속성 이름을 준다.
  * - 칩 제거 버튼의 `removeLabel`에는 대상 이름을 넣는다.
+ * - 초기화 버튼은 `disabled`로 끄지 않는다. 누르는 순간 꺼지면 키보드 포커스를 잃는다.
  */
 import { Button } from "@dg-design/react/button";
 import { Chip, FilterChip } from "@dg-design/react/chip";
@@ -43,7 +44,6 @@ const STATUS: Record<string, string> = { all: "전체", open: "진행 중", done
 export function ListFilters() {
   const [status, setStatus] = React.useState("all");
   const [tags, setTags] = React.useState(["접근성"]);
-  const active = status !== "all" || tags.length > 0;
   return (
     <FilterToolbox.Root aria-label="문서 필터">
       <FilterToolbox.Chips>
@@ -71,7 +71,6 @@ export function ListFilters() {
           intent="neutral"
           variant="ghost"
           size="small"
-          disabled={!active}
           onClick={() => {
             setStatus("all");
             setTags([]);

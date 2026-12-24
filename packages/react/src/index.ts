@@ -133,6 +133,7 @@ export {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  DialogActions,
   DialogClose,
   DialogToolbar,
   DialogBody,
@@ -144,6 +145,7 @@ export {
   type DialogOverlayProps,
   type DialogTitleProps,
   type DialogDescriptionProps,
+  type DialogActionsProps,
   type DialogCloseProps,
 } from "./dialog/Dialog";
 export {

@@ -53,7 +53,7 @@ function FunctionalDemoContent() {
           <Dialog.Description>
             모달이 열린 채로 토스트를 띄워도 토스트가 보이고 닫기 버튼을 누를 수 있어야 합니다.
           </Dialog.Description>
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Dialog.Close asChild>
               <Button variant="weak" intent="neutral">
                 취소
@@ -70,7 +70,7 @@ function FunctionalDemoContent() {
             >
               모달에서 토스트 띄우기
             </Button>
-          </div>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
     </div>

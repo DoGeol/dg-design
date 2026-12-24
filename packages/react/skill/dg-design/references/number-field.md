@@ -27,15 +27,16 @@
 | 나머지 | `TextField`와 같다 | `size`·`variant`·`prefix`·`suffix`·`placeholder`·`disabled`·`readOnly`·`required`·`name`. `ref`는 보이는 input이고 `onChange`는 치는 대로 불리는 input 이벤트다 |
 
 - 쉼표, 공백, 전각 숫자, 표에서 복사한 빼기표(−)를 읽는다. 쉼표는 늘 천 단위 구분이라 "3,5"는 35다. "3만"·"12,000원"·"1e3"·"10²"은 읽지 못한다.
-- 읽지 못한 글자와 값을 지운 필수 칸은 부품이 스스로 오류 문구를 그린다. 글자는 남고 `onValueChange`는 불리지 않는다. 처음부터 빈 필수 칸은 `TextField`처럼 브라우저가 제출을 막고 브라우저의 문구를 보인다. 오류 문구는 입력 바로 다음 형제이므로 가로로 늘어놓을 때는 칸마다 `Field.Root`로 감싼다.
+- 읽지 못한 글자와 값을 지운 필수 칸은 부품이 스스로 오류 문구를 그린다. 그동안 같은 `Field.Root`의 `Field.ErrorMessage`는 보이지 않는다. 글자는 남고 `onValueChange`는 불리지 않는다. 처음부터 빈 필수 칸은 `TextField`처럼 브라우저가 제출을 막고 브라우저의 문구를 보인다. 오류 문구는 입력 바로 다음 형제이므로 가로로 늘어놓을 때는 칸마다 `Field.Root`로 감싼다.
 - ↑↓는 글자만 바꾸고 칸을 떠나거나 Enter를 누를 때 확정한다. Escape는 치던 글자를 되돌린다. Dialog 안에서는 다음 Escape가 창을 닫는다.
-- 값이 밖에서 바뀌면 치던 글자를 버린다. 같은 칸을 다른 대상에 다시 쓰면 `key={대상 id}`를 준다.
+- 값이 밖에서 바뀌면 치던 글자를 버린다. 같은 칸을 다른 대상에 다시 쓰면 `key={대상 id}`를 준다. 초기화할 값이 지금 값과 같으면(`null` 포함) 치던 글자가 남으니, 초기화할 때 `key`도 바꾼다.
 
 ## 저장
 
 - **고친 값이 그대로 저장된다.** 최대 50,000원인데 500,000을 치고 바로 저장을 누르면 50,000이 제출된다. 화면의 숫자만 바뀌고 안내 문구는 없다. 환불·송금처럼 되돌릴 수 없는 행동은 확정된 금액을 다시 보여 주는 확인 창을 두거나, 고치면 안 되는 한계는 `max`로 주지 말고 앱이 검사해 `Field.ErrorMessage`로 알린다.
 - 저장은 폼 제출로 한다. 읽지 못한 글자가 있으면 브라우저가 제출을 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 쉼표 없는 숫자가 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 저장하기 전에 `input.validity.valid`를 확인한다. 그러지 않으면 마지막으로 확정한 값이나 빈 필수 칸이 저장된다. `validity.customError`는 읽지 못한 글자와 값을 지운 필수 칸만 찾고, 처음부터 빈 필수 칸은 찾지 못한다.
-- 저장 단축키는 저장하기 전에 칸에서 포커스를 뺀다. 그러지 않으면 방금 친 숫자가 빠진다(아래 `SaveShortcut`).
+- "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `validity.customError`가 꺼진 `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다.
+- 저장 단축키는 저장하기 전에 칸에서 포커스를 뺐다가 되돌린다. 빼지 않으면 방금 친 숫자가 빠지고, 되돌리지 않으면 키보드 위치를 잃는다(아래 `SaveShortcut`).
 
 ## 접근성
 
@@ -75,7 +76,7 @@ export function RefundAmount({ left = 50_000, onRefund }: { left?: number; onRef
         <Dialog.Content role="alertdialog">
           <Dialog.Title>{amount?.toLocaleString("ko-KR")}원을 환불할까요?</Dialog.Title>
           <Dialog.Description>환불하면 되돌릴 수 없습니다.</Dialog.Description>
-          <div style={{ display: "flex", gap: "var(--dds-dimension-x2)", justifyContent: "flex-end" }}>
+          <Dialog.Actions>
             <Dialog.Close asChild>
               <Button type="button" autoFocus intent="neutral" variant="weak">
                 취소
@@ -86,7 +87,7 @@ export function RefundAmount({ left = 50_000, onRefund }: { left?: number; onRef
                 환불
               </Button>
             </Dialog.Close>
-          </div>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog.Root>
     </form>

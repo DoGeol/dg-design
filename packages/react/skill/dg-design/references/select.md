@@ -6,9 +6,9 @@
 
 ## 언제 쓰나
 
-- 한 번에 하나만 고른다. 5~15개쯤이면 그대로, 그보다 많으면(담당자·시간대) `search="content"`로 패널 안 검색을 켠다.
+- 선택지가 5개부터이고 하나만 고를 때. 15개쯤까지는 그대로, 그보다 많으면(담당자·시간대) `search="content"`로 패널 안 검색을 켠다.
 - 후보를 서버에서 받으면 `search="content"` + `filter={null}` + `onSearchChange`.
-- 툴바 필터처럼 칩 모양 트리거가 필요하면 `Select.Trigger variant="chip"`.
+- 툴바 필터처럼 칩 모양 트리거가 필요하면 `Select.Trigger variant="chip"`. 필터 칩과 속성 행(`PropertyField`)은 4개 이하여도 Select를 쓴다.
 - 비워도 되는 값이면 `value=""`인 옵션을 맨 앞에 하나 둔다(`Clearable`). 문구는 "지우기"가 아니라 "담당자 없음"처럼 상태로 쓰고, 비어 있을 때 `undefined`가 아니라 `""`를 준다.
 - 모바일 밀도 앱은 `presentation="auto"`로 목록을 하단 Sheet로 연다.
 
@@ -53,16 +53,18 @@ export function WithField() {
   const [value, setValue] = React.useState<string>();
   return (
     <Field.Root>
-      <Field.Label>공개 범위</Field.Label>
-      <Select.Root value={value} onValueChange={setValue} name="visibility">
+      <Field.Label>문의 유형</Field.Label>
+      <Select.Root value={value} onValueChange={setValue} name="topic">
         <Select.Trigger placeholder="선택하세요" />
         <Select.Content>
-          <Select.Option value="private">나만 보기</Select.Option>
-          <Select.Option value="team">팀 공개</Select.Option>
-          <Select.Option value="public">전체 공개</Select.Option>
+          <Select.Option value="order">주문·결제</Select.Option>
+          <Select.Option value="delivery">배송</Select.Option>
+          <Select.Option value="refund">교환·환불</Select.Option>
+          <Select.Option value="account">계정</Select.Option>
+          <Select.Option value="etc">기타</Select.Option>
         </Select.Content>
       </Select.Root>
-      {value === undefined ? null : <Field.Description>바꾸면 바로 적용됩니다.</Field.Description>}
+      {value === undefined ? null : <Field.Description>유형에 맞는 담당자가 답변합니다.</Field.Description>}
     </Field.Root>
   );
 }
@@ -77,6 +79,7 @@ export function Grouped() {
           <Select.Label>아시아</Select.Label>
           <Select.Option value="kr">대한민국</Select.Option>
           <Select.Option value="jp">일본</Select.Option>
+          <Select.Option value="sg">싱가포르</Select.Option>
         </Select.Group>
         <Select.Group>
           <Select.Label>유럽</Select.Label>
@@ -114,7 +117,10 @@ export function MobileSheet() {
         <Select.Trigger />
         <Select.Content title="정렬">
           <Select.Option value="recent">최근 수정</Select.Option>
+          <Select.Option value="created">최근 생성</Select.Option>
           <Select.Option value="name">이름</Select.Option>
+          <Select.Option value="size">크기</Select.Option>
+          <Select.Option value="owner">만든 사람</Select.Option>
         </Select.Content>
       </Select.Root>
     </Field.Root>

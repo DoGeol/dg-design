@@ -2,9 +2,13 @@ import "../field/field.css";
 
 import * as React from "react";
 
+import { FieldContext } from "../field/field-context";
 import type { TextFieldProps } from "../text-field/TextField";
 import { mergeRefs } from "./merge-refs";
 import { useFormReset } from "./select-form";
+
+// React 18 서버 렌더는 useLayoutEffect에 경고를 낸다.
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 interface CommitDraftOptions {
   /** 확정된 값. 밖에서 바뀌면 치던 글자를 버린다. */
@@ -35,6 +39,13 @@ export function useCommitDraft(
   const inputRef = React.useRef<HTMLInputElement>(null);
   const setRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref]);
   const errorId = React.useId();
+
+  const register = React.useContext(FieldContext)?.register;
+  const failing = error !== null;
+  // 화면에 그리기 전에 알려야 앱 오류와 함께 보이는 순간이 없다.
+  useIsomorphicLayoutEffect(() => {
+    if (failing) return register?.(errorId, "control-error");
+  }, [register, errorId, failing]);
 
   const write = React.useCallback((text: string | null, message: string | null = null) => {
     draftRef.current = text;

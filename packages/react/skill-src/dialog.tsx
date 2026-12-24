@@ -8,6 +8,7 @@
  * - 현재 화면을 막고 끝내야 하는 작업(편집, 검토)은 `Dialog.Content size="large"` 또는 `"full"`과 작업형 부품.
  * - 되돌릴 수 없는 일을 확인받을 때는 Content에 `role="alertdialog"`를 준다. 바깥을 눌러도 닫히지 않는 것이
  *   기본이 된다. 취소 버튼에 `autoFocus`를 주고 `Description`을 반드시 넣는다. Esc는 취소와 같다.
+ * - 삭제 요청을 기다려야 하면 [행 삭제하기](guides/delete-row.md)를 따른다. 요청 중 닫힘 막기, 실패, 포커스가 들어 있다.
  * - 크기를 바꿔도 같은 요소라 입력값·포커스가 남는다. 단계별 확장은 `size`만 바꾼다.
  *
  * ## 쓰지 말 때
@@ -25,7 +26,13 @@
  * | `Dialog.Overlay` | — | 뒤 배경. Content와 함께 둔다 |
  * | `Dialog.Content` | `role`(`dialog` · `alertdialog`), `size`: `default`(확인형) · `large`(작업형) · `full` | 열리면 안쪽 `autoFocus` 요소가, 없으면 Content가 포커스를 받는다 |
  * | `Dialog.Title` · `Dialog.Description` | — | 있으면 `aria-labelledby`·`aria-describedby`가 자동 연결(`id`를 직접 줘도 된다) |
+ * | `Dialog.Actions` | — | 짧은 확인의 버튼 줄. 배치를 바꾸지 않는다. 작업형이면 `Footer`를 쓴다 |
  * | `Dialog.Toolbar` · `Body` · `Aside` · `Footer` | — | Content 직속. 하나라도 쓰면 작업형 배치, Body만 스크롤. Toolbar 없이 Title·Description을 바로 둬도 된다 |
+ *
+ * ## 열기와 포커스
+ *
+ * - 메뉴 항목이나 코드에서 열 때는 `Trigger` 없이 `Root`에 `open`과 `onOpenChange`만 준다.
+ * - 닫히면 열기 전에 포커스가 있던 요소로 돌아간다. 그 요소가 사라졌으면(행 삭제) 포커스가 body로 가므로 앱이 옮긴다.
  *
  * ## 작업형에서 폼과 긴 글
  *
@@ -45,11 +52,12 @@
  * ## 접근성
  *
  * - 항상 `Dialog.Title`을 둔다. 이름 없는 모달은 스크린리더가 무엇인지 알리지 못한다.
- * - 모달이라 배경은 inert, Esc·Overlay 클릭(`alertdialog` 제외)으로 닫히고 닫히면 트리거로 포커스가 돌아온다.
+ * - 모달이라 배경은 inert, Esc·Overlay 클릭(`alertdialog` 제외)으로 닫힌다.
  * - 서버 컴포넌트 파일에서는 객체 속성(`Dialog.Content`) 대신 named export(`DialogContent`)를 쓴다.
  */
 import { Button } from "@dg-design/react/button";
 import {
+  DialogActions,
   DialogAside,
   DialogBody,
   DialogClose,
@@ -79,7 +87,7 @@ export function ConfirmDelete({ onConfirm }: { onConfirm?: () => void }) {
       <DialogContent role="alertdialog">
         <DialogTitle>문서를 삭제할까요?</DialogTitle>
         <DialogDescription>삭제하면 되돌릴 수 없습니다.</DialogDescription>
-        <div style={{ display: "flex", gap: "var(--dds-dimension-x2)", justifyContent: "flex-end" }}>
+        <DialogActions>
           <DialogClose asChild>
             <Button autoFocus intent="neutral" variant="weak">
               취소
@@ -90,14 +98,15 @@ export function ConfirmDelete({ onConfirm }: { onConfirm?: () => void }) {
               삭제
             </Button>
           </DialogClose>
-        </div>
+        </DialogActions>
       </DialogContent>
     </DialogRoot>
   );
 }
 
-/** 작업형 패널 — Toolbar·Body·Aside·Footer, Body만 스크롤된다 */
+/** 작업형 패널 — Toolbar·Body·Aside·Footer, Body만 스크롤된다. size만 바꾸면 입력값·포커스가 남는다 */
 export function WorkPanel() {
+  const [full, setFull] = React.useState(false);
   return (
     <DialogRoot>
       <DialogTrigger asChild>
@@ -106,9 +115,12 @@ export function WorkPanel() {
         </Button>
       </DialogTrigger>
       <DialogOverlay />
-      <DialogContent size="large">
+      <DialogContent size={full ? "full" : "large"}>
         <DialogToolbar>
           <DialogTitle>프로젝트 검토</DialogTitle>
+          <Button intent="neutral" variant="ghost" size="small" onClick={() => setFull((v) => !v)}>
+            {full ? "줄이기" : "전체 화면"}
+          </Button>
         </DialogToolbar>
         <DialogBody>
           <p>검토할 내용이 여기에 길게 이어집니다.</p>
@@ -198,57 +210,6 @@ export function ReadOnlyTerms() {
             <Button>확인</Button>
           </DialogClose>
         </DialogFooter>
-      </DialogContent>
-    </DialogRoot>
-  );
-}
-
-/** 단계별 확장 — 같은 Dialog에서 size만 바꾸면 입력값·포커스가 남는다 */
-export function ExpandableSize() {
-  const [full, setFull] = React.useState(false);
-  return (
-    <DialogRoot>
-      <DialogTrigger asChild>
-        <Button intent="neutral" variant="weak">
-          메모 작성
-        </Button>
-      </DialogTrigger>
-      <DialogOverlay />
-      <DialogContent size={full ? "full" : "large"}>
-        <DialogToolbar>
-          <DialogTitle>메모</DialogTitle>
-          <Button intent="neutral" variant="ghost" size="small" onClick={() => setFull((v) => !v)}>
-            {full ? "줄이기" : "전체 화면"}
-          </Button>
-        </DialogToolbar>
-        <DialogBody>
-          <textarea aria-label="메모 내용" style={{ width: "100%", minHeight: "8rem" }} />
-        </DialogBody>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button>저장</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </DialogRoot>
-  );
-}
-
-/** 제어 모드 — 저장 중에는 닫히지 않게 막는다 */
-export function Controlled({ saving = false }: { saving?: boolean }) {
-  const [open, setOpen] = React.useState(false);
-  return (
-    <DialogRoot open={open} onOpenChange={(next) => setOpen(saving ? true : next)}>
-      <DialogTrigger asChild>
-        <Button>설정 변경</Button>
-      </DialogTrigger>
-      <DialogOverlay />
-      <DialogContent>
-        <DialogTitle>설정</DialogTitle>
-        <DialogDescription>변경 사항을 저장합니다.</DialogDescription>
-        <Button loading={saving} onClick={() => setOpen(false)}>
-          저장
-        </Button>
       </DialogContent>
     </DialogRoot>
   );

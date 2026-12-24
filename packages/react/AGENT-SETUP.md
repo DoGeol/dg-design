@@ -8,8 +8,10 @@
 
 ```
 <패키지 경로>/skill/dg-design/
-  SKILL.md          언제 쓰는지, 설치·로드 규칙, layout 최소 권장, 컴포넌트 목록
-  references/*.md   컴포넌트별 목적·쓰지 말 때·핵심 API·접근성·예제(타입 검사를 통과한 코드)
+  SKILL.md                 언제 쓰는지, 설치·로드 규칙, layout 최소 권장, 가이드·컴포넌트 목록
+  references/*.md          컴포넌트별 목적·쓰지 말 때·핵심 API·접근성·예제(타입 검사를 통과한 코드)
+  references/guides/*.md   할 일별 가이드(여러 컴포넌트를 엮는 흐름)
+  references/tokens.md     토큰 이름표
 ```
 
 패키지 경로는 프로젝트(모노레포면 dg-design을 의존성으로 가진 앱) 폴더에서 이렇게 찾는다.
@@ -26,9 +28,15 @@ node -p "require('path').dirname(require.resolve('@dg-design/react/package.json'
 | --- | --- |
 | Claude Code | `.claude/skills/dg-design/` |
 | Codex | `.agents/skills/dg-design/` |
-| 그 밖(Cursor, Copilot 등) | 그 에이전트의 규칙 파일(`AGENTS.md`, `.cursor/rules/*` 등)에 "UI 작업 전에 `<패키지 경로>/skill/dg-design/SKILL.md`를 읽고, 쓸 컴포넌트의 `references/<이름>.md`를 읽는다"를 적는다 |
+| 그 밖(Cursor, Copilot 등) | 폴더 연결 없이 아래 규칙 파일의 한 줄로 대신한다 |
 
 여러 에이전트를 함께 쓰면 각 위치에 모두 연결한다.
+
+스킬은 연결만으로 늘 읽히지는 않는다. **Claude Code와 Codex도** 규칙 파일(`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/*` 등)에 한 줄을 넣는다. `CLAUDE.md`가 `AGENTS.md`를 불러오면 `AGENTS.md`에만 넣는다.
+
+```md
+- UI를 만들거나 고치기 전에 `dg-design.local.md`와 dg-design 스킬(`<패키지 경로>/skill/dg-design/SKILL.md`)을 읽고, 쓸 컴포넌트의 `references/<이름>.md`를 읽는다.
+```
 
 ## 3. 연결 방법 — 기본은 심링크
 
@@ -64,7 +72,7 @@ node -p "require('@dg-design/react/package.json').version" > .claude/skills/dg-d
 
 1. 페이지 구조: 헤더·사이드바·콘텐츠 폭·그리드 같은 공통 틀이 있는가, 어느 컴포넌트·파일이 맡는가
 2. 밀도: 모바일 밀도(`data-dds-density="mobile"`)를 쓰는가, 어떤 조건에서 루트에 붙이는가
-   - 자동 전환이 없어 안 붙이면 휴대폰에서도 입력 높이 40px 같은 데스크톱 치수로 그려진다고 알린다(터치 기기에서 저절로 바뀌는 것은 입력 글자 16px과 일부 조작 영역 44px뿐이다). 모바일 화면이 있으면 `<html>`에 붙이는 코드를 넣자고 제안한다(예와 SSR 주의는 패키지 `README.md`의 "모바일 밀도")
+   - 자동 전환이 없어 안 붙이면 휴대폰에서도 입력 높이 40px 같은 데스크톱 치수로 그려진다고 알린다(터치 기기에서 저절로 바뀌는 것은 입력 글자 16px과 일부 조작 영역 44px뿐이다). 모바일 화면이 있으면 `<html>`에 붙이는 코드를 넣자고 제안한다(예와 SSR 주의는 SKILL.md의 "테마와 밀도")
 3. 테마: 다크 모드를 지원하는가, `data-dds-theme`를 어디서 바꾸는가
 4. 브랜드: 기본 tokens.css인가, `createTheme`으로 만든 CSS인가(파일 위치)
 5. 스타일 도구: Tailwind 브릿지(`@dg-design/tokens/tailwind.css`)를 쓰는가, 아니면 CSS 파일·모듈인가
@@ -86,6 +94,24 @@ node -p "require('@dg-design/react/package.json').version" > .claude/skills/dg-d
 - 서버 컴포넌트: 사용. compound는 `DialogContent`처럼 named export로.
 ```
 
+### 금지 패턴 검사(선택)
+
+기존 lint나 CI가 있으면 아래 검사를 붙이자고 제안한다. 소스 폴더(`src`)는 프로젝트에 맞게 바꾼다. 테스트 코드의 문자열이 걸리지 않게 클래스와 palette는 CSS 파일에서만 찾는다.
+
+```sh
+#!/bin/sh
+[ -d src ] || { echo "src 폴더가 없다"; exit 2; }
+fail=0
+check() { # 패턴, 고치는 법, 파일
+  pattern=$1 fix=$2; shift 2
+  if grep -rnE "$@" -e "$pattern" src; then echo "-> $fix"; fail=1; fi
+}
+check '\.dds-[a-z]' '.dds-* 클래스는 내부 구현이다. 컴포넌트에 className을 준다' --include='*.css'
+check '[(]--dds-color-palette-' 'palette는 내부 구현이다. references/tokens.md의 색 토큰을 쓴다' --include='*.css'
+check "from ['\"]@dg-design/react['\"]" '@dg-design/react/button처럼 하위 경로에서 import한다' --include='*.ts' --include='*.tsx'
+exit $fail
+```
+
 ## 5. 연결 확인과 업그레이드
 
 확인:
@@ -96,7 +122,7 @@ test -f .agents/skills/dg-design/SKILL.md && echo ok   # Codex
 ```
 
 - 새 세션에서 에이전트에게 "dg-design 스킬이 보이는가"를 물어 스킬 목록에 `dg-design`이 있는지 본다.
-- 결과를 사용자에게 한 줄로 알린다: 연결 위치, 심링크/복사, 로컬 규칙 파일 위치.
+- 결과를 사용자에게 한 줄로 알린다: 연결 위치, 심링크/복사, 규칙 파일에 넣은 줄, 로컬 규칙 파일 위치.
 
 패키지를 올릴 때:
 

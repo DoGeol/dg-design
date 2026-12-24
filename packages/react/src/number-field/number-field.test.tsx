@@ -301,6 +301,57 @@ describe("오류", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it("자기 오류가 있는 동안 같은 Field.Root의 앱 오류는 보이지도 읽히지도 않고, 풀리면 돌아온다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field.Root>
+        <Field.Label>환불 금액</Field.Label>
+        <NumberField defaultValue={500000} />
+        <Field.Description>최대 39,000원</Field.Description>
+        <Field.ErrorMessage>금액을 줄여 주세요.</Field.ErrorMessage>
+      </Field.Root>,
+    );
+    const seen = () => screen.queryAllByRole("alert").map((alert) => alert.textContent);
+    const described = () =>
+      box().getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent);
+    expect(described()).toEqual(["최대 39,000원", "금액을 줄여 주세요."]);
+    await enter("3만");
+    expect(seen()).toEqual(["숫자로 입력하세요."]);
+    expect(described()).toEqual(["최대 39,000원", "숫자로 입력하세요."]);
+    await user.keyboard("{Escape}");
+    expect(seen()).toEqual(["금액을 줄여 주세요."]);
+    expect(described()).toEqual(["최대 39,000원", "금액을 줄여 주세요."]);
+    expect(box().getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("한 Field.Root에 두 칸이면 둘 다 풀려야 앱 오류가 돌아오고, Field.Set의 오류는 가리지 않는다", async () => {
+    const user = userEvent.setup();
+    const fields = (
+      <>
+        <NumberField aria-label="너비" defaultValue={1} />
+        <NumberField aria-label="높이" defaultValue={2} />
+        <Field.ErrorMessage>너비가 높이보다 커야 합니다.</Field.ErrorMessage>
+      </>
+    );
+    const seen = () => screen.queryAllByRole("alert").map((alert) => alert.textContent);
+    const [own, app] = ["숫자로 입력하세요.", "너비가 높이보다 커야 합니다."];
+    const { unmount } = render(<Field.Root>{fields}</Field.Root>);
+    const [width, height] = screen.getAllByRole("textbox");
+    await user.type(width!, "x{Tab}");
+    await user.type(height!, "x{Enter}");
+    expect(seen()).toEqual([own, own]);
+    await user.keyboard("{Escape}");
+    expect(seen()).toEqual([own]);
+    expect(height!.getAttribute("aria-invalid")).toBe("true");
+    await user.type(width!, "{Escape}");
+    expect(seen()).toEqual([app]);
+    unmount();
+
+    render(<Field.Set>{fields}</Field.Set>);
+    await user.type(screen.getAllByRole("textbox")[0]!, "x{Enter}");
+    expect(seen()).toEqual([own, app]);
+  });
+
   it("처음부터 빈 필수 칸은 문구도 customError도 없고 validity.valid로 찾는다", async () => {
     const user = userEvent.setup();
     render(<NumberField aria-label="n" required />);
