@@ -1,5 +1,45 @@
 # @dg-design/react
 
+## 0.36.0
+
+### Minor Changes
+
+- 7e65562: Make DatePicker values usable without another install, and improve typed entry.
+  
+  - `@dg-design/react/date-picker` now exports `parseAbsolute`, `parseDate`, `parseDateTime`, `parseZonedDateTime`, `today`, `now`, `getLocalTimeZone` and `toCalendarDateTime`. They are not in the root entry.
+  - In Korean, the time field reads `19시`, `오후 3시` and `오후 7시 30분`. Text it cannot read gets its own message instead of the empty-field message.
+  - When Apply is blocked, focus moves to the first field to fix. The error now shows on that field and describes it, instead of next to the buttons.
+  - In a DatePicker with time, the date field in the panel is now labelled "Date" ("날짜") instead of repeating the picker's label. Change it with `messages.date`. Tests that find this field by the picker's label need an update.
+  - Pressing Enter while composing Korean text no longer reformats the field.
+  - Fix a crash in DateRangePicker when a start outside `minValue` or `maxValue` was typed and `isDateUnavailable` was set.
+  - When the DatePicker popover is taller than the screen, only the fields and the calendar scroll. The Clear, Cancel and Apply buttons stay visible at the bottom.
+
+### Patch Changes
+
+- 7e65562: `NumberField` and `ColorField` now commit the typed text when a button is pressed while the input keeps focus. The button's `onClick` and the form submit read the new value. Before, a button that does not take focus (for example, one that prevents `mousedown`) saved the old value. Pressing the label, the unit or the input itself does not commit. Dragging to select text and releasing outside the input does not commit either.
+- 7e65562: Add three guides to the skill: "open a detail from a list", "filter by several conditions" and "process several rows".
+  
+  - The detail guide has one controlled `Sheet` for the whole table, a button in the first cell, loading and failure, a confirmation dialog on top, and focus after closing.
+  - The filter guide has labeled `MultiSelect`, `DateRangePicker` with presets and `NumberField` filters, the applied conditions as text, reset, an empty result, and a bottom `Sheet` on mobile. Rotating the phone while typing keeps the layout and the typed text.
+  - The bulk guide has a sticky bar before the table, rows that cannot be processed, a confirmation dialog, partial failure, a lost response that never claims more than the reloaded list shows, and focus and scroll after it ends.
+  - `SKILL.md` now has a Vite 8 setting that hides only the `"use client"` build warnings, and one head script for dark mode and mobile density.
+  - The List and DropdownMenu references now both say to use `DropdownMenu.RadioGroup` to change a value inside a row. A new example closes the menu on select, saves once on a double click, and shows saving and failure.
+  - The List reference says how to wrap text that must be read in full, such as an email. The DataTable reference says to set column widths so headers do not move when rows arrive.
+- 7e65562: `DropdownMenu` and `ContextMenu`: a second press on an item while the menu is closing no longer calls `onSelect` again or moves focus away from the trigger.
+- 7e65562: Make new options easier to create in `MultiSelect`, and fix two layout problems.
+  
+  - `MultiSelect`: with `onCreate`, Enter in the search field of the panel or the sheet selects the visible option with the same name. If there is none, it creates the option. An option that matches only in part is not selected. Without `onCreate`, Enter does nothing, as before.
+  - `MultiSelect`: in the sheet, when no option is visible and only the create item is left, the bottom button shows the `createLabel` text and creates the option. The sheet stays open and the button goes back to "완료". Before, the button closed the sheet and dropped the text.
+  - `MultiSelect`: when `createLabel` returns an empty value (`undefined`, `null`, `false` or `""`), there is no create item. Before, the item had no text.
+  - `List.Trailing`: a `Select` or `MultiSelect` trigger is now as wide as its content, so a button next to it stays on the same line when there is room. It does not grow past a width set on `List.Trailing`.
+  - `FilterToolbox`: when the actions wrap below the filters, they are at the end in every density, with or without a count. Before, this was only in the mobile density with a count.
+- 7e65562: Add two saving guides to the skill, and update the SaveStatus and Toast references.
+  
+  - "Save a form" covers field errors and focus, edits made while the request is pending, failure, the toast and navigation after success, and leaving without saving.
+  - "Save automatically" covers debounced requests, request order, retry and focus, a color that is still being typed, and leaving the page.
+  - The SaveStatus reference says to use one short status per screen. The Toast reference says where toasts appear and that they cover buttons fixed to the bottom, on desktop as well.
+  - The "Delete a row" guide links to closing an open menu or dialog on the phone's back button. The Tabs reference shows how to mark a tab with a problem, and the Switch reference adds a group of setting rows.
+
 ## 0.35.0
 
 ### Minor Changes
