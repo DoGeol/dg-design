@@ -73,6 +73,7 @@ export {
   type CollapsibleTriggerProps,
   type CollapsibleContentProps,
 } from "./collapsible/Collapsible";
+export { ColorField, type ColorFieldProps } from "./color-field/ColorField";
 export {
   ContextMenu,
   ContextMenuRoot,

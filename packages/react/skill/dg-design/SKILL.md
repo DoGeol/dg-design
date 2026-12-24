@@ -68,6 +68,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Chip](references/chip.md) | `@dg-design/react/chip` | 사용자가 고른 값을 보여 주는 Chip(제거 가능)과 켜고 끄는 필터 FilterChip. |
 | [CodeBlock](references/code-block.md) | `@dg-design/react/code-block` | 가로 스크롤 가능한 코드 블록 영역과 상단 파일명 표시 및 클립보드 복사 기능을 제공하는 컴포넌트. |
 | [Collapsible](references/collapsible.md) | `@dg-design/react/collapsible` | 하나의 영역을 열고 닫는 최소 disclosure. 트리거 하나 + 내용 하나. |
+| [ColorField](references/color-field.md) | `@dg-design/react/color-field` | `#2b7fff` 같은 색 하나를 받는 입력. 색 코드를 치거나 앞의 네모 칸을 눌러 브라우저의 색 고르기 창에서 고른다. |
 | [ContextMenu](references/context-menu.md) | `@dg-design/react/context-menu` | 영역을 우클릭하면 그 지점에 뜨는 행동 메뉴 — DropdownMenu와 같은 항목 구성. |
 | [DataTable](references/data-table.md) | `@dg-design/react/data-table` | 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·열 고정·가상 스크롤을 내장한다. |
 | [DatePicker](references/date-picker.md) | `@dg-design/react/date-picker` | 날짜(또는 날짜+시간) 하나를 입력·선택하는 필드. 기간은 DateRangePicker. |
