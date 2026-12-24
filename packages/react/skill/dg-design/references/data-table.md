@@ -55,7 +55,7 @@
 | `manual` | boolean | `data`가 이미 정렬·필터된 현재 페이지다. 표가 다시 정렬·필터하지 않는다 |
 | `totalCount` | number | `manual`일 때 현재 필터에 맞는 전체 건수. 생략하면 건수를 보이지도 알리지도 않는다 |
 | `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
-| `emptyText` | ReactNode | 보여 줄 행이 없을 때의 문구 |
+| `emptyText` | ReactNode | 필터에 맞는 행이 없을 때의 문구. 자료가 처음부터 없으면 표 대신 `StatePanel`을 쓴다 |
 | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
 | `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`scroll` |
 | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |

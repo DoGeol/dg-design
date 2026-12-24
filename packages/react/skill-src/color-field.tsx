@@ -32,7 +32,7 @@
  * ## 저장
  *
  * - 폼 제출로 저장하면 읽지 못한 글자가 있을 때 브라우저가 막고 그 칸으로 포커스를 옮긴다. `name`을 주면 `#rrggbb`가, 비었으면 빈 문자열이 실린다. 폼이 아닌 버튼이나 `noValidate` 폼은 저장하기 전에 `ref`의 `validity.valid`를 확인한다.
- * - "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `validity.customError`가 꺼진 `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다.
+ * - "변경됨" 표시는 "치는 중이거나 값이 저장한 값과 다르다"로 계산한다. 치는 중은 `onChange`에서 켜고, `onValueChange`와 초기화, `onBlur`에서 끈다. 값이 그대로면 `onValueChange`가 오지 않는다. `onBlur`에서는 `validity.customError`이거나 `document.activeElement`가 아직 그 칸이면 켜 둔다. 다른 창으로 옮긴 것이라 친 글자가 확정되지 않았다.
  * - 저장 단축키는 [NumberField](number-field.md)의 `SaveShortcut`처럼 만든다. 포커스가 네모 칸에 있을 수 있으니 오류는 글자 칸의 `ref`로 확인한다.
  * - 고르는 동안 `onValueChange`가 수십 번 불린다. 서버 저장은 앱이 늦춰서 모아 보내고, 되돌리기 기록도 앱이 묶는다.
  *

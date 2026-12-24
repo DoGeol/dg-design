@@ -41,6 +41,18 @@ test("읽을 수 없는 글자를 두고 바로 아래 버튼을 눌러도 클�
   await expect(page.getByRole("button", { name: "계산 1" })).toBeVisible();
   await expect(error).toBeVisible();
   await expect(input).toHaveValue("3만");
+  // Field.ErrorMessage와 같은 자리(설명 아래)에 보여야 두 오류가 바뀔 때 설명이 움직이지 않는다.
+  const below = await error.evaluate((el) => {
+    const description = Object.assign(document.createElement("p"), {
+      className: "dds-field__description",
+      textContent: "설명",
+    });
+    el.closest(".dds-field")!.append(description);
+    const gap = el.getBoundingClientRect().top - description.getBoundingClientRect().bottom;
+    description.remove();
+    return gap;
+  });
+  expect(below).toBeGreaterThan(0);
 
   await page.getByRole("button", { name: "저장" }).click();
   await expect(input).toBeFocused();

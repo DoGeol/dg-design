@@ -9,7 +9,7 @@
 - 삭제·나가기처럼 계속하기 전에 한 번 확인받는다 — `Title` + `Description` + 행동 버튼.
 - 현재 화면을 막고 끝내야 하는 작업(편집, 검토)은 `Dialog.Content size="large"` 또는 `"full"`과 작업형 부품.
 - 되돌릴 수 없는 일을 확인받을 때는 Content에 `role="alertdialog"`를 준다. 바깥을 눌러도 닫히지 않는 것이
-  기본이 된다. 취소 버튼에 `autoFocus`를 주고 `Description`을 반드시 넣는다. Esc는 취소와 같다.
+  기본이 된다. 취소 버튼(대상 이름을 입력받는 창이면 입력 칸)에 `autoFocus`를 주고 `Description`을 반드시 넣는다. Esc는 취소와 같다.
 - 삭제 요청을 기다려야 하면 [행 삭제하기](guides/delete-row.md)를 따른다. 요청 중 닫힘 막기, 실패, 포커스가 들어 있다.
 - 크기를 바꿔도 같은 요소라 입력값·포커스가 남는다. 단계별 확장은 `size`만 바꾼다.
 

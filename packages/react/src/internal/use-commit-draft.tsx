@@ -129,7 +129,7 @@ export function useCommitDraft(
   } satisfies TextFieldProps & React.RefAttributes<HTMLInputElement>;
 
   const errorMessage = error ? (
-    <p id={errorId} role="alert" className="dds-field__error-message">
+    <p id={errorId} role="alert" className="dds-field__error-message dds-field__error-message--control">
       {error}
     </p>
   ) : null;
