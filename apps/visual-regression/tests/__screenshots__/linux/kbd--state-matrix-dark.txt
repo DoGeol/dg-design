@@ -1,0 +1,23 @@
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgb(15, 18, 18) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_neutral dds-button--variant_solid dds-button--size_medium | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_neutral dds-button--variant_outline dds-button--size_xsmall | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | rgb(137, 141, 141) 0px 0px 0px 1px inset
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(137, 141, 141) | none
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-tooltip__content | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
+dds-kbd | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(58, 62, 62) | none
+dds-tooltip__arrow | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | none
