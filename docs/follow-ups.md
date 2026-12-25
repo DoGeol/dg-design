@@ -11,7 +11,7 @@
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
 | DatePicker 실기기 QA | [릴리스 0.16.1](https://github.com/DoGeol/dg-design/releases/tag/%40dg-design/react%400.16.1) · [QA](qa/2026-09-27-datepicker.md) | npm 배포·Linux 시각 기준 완료. 실제 모바일 가상 키보드와 VoiceOver/TalkBack 청취는 미검증. |
-| 스프레드시트 실제 프로그램·기기 QA | [스펙](specs/2026-12-24-web-sheet.md) 합격 조건 중 다섯 · [구현 기록](decisions/2026-12-25-web-sheet-implementation.md) | 자동 시험은 통과. 실제 Excel에서 열기와 복사·붙여넣기, 한글 입력기, iPhone·Android, 스크린리더는 미검증. npm 배포를 정할 때 빌드(`vite.config.ts`)를 더한다. |
+| 스프레드시트 실제 프로그램·기기 QA | [스펙](specs/2026-12-24-web-sheet.md) 합격 조건 중 다섯 · [구현 기록](decisions/2026-12-25-web-sheet-implementation.md) | 자동 시험은 통과. 실제 Excel에서 열기와 복사·붙여넣기, 한글 입력기, iPhone·Android, 스크린리더는 미검증. |
 | Table v2 스크린리더 QA | [릴리스 0.16.0](https://github.com/DoGeol/dg-design/releases/tag/%40dg-design/react%400.16.0) · [QA](qa/2026-09-25-table-v2.md) | npm 배포·Linux 시각 기준 완료. 실제 스크린리더 청취는 미검증. |
 
 ### 시안 A에서 드러난 공백 (2026-10-02)
