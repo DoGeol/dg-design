@@ -34,7 +34,11 @@ async function finger(page: Page) {
         await send("touchMove");
       }
     },
-    up: () => send("touchEnd"),
+    /** 멈췄다 뗀다. 움직이던 속도로 떼면 튕기는 스크롤이 되고, Linux의 Chromium에서 바로 다음 누르기가 사라진다. */
+    async up() {
+      await page.waitForTimeout(100);
+      await send("touchEnd");
+    },
   };
 }
 

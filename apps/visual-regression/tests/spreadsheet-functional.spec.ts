@@ -325,9 +325,11 @@ test("C9: 키보드만으로 파일을 열어 고치고, 크기를 바꾸고, �
   await openDemo(page);
   const input = (name: string) => page.getByRole("spinbutton", { name });
 
+  // 누를 때 기다리기 시작하면 느린 기계에서 가로채기보다 창이 먼저 열린다.
+  const chooser = page.waitForEvent("filechooser");
   await walk(page, "Tab", button(page, "파일 열기"));
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.keyboard.press("Enter")]);
-  await chooser.setFiles(upload(sales));
+  await page.keyboard.press("Enter");
+  await (await chooser).setFiles(upload(sales));
   await expect(cell(page, "B3")).toHaveText("12,500");
 
   await walk(page, "Tab", editorBox(page));
