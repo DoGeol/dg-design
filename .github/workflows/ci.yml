@@ -60,6 +60,9 @@ jobs:
       - name: Test
         run: pnpm --filter @dg-design/react run test
 
+      - name: Test sheet
+        run: pnpm --filter @dg-design/sheet run test
+
       # storybook typecheck가 react의 dist/index.d.ts를 참조하므로 build 뒤에 돈다
       - name: Typecheck
         run: pnpm typecheck

@@ -1,0 +1,192 @@
+/* 본보기 예제의 배치. 표의 모양은 --sheet-* 변수로만 바꾼다. */
+
+.spreadsheet-example {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 1200px;
+}
+
+.spreadsheet-example p,
+.spreadsheet-example h2 {
+  margin: 0;
+}
+
+.spreadsheet-example p {
+  min-height: 1.5em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.spreadsheet-example h2 {
+  font-size: 16px;
+}
+
+.spreadsheet-tools,
+.spreadsheet-sheets,
+.spreadsheet-example [role="group"],
+.spreadsheet-example form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+/* 묶음 사이를 묶음 안보다 넓게 벌려 무엇이 한 묶음인지 보인다. */
+.spreadsheet-tools,
+.spreadsheet-sheets {
+  gap: 8px 20px;
+}
+
+.spreadsheet-example :is(span, label) {
+  margin-inline: 4px;
+}
+
+.spreadsheet-example :is(button, input) {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #8a8a8a;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.spreadsheet-example button[aria-pressed="true"] {
+  border-color: #1d4fa8;
+  background: #d6e4ff;
+  box-shadow: inset 0 0 0 1px #1d4fa8;
+  color: #0b2a5b;
+}
+
+.spreadsheet-example button[aria-disabled="true"] {
+  opacity: 0.45;
+}
+
+.spreadsheet-example input[type="number"] {
+  width: 72px;
+}
+
+.spreadsheet-example input[type="color"] {
+  width: 40px;
+  padding: 2px;
+  vertical-align: middle;
+}
+
+.spreadsheet-example input[name="name"] {
+  width: 140px;
+}
+
+/* 자리를 차지하지 않게 띄운다. 줄이 밀리면 일하는 동안 누르려던 칸이 달아난다. */
+.spreadsheet-file {
+  position: relative;
+}
+
+.spreadsheet-file progress {
+  position: absolute;
+  inset: 100% 0 auto;
+  width: 100%;
+  height: 6px;
+}
+
+.spreadsheet-example .is-bold {
+  font-weight: 700;
+}
+
+.spreadsheet-example .is-italic {
+  font-style: italic;
+}
+
+.spreadsheet-example .is-underline {
+  text-decoration: underline;
+}
+
+.spreadsheet-example .is-strike {
+  text-decoration: line-through;
+}
+
+/* 시트가 많은 파일이 화면을 밀어내지 않게 한다. */
+.spreadsheet-example .spreadsheet-tabs {
+  max-height: 104px;
+  overflow-y: auto;
+}
+
+.spreadsheet-tabs button {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spreadsheet-problem {
+  color: #b3261e;
+}
+
+[data-dds-theme="dark"] .spreadsheet-problem {
+  color: #ffb4ab;
+}
+
+.spreadsheet-example .spreadsheet-grid {
+  height: 440px;
+  border: 1px solid #8a8a8a;
+  /* 표는 다크 화면에서도 종이처럼 밝게 둔다. 파일의 글자색은 흰 바탕을 전제로 고른 것이라 어두운 바탕에서는 읽기 어렵다. */
+  color-scheme: light;
+}
+
+.spreadsheet-values dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.spreadsheet-values dd {
+  margin: 0;
+}
+
+.spreadsheet-values pre {
+  min-height: 1.5em;
+  margin: 0;
+  overflow-x: auto;
+  font-family: monospace, "Apple SD Gothic Neo", "Malgun Gothic";
+  line-height: 1.5;
+}
+
+.spreadsheet-dropped {
+  max-width: min(480px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
+
+/* ── StateMatrix ── */
+
+.spreadsheet-matrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.spreadsheet-matrix > .sheet {
+  width: 520px;
+  max-width: 100%;
+  height: 320px;
+  border: 1px solid #8a8a8a;
+}
+
+.spreadsheet-matrix > .is-custom {
+  --sheet-font: 13px/1.3 Georgia, serif;
+  --sheet-fg: #e8e6e3;
+  --sheet-bg: #1f2023;
+  --sheet-grid-line: #3b3d42;
+  --sheet-head-bg: #2b2d31;
+  --sheet-head-fg: #c4c1bb;
+  --sheet-head-selected-bg: #4a4d54;
+  --sheet-range-bg: rgb(255 200 80 / 0.16);
+  --sheet-range-border: #d9a441;
+  --sheet-active-border: #ffd27a;
+  --sheet-head-height: 32px;
+  --sheet-rowhead-width: 56px;
+  color-scheme: dark;
+}

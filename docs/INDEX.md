@@ -65,6 +65,7 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
+| [2026-12-25 간소화 스프레드시트 구현](decisions/2026-12-25-web-sheet-implementation.md) | 활성 | `packages/sheet` 구조를 고른 까닭, 쓰는 앱이 알아야 할 것, 확인하지 못한 것 |
 | [2026-12-23 전체 리뷰 수정](decisions/2026-12-23-review-fixes.md) | 활성 | `bg-layer-floating`·터치 입력 16px·`color-scheme`, Switch·Slider 트랙 경계, Button outline·loading `aria-disabled`, Pagination `asChild` |
 | [2026-11-08 이미지 편집 아이콘](decisions/2026-11-08-image-editor-icons.md) | 활성(0.31.0 배포) | 편집용 13종 추가(총 50종), 공통 IconBase 계약·changeset·소비 경계 |
 | [2026-11-04 DatePicker 컴팩트 팝오버](decisions/2026-11-04-datepicker-compact-popover.md) | 활성 | 날짜 칸·이동 버튼 `max(touch-target, 32px)`(마우스 32 · 터치 44), 팝오버 폭·월 basis를 칸에서 계산(단일 258px · 범위 498px), 패딩 유지 |
@@ -106,6 +107,7 @@
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
 | [2026-11-04 Carousel 스펙](specs/2026-11-04-carousel.md) | 승인 · 구현 전 | scroll-snap 기반 compound, 마우스 드래그·키보드·inert, 자동재생 제외, 질문 10개 추천대로 확정, 소비처 게이트 미확인 |
+| [2026-12-24 간소화 스프레드시트 스펙](specs/2026-12-24-web-sheet.md) | 구현 완료(실제 Excel·기기 확인 남음) | 새 비공개 패키지 `@dg-design/sheet`. xlsx를 열어 고치고 받는다. 표와 명령 함수만 낸다. [계획](plans/2026-12-25-web-sheet.md), [조사](reports/web-sheet-research/) |
 | [2026-12-24 확인 창(alertdialog) 스펙](specs/2026-12-24-alert-dialog.md) | 구현 완료 | `role="alertdialog"`면 바깥 누름으로 닫히지 않는다. 새 prop 없음 |
 | [2026-12-24 Avatar.Group 스펙](specs/2026-12-24-avatar-group.md) | 구현 완료 | 지름의 1/4 겹침, `mask` 분리선, `Avatar.Count` |
 | [2026-12-24 ButtonGroup 스펙](specs/2026-12-24-button-group.md) | 구현 완료 | 붙은 버튼, solid·weak는 1px 틈 |

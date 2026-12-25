@@ -1,0 +1,315 @@
+/* 구조만 갖는다. 색, 글자, 간격은 아래 변수로 바꾼다. `:where`라 앱의 클래스 하나가 불러오는 차례와 상관없이 이긴다. */
+:where(.sheet) {
+  /* 기본 너비(64px)의 열에 여덟 자리 숫자가 들어가는 글꼴, 크기, 여백이다. 넓히면 파일에서 보이던 숫자가 잘린다. */
+  /* 한글 글꼴을 적지 않으면 브라우저가 글자마다 글꼴을 찾아, 큰 파일의 첫 화면을 그리는 시간이 두 배가 된다. */
+  --sheet-font: 13px/1.3 Arial, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic";
+  --sheet-fg: #1a1a1a;
+  --sheet-bg: #fff;
+  --sheet-grid-line: #dadada;
+  --sheet-head-bg: #f4f4f4;
+  --sheet-head-fg: #595959;
+  --sheet-head-selected-bg: #dedede;
+  --sheet-cell-padding: 0 2px;
+  --sheet-range-bg: rgb(0 0 0 / 0.07);
+  --sheet-range-border: #767676;
+  --sheet-active-border: #333;
+  --sheet-handle-size: 14px;
+  --sheet-resizer-size: 7px;
+  --sheet-head-height: 24px;
+  --sheet-rowhead-width: 48px;
+}
+
+@media (pointer: coarse) {
+  :where(.sheet) {
+    --sheet-resizer-size: 24px;
+  }
+}
+
+/* 마우스가 기본인 기기를 손가락으로 누를 때 */
+:where(.sheet[data-touch]) {
+  --sheet-resizer-size: 24px;
+}
+
+.sheet {
+  position: relative;
+  /* 자리를 모두 왼쪽부터 센다. 오른쪽에서 왼쪽으로 쓰는 앱에서도 같다. */
+  direction: ltr;
+  box-sizing: border-box;
+  overflow: auto;
+  /* 안의 z-index가 앱의 메뉴와 겨루지 않게도 한다. */
+  contain: layout paint;
+  /* 스크롤 자리로 그릴 줄을 정한다. 줄 크기가 바뀔 때 브라우저가 자리를 옮기지 않게 한다. */
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  /* 브라우저가 입력 칸을 보이게 스크롤할 때 머리글에 가리지 않게 한다. */
+  scroll-padding: var(--sheet-head-height) 0 0 var(--sheet-rowhead-width);
+  /* 한 손가락 끌기는 스크롤, 두 손가락 확대는 그대로 두고 두 번 눌러 확대만 끈다. */
+  touch-action: manipulation;
+  /* 누를 때마다 표 전체가 번쩍이지 않게 한다. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font: var(--sheet-font);
+  color: var(--sheet-fg);
+  background: var(--sheet-bg);
+}
+
+.sheet-sizer {
+  position: relative;
+}
+
+.sheet-grid {
+  height: 100%;
+}
+
+/* ── 머리글 ── */
+
+.sheet-head {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  height: var(--sheet-head-height);
+}
+
+.sheet-corner,
+.sheet-colhead,
+.sheet-rowhead {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid var(--sheet-grid-line);
+  border-width: 0 1px 1px 0;
+  color: var(--sheet-head-fg);
+  background: var(--sheet-head-bg);
+}
+
+.sheet-corner {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: var(--sheet-rowhead-width);
+  height: 100%;
+}
+
+.sheet-colhead {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  margin-left: var(--sheet-rowhead-width);
+}
+
+.sheet-rowhead {
+  position: sticky;
+  z-index: 3;
+  left: 0;
+  width: var(--sheet-rowhead-width);
+  height: 100%;
+}
+
+.sheet-colhead.is-selected,
+.sheet-rowhead.is-selected {
+  background: var(--sheet-head-selected-bg);
+}
+
+/* 25%는 작은 줄의 머리글을 덮지 않게 하는 상한이다. 덮으면 눌러서 고를 수 없다. */
+.sheet-col-resizer {
+  position: absolute;
+  top: 0;
+  /* 1px 테두리까지 덮는다. */
+  right: -1px;
+  bottom: 0;
+  width: min(calc(var(--sheet-resizer-size) / 2), 25%);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sheet-col-resizer.is-previous {
+  right: auto;
+  left: 0;
+}
+
+.sheet-row-resizer {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: min(calc(var(--sheet-resizer-size) / 2), 25%);
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.sheet-row-resizer.is-previous {
+  top: 0;
+  bottom: auto;
+}
+
+/* ── 칸 ── */
+
+.sheet-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  margin-top: var(--sheet-head-height);
+  /* 빈 행 상자가 위 행에서 내려온 병합 칸을 가로채지 않게 한다. */
+  pointer-events: none;
+}
+
+.sheet-row > * {
+  pointer-events: auto;
+}
+
+.sheet-cell {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  /* 세로 정렬은 인라인 `justify-content`가 정한다. */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-left: var(--sheet-rowhead-width);
+  padding: var(--sheet-cell-padding);
+  overflow: hidden;
+  border: solid var(--sheet-grid-line);
+  border-width: 0 1px 1px 0;
+  /* 들여 쓴 공백을 보인다. 줄바꿈이 꺼진 칸의 줄바꿈은 그릴 때 공백으로 바꾼다. */
+  white-space: pre;
+}
+
+.sheet-cell.is-tight {
+  padding-inline: 0;
+}
+
+/* ── 선택 표시 ── */
+
+.sheet-overlay {
+  position: absolute;
+  z-index: 1;
+  top: var(--sheet-head-height);
+  right: 0;
+  bottom: 0;
+  left: var(--sheet-rowhead-width);
+  pointer-events: none;
+}
+
+.sheet-range,
+.sheet-active {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.sheet-range {
+  border: 1px solid var(--sheet-range-border);
+  background: var(--sheet-range-bg);
+}
+
+.sheet-active {
+  border: 2px solid var(--sheet-active-border);
+  /* 채움이 어두운 칸에서도 보이게 안쪽에 바탕색 선을 하나 더 둔다. */
+  box-shadow: inset 0 0 0 1px var(--sheet-bg);
+}
+
+/* 친 글자가 이 표로 가지 않을 때 */
+.sheet:not(:focus-within) .sheet-active {
+  border: 1px solid var(--sheet-range-border);
+}
+
+.sheet-handle-track {
+  position: absolute;
+}
+
+.sheet-handle {
+  /* 줄 전체를 골랐을 때 누르는 영역이 머리글에 가리지 않는 자리에 머문다. 칸을 골랐을 때는 길에 길이가 없어 모서리에 그대로 있다. */
+  position: sticky;
+  top: calc(var(--sheet-head-height) + 22px);
+  left: calc(var(--sheet-rowhead-width) + 22px);
+  width: var(--sheet-handle-size);
+  height: var(--sheet-handle-size);
+  border-radius: 50%;
+  background: var(--sheet-range-border);
+  /* 채움이 어두운 칸에서도 보이게 한다. */
+  box-shadow: 0 0 0 1px var(--sheet-bg);
+  pointer-events: auto;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+}
+
+.sheet:not([data-touch]) .sheet-handle {
+  display: none;
+}
+
+/* 누르는 영역 44px */
+.sheet-handle::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--sheet-handle-size) - 44px) / 2);
+}
+
+.sheet-guide {
+  position: absolute;
+  background: var(--sheet-active-border);
+}
+
+/* ── 입력 칸 ── */
+
+/* 앱의 `textarea:focus` 같은 규칙보다 앞서게 클래스 둘로 적는다. */
+.sheet .sheet-editor {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  margin: var(--sheet-head-height) 0 0 var(--sheet-rowhead-width);
+  padding: var(--sheet-cell-padding);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  resize: none;
+  transition: none;
+  font: inherit;
+  color: inherit;
+  background: var(--sheet-bg);
+  white-space: pre;
+  /* 고르기만 하는 동안은 보이지 않는다. 포커스와 한글 조합 창의 자리는 칸에 둔다. */
+  opacity: 0;
+  pointer-events: none;
+  caret-color: transparent;
+}
+
+.sheet .sheet-editor[data-editing] {
+  opacity: 1;
+  pointer-events: auto;
+  caret-color: auto;
+  outline: 2px solid var(--sheet-active-border);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* iOS는 16px보다 작은 입력 칸에 포커스가 가면 화면을 확대한다. */
+@supports (-webkit-touch-callout: none) {
+  .sheet .sheet-editor {
+    font-size: 16px;
+  }
+}
+
+/* ── 고대비 모드: 모든 선이 한 색이 되어 범위와 안내선이 격자에 묻힌다 ── */
+
+@media (forced-colors: active) {
+  .sheet-range {
+    border: 2px solid Highlight;
+  }
+
+  .sheet-colhead.is-selected,
+  .sheet-rowhead.is-selected,
+  .sheet-handle,
+  .sheet-guide {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
