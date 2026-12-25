@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@dg-design/react": "workspace:*",
+    "@dg-design/sheet": "workspace:*",
     "@dg-design/tokens": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
