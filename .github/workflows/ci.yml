@@ -67,8 +67,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Check React package quality
-        run: pnpm --filter @dg-design/react exec publint
+      - name: Check package quality
+        run: pnpm --filter @dg-design/react --filter @dg-design/sheet exec publint
 
   visual-regression:
     runs-on: ubuntu-latest
