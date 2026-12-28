@@ -54,7 +54,7 @@ export {
   type BreadcrumbSeparatorProps,
 } from "./breadcrumb/Breadcrumb";
 export { Button, ButtonGroup, type ButtonProps, type ButtonGroupProps } from "./button/Button";
-export { Calendar, RangeCalendar, type CalendarProps, type CalendarRange, type RangeCalendarProps } from "./calendar/Calendar";
+export { Calendar, RangeCalendar, type CalendarMessages, type CalendarProps, type CalendarRange, type RangeCalendarProps } from "./calendar/Calendar";
 export { Card, type CardProps } from "./card/Card";
 export { Checkbox, type CheckboxProps } from "./checkbox/Checkbox";
 export { Chip, FilterChip, type ChipProps, type FilterChipProps } from "./chip/Chip";

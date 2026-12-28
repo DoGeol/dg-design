@@ -5,13 +5,14 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { DatePickerCalendar, DateRangePickerCalendar } from "../date-picker/calendar/Calendar";
-import { isValidTimeZone } from "../date-picker/model";
+import { isValidTimeZone, type CalendarMessages } from "../date-picker/model";
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { devWarn } from "../internal/dev-warning";
 
 /** 값을 만드는 함수. 앱이 `@internationalized/date`를 따로 설치하면 두 벌이 깔릴 수 있다(DatePicker와 같다). */
 export { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 export type { CalendarDate } from "@internationalized/date";
+export type { CalendarMessages } from "../date-picker/model";
 
 interface CalendarCommonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   /** 이보다 이른 날은 흐리고 포커스가 가지 않는다. */
@@ -28,6 +29,8 @@ interface CalendarCommonProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   locale?: string;
   /** "오늘"을 정한다. 서버 렌더링을 하면 적는다. 없으면 브라우저 시간대다. */
   timeZone?: string;
+  /** 이동 버튼과 화면 낭독기가 읽는 말. 한국어와 영어만 갖고 있다. 다른 언어는 영어로 읽히니 앱이 넘긴다. */
+  messages?: Partial<CalendarMessages>;
 }
 
 export interface CalendarProps extends CalendarCommonProps {
@@ -52,7 +55,7 @@ const never = () => () => {};
 
 /** 두 달력이 함께 쓰는 틀. 안쪽 달력은 DatePicker의 것이다. */
 function useCalendarFrame(
-  { locale = "en-US", timeZone, readOnly, className, minValue, maxValue, isDateUnavailable, getDayNote, id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rest }: CalendarCommonProps,
+  { locale = "en-US", timeZone, readOnly, className, minValue, maxValue, isDateUnavailable, getDayNote, messages, id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rest }: CalendarCommonProps,
   dates: readonly (CalendarDate | null | undefined)[],
 ) {
   const field = useFieldControl({ id, "aria-describedby": ariaDescribedBy });
@@ -86,6 +89,7 @@ function useCalendarFrame(
       maxValue,
       isDateUnavailable,
       getDayNote,
+      messages,
       isReadOnly: readOnly,
       focusedValue: focused ?? first ?? now,
       onFocusChange: setFocused,

@@ -51,11 +51,13 @@ describe("적용이 막히면 첫 틀린 칸으로 간다", () => {
     render(<DateRangePicker kind="date" locale="ko-KR" label="여행" defaultOpen defaultValue={null}
       minValue={new CalendarDate(2026, 9, 1)} maxValue={new CalendarDate(2026, 9, 30)}
       isDateUnavailable={(date) => date.day === 12} />);
-    const applyWith = async (start: string, end: string) => {
-      await user.clear(box("시작"));
-      if (start) await user.type(box("시작"), start);
-      await user.clear(box("종료"));
-      if (end) await user.type(box("종료"), end);
+    // 100글자를 하나씩 치면 두 달 달력을 그만큼 다시 그려 CI에서 5초를 넘긴다. 치는 과정은 위 시험이 본다.
+    const applyWith = async (...texts: [start: string, end: string]) => {
+      for (const [index, name] of ["시작", "종료"].entries()) {
+        await user.clear(box(name));
+        await user.click(box(name));
+        if (texts[index]) await user.paste(texts[index]);
+      }
       await user.click(press("적용"));
     };
     await applyWith("2026.09.10", "");
