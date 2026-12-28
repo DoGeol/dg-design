@@ -18,7 +18,10 @@ export type DataTableLabels = {
   /** 필터 Sheet의 닫기 버튼 */
   filterDone: string;
   selectAll: (caption: string) => string;
+  /** 행 체크박스 이름. `rowLabel`을 주면 key 자리에 그 이름이 온다 */
   selectRow: (caption: string, key: React.Key) => string;
+  /** `onRowOpen`의 행 버튼 이름. `rowLabel`이 없으면 rowKey가 온다 */
+  openRow: (row: string) => string;
   /** 스크롤 영역 이름 */
   scroll: (caption: string) => string;
 };
@@ -38,6 +41,8 @@ type ColumnBase = {
   header: string;
   /** 머리글·본문의 가로 정렬. 숫자 열은 end — 머리글의 정렬·필터 아이콘이 라벨 앞으로 와 라벨 끝이 숫자 끝선에 맞는다. */
   align?: "start" | "center" | "end";
+  /** 행의 아무 곳이나 누르면 이 칸의 첫 링크나 버튼을 누른다. 표에 하나만 둔다. */
+  rowAction?: boolean;
 } & ColumnWidth;
 
 type FieldColumn<T> = ColumnBase & {

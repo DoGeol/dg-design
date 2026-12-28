@@ -2,7 +2,7 @@
 
 # DataTable
 
-데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·열 고정·가상 스크롤을 내장한다.
+데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·행 열기·머리글과 열 고정·가상 스크롤을 내장한다.
 
 ## 언제 쓰나
 
@@ -21,6 +21,24 @@
 - **머리글 필터**(열의 `filter`): 행을 훑어보다가 한두 열로 좁히는 관리 화면. 코드가 필요 없고 자리를 차지하지 않는다. 깔때기 버튼을 누르면 창이 열린다.
 - **표 위 막대**(`FilterToolbox`, 아래 `FilterBarAbove` 예제): 찾는 일이 화면의 주된 목적이거나, 여러 열을 한 번에 검색하거나, 걸린 조건이 늘 보여야 할 때. 거르는 코드는 앱이 갖고 `data`에 걸러 낸 행을 넘긴다. 열에는 `filter`를 주지 않는다 — 같은 조건이 두 곳에 생긴다. 기간이나 금액처럼 라벨 있는 칸이 여럿이면 [여러 조건으로 거르기](guides/filter-list.md)를 따른다.
 - 가로로 스크롤되는 표에서는 화면 밖 열에 걸린 머리글 필터를 놓치기 쉽다. 표 위 막대를 쓰거나, `filters`를 직접 들고 표 위에 "필터 모두 지우기" 버튼을 둔다(`setFilters({})`, 아래 `ClearAllFilters` 예제).
+
+## 머리글을 붙이는 세 가지
+
+| 화면 | prop |
+| --- | --- |
+| 가로로 넘치는 넓은 표, 화면을 나눠 쓰는 틀 안의 표 | `maxHeight`. 표 안에서 스크롤하고, 행이 적으면 그만큼 낮아진다 |
+| 쪽을 나눈 목록처럼 페이지와 함께 내려가는 표 | `stickyHeader`. 가로로 넘치는 동안에는 붙지 않고 가로로 스크롤한다 |
+| 행이 수천 개 | `virtual` |
+
+- 셋 중 하나만 준다. 둘을 주면 타입 오류다.
+- `stickyHeader` 위에 앱의 고정 막대가 있으면 앱 틀에 `--dds-data-table-sticky-top: 56px`처럼 그 높이를 적는다. 표를 감싼 요소에 `overflow: hidden`이 있으면 붙지 않는다.
+
+## 행 열기
+
+- **상세에 주소가 있으면** 링크를 둔 열에 `rowAction`을 준다. 행의 아무 곳이나 누르면 그 링크를 누르고, ⌘·Ctrl·가운데 버튼은 새 탭으로 연다. 라우터의 `Link`를 그대로 쓴다.
+- **창이나 패널을 열면** `onRowOpen`을 준다. 행 끝에 화살표 버튼이 생기고 키보드와 스크린리더는 그 버튼을 쓴다. 닫으면 포커스가 그 버튼으로 돌아온다. [목록에서 상세 열기](guides/open-detail.md)를 따른다.
+- 행 안의 체크박스·버튼·다른 링크를 누르거나 글자를 끌어 고르면 행은 열리지 않는다. 직접 만든 `div` 버튼은 막지 못하니 `button`으로 만든다.
+- `tr`에 `onClick`이나 `role`을 직접 붙이지 않는다. 둘은 함께 쓰지 않고 `rowAction` 열은 하나만 둔다.
 
 ## 서버 데이터
 
@@ -52,6 +70,9 @@
 | `hideCaption` | boolean | 바로 위에 같은 제목이 있을 때 이름을 화면에서만 감춘다. 스크린리더에는 그대로 읽힌다 |
 | `flush` | boolean | 첫 칸과 마지막 칸의 바깥 여백을 없애 글자를 화면 제목과 맞춘다. 바탕이 표의 면(`bg-layer-default`)과 같은 곳에서 쓴다. 회색 바탕에서는 글자가 면 끝에 붙어 보인다 |
 | `columns` | `DataColumn<T>[]` | 또는 `children` render prop의 `Column` (둘 중 하나만) |
+| `maxHeight` · `stickyHeader` | `number \| string` · boolean | 위 "머리글을 붙이는 세 가지" |
+| `onRowOpen` | `(row) => void` | 행을 누르면 부른다. 위 "행 열기" |
+| `rowLabel` | `(row) => string` | 체크박스와 열기 버튼의 이름에 쓰는 행 이름. 생략하면 `rowKey`다. 키가 내부 id면 꼭 준다 |
 | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
 | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |
 | `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | 걸린 열만 담긴다. 모두 지우려면 `{}` |
@@ -60,11 +81,11 @@
 | `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
 | `emptyText` | ReactNode | 필터에 맞는 행이 없을 때의 문구. 자료가 처음부터 없으면 표 대신 `StatePanel`을 쓴다 |
 | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
-| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`scroll` |
+| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`openRow`·`scroll` |
 | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |
 
-`DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수).
-행을 눌러 여는 prop은 없다. 상세를 열려면 첫 칸에 버튼을 둔다. [목록에서 상세 열기](guides/open-detail.md)를 따른다.
+`DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수) · `rowAction`(이 칸의 링크를 행 전체에서 누른다).
+보일 열을 고르게 하려면 `columns`를 걸러 넘긴다(아래 `VisibleColumns` 예제).
 좁은 화면에서는 꼭 볼 열 두세 개를 앞에 둔다. 나머지는 상세로 보내거나 `List`로 바꾼다.
 `filter`를 준 열은 머리글에 깔때기 버튼이 생긴다. `"text"`는 입력칸, `{ options }`는 `전체`를 포함한 라디오이고 고르거나 입력하는 즉시 반영된다. 데스크톱은 Popover, 모바일 밀도(`data-dds-density="mobile"`)는 하단 Sheet다.
 `sortable`과 `filter`를 함께 준 열은 `width`를 130px 이상으로 둔다. 터치 화면에서 세 글자 머리글까지 보이는 폭이고, 더 길면 한 글자에 12px씩 더한다. 모자라면 머리글이 말줄임되고(터치로는 전체를 볼 수 없다), 120px보다 좁으면 필터 버튼이 라벨 아래 줄로 내려가 머리글이 높아진다.
@@ -83,7 +104,7 @@
 - `caption`이 표 이름이 된다. 스크롤 영역은(`virtual`이거나 내용이 넘칠 때) `"{caption} 스크롤"` region으로 키보드 포커스를 받는다.
 - 정렬 가능한 머리글은 `"{header} 정렬"` 버튼이며 `aria-sort`가 반영된다. 필터 버튼은 `"{header} 필터"`이고 걸리면 `"{header} 필터: {값}"`이 된다.
 - 필터가 걸리면 `role="status"`로 결과 건수를 알린다. `loading` 동안 비웠다가 끝나면 다시 알린다. 열린 필터 창에도 같은 문구가 보인다. 이 이름과 문구는 모두 `labels`로 바꾼다.
-- 행 선택 체크박스 이름은 `"{caption} {rowKey} 선택"`이라 `rowKey`는 사람이 읽을 수 있는 값이 좋다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
+- 행 체크박스 이름은 `"{caption} {rowLabel} 선택"`, 열기 버튼은 `"{rowLabel} 열기"`다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
 
 ## 예제
 
@@ -94,6 +115,7 @@ import { Button } from "@dg-design/react/button";
 import { type DataColumn, DataTable, type DataTableFilters, type DataTableSort } from "@dg-design/react/data-table";
 import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { SearchIcon } from "@dg-design/react/icon";
+import { DropdownMenu } from "@dg-design/react/dropdown-menu";
 import { Pagination } from "@dg-design/react/pagination";
 import { Select } from "@dg-design/react/select";
 import { StatePanel } from "@dg-design/react/state-panel";
@@ -234,6 +256,77 @@ export function Selectable() {
         onSelectedKeysChange={setSelected}
       />
       <p role="status">{selected.length}개 선택됨</p>
+    </div>
+  );
+}
+
+/** 창을 여는 상세 — 행의 아무 곳이나 누르면 연다. 표 안에서 스크롤해도 머리글이 남는다 */
+export function OpenRowInScroll() {
+  const [opened, setOpened] = React.useState<Project>();
+  return (
+    <div style={{ display: "grid", gap: "var(--dds-dimension-x2)" }}>
+      <DataTable
+        data={projects}
+        rowKey="id"
+        rowLabel={(row) => row.name}
+        caption="눌러서 여는 프로젝트"
+        columns={columns}
+        maxHeight="min(24rem, 60dvh)"
+        onRowOpen={setOpened}
+      />
+      <p role="status">{opened ? `${opened.name}을 열었습니다` : null}</p>
+    </div>
+  );
+}
+
+/** 주소가 있는 상세 — 이름의 링크를 행 전체에서 누른다. 앱에서는 라우터의 Link를 쓴다 */
+export function LinkedRows() {
+  return (
+    <DataTable
+      data={projects}
+      rowKey="id"
+      caption="주소로 여는 프로젝트"
+      stickyHeader
+      columns={[
+        { field: "name", header: "이름", rowAction: true, cell: (row) => <a href={`/projects/${row.id}`}>{row.name}</a> },
+        { field: "owner", header: "담당" },
+      ]}
+    />
+  );
+}
+
+const HIDDEN_KEY = "projects.hidden-columns";
+const idOf = (column: DataColumn<Project>) => column.field ?? column.id;
+
+/** 보일 열 고르기 — columns를 거르고, 숨긴 열을 이 브라우저에 남긴다. 첫 열은 늘 보인다 */
+export function VisibleColumns() {
+  const [hidden, setHidden] = React.useState<readonly string[]>([]);
+  // 서버가 그린 것과 어긋나지 않게 화면이 뜬 뒤에 읽는다.
+  React.useEffect(() => setHidden(localStorage.getItem(HIDDEN_KEY)?.split(",") ?? []), []);
+  const toggle = (id: string, visible: boolean) => {
+    const next = visible ? hidden.filter((item) => item !== id) : [...hidden, id];
+    setHidden(next);
+    localStorage.setItem(HIDDEN_KEY, next.join(","));
+  };
+  return (
+    <div style={{ display: "grid", gap: "var(--dds-dimension-x2)", justifyItems: "start" }}>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button size="small" intent="neutral" variant="outline">보일 열</Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          {columns.slice(1).map((column) => (
+            <DropdownMenu.CheckboxItem
+              key={idOf(column)}
+              checked={!hidden.includes(idOf(column))}
+              onCheckedChange={(visible) => toggle(idOf(column), visible)}
+            >
+              {column.header}
+            </DropdownMenu.CheckboxItem>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <DataTable data={projects} rowKey="id" caption="열을 고르는 프로젝트" columns={columns.filter((column) => !hidden.includes(idOf(column)))} />
     </div>
   );
 }

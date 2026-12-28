@@ -1,5 +1,7 @@
 import type * as React from "react";
 
+import { scrollerOf } from "../../internal/scroller-of";
+
 /** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
 const RING = 4;
 
@@ -32,6 +34,7 @@ export function revealFocus({ currentTarget: view, target }: React.FocusEvent<HT
   const head = view.querySelector("th");
   if (cell.tagName === "TD" && head) {
     const above = head.getBoundingClientRect().bottom + RING - box.top;
-    if (above > 0) view.scrollTop -= above;
+    // 페이지에 붙인 표(stickyHeader)는 표를 담은 쪽을, 나머지는 표를 스크롤한다. 표의 행에서 찾으면 둘 다 나온다.
+    if (above > 0) scrollerOf(cell.parentElement).scrollTop -= above;
   }
 }

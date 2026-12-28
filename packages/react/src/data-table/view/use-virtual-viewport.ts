@@ -18,7 +18,7 @@ function visibleRange(count: number, scrollTop: number, height: number, rowHeigh
   return { first, end };
 }
 
-/** 스크롤 영역의 실제 폭과 가로 위치에 달린 것 — 스크롤 영역 역할, 고정 열 풀기·경계선, 빈 문구 폭. */
+/** 스크롤 영역의 실제 폭과 가로 위치에 달린 것 — 스크롤 영역 역할, 고정 열 풀기·경계선, 빈 문구 폭, 페이지에 붙일 수 있는지. */
 function useViewMeasure<T>(
   scrollRef: React.RefObject<HTMLDivElement | null>,
   isVirtual: boolean,
@@ -33,9 +33,14 @@ function useViewMeasure<T>(
     const element = scrollRef.current;
     if (!element) return;
     const { clientWidth, scrollLeft, scrollWidth } = element;
+    const rowHeight = element.querySelector<HTMLElement>("tbody > .dds-data-table__row:not(.dds-data-table__skeleton-row)")?.offsetHeight;
     const pinned = clientWidth >= minPinView;
     element.style.setProperty("--dds-data-view-width", `${clientWidth}px`);
     element.toggleAttribute("data-unpinned", !pinned);
+    // 표가 상자를 넘지 않을 때만 상자의 스크롤을 풀어 머리글이 페이지에 붙게 한다(data-table.css).
+    element.toggleAttribute("data-fits", scrollWidth <= clientWidth + 1);
+    // 불러오는 줄이 직전에 그린 행과 같은 높이로 선다.
+    if (rowHeight) element.style.setProperty("--dds-data-last-row-height", `${rowHeight}px`);
     element.toggleAttribute("data-scrolled-left", pinned && scrollLeft > 0);
     element.toggleAttribute("data-scrolled-right", pinned && scrollLeft + clientWidth < scrollWidth - 1);
     if (!isVirtual) setScrollable(scrollWidth > clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);

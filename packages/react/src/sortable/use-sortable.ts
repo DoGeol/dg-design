@@ -2,6 +2,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { springTiming } from "../internal/motion-tokens";
+import { scrollerOf } from "../internal/scroller-of";
 import { useLatestRef } from "../internal/use-latest-ref";
 
 /**
@@ -24,13 +25,6 @@ export const sameItems = (a: readonly Element[], b: readonly Element[]) =>
   a.length === b.length && a.every((item, index) => item === b[index]);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-function scrollerOf(element: HTMLElement): HTMLElement {
-  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
-    if (node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
-  }
-  return (document.scrollingElement ?? document.documentElement) as HTMLElement;
-}
 
 function autoScroll({ y, origin, item, lifted }: Drag) {
   const { scroller, limit } = lifted!;

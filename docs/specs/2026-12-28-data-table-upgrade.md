@@ -3,7 +3,7 @@
 ## 메타
 
 - 생성: 2026-12-28
-- 상태: **승인. 구현 전**
+- 상태: **승인. 1차(고정 머리글, 행 열기, 보일 열 예제, 함께 고칠 것) 구현 완료. 2차(열 폭, 행 펼치기) 구현 전**
 - 승인: 2026-12-28 사용자(◆ 제안값 포함)
 - 대상: `@dg-design/react/data-table`. 새 의존성과 새 토큰 없음. react minor
 - 근거: [결정 기록](../decisions/2026-12-28-data-table-upgrade.md), [시안](https://claude.ai/artifact/URKNgCnyLk79cBt9W8boQi)(비공개)
@@ -27,7 +27,7 @@
 | `renderExpanded` | `(row: T) => ReactNode` | 펼친 내용. `null`을 주면 그 행은 펼칠 수 없다 |
 | `expandedKeys` `defaultExpandedKeys` `onExpandedKeysChange` | `readonly React.Key[]` | 펼친 행. 선택과 같은 방식 |
 
-타입으로 막는 조합: `virtual`·`maxHeight`·`stickyHeader` 중 둘 이상, `onRowOpen`과 `rowAction`, `virtual`과 `renderExpanded`. `rowAction`은 열 안에 있어 타입으로 못 막는 경우(배열을 따로 만든 뒤 넘길 때)가 있으므로 개발 콘솔에도 알린다. 표 하나에 `rowAction` 열이 둘이어도 알린다.
+타입으로 막는 조합: `virtual`·`maxHeight`·`stickyHeader` 중 둘 이상, `virtual`과 `renderExpanded`. `onRowOpen`과 `rowAction`을 함께 쓴 것과 `rowAction` 열이 둘인 것은 개발 콘솔에 알린다. 타입으로 막으면 `DataColumn<T>[]`로 적어 둔 열을 `onRowOpen` 표에 넘기는 흔한 코드까지 오류가 난다.
 
 `labels`에 `openRow`, `expandRow`, `resizeColumn`을 더한다. 기본값은 "1003 열기", "1003 펼치기", "이름 열 폭"이다.
 
@@ -41,6 +41,7 @@
 - `stickyHeader`: 표가 상자 안에 다 들어갈 때 상자의 `overflow`를 `visible`로 바꾼다. 그러면 고정이 페이지에 닿는다. Chromium과 WebKit에서 확인했다.
 - ◆ `stickyHeader`인 표가 가로로 넘치면 **그동안은 머리글이 붙지 않고** 지금처럼 가로로 스크롤한다. 넘칠 만큼 넓은 표는 `maxHeight`를 쓰라고 안내한다. 표 안 스크롤로 저절로 바꾸면 휴대폰에서 화면을 꽉 채운 상자에 손가락이 걸린다.
 - ◆ 붙는 높이는 CSS 변수 `--dds-data-table-sticky-top`(기본 0)으로 준다. 앱 틀에서 한 번 적으면 그 안의 표가 모두 따른다. 표 위에 붙는 일괄 작업 막대가 있으면 그 높이를 더한다.
+- 표를 담은 flex·grid 칸이 좁아지면 표가 넘친 것을 알 수 있게 상자에 `min-width: 0`을 준다.
 - 키보드로 옮긴 초점이 붙은 머리글 밑에 가려지면 드러날 만큼 페이지를 더 스크롤한다(`reveal-focus.ts`에 더한다).
 - 조상에 `overflow: hidden`이 있으면 페이지에 붙지 않는다. 안내에 적는다.
 
@@ -50,6 +51,8 @@
 - 글자를 끌어 선택한 뒤 놓은 클릭은 무시한다.
 - `rowAction`: 그 칸의 첫 링크나 버튼을 누른다. ⌘·Ctrl·가운데 버튼이면 링크를 새 탭으로 연다. 클릭을 그대로 넘기면 Safari가 새 탭을 열지 않아 주소를 직접 연다. 빈 곳의 오른쪽 클릭 메뉴는 링크 메뉴가 아니다.
 - `onRowOpen`: 표가 행 끝에 화살표 버튼을 둔다(폭 44). 키보드와 화면 낭독기는 이 버튼을 쓴다. 이름은 `labels.openRow(rowLabel)`이다.
+- 행의 빈 곳을 눌러 열면 초점도 그 링크나 버튼으로 옮긴다. 창을 닫으면 거기로 돌아온다. Safari는 누른 버튼에 초점을 주지 않아 화살표 버튼을 눌렀을 때도 직접 준다.
+- 체크박스 칸은 빈 곳을 눌러도 열리지 않는다. 체크박스를 빗맞히는 일이 잦다.
 - `tr`에 `role`이나 `tabIndex`를 주지 않는다. 표의 의미가 사라진다.
 - 열리는 행만 커서가 손가락 모양이다. 색은 지금의 hover 그대로다.
 
@@ -90,14 +93,14 @@
 
 1차 PR
 
-- [ ] 새 prop이 없는 표의 시각 기준 그림이 바뀌지 않는다(불러오는 줄은 제외).
-- [ ] `maxHeight` 표를 끝까지 내려도 머리글이 상자 위에 있고, 가로로 스크롤해도 고정 열과 모서리 칸이 겹치지 않는다(Playwright, 라이트·다크).
-- [ ] `stickyHeader` 표를 내리면 머리글이 `--dds-data-table-sticky-top` 자리에 멈춘다. 좁혀서 넘치면 가로 스크롤로 바뀌고, 다시 넓히면 붙는다(Chromium·WebKit).
-- [ ] 두 방식 모두 Shift+Tab으로 위로 올라갈 때 초점이 머리글에 가려지지 않는다.
-- [ ] 빈 곳을 누르면 열린다. 체크박스, 메뉴와 그 항목, 다른 링크, 글자 선택으로는 열리지 않는다.
-- [ ] ⌘·Ctrl 클릭과 가운데 클릭이 Chromium과 WebKit에서 새 탭을 연다.
-- [ ] `onRowOpen` 표를 키보드만으로 열 수 있고 axe를 통과한다.
-- [ ] 막은 조합이 타입 오류다. 빠져나간 조합은 개발 콘솔에 한 번 나온다.
+- [x] 새 prop이 없는 표의 시각 기준 그림이 바뀌지 않는다(불러오는 줄은 제외).
+- [x] `maxHeight` 표를 끝까지 내려도 머리글이 상자 위에 있고, 가로로 스크롤해도 고정 열과 모서리 칸이 겹치지 않는다(Playwright, 라이트·다크).
+- [x] `stickyHeader` 표를 내리면 머리글이 `--dds-data-table-sticky-top` 자리에 멈춘다. 좁혀서 넘치면 가로 스크롤로 바뀌고, 다시 넓히면 붙는다(Chromium·WebKit).
+- [x] 두 방식 모두 Shift+Tab으로 위로 올라갈 때 초점이 머리글에 가려지지 않는다.
+- [x] 빈 곳을 누르면 열린다. 체크박스, 메뉴와 그 항목, 다른 링크, 글자 선택으로는 열리지 않는다.
+- [x] ⌘·Ctrl 클릭과 가운데 클릭이 Chromium과 WebKit에서 새 탭을 연다.
+- [x] `onRowOpen` 표를 키보드만으로 열 수 있고 axe를 통과한다.
+- [x] 막은 조합이 타입 오류다. 빠져나간 조합은 개발 콘솔에 한 번 나온다.
 
 2차 PR
 
