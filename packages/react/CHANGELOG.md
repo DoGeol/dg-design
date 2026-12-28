@@ -1,5 +1,31 @@
 # @dg-design/react
 
+## 0.41.0
+
+### Minor Changes
+
+- e7da98e: DatePicker·DateRangePicker·Calendar·RangeCalendar에서 `react-aria`와 `react-stately`를 뺐다. 화면과 조작은 그대로이고, 함께 설치되던 패키지가 줄고 묶음이 작아진다(gzip: date-picker 59KB → 36KB, calendar 33KB → 11KB).
+  
+  달라지는 점:
+  
+  - **화면 낭독기가 읽는 "오늘"·"선택됨"·기간 문구는 한국어와 영어만 들어 있다.** 다른 언어는 영어로 읽힌다. `messages`에 `today`·`selected`·`selectedRange` 등을 넘기면 바뀐다. 날짜와 요일은 지금처럼 `locale`을 따른다
+  - `Calendar`·`RangeCalendar`에도 `messages`가 생겼다
+  - 이미 고른 기간의 시작이나 끝을 한 번 누르면 거기서 새 기간을 고르기 시작한다. 전에는 그 하루짜리 기간으로 바로 확정됐다
+  - 기간을 고르는 중에 오른쪽 버튼으로 눌러도 끝나는 날로 잡히지 않는다
+  - 태국어·페르시아어에서 날짜 이름의 연도와 날짜가 칸에 보이는 숫자와 같다(그레고리력)
+- eba2664: 불러오는 화면을 새로 다듬었다.
+  
+  - **`SkeletonGroup`**: 불러오는 영역 하나를 맡는다. 0.2초 안에 끝나면 자리를 보이지 않고, 한 번 보이면 적어도 0.4초는 둔다. 내용으로 바뀔 때 겹쳐서 옅어지고, 화면 낭독기에는 `label`을 읽어 준다
+  - **`SkeletonText`**: 놓인 곳의 글자 크기와 줄 높이를 따르는 줄이다. 글이 와도 아래가 밀리지 않는다
+  - 빛의 움직임을 셋 중에서 고른다. 묶음을 지나는 한 줄기 빛 `wave`(기본), 함께 숨쉬기 `pulse`, 칸마다 지나는 `shimmer`. `<html data-dds-skeleton="pulse">`처럼 바깥에 적으면 표와 차트까지 함께 바뀐다
+  - **차트에 `loading`이 생겼다.** 보일 값이 없으면 차트 모양으로 자리를 그리고, 값이 있으면 그대로 두고 이어서 바뀐다
+  
+  달라지는 점:
+  
+  - `Skeleton`의 바탕이 한 단계 짙어졌고, 빛은 어두운 띠 대신 밝은 띠가 1.7초에 한 번 지나간다
+  - `DataTable`의 Skeleton도 0.2초를 기다렸다가 보이고 적어도 0.4초는 있다. 보이던 행은 그 0.2초 동안 그대로 있다. `loading`을 켜자마자 Skeleton을 찾는 시험은 기다리게 고친다
+  - 직접 만든 `ChartMessages` 전체를 넘기는 코드는 `loading`을 더한다. `messages`로 일부만 넘기면 그대로 된다
+
 ## 0.40.0
 
 ### Minor Changes
