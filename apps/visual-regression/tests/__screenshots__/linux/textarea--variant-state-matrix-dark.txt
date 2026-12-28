@@ -1,17 +1,17 @@
 dds-text-area__wrapper | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-text-area__count | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(12, 18, 23) | none | rgb(48, 63, 73) | none
 dds-text-area__wrapper | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-text-area dds-text-area--size_medium dds-text-area--variant_line | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--variant_line | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-text-area__count | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_line | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-text-area dds-text-area--size_medium dds-text-area--variant_line | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_line | rgb(237, 241, 244) | rgb(12, 18, 23) | none | rgb(48, 63, 73) | none
 dds-text-area__wrapper | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | none
+dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | none
 dds-text-area__count | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | none
 dds-text-area dds-text-area--size_medium dds-text-area--variant_box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
