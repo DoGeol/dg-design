@@ -63,4 +63,16 @@
     line-height: var(--dds-line-height-t3);
     text-align: start;
   }
+
+  /* 칸 안에 넣은 다른 표에는 닿지 않게 자식으로만 잡는다. */
+  .dds-table--flush > * > tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .dds-table--flush > * > tr > :last-child {
+    padding-inline-end: 0;
+  }
+  /* 바깥 링은 가로 스크롤 영역의 끝에서 잘린다. */
+  .dds-table--flush > * > tr > :is(:first-child, :last-child) :focus-visible {
+    outline-offset: calc(-1 * var(--dds-dimension-x0_5));
+  }
 }

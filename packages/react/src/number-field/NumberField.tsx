@@ -8,6 +8,15 @@ import { useControllableState } from "../internal/use-controllable-state";
 import { TextField, type TextFieldProps } from "../text-field/TextField";
 import { fitNumber, formatNumber, parseNumber } from "./number";
 
+export interface NumberFieldMessages {
+  /** 숫자로 읽을 수 없는 글자를 확정했을 때의 오류. */
+  invalid: string;
+  /** 필수인 칸을 비웠을 때의 오류. */
+  required: string;
+  /** `min`·`max`·`step`에 맞춰 고친 값을 스크린리더에 알리는 말. 화면에는 보이지 않는다. */
+  corrected: (value: string) => string;
+}
+
 export interface NumberFieldProps
   extends Omit<TextFieldProps, "type" | "value" | "defaultValue" | "min" | "max" | "step"> {
   /** `null`은 빈 칸이다. */
@@ -23,6 +32,8 @@ export interface NumberFieldProps
   step?: number;
   /** 확정된 값을 천 단위 쉼표로 보인다. 연도·픽셀·번호처럼 끊어 읽지 않는 수는 끈다. */
   grouping?: boolean;
+  /** 고정 문구를 바꾼다. 준 항목만 바뀐다. */
+  messages?: Partial<NumberFieldMessages>;
 }
 
 /** 화면에 안 보이는 안내. 값이 `value`인 동안만 읽힌다. */
@@ -33,7 +44,7 @@ interface Notice {
 
 export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
   (
-    { value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, grouping = true, name, ...props },
+    { value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, grouping = true, messages, name, ...props },
     ref,
   ) => {
     const [value, setValue] = useControllableState<number | null>({
@@ -57,13 +68,13 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       },
       read: (text, input) => {
         const typed = parseNumber(text);
-        if (typed === undefined) return "숫자로 입력하세요.";
-        if (typed === null && input.required) return "값을 입력하세요.";
+        if (typed === undefined) return messages?.invalid ?? "숫자로 입력하세요.";
+        if (typed === null && input.required) return messages?.required ?? "값을 입력하세요.";
         return () => {
           const next = typed === null ? null : fitNumber(typed, options);
           const nextShown = formatNumber(next, options);
           const corrected = next !== typed;
-          if (corrected) setNotice({ value: next, text: `고친 값 ${nextShown}` });
+          if (corrected) setNotice({ value: next, text: messages?.corrected?.(nextShown) ?? `고친 값 ${nextShown}` });
           // 표시 자릿수보다 정밀한 값(12.34를 12.3으로 보임)은 보이는 대로 다시 쳐도 건드리지 않는다.
           if (corrected ? next !== value : nextShown !== shown) setValue(next);
         };

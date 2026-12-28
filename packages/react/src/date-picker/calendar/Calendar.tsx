@@ -42,6 +42,13 @@ export interface DateRangePickerCalendarProps extends CalendarBaseProps {
   onAnchorChange?: (date: CalendarDate) => void;
 }
 
+/**
+ * 한국어·일본어·중국어는 이름의 날짜가 "1일"로 붙어, 보이는 글자 "1"이 낱말로 들어 있지 않다(WCAG 2.5.3). 그 사이를 띄운다.
+ * 9월 9일의 "9월"이 아니라 날짜를 띄우려고 마지막 것을 찾는다.
+ */
+const separateDay = (label: string | undefined, day: string) =>
+  label?.replace(new RegExp(`^(.*\\D|)${day}(?=\\p{L})`, "u"), `$1${day} `);
+
 function CalendarCell({ date, month, state }: { date: CalendarDate; month: number; state: CalendarState }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { cellProps, buttonProps, formattedDate, isSelected, isUnavailable, isDisabled,
@@ -53,6 +60,7 @@ function CalendarCell({ date, month, state }: { date: CalendarDate; month: numbe
     <td {...cellProps} className="dds-date-picker-calendar__cell">
       <div
         {...buttonProps}
+        aria-label={separateDay(buttonProps["aria-label"], formattedDate)}
         ref={ref}
         data-date={date.toString()}
         data-selected={isSelected || undefined}

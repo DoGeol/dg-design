@@ -9,6 +9,17 @@ import { useLatestRef } from "../internal/use-latest-ref";
 import { TextField, type TextFieldProps } from "../text-field/TextField";
 import { parseHex } from "./hex";
 
+export interface ColorFieldMessages {
+  /** 색으로 읽을 수 없는 글자를 확정했을 때의 오류. */
+  invalid: string;
+  /** 필수인 칸을 비웠을 때의 오류. */
+  required: string;
+  /** 색 고르기 버튼의 이름. 앞에 라벨이 붙는다. */
+  pick: string;
+  /** 칸이 비어 있을 때 색 고르기 버튼의 이름. */
+  pickEmpty: string;
+}
+
 export interface ColorFieldProps extends Omit<TextFieldProps, "type" | "value" | "defaultValue" | "prefix"> {
   /** `#rrggbb`. `null`은 빈 칸이다. */
   value?: string | null;
@@ -19,10 +30,12 @@ export interface ColorFieldProps extends Omit<TextFieldProps, "type" | "value" |
   onValueCommit?: (value: string | null) => void;
   /** 빈 칸에 보일 글자. 색(`#2b7fff`)이면 네모 칸도 그 색을 보인다 — 비웠을 때 쓰이는 기본색을 준다. */
   placeholder?: string;
+  /** 고정 문구를 바꾼다. 준 항목만 바뀐다. */
+  messages?: Partial<ColorFieldMessages>;
 }
 
 export const ColorField = React.forwardRef<HTMLInputElement, ColorFieldProps>(
-  ({ value: valueProp, defaultValue = null, onValueChange, onValueCommit, name, ...props }, ref) => {
+  ({ value: valueProp, defaultValue = null, onValueChange, onValueCommit, messages, name, ...props }, ref) => {
     const [value, setValue] = useControllableState<string | null>({
       value: valueProp,
       defaultValue,
@@ -40,8 +53,8 @@ export const ColorField = React.forwardRef<HTMLInputElement, ColorFieldProps>(
       },
       read: (text, input) => {
         const next = parseHex(text);
-        if (next === undefined) return "#2b7fff처럼 입력하세요.";
-        if (next === null && input.required) return "값을 입력하세요.";
+        if (next === undefined) return messages?.invalid ?? "#2b7fff처럼 입력하세요.";
+        if (next === null && input.required) return messages?.required ?? "값을 입력하세요.";
         return () => {
           if ((next ?? "") === shown) return;
           setValue(next);
@@ -67,7 +80,7 @@ export const ColorField = React.forwardRef<HTMLInputElement, ColorFieldProps>(
     const swatchId = React.useId();
     const fieldLabelId = React.useContext(FieldContext)?.labelId;
     // 네이티브 색 칸은 비어 있어도 색을 읽어 준다.
-    const action = shown ? "색 고르기" : "색 고르기, 비어 있음";
+    const action = shown ? (messages?.pick ?? "색 고르기") : (messages?.pickEmpty ?? "색 고르기, 비어 있음");
     const label = props["aria-label"];
     const labelId = props["aria-labelledby"] ?? (label ? undefined : fieldLabelId);
 

@@ -24,6 +24,7 @@
 | `min`·`max` | number | 확정할 때 벗어난 수를 가까운 쪽으로 고친다. 손대지 않은 값은 고치지 않는다. `min`이 0 이상이면 휴대폰에서 숫자판이 뜬다 |
 | `step` | number, 기본 `1` | ↑↓로 바뀌는 크기이자 소수 자릿수. `0.1`이면 한 자리로 반올림하고 `1`이면 정수로 만든다. `step`의 배수로 맞추지는 않는다 |
 | `grouping` | boolean, 기본 `true` | 확정된 값을 `1,234,567`로 보인다. **연도·픽셀·번호처럼 끊어 읽지 않는 수는 `grouping={false}`로 끈다** |
+| `messages` | `{ invalid, required, corrected }` | 부품이 스스로 보이는 문구를 일부만 바꾼다. 앱이 합쇼체이거나 다른 언어일 때 준다. `corrected`는 고친 값을 받아 스크린리더용 안내를 돌려주는 함수다 |
 | 나머지 | `TextField`와 같다 | `size`·`variant`·`prefix`·`suffix`·`placeholder`·`disabled`·`readOnly`·`required`·`name`. `ref`는 보이는 input이고 `onChange`는 치는 대로 불리는 input 이벤트다 |
 
 - 쉼표, 공백, 전각 숫자, 표에서 복사한 빼기표(−)를 읽는다. 쉼표는 늘 천 단위 구분이라 "3,5"는 35다. "3만"·"12,000원"·"1e3"·"10²"은 읽지 못한다.

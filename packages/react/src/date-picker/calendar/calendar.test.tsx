@@ -17,6 +17,24 @@ describe("DatePicker calendars", () => {
     expect(onChange).toHaveBeenCalledWith(new CalendarDate(2026, 9, 15));
   });
 
+  it.each([
+    ["ko-KR", new CalendarDate(2026, 11, 1), "2026년 11월 1 일 일요일"],
+    ["ko-KR", new CalendarDate(2026, 9, 9), "2026년 9월 9 일 수요일"],
+    ["ja-JP", new CalendarDate(2026, 11, 21), "2026年11月21 日土曜日"],
+    ["en-US", new CalendarDate(2026, 11, 1), "Sunday, November 1, 2026"],
+  ])("%s 날짜 칸의 이름에 보이는 숫자가 낱말로 들어 있다", (locale, date, name) => {
+    const { container } = render(<DatePickerCalendar locale={locale} ariaLabel="날짜" value={null} focusedValue={date} onChange={() => {}} />);
+    expect(container.querySelector(`[data-date="${date}"]`)?.getAttribute("aria-label")).toBe(name);
+  });
+
+  it("고른 범위의 끝은 마지막에 나오는 제 날짜를 띄운다", () => {
+    const range = { start: new CalendarDate(2026, 9, 27), end: new CalendarDate(2026, 9, 30) };
+    const { container } = render(<DateRangePickerCalendar locale="ko-KR" ariaLabel="기간" value={range} onChange={() => {}} focusedValue={range.start} />);
+    const name = container.querySelector('[data-date="2026-09-27"]')!.getAttribute("aria-label")!;
+    expect(name.match(/27 일/g)).toHaveLength(1);
+    expect(name.lastIndexOf("27 일")).toBeGreaterThan(name.indexOf("30일"));
+  });
+
   it("shows two months and prevents a range crossing an unavailable date", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

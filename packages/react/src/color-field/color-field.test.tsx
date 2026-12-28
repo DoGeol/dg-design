@@ -358,3 +358,17 @@ describe("값·폼·SSR", () => {
     container.remove();
   });
 });
+
+it("messages로 준 문구만 바뀐다", async () => {
+  const user = userEvent.setup();
+  render(<ColorField aria-label="강조색" required messages={{ invalid: "Enter a color like #2b7fff.", pickEmpty: "Pick a color, empty" }} />);
+  expect(swatch().getAttribute("aria-label")).toBe("강조색 Pick a color, empty");
+  await user.type(box(), "빨강{Enter}");
+  expect(alertText()).toBe("Enter a color like #2b7fff.");
+  await user.clear(box());
+  await user.type(box(), "#112233{Enter}");
+  expect(swatch().getAttribute("aria-label")).toBe("강조색 색 고르기");
+  await user.clear(box());
+  await user.keyboard("{Enter}");
+  expect(alertText()).toBe("값을 입력하세요.");
+});
