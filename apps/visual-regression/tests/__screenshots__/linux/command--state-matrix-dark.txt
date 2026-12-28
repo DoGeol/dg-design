@@ -1,0 +1,22 @@
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px
+dds-dialog__overlay | rgb(237, 241, 244) | rgba(12, 18, 23, 0.65) | none | rgb(237, 241, 244) | none
+dds-dialog__content dds-command__content | rgb(237, 241, 244) | rgb(27, 36, 43) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.4) 0px 2px 6px 0px, rgba(0, 0, 0, 0.8) 0px 30px 64px -14px
+dds-command__head | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) rgb(237, 241, 244) rgb(48, 63, 73) | none
+dds-command__search | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-command__close | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-command__close::before | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-icon dds-icon--size_16 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-select__listbox dds-command__list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-select__group | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-select__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-select__option dds-command__item | rgb(237, 241, 244) | rgba(255, 255, 255, 0.14) | none | rgb(237, 241, 244) | none
+dds-select__option dds-command__item | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-command__meta | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__group | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-select__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-select__option dds-command__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-icon dds-icon--size_16 | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-command__meta | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-kbd | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgba(255, 255, 255, 0.14) | none
+dds-command__status | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) rgb(237, 241, 244) rgb(237, 241, 244) | none
+dds-select__empty | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
