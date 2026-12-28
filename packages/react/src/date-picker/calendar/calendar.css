@@ -7,7 +7,8 @@
   .dds-date-picker-calendar__nav button:focus-visible { outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring); }
   .dds-date-picker-calendar__nav button:is(:disabled, [aria-disabled="true"]) { color: var(--dds-color-fg-disabled); cursor: not-allowed; }
   .dds-date-picker-calendar__title { margin: 0; font-size: var(--dds-font-size-t4); text-align: center; }
-  .dds-date-picker-calendar__months { display: flex; flex-wrap: wrap; gap: var(--dds-dimension-x4); }
+  /* 달을 넘길 때 옆으로 밀린 표가 가로 스크롤을 만들지 않게 자른다. */
+  .dds-date-picker-calendar__months { display: flex; flex-wrap: wrap; gap: var(--dds-dimension-x4); overflow-x: clip; }
   .dds-date-picker-calendar__month { flex: 1 1 calc(7 * var(--_day)); min-width: 0; }
   .dds-date-picker-calendar__month-title { margin: var(--dds-dimension-x2) 0; text-align: center; font-size: var(--dds-font-size-t4); }
   .dds-date-picker-calendar__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }

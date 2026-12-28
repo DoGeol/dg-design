@@ -8,7 +8,13 @@ import { useRangeCalendar } from "react-aria/useRangeCalendar";
 import { useCalendarState } from "react-stately/useCalendarState";
 import { useRangeCalendarState } from "react-stately/useRangeCalendarState";
 
+import { prefersReducedMotion, tokenTiming } from "../../internal/motion-tokens";
 import { getDatePickerMessages, type DatePickerMessages } from "../model";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+/** 달을 넘길 때 날짜 표가 밀려 들어오는 거리(px). */
+const SLIDE_PX = 24;
 
 type CalendarState = Parameters<typeof useCalendarGrid>[1];
 type CalendarAria = ReturnType<typeof useCalendar>;
@@ -151,23 +157,38 @@ function CalendarView({ state, aria, locale, visibleMonths = 1, messages, autoFo
       rootRef.current?.scrollIntoView?.({ block: "nearest" });
     });
   }, []);
+  // 누른 버튼의 방향. 키보드로 누르면(detail 0) 움직이지 않는다.
+  const slideRef = React.useRef<-1 | 0 | 1>(0);
+  const month = state.visibleRange.start.toString();
+  useIsomorphicLayoutEffect(() => {
+    const towards = slideRef.current;
+    slideRef.current = 0;
+    const root = rootRef.current;
+    if (!towards || !root) return;
+    const x = towards * SLIDE_PX * (getComputedStyle(root).direction === "rtl" ? -1 : 1);
+    for (const grid of root.querySelectorAll<HTMLElement>(".dds-date-picker-calendar__grid")) {
+      // 연달아 누르면 아직 옅은 채로 이어 간다. 0부터 다시 시작하면 깜빡인다.
+      const opacity = grid.getAnimations?.().length ? getComputedStyle(grid).opacity : 0;
+      grid.animate?.([{ opacity, ...(prefersReducedMotion() ? {} : { translate: `${x}px` }), offset: 0 }], tokenTiming(grid, "base"));
+    }
+  }, [month]);
   // 이동 버튼 넷 사이에 긴 달 이름("September 2026")이 들어가지 않는다.
   const title = visibleMonths > 1 ? aria.title : new Intl.DateTimeFormat(locale, {
     calendar: "gregory", year: "numeric", month: "short", timeZone: "UTC",
   }).format(state.visibleRange.start.toDate("UTC"));
   // 끝 달에 닿은 버튼이 native disabled가 되면 그 버튼에 있던 포커스를 잃는다.
-  const navButton = (label: string, icon: string, atEnd: boolean, move: () => void) =>
+  const navButton = (label: string, icon: string, atEnd: boolean, towards: -1 | 1, move: () => void) =>
     <button type="button" aria-label={label} disabled={state.isDisabled} aria-disabled={atEnd || undefined}
-      onClick={() => { if (!atEnd) move(); }}><NavIcon d={icon} /></button>;
+      onClick={(event) => { if (atEnd) return; slideRef.current = event.detail > 0 ? towards : 0; move(); }}><NavIcon d={icon} /></button>;
   return (
     <div {...aria.calendarProps} ref={rootRef} data-range={"highlightedRange" in state || undefined} className="dds-date-picker-calendar">
       <div className="dds-date-picker-calendar__nav">
-        {navButton(text.previousYear, "M8 4L4 8l4 4M12 4L8 8l4 4", previousYearDisabled, () => state.focusPreviousSection(true))}
-        {navButton(text.previousMonth, "M10 4L6 8l4 4", Boolean(aria.prevButtonProps.isDisabled), () => state.focusPreviousPage())}
+        {navButton(text.previousYear, "M8 4L4 8l4 4M12 4L8 8l4 4", previousYearDisabled, -1, () => state.focusPreviousSection(true))}
+        {navButton(text.previousMonth, "M10 4L6 8l4 4", Boolean(aria.prevButtonProps.isDisabled), -1, () => state.focusPreviousPage())}
         {/* 제목에 role을 직접 주면 제목 역할이 사라져 화면 낭독기의 제목 목록에서 빠진다. */}
         <div role="status"><h2 className="dds-date-picker-calendar__title">{title}</h2></div>
-        {navButton(text.nextMonth, "M6 4l4 4-4 4", Boolean(aria.nextButtonProps.isDisabled), () => state.focusNextPage())}
-        {navButton(text.nextYear, "M4 4l4 4-4 4M8 4l4 4-4 4", nextYearDisabled, () => state.focusNextSection(true))}
+        {navButton(text.nextMonth, "M6 4l4 4-4 4", Boolean(aria.nextButtonProps.isDisabled), 1, () => state.focusNextPage())}
+        {navButton(text.nextYear, "M4 4l4 4-4 4M8 4l4 4-4 4", nextYearDisabled, 1, () => state.focusNextSection(true))}
       </div>
       <div className="dds-date-picker-calendar__months">
         {Array.from({ length: visibleMonths }, (_, index) =>

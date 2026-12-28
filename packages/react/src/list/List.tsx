@@ -3,17 +3,24 @@ import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
 
+import { useWatchList } from "../internal/list-motion";
+import { mergeRefs } from "../internal/merge-refs";
 import { ListSection, ListSectionHeader, useListSection } from "./list-section";
 
 export { ListSection, ListSectionHeader };
 export type { ListSectionProps, ListSectionHeaderProps } from "./list-section";
 
+export interface ListRootProps extends React.HTMLAttributes<HTMLUListElement> {
+  /** "auto"면 항목이 늘고 줄 때 나머지가 새 자리로 옮겨 간다. 기본값은 "none". 치는 동안 바뀌는 검색 결과에는 쓰지 않는다. */
+  motion?: "auto" | "none";
+}
+
 /**
  * 객체 목록. 행마다 독립 행동이 둘 이상일 수 있어 listbox·grid 의미를 붙이지 않는다.
  * `list-style: none`이면 Safari가 목록 의미를 지워서 role을 다시 단다.
  */
-export const ListRoot = React.forwardRef<HTMLUListElement, React.HTMLAttributes<HTMLUListElement>>(
-  ({ className, id, ...props }, ref) => {
+export const ListRoot = React.forwardRef<HTMLUListElement, ListRootProps>(
+  ({ className, id, motion = "none", ...props }, ref) => {
     const section = useListSection();
     const setCustomContentId = section?.setCustomContentId;
     React.useEffect(() => {
@@ -21,9 +28,12 @@ export const ListRoot = React.forwardRef<HTMLUListElement, React.HTMLAttributes<
       setCustomContentId(id);
       return () => setCustomContentId((current) => (current === id ? undefined : current));
     }, [id, setCustomContentId]);
+    const listRef = React.useRef<HTMLUListElement>(null);
+    const setRef = React.useMemo(() => mergeRefs(ref, listRef), [ref]);
+    useWatchList(listRef, motion === "auto");
     return (
       <ul
-        ref={ref}
+        ref={setRef}
         role="list"
         id={id ?? section?.contentId}
         aria-labelledby={props["aria-label"] ? undefined : section?.headingId}

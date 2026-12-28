@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { hasStory, indicatorProbe } from "./motion-helpers";
+import { hasStory, indicatorProbe, recordAnimations, takeAnimations } from "./motion-helpers";
 
 /**
  * Tabs는 automatic 활성화(포커스가 곧 활성화)라 입력 방식을 pointerdown에서 가른다.
@@ -165,4 +165,19 @@ test.describe("Tabs 모션", () => {
     await expect.poll(() => probe(narrowList).gap("요약")).toBeLessThan(0.5);
     await expect(page.getByTestId("motion-tabs").getByLabel("메모")).toHaveValue("초안");
   });
+});
+
+test("새 내용은 마우스로 고를 때만 옅게 나타난다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await recordAnimations(page);
+  await page.goto("/iframe.html?id=tabs--functional-demo&viewMode=story");
+  const tabs = page.locator("#storybook-root .dds-tabs").first().getByRole("tab");
+  await expect(tabs.first()).toBeVisible();
+  const fades = async () => (await takeAnimations(page)).filter(({ target }) => target.includes("dds-tabs__content"));
+  expect(await fades()).toEqual([]);
+  await tabs.nth(1).click();
+  expect(await fades()).toMatchObject([{ from: { opacity: 0 }, duration: 150 }]);
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  expect(await fades()).toEqual([]);
 });

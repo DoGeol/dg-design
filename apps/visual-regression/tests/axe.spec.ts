@@ -8,6 +8,12 @@ const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 /** WCAG와 권고 규칙(best-practice)에 걸린 것을 `규칙 선택자`로 준다. */
 async function violations(page: Page, selector: string) {
   await page.addScriptTag({ path: AXE });
+  // 색이 바뀌거나 옅게 나타나는 도중에 재면 대비가 낮게 나온다. 끝없이 도는 Spinner는 빼고 기다린다.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document.getAnimations().filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity).map(({ finished }) => finished),
+    ),
+  );
   return page.evaluate(async (root) => {
     const { axe } = window as unknown as { axe: { run(root: string): Promise<AxeResults> } };
     const result = await axe.run(root);
@@ -68,3 +74,20 @@ for (const theme of ["light", "dark"])
       await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
       expect(await violations(page, '[class~="dds-data-table__wrapper"]')).toEqual([]);
     });
+
+test("Toast: 겹쳤을 때와 펼쳤을 때 axe를 통과한다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/iframe.html?id=toast-stack--state-matrix&viewMode=story");
+    await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
+    const toasts = page.locator(".dds-toast");
+    await expect(toasts).toHaveCount(3);
+    await page.waitForTimeout(300);
+    expect(await violations(page, ".dds-toast__viewport"), `${theme} 겹침`).toEqual([]);
+    await toasts.last().hover();
+    await expect(page.getByRole("button", { name: "닫기" })).toHaveCount(3);
+    await page.waitForTimeout(300);
+    expect(await violations(page, ".dds-toast__viewport"), `${theme} 펼침`).toEqual([]);
+    await page.mouse.move(5, 5);
+  }
+});

@@ -317,9 +317,11 @@ export {
   ListMeta,
   ListTrailing,
   type ListItemProps,
+  type ListRootProps,
   type ListSectionProps,
   type ListSectionHeaderProps,
 } from "./list/List";
+export { useListMotion } from "./list-motion/use-list-motion";
 export {
   MultiSelect,
   MultiSelectRoot,

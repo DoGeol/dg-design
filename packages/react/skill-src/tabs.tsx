@@ -18,7 +18,7 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `Tabs.Root` | `value` · `defaultValue` · `onValueChange` · `responsive` · `motion` · `size`(`small` · `medium` 기본) | `size="small"`은 데스크톱 32, 모바일 밀도에서는 `medium`. `responsive`: 이 px 이상에서 List 숨김 + 모든 Content 표시. `motion="none"`이면 밑줄 이동 애니메이션 끔 |
+ * | `Tabs.Root` | `value` · `defaultValue` · `onValueChange` · `responsive` · `motion` · `size`(`small` · `medium` 기본) | `size="small"`은 데스크톱 32, 모바일 밀도에서는 `medium`. `responsive`: 이 px 이상에서 List 숨김 + 모든 Content 표시. 마우스나 손가락으로 고르면 밑줄이 옮겨 가고 새 내용이 옅게 나타난다. 키보드로는 바로 바뀐다. `motion="none"`이면 둘 다 끈다 |
  * | `Tabs.List` | `aria-label` | `role="tablist"`. 이름을 준다 |
  * | `Tabs.Trigger` | `value`(필수) · `disabled` | 같은 `value`의 Content와 짝 |
  * | `Tabs.Content` | `value`(필수) | `role="tabpanel"`. 비활성은 `hidden` |

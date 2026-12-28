@@ -130,6 +130,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [HoverCard](references/hover-card.md) | `@dg-design/react/hover-card` | 링크 위에 마우스를 올리면 뜨는 미리보기 카드 — 마우스 사용자를 위한 보조 정보. |
 | [Icon](references/icon.md) | `@dg-design/react/icon` | 24 grid 기반 자체 SVG 아이콘 소수 세트 (50종). |
 | [Kbd](references/kbd.md) | `@dg-design/react/kbd` | 눌러야 할 키나 단축키를 글자로 보여 주는 표시. |
+| [useListMotion](references/list-motion.md) | `@dg-design/react/list-motion` | 직접 만든 목록이나 칩 묶음에서 항목이 늘고 줄 때 움직임을 주는 훅. 지운 것은 옅어지고 나머지는 새 자리로 옮긴다. |
 | [List](references/list.md) | `@dg-design/react/list` | 제목 + 메타 + 행 동작으로 이루어진 객체 목록. 행 전체가 주 행동, 보조 행동은 Trailing. |
 | [MultiSelect](references/multi-select.md) | `@dg-design/react/multi-select` | 목록에서 여러 값을 고르는 드롭다운. 검색·새 항목 만들기·모바일 Sheet 표시를 지원한다. |
 | [NotificationBadge](references/notification-badge.md) | `@dg-design/react/notification-badge` | 읽지 않은 알림 개수나 새 항목 점. 다른 요소 모서리에 겹쳐 쓴다. |

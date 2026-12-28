@@ -4,6 +4,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { mergeRefs } from "../internal/merge-refs";
+import { tokenTiming } from "../internal/motion-tokens";
 import { moveFocus } from "../internal/roving-focus";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useSelectionIndicator } from "../internal/use-selection-indicator";
@@ -35,7 +36,7 @@ export interface TabsRootProps
   /** px 단위 브레이크포인트. 지정 시 이상에서 List 숨김 및 Content 전체 표시.
    * 숨은 탭 이름을 대신할 것이 없으니 제목을 각 Content 안에 직접 넣는다. */
   responsive?: number;
-  /** 기본값 "auto" — 포인터로 고른 탭에서만 활성 밑줄이 150ms 이동한다.
+  /** 기본값 "auto" — 포인터로 고른 탭에서만 활성 밑줄이 옮겨 가고 새 내용이 옅게 나타난다.
    * 키보드·프로그램 선택·초기 렌더·resize는 언제나 즉시. */
   motion?: "auto" | "none";
   /** small은 데스크톱 32. 모바일 밀도에서는 medium으로 그린다. */
@@ -137,6 +138,7 @@ export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, 
       isWide,
       size,
       pointerIntentRef,
+      animateNextRef,
       requestedRef,
       fallbackTabStopId,
       setFallbackTabStopId,
@@ -350,6 +352,15 @@ export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
     const context = useTabsContext("Tabs.Content");
     const selected = context.value === value;
     const isHidden = context.isWide ? false : !selected;
+    const contentRef = React.useRef<HTMLDivElement>(null);
+    const setRef = React.useMemo(() => mergeRefs(ref, contentRef), [ref]);
+    const { animateNextRef, isWide } = context;
+    // 자식의 effect라 밑줄이 `animateNextRef`를 지우기 전에 돈다.
+    useIsomorphicLayoutEffect(() => {
+      const node = contentRef.current;
+      if (!node || !selected || isWide || !animateNextRef.current) return;
+      node.animate?.([{ opacity: 0, offset: 0 }], tokenTiming(node, "fast"));
+    }, [selected]);
 
     // wide 모드는 List가 display:none으로 숨어 트리거가 없다 — role="tabpanel"·
     // aria-labelledby를 유지하면 존재하지 않는 트리거를 가리키는 고아 tabpanel이 된다.
@@ -370,7 +381,7 @@ export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
       <div
         {...props}
         {...wideProps}
-        ref={ref}
+        ref={setRef}
         id={contentId(context.baseId, value)}
         // 언마운트가 아니라 hidden — 패널 안 폼 상태가 탭을 오가도 살아남는다.
         // wide 모드에서는 hidden을 해제하여 모든 패널을 표시한다.

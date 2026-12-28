@@ -1,5 +1,3 @@
-import "./table-of-contents.css";
-
 import clsx from "clsx";
 import * as React from "react";
 
@@ -11,6 +9,8 @@ import {
   useTableOfContentsActiveId,
   type UseTableOfContentsActiveIdOptions,
 } from "./use-table-of-contents-active-id";
+// icon.css 뒤에 실려야 화살표 색이 이긴다.
+import "./table-of-contents.css";
 
 export { useTableOfContentsActiveId, type UseTableOfContentsActiveIdOptions };
 

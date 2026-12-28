@@ -20,7 +20,7 @@
 
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
-| `List.Root` | `ul` 속성 | `role="list"`. 이름은 `aria-label`, Section 안이면 헤더 제목이 자동 연결 |
+| `List.Root` | `ul` 속성 · `motion`(`none` 기본 · `auto`) | `role="list"`. 이름은 `aria-label`, Section 안이면 헤더 제목이 자동 연결. 행을 하나씩 지우고 더하는 목록이면 `motion="auto"`. 치는 동안 바뀌는 검색 결과에는 쓰지 않는다 |
 | `List.Item` | `current` | 지금 열린 객체. 행 Action(없으면 Title)에 `aria-current="true"` |
 | `List.Action` | `href` · `asChild` · `disabled` | `href`가 있으면 링크, 없으면 `button`(`disabled` 가능), 라우터 Link는 `asChild`. 행 전체가 누름 영역 |
 | `List.Title` | — | 주 행동이 없는 행의 제목 |

@@ -133,6 +133,10 @@
       "types": "./dist/list/List.d.ts",
       "default": "./dist/list/List.js"
     },
+    "./list-motion": {
+      "types": "./dist/list-motion/use-list-motion.d.ts",
+      "default": "./dist/list-motion/use-list-motion.js"
+    },
     "./multi-select": {
       "types": "./dist/multi-select/MultiSelect.d.ts",
       "default": "./dist/multi-select/MultiSelect.js"

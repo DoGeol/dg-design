@@ -169,3 +169,24 @@ export function indicatorProbe(
     },
   };
 }
+
+export type StartedAnimation = { target: string; ghost: boolean; from: Record<string, string>; duration: number };
+
+/** 스크립트가 건 움직임을 모두 적는다. 페이지를 열기 전에 부른다. */
+export async function recordAnimations(page: Page) {
+  await page.addInitScript(() => {
+    const log: unknown[] = [];
+    (window as unknown as { __ddsAnimations: unknown[] }).__ddsAnimations = log;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const [from] = keyframes as Keyframe[];
+      const { duration } = options as KeyframeAnimationOptions;
+      log.push({ target: this.className || this.tagName, ghost: this.hasAttribute("data-dds-list-ghost"), from, duration });
+      return animate.call(this, keyframes, options);
+    };
+  });
+}
+
+/** 지금까지 적힌 움직임을 돌려주고 비운다. */
+export const takeAnimations = (page: Page): Promise<StartedAnimation[]> =>
+  page.evaluate(() => (window as unknown as { __ddsAnimations: StartedAnimation[] }).__ddsAnimations.splice(0));
