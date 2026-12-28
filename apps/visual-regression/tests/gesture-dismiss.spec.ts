@@ -156,8 +156,9 @@ test.describe("Toast 스와이프", () => {
     const toasts = page.locator(".dds-toast");
     await expect(toasts).toHaveCount(3);
 
-    // 입장 애니메이션이 끝난 뒤에 재배치를 본다.
-    await page.waitForTimeout(400);
+    // 겹친 토스트를 펼치고, 펼치는 움직임(420ms)까지 끝난 뒤에 재배치를 본다.
+    await toasts.last().hover();
+    await page.waitForTimeout(600);
 
     // FLIP은 150ms라 "지금 돌고 있나"를 폴링으로 잡으면 흔들린다 — 호출 자체를 기록한다.
     await page.evaluate(() => {

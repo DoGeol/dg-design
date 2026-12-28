@@ -16,13 +16,14 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `Sortable.Root` | `onMove(from, to)`(필수) · `disabled` · `messages` | `<ul>`. 놓거나 화살표·버튼을 누를 때마다 한 번 부른다. 둘 다 0부터 센다 |
+ * | `Sortable.Root` | `onMove(from, to)`(필수) · `disabled` · `motion`(`none` 기본 · `auto`) · `messages` | `<ul>`. 놓거나 화살표·버튼을 누를 때마다 한 번 부른다. 둘 다 0부터 센다 |
  * | `Sortable.Item` | `label`(필수) | `<li>`. 손잡이와 버튼의 이름, 옮긴 뒤 안내에 쓰인다. **`key`는 항목의 id로 준다.** 순번을 주면 놓은 뒤 엉뚱한 항목이 움직인다 |
  * | `Sortable.Handle` | `Button`의 속성 | 끄는 손잡이. 마우스·손가락으로 끌고, 포커스가 있으면 ↑↓로 옮긴다 |
  * | `Sortable.MoveButtons` | | 위로·아래로 버튼 두 개 |
  * | `moveItem(items, from, to)` | | 옮긴 새 배열 |
  * | `messages` | `{ handle, hint, up, down, moved }` | 스크린리더 문구를 일부만 바꾼다 |
  *
+ * - 항목을 더하고 지우는 목록이면 `Root`에 `motion="auto"`를 준다. 나머지가 새 자리로 옮겨 간다. 순서를 바꿀 때의 움직임은 이것과 상관없이 늘 있다.
  * - `onMove` 안에서 바로 상태를 바꾼다. 서버 응답을 기다렸다가 바꾸면 놓은 항목이 제자리로 돌아갔다가 다시 움직인다. 먼저 바꾸고, 저장에 실패하면 되돌리고 `Toast`로 알린다.
  * - 끄는 중 Escape를 누르거나 항목이 늘고 줄면 옮기지 않고 그만둔다.
  * - 항목은 가로로 놓인 flex다. 모양은 `className`·`style`로 바꾸거나 안에 `Card`를 넣는다. 끄는 동안에는 떠 있는 면과 그림자가 저절로 깔린다.

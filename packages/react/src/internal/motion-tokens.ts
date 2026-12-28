@@ -14,12 +14,18 @@ export function longestMs(list: string | undefined): number {
  * WAAPI는 CSS 변수를 못 읽는다. 요소에 걸린 값을 읽어, 앱이 덮은 값과 `linear()`를 못 쓰는
  * 브라우저의 대체 곡선을 CSS 애니메이션과 똑같이 따른다. 뒤의 값은 토큰 CSS가 없을 때만 쓰인다.
  */
-export function springTiming(node: Element, curve: "spring" | "glide") {
+function timing(node: Element, duration: string, easing: string) {
   const style = getComputedStyle(node);
   return {
-    duration: longestMs(style.getPropertyValue("--dds-duration-spring")) || 150,
-    easing: style.getPropertyValue(`--dds-easing-${curve}`).trim() || "cubic-bezier(0, 0, 0.2, 1)",
+    duration: longestMs(style.getPropertyValue(`--dds-duration-${duration}`)) || 150,
+    easing: style.getPropertyValue(`--dds-easing-${easing}`).trim() || "cubic-bezier(0, 0, 0.2, 1)",
   };
+}
+export const springTiming = (node: Element, curve: "spring" | "glide") => timing(node, "spring", curve);
+export const tokenTiming = (node: Element, duration: "fast" | "base") => timing(node, duration, "out");
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 }
 
 /**

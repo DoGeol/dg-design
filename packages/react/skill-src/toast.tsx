@@ -28,6 +28,12 @@
  * | options | `title`(필수)·`description`·`intent`·`icon`·`loading`·`action: { label, onClick }` | `intent`: `neutral`(기본)·`brand`·`positive`·`warning`·`informative`·`critical`. `icon`은 생략하면 상태 4종(`positive`·`warning`·`informative`·`critical`)의 아이콘이고 `null`로 끈다. `loading`은 아이콘 자리에 `Spinner`를 보이고 자동으로 닫지 않는다 |
  * | `Toast.View` | `intent`·`icon`·`title`·`description`·`action`(ReactNode)·`onClose`·`closeLabel`·`live` | 타이머 없는 정적 표시(문서·시안용). 닫기 버튼은 `onClose`가 있을 때만 |
  *
+ * ### 여러 개가 뜨면
+ *
+ * - 둘 이상이면 맨 앞의 최근 것만 읽히고 나머지는 뒤에 겹친다. 마우스를 올리거나, 포커스가 들어가거나, 손가락으로 두드리면 펼친다. 펼친 동안에는 닫히지 않는다.
+ * - `action`이 있거나 `critical`인 것이 하나라도 있으면 겹치지 않고 모두 펼쳐 보인다. 놓치면 안 되는 알림이면 둘 중 하나를 쓴다.
+ * - 한 번의 행동에 토스트를 여러 개 띄우지 않는다. "3건을 지웠습니다"처럼 하나로 모은다.
+ *
  * ### 진행 중 토스트
  *
  * - `loading`으로 띄웠으면 성공·실패 양쪽에서 `update`나 `close`를 꼭 부른다. 부르지 않으면 사용자가 닫을 때까지 남는다.

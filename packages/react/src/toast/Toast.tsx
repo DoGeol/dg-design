@@ -11,7 +11,7 @@ import { InfoIcon } from "../icon/info-icon";
 import { PositiveIcon } from "../icon/positive-icon";
 import { WarningIcon } from "../icon/warning-icon";
 import { registerNotificationLayer } from "../internal/dialog-stack";
-import { springTiming } from "../internal/motion-tokens";
+import { prefersReducedMotion, springTiming } from "../internal/motion-tokens";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
 import { useReorderFlip } from "../internal/use-reorder-flip";
@@ -78,15 +78,10 @@ export interface ToastHandle {
  * 권고 하한과 흔한 구현값이 겹치는 구간)로 5초. hover·포커스 중에는 흐르지 않는다.
  */
 const DURATION_MS = 5000;
+/** 포인터나 포커스가 떠난 뒤 다시 겹치기까지. 다음 토스트로 옮기는 사이에 접혔다 펴지지 않게 한다. */
+const COLLAPSE_DELAY_MS = 100;
 /** `max`의 기본값. 이보다 많으면 화면 한쪽이 목록이 되고 아래쪽이 잘린다. */
 const DEFAULT_MAX = 3;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
-}
 
 function subscribeVisibility(onChange: () => void): () => void {
   document.addEventListener("visibilitychange", onChange);
@@ -175,8 +170,46 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
     };
   }, []);
 
-  // 가운데 항목이 사라지면 나머지가 즉시 점프한다 — 옮겨진 거리만큼 되감아 제자리로 보낸다.
-  useReorderFlip(viewport, entries);
+  /** 펼쳐 달라는(마우스·포커스) 토스트들. */
+  const expandingRef = React.useRef(new Set<number>());
+  const collapseTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [expanding, setExpanding] = React.useState(false);
+  /** 손가락은 떠남이 없다. 두드리면 펼치고 바깥을 누르면 접는다. */
+  const [tapped, setTapped] = React.useState(false);
+
+  const setExpandedBy = React.useCallback((id: number, on: boolean) => {
+    if (on) expandingRef.current.add(id);
+    else expandingRef.current.delete(id);
+    clearTimeout(collapseTimerRef.current);
+    if (on) setExpanding(true);
+    else if (expandingRef.current.size === 0) {
+      collapseTimerRef.current = setTimeout(() => setExpanding(false), COLLAPSE_DELAY_MS);
+    }
+  }, []);
+  React.useEffect(() => () => clearTimeout(collapseTimerRef.current), []);
+
+  // 버튼이 있거나 실패를 알리는 토스트는 가리지 않는다. 퇴장 중인 것도 세어, 앞의 것이 닫히는 동안 뒤의 것이 튀지 않게 한다.
+  const stackable = entries.length > 1 && !entries.some((e) => e.action || e.intent === "critical");
+  const expanded = expanding || tapped;
+  const stacked = stackable && !expanded;
+  const openIds = entries.filter((e) => e.open).map((e) => e.id);
+
+  React.useEffect(() => {
+    if (!tapped) return;
+    if (!stackable) {
+      setTapped(false);
+      return;
+    }
+    const outside = (event: PointerEvent) => {
+      if (!viewport?.contains(event.target as Node)) setTapped(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [tapped, stackable, viewport]);
+
+  // 가운데 항목이 사라지거나 겹침이 바뀌면 나머지가 즉시 점프한다 — 옮겨진 거리만큼 되감아 제자리로 보낸다.
+  const layoutKey = React.useMemo(() => ({}), [entries, stacked]);
+  useReorderFlip(viewport, layoutKey);
 
   const close = React.useCallback((id: number) => {
     setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, open: false } : e)));
@@ -218,6 +251,11 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
             <ToastItem
               key={entry.id}
               entry={entry}
+              depth={stacked ? openIds.filter((id) => id > entry.id).length : undefined}
+              behind={openIds.length > 0}
+              unfolded={stackable && expanded}
+              onExpand={setExpandedBy}
+              onTap={setTapped}
               closeLabel={closeLabel}
               heldRef={heldRef}
               returnFocusRef={returnFocusRef}
@@ -234,6 +272,14 @@ ToastProvider.displayName = "Toast.Provider";
 
 interface ToastItemProps {
   entry: ToastEntry;
+  /** 겹쳤을 때 앞에 있는 토스트 수. 0이 맨 앞이다. 겹치지 않았으면 undefined. */
+  depth: number | undefined;
+  /** 이 토스트가 닫히는 중이면, 그 자리를 이어받을 열린 토스트가 있는지. */
+  behind: boolean;
+  /** 겹칠 수 있는 토스트들을 펼쳐 놓았다. */
+  unfolded: boolean;
+  onExpand: (id: number, on: boolean) => void;
+  onTap: (on: true) => void;
   closeLabel: string;
   heldRef: React.RefObject<Set<number>>;
   returnFocusRef: React.RefObject<HTMLElement | null>;
@@ -241,9 +287,9 @@ interface ToastItemProps {
   onExited: (id: number) => void;
 }
 
-function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExited }: ToastItemProps) {
+function ToastItem({ entry, depth, behind, unfolded, onExpand, onTap, closeLabel, heldRef, returnFocusRef, onClose, onExited }: ToastItemProps) {
   const { present, ref } = usePresence(entry.open);
-  const [hovered, setHovered] = React.useState(false);
+  const [hovered, setHovered] = React.useState<false | "touch" | "mouse">(false);
   const [focused, setFocused] = React.useState(false);
   /** 끌어서 해제했는지. 퇴장이 끌 때 남긴 인라인 위치·투명도에서 이어진다. */
   const [swipedOut, setSwipedOut] = React.useState(false);
@@ -287,9 +333,23 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
     },
   });
 
-  const held = hovered || focused || dragging;
+  const held = hovered !== false || focused || dragging;
   // 다른 탭을 보는 동안에도 멈춘다. held와 나눈 이유는 그 사이 쌓인 토스트는 밀려나야 하기 때문이다.
-  const paused = held || pageHidden;
+  const paused = held || pageHidden || unfolded;
+
+  const expands = hovered === "mouse" || focused;
+  React.useEffect(() => {
+    if (!expands) return;
+    onExpand(entry.id, true);
+    return () => onExpand(entry.id, false);
+  }, [expands, entry.id, onExpand]);
+
+  // 닫히는 동안에는 닫히기 직전의 깊이를 지킨다. 여럿이 함께 닫힐 때 뒤의 것이 앞으로 튀어나오지 않는다.
+  const [lastDepth, setLastDepth] = React.useState(depth);
+  if (entry.open && lastDepth !== depth) setLastDepth(depth);
+  const layer = entry.open ? depth : depth === undefined ? undefined : lastDepth ?? 0;
+  const covered = layer !== undefined && layer > 0;
+  const stack = unfolded ? "open" : layer === undefined ? undefined : covered ? "covered" : entry.open || !behind ? "front" : "leaving";
 
   React.useEffect(() => {
     if (!held) return;
@@ -364,8 +424,18 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
       data-state={entry.open ? "open" : "closed"}
       data-dragging={dragging ? "" : undefined}
       data-swipe-out={swipedOut ? "" : undefined}
+      data-stack={stack}
+      // 셋째부터는 같은 자리에 숨는다.
+      style={covered ? ({ "--_depth": Math.min(layer, 2) } as React.CSSProperties) : undefined}
       {...handlers}
+      onPointerUp={(event) => {
+        handlers.onPointerUp(event);
+        const button = event.target instanceof Element && event.target.closest("button");
+        if (event.pointerType === "touch" && layer !== undefined && !dragging && !button) onTap(true);
+      }}
       onPointerDown={(event) => {
+        // 가려진 토스트를 밀어 닫으면 무엇을 닫았는지 모른다.
+        if (covered) return;
         // 누른 글이 critical 갱신으로 새로 만들어지면 pointerup이 토스트에 오지 않아 다음 끌기가 막힌다 —
         // 새로 눌렀으면 앞 누름은 끝난 것이다.
         if (event.isPrimary) {
@@ -398,7 +468,7 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
       closeLabel={closeLabel}
       onClose={() => onClose(entry.id)}
       // 마우스 이벤트가 아닌 이유: 터치 탭은 mouseenter만 흉내 내고 mouseleave를 안 보내 멈춘 채 남는다.
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={(event) => setHovered(event.pointerType === "touch" ? "touch" : "mouse")}
       onFocus={(event) => {
         setFocused(true);
         const from = event.relatedTarget as HTMLElement | null;

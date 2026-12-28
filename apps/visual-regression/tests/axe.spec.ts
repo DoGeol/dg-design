@@ -68,3 +68,20 @@ for (const theme of ["light", "dark"])
       await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
       expect(await violations(page, '[class~="dds-data-table__wrapper"]')).toEqual([]);
     });
+
+test("Toast: 겹쳤을 때와 펼쳤을 때 axe를 통과한다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/iframe.html?id=toast-stack--state-matrix&viewMode=story");
+    await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
+    const toasts = page.locator(".dds-toast");
+    await expect(toasts).toHaveCount(3);
+    await page.waitForTimeout(300);
+    expect(await violations(page, ".dds-toast__viewport"), `${theme} 겹침`).toEqual([]);
+    await toasts.last().hover();
+    await expect(page.getByRole("button", { name: "닫기" })).toHaveCount(3);
+    await page.waitForTimeout(300);
+    expect(await violations(page, ".dds-toast__viewport"), `${theme} 펼침`).toEqual([]);
+    await page.mouse.move(5, 5);
+  }
+});

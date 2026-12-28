@@ -14,6 +14,8 @@ export interface TabsContextValue {
    * pointerdown에서 기록하고, click·pointercancel·keydown·목록 밖 pointerup에서 내린다. requested는 그 한 번에 이미 알린 값이다.
    */
   pointerIntentRef: React.MutableRefObject<{ requested?: string } | null>;
+  /** 이번에 바뀐 선택을 움직여 보일지. 커밋이 끝나면 Root가 내린다. */
+  animateNextRef: React.RefObject<boolean>;
   /** 마지막으로 onValueChange에 알린 값. 반영되면 value와 같다. */
   requestedRef: React.MutableRefObject<string | undefined>;
   /** 선택된 활성 탭이 없을 때 tab stop을 맡는 첫 활성 Trigger의 id — List가 DOM을 보고 정한다. */

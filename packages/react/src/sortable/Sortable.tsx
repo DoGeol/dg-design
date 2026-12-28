@@ -1,4 +1,3 @@
-import "./sortable.css";
 
 import clsx from "clsx";
 import * as React from "react";
@@ -7,8 +6,11 @@ import { Button, type ButtonProps } from "../button/Button";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { ChevronUpIcon } from "../icon/chevron-up-icon";
 import { DragHandleIcon } from "../icon/drag-handle-icon";
+import { useWatchList } from "../internal/list-motion";
 import { mergeRefs } from "../internal/merge-refs";
 import { itemsOf, sameItems, useSortable } from "./use-sortable";
+// button.css 뒤에 실려야 손잡이의 커서가 이긴다.
+import "./sortable.css";
 
 export { moveItem } from "./move-item";
 
@@ -58,19 +60,22 @@ export interface SortableRootProps extends React.HTMLAttributes<HTMLUListElement
    */
   onMove: (from: number, to: number) => void;
   disabled?: boolean;
+  /** "auto"면 항목이 늘고 줄 때 나머지가 새 자리로 옮겨 간다. 순서를 바꿀 때의 움직임은 늘 있다. 기본값은 "none". */
+  motion?: "auto" | "none";
   /** 스크린리더 문구를 바꾼다. 준 항목만 바뀐다. */
   messages?: Partial<SortableMessages>;
 }
 
 /** 순서를 바꾸는 세로 목록. 항목은 React `key`로 이어져야 끌던 것이 제자리로 간다. */
 export const SortableRoot = React.forwardRef<HTMLUListElement, SortableRootProps>(
-  ({ onMove, disabled = false, messages: custom, className, ...props }, ref) => {
+  ({ onMove, disabled = false, motion = "none", messages: custom, className, ...props }, ref) => {
     const listRef = React.useRef<HTMLUListElement>(null);
     const setRef = React.useMemo(() => mergeRefs(ref, listRef), [ref]);
     const hintId = React.useId();
     const [order, setOrder] = React.useState<readonly HTMLElement[]>([]);
     const [announcement, setAnnouncement] = React.useState("");
     const sortable = useSortable(listRef, onMove);
+    useWatchList(listRef, motion === "auto");
     const messages: SortableMessages = {
       ...DEFAULT_MESSAGES,
       ...Object.fromEntries(Object.entries(custom ?? {}).filter(([, value]) => value !== undefined)),

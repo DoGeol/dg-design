@@ -84,6 +84,7 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | `Sortable`·`Calendar`·차트 실기기 | iPhone·Android에서 손잡이 끌기와 끝에서 저절로 스크롤하는 것, 달력을 세로로 밀 때 날이 골라지지 않는지, 달 이동이 두 번 읽히는지, 차트를 누른 채 페이지를 스크롤할 때, 옮긴 값과 순서의 낭독, Firefox | 실기기 QA 때 |
 | 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결, `Kbd` 기호(⌘·⇧) 읽기, `UploadList` 예제의 진행률·개수 안내, `NumberField`의 고친 값·화살표 값 낭독과 휴대폰 숫자판의 점·빼기 키, iPhone에서 칸을 고친 채 저장을 바로 눌렀을 때 새 값이 저장되는지, `ColorField`의 Safari에서 `onValueCommit`이 불리는 횟수, iPhone·Android의 고르기 창, 네모 칸과 글자 칸의 이름·오류 낭독 | 실기기 QA 때 |
 | Command 실기기·Safari | [스펙](specs/2026-12-24-command.md)대로 만들었다. 활성 항목 낭독, 열 때 화면 키보드가 뜨고 창을 가리지 않는지, Windows 한글 자판에서 Ctrl+K, 실제 Safari 앱의 Tab 가두기를 보지 못했다 | 실기기 QA 때 |
+| 움직임 실기기 | [스펙](specs/2026-12-28-motion-upgrade.md)대로 만들었다. 실제 휴대폰에서 목록과 토스트의 움직임이 끊기지 않는지, 겹친 토스트를 두드려 펴는 것을 알아채는지 보지 못했다 | 실기기 QA 때. 끊기면 그 움직임을 뺀다 |
 | DataTable 고정 머리글·행 열기 실기기 | [스펙](specs/2026-12-28-data-table-upgrade.md)대로 만들었다. 휴대폰에서 `maxHeight` 표의 안쪽 스크롤이 답답하지 않은지, iPhone에서 행을 눌러 열리는지, 화면 낭독기로 화살표 버튼 이름을 듣는지 보지 못했다 | 실기기 QA 때 |
 | Safari 기본 설정의 Tab과 Popover | Safari는 설정을 켜지 않으면 Tab에서 버튼을 건너뛴다. 마지막 입력 칸 뒤에 버튼이 남아 있으면 Popover가 닫히지 않고 초점만 나간다. Option+Tab은 고쳤다 | 사용처에서 보고되면. 모달처럼 초점 칸을 두고 닫는다 |
 | dg-studio 숫자 칸·손잡이 교체 | 이미지 편집기와 주문 화면의 숫자 칸은 [`NumberField`](specs/2026-12-24-number-field.md), 두 편집기의 폭 조절은 [`ResizeHandle`](specs/2026-12-24-resize-handle-commit.md)로 바꿀 수 있다. 교체 예가 각 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |

@@ -5,6 +5,7 @@ import * as React from "react";
 import { Button } from "../button/Button";
 import { Chip } from "../chip/Chip";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
+import { useWatchList } from "../internal/list-motion";
 import { mergeRefs } from "../internal/merge-refs";
 import { getItems, moveFocus } from "../internal/roving-focus";
 import {
@@ -250,6 +251,10 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
       () => mergeRefs(ref as React.Ref<HTMLInputElement>, inputRef),
       [ref],
     );
+    const chipsRef = React.useRef<HTMLDivElement>(null);
+    const { setTriggerNode } = context;
+    const setChipsRef = React.useMemo(() => mergeRefs<HTMLDivElement>(setTriggerNode, chipsRef), [setTriggerNode]);
+    useWatchList(chipsRef, true);
     const { labelOf } = context;
     const removeLabel =
       formatRemoveLabel ?? ((option) => nodeToText(option.label) || option.value);
@@ -262,7 +267,7 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
 
     return (
       <div
-        ref={context.setTriggerNode}
+        ref={setChipsRef}
         data-state={context.open ? "open" : "closed"}
         data-disabled={disabled ? "" : undefined}
         className={clsx(selectTrigger({ size }), "dds-multi-select__trigger--search", className)}

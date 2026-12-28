@@ -31,6 +31,39 @@
     font-family: inherit;
   }
 
+  /* 겹침: 맨 앞의 것만 흐름에 남아 viewport의 높이를 정하고, 뒤의 것은 그 상자에 맞춰 10px씩 위로 비친다.
+     높이를 앞의 것에 맞춰야 긴 토스트가 뒤에 있어도 조금만 보인다. */
+  .dds-toast[data-stack] {
+    position: relative;
+  }
+  .dds-toast[data-stack] > * {
+    transition: opacity var(--dds-duration-fast) var(--dds-easing-out), visibility var(--dds-duration-fast);
+  }
+  .dds-toast:is([data-stack="covered"], [data-stack="leaving"]) {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+  }
+  .dds-toast[data-stack="covered"] {
+    top: calc(-1 * var(--_depth) * var(--dds-dimension-x2_5));
+    bottom: calc(var(--_depth) * var(--dds-dimension-x2_5));
+    inset-inline: calc(var(--_depth) * 2.5%);
+    overflow: hidden;
+  }
+  /* 읽을 수 없으니 Tab으로도 닿지 않게 숨긴다. */
+  .dds-toast[data-stack="covered"] > * {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* 펼친 토스트 사이의 틈을 메운다 — 포인터가 틈을 지날 때 접히지 않는다. */
+  .dds-toast[data-stack="open"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: calc(var(--dds-dimension-x2) + 1px);
+  }
+
   /* 입장 모션은 Provider가 data-state를 붙인 항목만 — 정적 View는 마운트 때 움직이지 않는다. */
   .dds-toast[data-state] {
     animation: dds-toast-in var(--dds-duration-spring) var(--dds-easing-spring);

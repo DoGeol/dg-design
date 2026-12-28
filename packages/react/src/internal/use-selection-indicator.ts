@@ -1,5 +1,5 @@
 import * as React from "react";
-import { springTiming } from "./motion-tokens";
+import { prefersReducedMotion, springTiming } from "./motion-tokens";
 import { useLatestRef } from "./use-latest-ref";
 
 interface Rect {
@@ -12,13 +12,6 @@ interface Rect {
 /** 서버에는 레이아웃이 없다 — Collapsible과 같은 방식으로 SSR 경고를 피한다. */
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
-}
 
 export interface SelectionIndicatorOptions {
   /** 배경 이동을 쓰는 variant일 때만 true. false면 아무것도 측정하지 않는다. */
