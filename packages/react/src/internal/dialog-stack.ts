@@ -1,8 +1,10 @@
+import { isFocusGuard, placeFocusGuards } from "./focus-guards";
+
 /**
  * 열린 오버레이의 모듈 레벨 싱글턴 스택.
  *
  * 여기서만 하는 일: ESC를 최상단 하나로 라우팅, 스크롤 잠금 refcount,
- * 배경(= 최상단 모달의 컨테이너와 그 조상을 뺀 전부) inert 부여·복원.
+ * 배경(= 최상단 모달의 컨테이너와 그 조상을 뺀 전부) inert 부여·복원과 Tab 가두기.
  * 중첩 시 "스택상 이전 다이얼로그"도 형제라 같은 규칙에 자동으로 걸린다.
  *
  * ESC 라우팅은 모달·비모달이 함께 쓰지만, inert와 스크롤 잠금은 모달 엔트리만 만든다 —
@@ -168,6 +170,7 @@ export function syncInert() {
       break;
     }
   }
+  placeFocusGuards(stack[topModal]?.container.parentElement ?? null);
   if (topModal === -1) return;
 
   // 최상단 모달 위에 쌓인 비모달(모달 안에서 연 메뉴)도 면제한다 — 그것까지 inert면
@@ -179,7 +182,7 @@ export function syncInert() {
 function inertOutside(parent: Element, exempt: Set<HTMLElement>) {
   for (const child of Array.from(parent.children)) {
     if (!(child instanceof HTMLElement)) continue;
-    if (exempt.has(child) || notificationLayers.has(child) || leaving.has(child)) continue;
+    if (exempt.has(child) || notificationLayers.has(child) || leaving.has(child) || isFocusGuard(child)) continue;
     // 앱의 전체 화면 요소·dialog 안에 붙은 오버레이는 조상을 막으면 자기도 막힌다 — 한 단계 내려가 형제만 막는다.
     if (Array.from(exempt).some((container) => child.contains(container))) {
       inertOutside(child, exempt);

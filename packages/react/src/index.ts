@@ -76,6 +76,23 @@ export {
 } from "./collapsible/Collapsible";
 export { ColorField, type ColorFieldMessages, type ColorFieldProps } from "./color-field/ColorField";
 export {
+  Command,
+  CommandRoot,
+  CommandTrigger,
+  CommandContent,
+  CommandGroup,
+  CommandLabel,
+  CommandItem,
+  CommandMeta,
+  type CommandRootProps,
+  type CommandTriggerProps,
+  type CommandContentProps,
+  type CommandGroupProps,
+  type CommandLabelProps,
+  type CommandItemProps,
+  type CommandMetaProps,
+} from "./command/Command";
+export {
   ContextMenu,
   ContextMenuRoot,
   ContextMenuTrigger,

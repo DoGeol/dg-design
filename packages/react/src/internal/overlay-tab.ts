@@ -16,14 +16,21 @@ const TABBABLE = [
   "[tabindex]",
 ].join(", ");
 
-function getTabbables(content: HTMLElement): HTMLElement[] {
-  return Array.from(content.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+export function getTabbables(content: Element): HTMLElement[] {
+  const items = Array.from(content.querySelectorAll<HTMLElement>(TABBABLE)).filter(
     (element) =>
       element.tabIndex >= 0 &&
       !element.matches(":disabled") &&
       !element.closest("[inert]") &&
       // jsdom과 옛 브라우저에는 없다.
       (element.checkVisibility?.({ visibilityProperty: true }) ?? true),
+  );
+  // 고른 것이 있는 라디오 묶음은 그 하나만 Tab 자리다.
+  return items.filter(
+    (item) =>
+      !(item instanceof HTMLInputElement) ||
+      item.checked ||
+      !items.some((other) => isSameRadioGroup(item, other) && (other as HTMLInputElement).checked),
   );
 }
 
@@ -40,10 +47,13 @@ function isSameRadioGroup(a: Element, b: Element): boolean {
   );
 }
 
-/** 수식키가 있는 Tab은 창 전환이고, keyCode 229는 입력기가 가져간 키라 둘 다 포커스를 옮기지 않는다. */
+/**
+ * Ctrl·⌘가 있는 Tab은 탭·창 전환이고, keyCode 229는 입력기가 가져간 키라 둘 다 포커스를 옮기지 않는다.
+ * Alt는 막지 않는다 — Safari에서는 Option+Tab이 버튼까지 옮기는 키다. Windows의 Alt+Tab은 페이지에 오지 않는다.
+ */
 function isPlainTab(event: React.KeyboardEvent): boolean {
   if (event.key !== "Tab" || event.keyCode === 229) return false;
-  return !event.defaultPrevented && !event.ctrlKey && !event.altKey && !event.metaKey;
+  return !event.defaultPrevented && !event.ctrlKey && !event.metaKey;
 }
 
 /**

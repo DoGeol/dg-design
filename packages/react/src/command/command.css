@@ -1,0 +1,134 @@
+@layer dds {
+  /* dialog.css와 우선순위가 같으면 묶음 순서에 따라 진다 — 클래스를 겹쳐 이긴다.
+     높이를 고정해 결과가 줄어도 입력이 제자리에 있다. 위쪽에 띄워 화면 키보드에 덜 가린다.
+     열림 애니메이션이 translate(-50%, -50%)를 쓰므로 top은 창의 가운데 자리다. */
+  .dds-dialog__content.dds-command__content {
+    --_h: min(26rem, max(50dvh, 16rem), 84dvh);
+    top: calc(8dvh + var(--_h) / 2);
+    gap: 0;
+    height: var(--_h);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dds-command__head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x2);
+    padding: var(--dds-dimension-x2) var(--dds-dimension-x4);
+    border-block-end: 1px solid var(--dds-color-stroke-neutral-weak);
+  }
+
+  /* 창이 곧 입력 칸이라 상자와 링을 그리지 않는다. 포커스는 늘 여기 있고 커서가 자리를 알린다. */
+  .dds-command__search {
+    flex: 1;
+    min-width: 0;
+    min-height: max(var(--dds-dimension-x10), var(--dds-size-touch-target));
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--dds-font-size-field);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  /* placeholder 대비 근거는 text-field.css 참고 */
+  .dds-command__search::placeholder {
+    color: var(--dds-color-fg-neutral-weak);
+  }
+
+  .dds-command__close {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--dds-dimension-x6);
+    height: var(--dds-dimension-x6);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--dds-color-fg-neutral-weak);
+    cursor: pointer;
+  }
+
+  /* 보이는 원 24는 두고 투명 영역만 터치 크기로 넓힌다(Toast 닫기와 같은 방식). */
+  .dds-command__close::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+
+  @media (hover: hover) {
+    .dds-command__close:hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
+  }
+
+  .dds-command__close:active {
+    background-color: var(--dds-color-bg-transparent-pressed);
+  }
+
+  .dds-command__close:focus-visible {
+    outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
+    outline-offset: var(--dds-dimension-x0_5);
+  }
+
+  .dds-command__list {
+    flex: 1;
+    padding: var(--dds-dimension-x2);
+    /* 고른 줄로 스크롤할 때 묶음 제목이나 끝 여백까지 보이게 한다. */
+    scroll-padding-block: var(--dds-dimension-x2);
+  }
+
+  /* 보이는 항목이 없으면 안내가 창 바닥이 아니라 입력 바로 아래에 온다. */
+  .dds-command__list:not(:has(.dds-select__option:not([hidden]))) {
+    flex: none;
+    padding-block-end: 0;
+  }
+
+  /* select.css가 나중에 실려도 이기게 클래스를 겹친다. 링크로 그린 항목은 브라우저의 밑줄을 갖는다. */
+  .dds-select__option.dds-command__item {
+    text-align: start;
+    text-decoration: none;
+  }
+
+  /* 창이 커서 아래에 열린다 — hover 줄과 같은 색이면 Enter가 어느 쪽을 실행할지 헷갈린다. */
+  .dds-select__option.dds-command__item[data-active] {
+    background-color: var(--dds-color-bg-transparent-pressed);
+  }
+
+  .dds-command__meta {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--dds-dimension-x4);
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t2);
+    line-height: var(--dds-line-height-t2);
+    white-space: nowrap;
+  }
+
+  .dds-command__item:is(:disabled, [disabled], [data-disabled]) .dds-command__meta {
+    color: inherit;
+  }
+
+  /* 터치 기기에는 단축키가 없다 — 메뉴의 단축키 열과 같은 규칙이다. */
+  [data-dds-density="mobile"] .dds-command__meta .dds-kbd {
+    display: none;
+  }
+
+  .dds-command__status:not(:empty) {
+    flex: none;
+    padding: var(--dds-dimension-x1) var(--dds-dimension-x2) var(--dds-dimension-x2);
+  }
+
+  /* 결과와 함께 보일 때는 잘린 줄과 붙어 보이지 않게 가른다. */
+  .dds-command__list:has(.dds-select__option:not([hidden])) + .dds-command__status:not(:empty) {
+    padding-block: var(--dds-dimension-x2);
+    border-block-start: 1px solid var(--dds-color-stroke-neutral-weak);
+  }
+}

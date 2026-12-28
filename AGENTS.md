@@ -37,7 +37,7 @@ Dogeol Design System. daangn/seed-design 참고.
 - 컴포넌트 CSS: 수기+CVA, `@layer dds`, `.dds-x--variant_y`(비공개), `:focus-visible`(입력류는 링 없이 테두리 1px+안쪽 그림자 1px로 2px, 비입력은 2px 링, 열릴 때 포커스를 받는 패널 자체(Dialog·Sheet·Popover content)는 링 없음), disabled 3중 매칭, 테두리 1px. **높이 4단계**(새 디자인): 파임 `shadow-inset` < 평평 `bg-layer-default`+`shadow-card` < 솟음 `bg-raised`+`shadow-raised` < 뜸 `bg-layer-floating`+`shadow-overlay`. 그림자는 회색만, 경계는 테두리가 맡는다. 표 줄·칸에는 그림자를 쓰지 않는다. 조작 부품 높이는 이름이 같으면 같다(28·32·40·48). 열림은 `spring`, 닫힘은 `fast`+`easing-out`, reduce는 옅어지기만. 닫기·제거 X는 hover를 원으로 칠하고 누르는 영역과 분리(Chip은 `background-clip: content-box`). 부유 패널(Dialog·Popover·HoverCard·Menu·Select 목록)은 `stroke-neutral-weak` 테두리 1px + `shadow-overlay`, Sheet는 화면 안쪽 변에만 — 그림자만으로는 다크에서 경계가 안 보인다. **`hidden`으로 숨기는 요소는 자기 `display` 규칙 옆에 `[hidden] { display: none }`**(author display가 UA `[hidden]`을 이긴다)
 - compound는 객체 export + `{Compound}{Sub}` named export 둘 다(서버 컴포넌트는 객체 속성 접근이 안 된다)
 - react 빌드에서 CSS는 external + raw copy 플러그인 (vite.config.ts 참조). barrel(src/index.ts)은 병렬 작업 시 에이전트 수정 금지 — 감독이 직결
-- 공통은 `internal/`: use-overlay(오버레이 배선, 모달 여부는 dialog-stack), select-core(옵션 목록), overlay-motion.css(공용 keyframes). **클릭 토글·트리거 기준 배치가 아니면**(hover·우클릭) use-overlay 대신 primitive를 직접 조립한다
+- 공통은 `internal/`: use-overlay(오버레이 배선, 모달의 배경 inert·Tab 가두기는 dialog-stack), select-core(옵션 목록), overlay-motion.css(공용 keyframes). **클릭 토글·트리거 기준 배치가 아니면**(hover·우클릭) use-overlay 대신 primitive를 직접 조립한다
 - live region: critical intent만 `role="alert"`, 나머지는 `role="status"`. `aria-live`는 얹지 않는다(role이 암묵적 politeness를 갖는다)
 - Tailwind 브릿지: `@theme inline` 재바인딩(유틸이 `var(--dds-*)`를 직접 참조해야 중첩 스코프를 따른다), 유틸명은 `bg-bg-brand-solid` 형태
 

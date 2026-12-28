@@ -66,6 +66,9 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
+| [2026-12-28 차트 고도화](decisions/2026-12-28-chart-upgrade.md) | 결정 · 구현 전 | 값이 바뀔 때의 움직임, 구간을 골라 앱에 알려 주기 |
+| [2026-12-28 움직임 더하기](decisions/2026-12-28-motion-upgrade.md) | 결정 · 구현 전 | 달 넘김, 목록 추가와 삭제, 탭 내용, 겹치는 토스트의 안과 떨어뜨린 안 |
+| [2026-12-28 DataTable 고도화](decisions/2026-12-28-data-table-upgrade.md) | 결정 · 구현 전 | 고정 머리글, 행 열기, 열 폭, 행 펼치기의 방향과 떨어뜨린 안. 세부 다섯 가지는 스펙에서 정한다 |
 | [2026-12-28 차트 패키지](decisions/2026-12-28-chart-package.md) | 활성 | `packages/chart`를 따로 둔 까닭, 색 순서를 계산한 법, 하지 않은 것 |
 | [2026-12-28 새 디자인](decisions/2026-12-28-new-look.md) | 활성 | 높이 네 단계, 솟은 입력 칸, 크기 28·32·40·48, 스프링 움직임, 부품별로 바꾼 것, Safari 움직임 수정 |
 | [2026-12-25 간소화 스프레드시트 구현](decisions/2026-12-25-web-sheet-implementation.md) | 활성 | `packages/sheet` 구조를 고른 까닭, 쓰는 앱이 알아야 할 것, 확인하지 못한 것 |
@@ -110,6 +113,9 @@
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
 | [2026-11-04 Carousel 스펙](specs/2026-11-04-carousel.md) | 승인 · 구현 전 | scroll-snap 기반 compound, 마우스 드래그·키보드·inert, 자동재생 제외, 질문 10개 추천대로 확정, 소비처 게이트 미확인 |
+| [2026-12-28 DataTable 고도화 스펙](specs/2026-12-28-data-table-upgrade.md) | 승인 · 구현 전 | 고정 머리글, 행 열기, 열 폭, 행 펼치기의 API와 합격 조건 |
+| [2026-12-28 움직임 스펙](specs/2026-12-28-motion-upgrade.md) | 승인 · 구현 전 | 달 넘김, `useListMotion`, 탭 내용, 겹치는 토스트 |
+| [2026-12-28 차트 고도화 스펙](specs/2026-12-28-chart-upgrade.md) | 승인 · 구현 전 | 값이 바뀔 때의 움직임, `onRangeChange` |
 | [2026-12-24 간소화 스프레드시트 스펙](specs/2026-12-24-web-sheet.md) | 구현 완료(실제 Excel·기기 확인 남음) | 새 패키지 `@dg-design/sheet`. xlsx를 열어 고치고 받는다. 표와 명령 함수만 낸다. [계획](plans/2026-12-25-web-sheet.md), [조사](reports/web-sheet-research/) |
 | [2026-12-24 확인 창(alertdialog) 스펙](specs/2026-12-24-alert-dialog.md) | 구현 완료 | `role="alertdialog"`면 바깥 누름으로 닫히지 않는다. 새 prop 없음 |
 | [2026-12-24 Avatar.Group 스펙](specs/2026-12-24-avatar-group.md) | 구현 완료 | 지름의 1/4 겹침, `mask` 분리선, `Avatar.Count` |
@@ -119,7 +125,7 @@
 | [2026-12-24 Select 검색 스펙](specs/2026-12-24-select-search.md) | 구현 완료 | `search="content"`, 서버 검색, MultiSelect와 공용 훅 |
 | [2026-12-24 하위 메뉴 스펙](specs/2026-12-24-submenu.md) | 구현 완료 | `Sub`·`SubTrigger`·`SubContent`, 좁으면 아래로 |
 | [2026-12-24 Toast 갱신 스펙](specs/2026-12-24-toast-update.md) | 구현 완료 | `toast()`가 `update`·`close`를 돌려준다 |
-| [2026-12-24 Command·Kbd 스펙](specs/2026-12-24-command.md) | Kbd 구현 완료 · Command 구현 보류 | `<kbd>` 표시 하나, 명령 팔레트는 쓰는 화면이 하나 더 생기면 착수 |
+| [2026-12-24 Command·Kbd 스펙](specs/2026-12-24-command.md) | 구현 완료 | 단축키 표시, 명령 팔레트, 모달의 Tab 가두기 |
 | [2026-12-24 Calendar 스펙](specs/2026-12-24-calendar.md) | 구현 완료 | 펼친 달력(하루·기간·날짜 점), 서버 렌더링과 오늘 표시 |
 | [2026-12-24 올린 파일 목록 예제 스펙](specs/2026-12-24-file-list-example.md) | 구현 완료 | 새 부품 없이 `List`·`Progress`를 조합한 `UploadList` 예제, 목록과 폼 값, 삭제 뒤 포커스 |
 | [2026-12-24 Select 값 비우기 스펙](specs/2026-12-24-select-empty-option.md) | 구현 완료 | `value=""` 옵션으로 비운다. X 버튼·새 prop 없음 |

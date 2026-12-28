@@ -54,7 +54,7 @@
 ## 접근성
 
 - 항상 `Dialog.Title`을 둔다. 이름 없는 모달은 스크린리더가 무엇인지 알리지 못한다.
-- 모달이라 배경은 inert, Esc·Overlay 클릭(`alertdialog` 제외)으로 닫힌다.
+- 모달이라 배경은 inert이고 Tab은 창 안(과 떠 있는 `Toast`)에서만 돈다. Esc·Overlay 클릭(`alertdialog` 제외)으로 닫힌다.
 - 서버 컴포넌트 파일에서는 객체 속성(`Dialog.Content`) 대신 named export(`DialogContent`)를 쓴다.
 
 ## 예제

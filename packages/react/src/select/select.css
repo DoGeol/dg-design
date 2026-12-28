@@ -201,8 +201,9 @@
     animation: dds-overlay-pop-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
-  /* Sheet 표시(presentation)의 목록 — 패널 외관은 Sheet가 맡고 여기는 세로 목록만. */
-  .dds-select__sheet {
+  /* Sheet 표시(presentation)의 목록 — 패널 외관은 Sheet가 맡고 여기는 세로 목록만.
+     sheet.css와 우선순위가 같으면 묶음 순서에 따라 진다 — 클래스를 겹쳐 이긴다. */
+  .dds-sheet__content.dds-select__sheet {
     gap: var(--dds-dimension-x2);
   }
   .dds-select__listbox {

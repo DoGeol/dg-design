@@ -2,6 +2,8 @@ import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
 
+import { block, disabledChildProps } from "../internal/disabled-link";
+
 export interface MenuItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 자식 링크에 항목의 모양과 동작을 얹는다 (예: `<a href>`, 라우터 Link). */
   asChild?: boolean;
@@ -10,22 +12,6 @@ export interface MenuItemProps extends React.ButtonHTMLAttributes<HTMLButtonElem
   /** critical은 삭제 같은 파괴적 동작 — 글자·하이라이트가 critical 색을 쓴다. */
   intent?: "neutral" | "critical";
 }
-
-function block(event: React.SyntheticEvent) {
-  event.preventDefault();
-  event.stopPropagation();
-}
-
-/**
- * 링크에는 네이티브 disabled가 없다. 자식 자신의 onClick까지 멈춰야 해서 캡처 단계에서 막고,
- * 가운데 클릭은 click이 아니라 auxclick으로 새 탭을 열어 함께 막는다.
- */
-const disabledChildProps = {
-  "aria-disabled": true,
-  "data-disabled": "",
-  onClickCapture: block,
-  onAuxClickCapture: block,
-};
 
 /** 메뉴를 연 Enter를 계속 누르고 있으면 포커스를 받은 첫 항목이 되풀이해 눌린다. */
 export function ignoreHeldEnter(event: React.KeyboardEvent) {
