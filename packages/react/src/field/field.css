@@ -67,6 +67,26 @@
     overflow-wrap: anywhere;
   }
 
+  /* 뚝 끼어들지 않게 위에서 내려온다. 방법과 까닭은 alert.css와 같다. */
+  .dds-field__error-message {
+    transition:
+      opacity var(--dds-duration-fast) var(--dds-easing-out),
+      translate var(--dds-duration-fast) var(--dds-easing-out);
+  }
+  @starting-style {
+    .dds-field__error-message {
+      opacity: 0;
+      translate: 0 calc(var(--dds-dimension-x1) * -1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @starting-style {
+      .dds-field__error-message {
+        translate: none;
+      }
+    }
+  }
+
   /* 입력 바로 뒤에 그려지지만 ErrorMessage와 같은 자리에 보인다. 두 오류가 바뀔 때 설명이 오르내리지 않는다. */
   .dds-field > .dds-field__error-message--control {
     order: 1;

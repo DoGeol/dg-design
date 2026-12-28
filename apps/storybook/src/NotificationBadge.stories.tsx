@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { NotificationBadge } from "@dg-design/react";
+import { Button, NotificationBadge } from "@dg-design/react";
 import { BellIcon } from "@dg-design/react/icon";
+import * as React from "react";
 
 const INTENTS = ["critical", "brand"] as const;
 
@@ -89,4 +90,22 @@ export const AttachmentDemo: Story = {
       </div>
     </div>
   ),
+};
+
+/** 알림이 새로 생기거나 늘 때만 튀어나온다. */
+export const CountDemo: Story = {
+  name: "Count demo",
+  render: function CountDemo() {
+    const [count, setCount] = React.useState(0);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 16, padding: 24 }}>
+        <span style={{ position: "relative", display: "inline-flex" }}>
+          <BellIcon size={24} />
+          <NotificationBadge count={count} style={{ position: "absolute", top: 0, left: "100%", transform: "translate(-50%, -50%)" }} />
+        </span>
+        <Button size="small" variant="weak" onClick={() => setCount(count + 1)}>알림 오기</Button>
+        <Button size="small" variant="weak" onClick={() => setCount(0)}>모두 읽기</Button>
+      </div>
+    );
+  },
 };

@@ -18,20 +18,49 @@
     transition: width var(--dds-duration-base) var(--dds-easing-out);
   }
 
-  /* indeterminate: 값을 모를 때 고정폭(40%) 바가 트랙을 왕복 — Spinner와 같은
-     무한 반복용 토큰(duration-spin·easing-linear) 재사용, 신규 모션 토큰 없음. */
+  /* indeterminate: 막대가 늘었다 줄며 지나간다. 폭을 바꾸거나 scaleX로 누르면 매 프레임 레이아웃이 돌거나
+     둥근 끝이 찌그러진다. 둥근 두 상자를 겹쳐 바깥 상자는 왼쪽 끝을, 안쪽 막대는 오른쪽 끝을 맡긴다.
+     보이는 것은 둘이 겹친 곳이다. 가운데(45%)에서 멈칫하지 않게 앞 구간은 빨라지며, 뒤 구간은 느려지며 끝난다. */
   .dds-progress[data-indeterminate] .dds-progress__indicator {
-    width: 40%;
-    animation: dds-progress-indeterminate var(--dds-duration-spin) var(--dds-easing-linear)
-      infinite;
+    width: 100%;
+    overflow: hidden;
+    background-color: transparent;
+    animation: dds-progress-indeterminate calc(var(--dds-duration-spin) * 1.4) infinite;
+  }
+  .dds-progress[data-indeterminate] .dds-progress__indicator::before {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--dds-color-bg-brand-solid);
+    content: "";
+    animation: dds-progress-indeterminate-end calc(var(--dds-duration-spin) * 1.4) infinite;
   }
 
   @keyframes dds-progress-indeterminate {
-    from {
-      transform: translateX(-100%);
+    0% {
+      transform: translateX(0);
+      animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
     }
-    to {
-      transform: translateX(350%);
+    45% {
+      transform: translateX(18%);
+      animation-timing-function: cubic-bezier(0, 0, 0.6, 1);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  /* 바깥 상자에 실려 움직이므로 (오른쪽 끝 - 100% - 왼쪽 끝)이다. 오른쪽 끝은 0%, 73%, 112%다. */
+  @keyframes dds-progress-indeterminate-end {
+    0% {
+      transform: translateX(-100%);
+      animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    }
+    45% {
+      transform: translateX(-45%);
+      animation-timing-function: cubic-bezier(0, 0, 0.6, 1);
+    }
+    100% {
+      transform: translateX(-88%);
     }
   }
 
@@ -45,9 +74,11 @@
     .dds-progress__indicator {
       transition: none;
     }
-    /* 40% 막대로 멈춰 세우면 진행률 40%로 읽힌다 — 이동만 빼고 투명도로 진행 중을 알린다. */
+    /* 막대를 중간에 멈춰 세우면 진행률로 읽힌다 — 이동만 빼고 투명도로 진행 중을 알린다. */
+    .dds-progress[data-indeterminate] .dds-progress__indicator::before {
+      animation: none;
+    }
     .dds-progress[data-indeterminate] .dds-progress__indicator {
-      width: 100%;
       animation: dds-progress-pulse calc(var(--dds-duration-spin) * 2) var(--dds-easing-linear) infinite;
     }
   }
@@ -57,7 +88,8 @@
     .dds-progress {
       border: 1px solid CanvasText;
     }
-    .dds-progress__indicator {
+    .dds-progress:not([data-indeterminate]) .dds-progress__indicator,
+    .dds-progress[data-indeterminate] .dds-progress__indicator::before {
       background-color: Highlight;
     }
   }

@@ -5,6 +5,7 @@ import { Collapsible } from "../collapsible/Collapsible";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { devWarn } from "../internal/dev-warning";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useSelectionIndicator } from "../internal/use-selection-indicator";
 import {
   useTableOfContentsActiveId,
   type UseTableOfContentsActiveIdOptions,
@@ -168,7 +169,7 @@ function processItems(rawItems: readonly TableOfContentsItem[] | undefined): {
 
 /** 목차가 자기 스크롤 영역에 있을 때 현재 항목이 그 안에서 보이게 한다. */
 function useFollowActiveLink(activeId: string | null | undefined) {
-  const linkRef = React.useRef<HTMLAnchorElement>(null);
+  const linkRef = React.useRef<HTMLAnchorElement | null>(null);
 
   React.useEffect(() => {
     const link = linkRef.current;
@@ -219,8 +220,33 @@ function TocTree({
   nodes: readonly TocTreeNode[];
   activeId: string | null | undefined;
 }) {
-  const activeRef = useFollowActiveLink(activeId);
-  return renderTocTree(nodes, activeId, activeRef);
+  const linkRef = useFollowActiveLink(activeId);
+  const animateNextRef = React.useRef(false);
+  const lastRef = React.useRef(activeId);
+  // 표시선을 옮기는 훅의 layout effect보다 먼저 돌아야 한다.
+  useIsomorphicLayoutEffect(() => {
+    animateNextRef.current = lastRef.current !== activeId;
+    lastRef.current = activeId;
+  });
+  // 표시선이 볼 항목은 늘 활성 링크 하나다. 그 링크가 바뀌면 같은 이름으로 다시 등록된다.
+  const { containerRef, indicatorRef, registerItem, measured } = useSelectionIndicator<HTMLDivElement>({
+    enabled: true,
+    value: "active",
+    animateNextRef,
+  });
+  const activeRef = React.useCallback(
+    (node: HTMLAnchorElement | null) => {
+      linkRef.current = node;
+      registerItem("active", node);
+    },
+    [linkRef, registerItem],
+  );
+  return (
+    <div ref={containerRef} className="dds-table-of-contents__track" data-indicator={measured ? "" : undefined}>
+      <span ref={indicatorRef} aria-hidden="true" className="dds-table-of-contents__indicator" />
+      {renderTocTree(nodes, activeId, activeRef)}
+    </div>
+  );
 }
 
 function renderTocTree(

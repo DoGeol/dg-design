@@ -114,6 +114,61 @@ describe("Tooltip 지연", () => {
     expect(screen.getByText("셋 도움말")).toBeTruthy();
   });
 
+  it("그룹 안에서 옮기면 앞의 툴팁이 바로 비켜 주고 새 툴팁은 움직이지 않는다", () => {
+    vi.useFakeTimers();
+    render(
+      <Tooltip.Provider>
+        {["하나", "둘"].map((name) => (
+          <Tooltip.Root key={name}>
+            <Tooltip.Trigger>{name}</Tooltip.Trigger>
+            <Tooltip.Content>{`${name} 도움말`}</Tooltip.Content>
+          </Tooltip.Root>
+        ))}
+      </Tooltip.Provider>,
+    );
+    const content = (name: string) => screen.queryByText(`${name} 도움말`);
+
+    fireEvent.mouseEnter(trigger("하나"));
+    advance(700);
+    expect(content("하나")!.hasAttribute("data-instant")).toBe(false);
+
+    fireEvent.mouseLeave(trigger("하나"));
+    fireEvent.mouseEnter(trigger("둘"));
+    // closeDelay를 기다리지 않는다.
+    expect(content("하나")).toBeNull();
+    expect(content("둘")!.hasAttribute("data-instant")).toBe(true);
+
+    // 그룹을 떠날 때는 여느 툴팁처럼 옅어진다.
+    fireEvent.mouseLeave(trigger("둘"));
+    advance(149);
+    expect(content("둘")).toBeTruthy();
+    // 유예는 닫힘이 커밋된 뒤부터 센다.
+    advance(1);
+    advance(300);
+    fireEvent.mouseEnter(trigger("하나"));
+    advance(700);
+    expect(content("하나")!.hasAttribute("data-instant")).toBe(false);
+  });
+
+  it("포커스로 읽고 있는 툴팁은 이웃이 열려도 남는다", () => {
+    vi.useFakeTimers();
+    render(
+      <Tooltip.Provider>
+        {["하나", "둘"].map((name) => (
+          <Tooltip.Root key={name}>
+            <Tooltip.Trigger>{name}</Tooltip.Trigger>
+            <Tooltip.Content>{`${name} 도움말`}</Tooltip.Content>
+          </Tooltip.Root>
+        ))}
+      </Tooltip.Provider>,
+    );
+    act(() => trigger("하나").focus());
+    advance(700);
+    fireEvent.mouseEnter(trigger("둘"));
+    expect(screen.queryByText("하나 도움말")).toBeTruthy();
+    expect(screen.queryByText("둘 도움말")).toBeTruthy();
+  });
+
   it("열리기 전에 이탈하면 그룹 스킵이 깨지지 않는다", () => {
     // openDelay 중 이탈은 열린 적이 없으므로 그룹의 열림 수를 깎으면 안 된다.
     vi.useFakeTimers();

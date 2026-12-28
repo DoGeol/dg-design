@@ -31,6 +31,14 @@
     animation-fill-mode: forwards;
   }
 
+  /* 이웃으로 옮길 때. 닫히는 쪽은 presence가 걷어 낼 때까지 남으므로 숨긴다. */
+  .dds-tooltip__content[data-instant] {
+    animation: none;
+  }
+  .dds-tooltip__content[data-instant][data-state="closed"] {
+    visibility: hidden;
+  }
+
   /* 회전 사각형 arrow. JS(use-overlay-position)가 left/top과 트리거 쪽 변을 잡아준다. */
   .dds-tooltip__arrow {
     position: absolute;
@@ -43,7 +51,7 @@
 
   /* reduce는 확대만 빼고 opacity 페이드(fast)를 남긴다(모션 API 결정 §6). presence는 이 길이를 읽어 퇴장을 기다린다. */
   @media (prefers-reduced-motion: reduce) {
-    .dds-tooltip__content {
+    .dds-tooltip__content:not([data-instant]) {
       animation: dds-overlay-fade-in var(--dds-duration-fast) var(--dds-easing-out);
     }
     .dds-tooltip__content[data-state="closed"] {

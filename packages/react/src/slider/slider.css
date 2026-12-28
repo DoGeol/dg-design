@@ -79,7 +79,9 @@
     box-shadow: var(--dds-shadow-raised);
     margin-top: calc((var(--dds-slider-track-height) - var(--dds-slider-thumb-size)) / 2);
     cursor: pointer;
-    transition: box-shadow var(--dds-duration-fast) var(--dds-easing-out);
+    transition:
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out),
+      scale var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):hover::-webkit-slider-thumb {
@@ -96,11 +98,23 @@
     border: var(--dds-dimension-x0_5) solid var(--dds-color-bg-brand-solid);
     box-shadow: var(--dds-shadow-raised);
     cursor: pointer;
-    transition: box-shadow var(--dds-duration-fast) var(--dds-easing-out);
+    transition:
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out),
+      scale var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):hover::-moz-range-thumb {
     box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak), var(--dds-shadow-raised-hover);
+  }
+
+  /* 잡은 손잡이가 커진다. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):active::-webkit-slider-thumb {
+      scale: 1.15;
+    }
+    .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):active::-moz-range-thumb {
+      scale: 1.15;
+    }
   }
 
   /* 오류: 벤더 선택자는 한 규칙으로 묶으면 모르는 브라우저가 통째로 버린다. */
