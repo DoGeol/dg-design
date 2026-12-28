@@ -81,7 +81,7 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | Safari의 `filter`가 걸린 네이티브 `<dialog>` | `filter`·`backdrop-filter`가 dialog 자체에 있으면 목록이 dialog 위치만큼 어긋난다. floating-ui가 WebKit에서 두 속성을 배치 기준으로 보지 않는다 | floating-ui가 고치거나 사용처에서 보고되면 |
 | Safari RTL 표의 진행 막대 | 가로로 스크롤하면 막대가 표와 함께 밀린다 | RTL 표를 쓰게 되면 |
 | 새 디자인 실기기·Firefox | 실제 휴대폰에서 스프링이 끊기지 않는지, 어두운 화면에서 입력 칸 테두리가 보이는지, Firefox의 `linear()`와 Slider 홈을 보지 못했다. dg-studio의 `.dds-*` 덮어쓰기 17줄은 버전을 올릴 때 눈으로 본다 | 실기기 QA 때, dg-studio가 react 0.37.0으로 올릴 때 |
-| `Sortable`·`Calendar`·차트 실기기 | iPhone·Android에서 손잡이 끌기와 끝에서 저절로 스크롤하는 것, 달력을 세로로 밀 때 날이 골라지지 않는지, 달 이동이 두 번 읽히는지, 차트를 누른 채 페이지를 스크롤할 때, 옮긴 값과 순서의 낭독, Firefox | 실기기 QA 때 |
+| `Sortable`·`Calendar`·차트 실기기 | iPhone·Android에서 손잡이 끌기와 끝에서 저절로 스크롤하는 것, 달력을 세로로 밀 때 날이 골라지지 않는지, 달 이동이 두 번 읽히는지, 차트를 누른 채 페이지를 스크롤할 때, 차트를 두 번 눌러 구간을 고르는 것과 "끝을 누르세요"가 손가락에 가리지 않는지, 옮긴 값과 순서의 낭독, Firefox | 실기기 QA 때 |
 | 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결, `Kbd` 기호(⌘·⇧) 읽기, `UploadList` 예제의 진행률·개수 안내, `NumberField`의 고친 값·화살표 값 낭독과 휴대폰 숫자판의 점·빼기 키, iPhone에서 칸을 고친 채 저장을 바로 눌렀을 때 새 값이 저장되는지, `ColorField`의 Safari에서 `onValueCommit`이 불리는 횟수, iPhone·Android의 고르기 창, 네모 칸과 글자 칸의 이름·오류 낭독 | 실기기 QA 때 |
 | Command 실기기·Safari | [스펙](specs/2026-12-24-command.md)대로 만들었다. 활성 항목 낭독, 열 때 화면 키보드가 뜨고 창을 가리지 않는지, Windows 한글 자판에서 Ctrl+K, 실제 Safari 앱의 Tab 가두기를 보지 못했다 | 실기기 QA 때 |
 | 움직임 실기기 | [스펙](specs/2026-12-28-motion-upgrade.md)대로 만들었다. 실제 휴대폰에서 목록과 토스트의 움직임이 끊기지 않는지, 겹친 토스트를 두드려 펴는 것을 알아채는지 보지 못했다 | 실기기 QA 때. 끊기면 그 움직임을 뺀다 |

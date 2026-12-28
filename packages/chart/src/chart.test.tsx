@@ -117,7 +117,7 @@ describe("BarChart", () => {
   it("쌓으면 합계를 더해 보이고, 0인 조각은 그리지 않으며, 음수는 0 아래로 쌓는다", async () => {
     const user = userEvent.setup();
     const { container } = render(<BarChart label="주문" layout="stacked" {...stacked} />);
-    expect(container.querySelectorAll(".dds-chart__bar")).toHaveLength(5);
+    expect(container.querySelectorAll('.dds-chart__bar:not([d=""])')).toHaveLength(5);
     expect(container.querySelectorAll('.dds-chart__bar[data-grow="down"]')).toHaveLength(2);
     await user.tab();
     await user.keyboard("{Home}");

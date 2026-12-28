@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { join, useChart, ValueTable } from "./frame";
 import { formatNumber, formatPercent } from "./math";
+import { useTween } from "./tween";
 import type { ChartBaseProps, ChartItem } from "./types";
 
 export interface FunnelChartProps extends ChartBaseProps {
@@ -17,7 +18,8 @@ export interface FunnelChartProps extends ChartBaseProps {
 export const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
   ({ label, view, messages, steps, valueName, format = formatNumber, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
-    const first = steps[0]?.value ?? 0;
+    const drawn = useTween([steps.map((step) => step.value)], JSON.stringify([asTable, steps.map((step) => step.label)]))[0]!.map((value) => value ?? 0);
+    const first = drawn[0] ?? 0;
     const kept = steps.map((step, index) => (index === 0 ? "" : text.ofPrevious(formatPercent(step.value, steps[index - 1]!.value))));
     return (
       <div ref={ref} {...props} className={join("dds-chart", className)}>
@@ -35,7 +37,7 @@ export const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
                   {format(step.value)}
                 </span>
                 <span aria-hidden="true" className="dds-chart__funnel-track">
-                  <span style={{ inlineSize: `${first > 0 ? Math.min(100, Math.max(0, (step.value / first) * 100)) : 0}%`, "--_index": index } as React.CSSProperties} />
+                  <span style={{ inlineSize: `${first > 0 ? Math.min(100, Math.max(0, (drawn[index]! / first) * 100)) : 0}%`, "--_index": index } as React.CSSProperties} />
                 </span>
               </li>
             ))}

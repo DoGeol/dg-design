@@ -40,6 +40,25 @@ export interface ChartMessages {
   less: string;
   more: string;
   empty: string;
+  /** 구간을 고를 수 있는 차트에서 `hint` 뒤에 읽는 사용법. */
+  rangeHint: string;
+  /** 손가락으로 시작을 누른 뒤 값 풍선에 보이는 문구. */
+  rangeEnd: string;
+  /** 구간을 고르면 읽는 문구. */
+  range: (start: string, end: string) => string;
+}
+
+/** `categories`의 번호. 양 끝을 담고 `start`가 늘 작다. */
+export interface ChartRange {
+  start: number;
+  end: number;
+}
+
+export interface ChartRangeProps {
+  /** 고른 구간. 주지 않으면 차트가 스스로 기억하고, `null`은 고르지 않은 것이다. */
+  range?: ChartRange | null;
+  /** 주면 구간을 고를 수 있다. 끌기는 놓을 때 한 번 부르고, 풀면 `null`이다. */
+  onRangeChange?: (range: ChartRange | null) => void;
 }
 
 export interface ChartBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
