@@ -8,6 +8,7 @@ import { formatNumber, formatShort, niceTicks, textWidth } from "./math";
 import { Plot } from "./plot";
 import { RangeBand, useRange } from "./range";
 import { useTween } from "./tween";
+import { plotPlaces, usePlaces } from "./waiting";
 import type { ChartBaseProps, ChartCategory, ChartPalette, ChartRange, ChartRangeProps, ChartSeries } from "./types";
 
 export interface LineChartProps extends ChartBaseProps, ChartRangeProps {
@@ -43,7 +44,7 @@ function linePath(values: readonly (number | null)[], x: (index: number) => numb
 
 /** 시간에 따라 바뀌는 값. */
 export const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
-  ({ label, view, messages, categories, series, height = 240, area, palette, format = formatNumber, formatAxis = formatShort, range, onRangeChange, className, ...props }, ref) => {
+  ({ label, view, messages, loading, categories, series, height = 240, area, palette, format = formatNumber, formatAxis = formatShort, range, onRangeChange, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const count = categories.length;
     const values = series.flatMap((item) => item.values.slice(0, count)).filter((value) => value !== null);
@@ -58,6 +59,7 @@ export const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
     const chosen = useRange({ range, onRangeChange }, count);
     const clipId = React.useId();
     const left = axisWidth(ticks, formatAxis);
+    const { isWaiting, places } = usePlaces(Boolean(loading) && values.length === 0, text.loading(name), () => plotPlaces(height, "line"));
 
     /** 선 끝에 이름을 적을 자리. 끝이 서로 붙어 있거나 그림이 좁으면 범례만 쓴다. */
     const endRoom = (width: number) => {
@@ -77,7 +79,8 @@ export const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
     return (
       <div ref={ref} {...props} className={join("dds-chart", className)}>
         {items.length > 1 && !asTable ? <Legend items={items} /> : null}
-        {count === 0 || values.length === 0 ? (
+        {places}
+        {isWaiting ? null : count === 0 || values.length === 0 ? (
           <p className="dds-chart__empty">{text.empty}</p>
         ) : asTable ? (
           <ValueTable name={name} range={chosen.range} head={series.map((item) => item.name)} rows={categories.map((category, index) => [titleOf(category), ...series.map((item) => show(item.values[index]))])} />

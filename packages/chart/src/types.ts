@@ -40,6 +40,8 @@ export interface ChartMessages {
   less: string;
   more: string;
   empty: string;
+  /** 값을 기다리는 자리의 이름. */
+  loading: (name: string) => string;
   /** 구간을 고를 수 있는 차트에서 `hint` 뒤에 읽는 사용법. */
   rangeHint: string;
   /** 손가락으로 시작을 누른 뒤 값 풍선에 보이는 문구. */
@@ -69,4 +71,9 @@ export interface ChartBaseProps extends Omit<React.HTMLAttributes<HTMLDivElement
   /** 값 풍선과 표에 쓰는 표기. 기본은 `1,234`. */
   format?: (value: number) => string;
   messages?: Partial<ChartMessages>;
+  /**
+   * 값을 기다리는 중이다. 값이 하나도 없으면 차트 모양으로 자리를 그린다. 값이 있으면 그대로 두고 새 값이 오면 이어서 바뀐다.
+   * 자리는 0.2초 안에 끝나면 보이지 않고, 한 번 보이면 적어도 0.4초는 있다.
+   */
+  loading?: boolean;
 }

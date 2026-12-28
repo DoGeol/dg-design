@@ -8,6 +8,7 @@ import { fit, formatNumber, formatShort, niceTicks, textWidth } from "./math";
 import { Plot } from "./plot";
 import { RangeBand, useRange } from "./range";
 import { useTween } from "./tween";
+import { plotPlaces, rowPlaces, usePlaces } from "./waiting";
 import type { ChartBaseProps, ChartCategory, ChartPalette, ChartRange, ChartRangeProps, ChartSeries } from "./types";
 
 /** 구간은 세운 막대에서만 고른다. */
@@ -72,7 +73,7 @@ function segmentsOf(values: readonly number[], stacked: boolean): Segment[] {
 
 /** 항목끼리 견주는 값. */
 export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
-  ({ label, view, messages, categories, series, layout = "grouped", orientation = "vertical", height = 240, palette, format = formatNumber, formatAxis = formatShort, range, onRangeChange, className, ...props }, ref) => {
+  ({ label, view, messages, loading, categories, series, layout = "grouped", orientation = "vertical", height = 240, palette, format = formatNumber, formatAxis = formatShort, range, onRangeChange, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const count = categories.length;
     const stacked = layout === "stacked" && series.length > 1;
@@ -152,7 +153,6 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
 
     const horizontal = () => {
       const size = lanes > 1 ? 10 : 14;
-      const thick = lanes * size + GAP * (lanes - 1);
       const row = ROW_LABEL + thick + ROW_GAP;
       // 나란한 막대에 값을 모두 적으면 숫자만 보인다. 값 풍선과 표에 맡긴다.
       const tips = lanes === 1 ? categories.map((_, index) => format(stacked ? totalOf(index) : series[0]?.values[index] ?? 0)) : [];
@@ -182,11 +182,16 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     };
 
     const filled = count > 0 && series.length > 0;
+    const thick = lanes * (lanes > 1 ? 10 : 14) + GAP * (lanes - 1);
+    const { isWaiting, places } = usePlaces(Boolean(loading) && !series.some((item) => item.values.some((value) => value != null)), text.loading(name), () =>
+      flat ? rowPlaces(count || 5, thick, false) : plotPlaces(height, "bars"),
+    );
     const shape = filled && !asTable ? (flat ? horizontal() : vertical()) : null;
     return (
       <div ref={ref} {...props} className={join("dds-chart", className)}>
         {series.length > 1 && !asTable ? <Legend items={series.map((item, index) => ({ name: item.name, color: colors[index]!, mark: "rect" }))} /> : null}
-        {shape ? (
+        {places}
+        {isWaiting ? null : shape ? (
           <Plot
             name={name}
             hint={!flat && onRangeChange ? `${text.hint} ${text.rangeHint}` : text.hint}

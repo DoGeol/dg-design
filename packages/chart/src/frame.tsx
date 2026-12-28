@@ -14,6 +14,7 @@ const MESSAGES: ChartMessages = {
   less: "적음",
   more: "많음",
   empty: "보여 줄 값이 없습니다.",
+  loading: (name) => `${name}, 불러오는 중입니다`,
   rangeHint: "Shift와 화살표 키로 구간을 고르고 Escape로 풉니다.",
   rangeEnd: "끝을 누르세요",
   range: (start, end) => `${start}부터 ${end}까지 골랐습니다.`,

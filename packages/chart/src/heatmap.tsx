@@ -5,6 +5,7 @@ import * as React from "react";
 import { join, labelOf, titleOf, useChart, ValueTable } from "./frame";
 import { formatNumber, heatLevel, textWidth } from "./math";
 import { Plot } from "./plot";
+import { heatPlaces, usePlaces } from "./waiting";
 import type { ChartBaseProps, ChartCategory } from "./types";
 
 export interface HeatmapProps extends ChartBaseProps {
@@ -24,7 +25,7 @@ const heatColor = (level: number) => (level < 0 ? "var(--dds-chart-empty)" : `va
 
 /** 두 갈래가 만나는 칸마다의 값. 많을수록 짙다(어두운 화면에서는 밝다). */
 export const Heatmap = React.forwardRef<HTMLDivElement, HeatmapProps>(
-  ({ label, view, messages, rows, columns, values, valueName, format = formatNumber, className, ...props }, ref) => {
+  ({ label, view, messages, loading, rows, columns, values, valueName, format = formatNumber, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const max = Math.max(0, ...values.flat().map((value) => value ?? 0));
     const valueAt = (row: number, column: number) => values[row]?.[column] ?? null;
@@ -33,8 +34,11 @@ export const Heatmap = React.forwardRef<HTMLDivElement, HeatmapProps>(
     const cellOf = (width: number) => (width - x0) / columns.length;
     const height = rows.length * CELL + 24;
 
+    const { isWaiting, places } = usePlaces(Boolean(loading) && !values.flat().some((value) => value != null), text.loading(name), () => heatPlaces(rows.length || 7, rows.length ? x0 : 28));
+
     let body: React.ReactNode;
-    if (rows.length === 0 || columns.length === 0) body = <p className="dds-chart__empty">{text.empty}</p>;
+    if (isWaiting) body = null;
+    else if (rows.length === 0 || columns.length === 0) body = <p className="dds-chart__empty">{text.empty}</p>;
     else if (asTable) {
       body = <ValueTable name={name} head={columns.map(titleOf)} rows={rows.map((row, r) => [titleOf(row), ...columns.map((_, c) => show(valueAt(r, c)))])} />;
     } else {
@@ -102,7 +106,7 @@ export const Heatmap = React.forwardRef<HTMLDivElement, HeatmapProps>(
         </>
       );
     }
-    return <div ref={ref} {...props} className={join("dds-chart", className)}>{body}</div>;
+    return <div ref={ref} {...props} className={join("dds-chart", className)}>{places}{body}</div>;
   },
 );
 Heatmap.displayName = "Heatmap";

@@ -6,6 +6,7 @@ import "./data-table.css";
 import * as React from "react";
 
 import { devWarn } from "../../internal/dev-warning";
+import { useLoadingPhase } from "../../internal/skeleton-loading";
 import { Progress } from "../../progress/Progress";
 import {
   columnId,
@@ -48,6 +49,8 @@ type DataTableBaseProps<T> = {
    * 데이터를 불러오는 중. 표에 `aria-busy`를 단다.
    * - `true`: `data`에 행이 있으면 그대로 두고 표 위쪽에 진행 막대를 겹친다. 비었으면 Skeleton을 그린다.
    * - `"skeleton"`: 행이 있어도 Skeleton으로 바꾼다.
+   *
+   * Skeleton은 0.2초 안에 끝나면 보이지 않고, 한 번 보이면 적어도 0.4초는 있다.
    */
   loading?: boolean | "skeleton";
   /** 보여 줄 행이 없을 때의 문구. */
@@ -178,7 +181,10 @@ const DEFAULT_COLUMN_WIDTH = 120;
 export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
   const { rowKey, caption, onRowOpen, rowLabel, maxHeight, stickyHeader, resizable = false, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
   const labels = resolveLabels(props.labels, manual);
-  const skeleton = loading === "skeleton" || (loading && props.data.length === 0);
+  const { phase, isFirst } = useLoadingPhase(loading === "skeleton" || (loading && props.data.length === 0));
+  // 보이던 행이 있으면 0.2초가 지날 때까지 그 행을 둔다.
+  const late = isFirst || props.data.length === 0;
+  const skeleton = phase === "shown" || (phase === "hidden" && late);
   const columns = React.useMemo(
     () => resolveColumns(props.columns ?? columnsFromChildren(props.children)),
     [props.columns, props.children],
@@ -241,6 +247,8 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
         caption={caption}
         labels={labels}
         loading={skeleton}
+        late={late}
+        revealing={phase === "leaving"}
         emptyText={emptyText}
         selectable={selectable}
         rowLabel={rowLabel}
@@ -258,7 +266,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
         onToggleExpanded={state.onToggleExpanded}
       />
     ),
-    [props, state.rows, state.expandedSet, state.selectedSet, first, end, span, fillAt, pinStyle, expandStyle],
+    [props, state.rows, state.expandedSet, state.selectedSet, first, end, span, fillAt, pinStyle, expandStyle, phase],
   );
   const filtered = orderedColumns.some((column) => column.filter && state.filters[columnId(column)]);
 
@@ -280,11 +288,11 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       {/* 필터 결과는 포커스 밖에서 바뀐다. 내용이 바뀌기 전부터 있어야 읽히므로 필터가 없을 때도 빈 채로 둔다. */}
       {filterable ? <span role="status" className="dds-data-table__sr-only">{filtered ? filterResult : null}</span> : null}
       {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
-      {loading && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
+      {loading === true && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
         className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}${props.flush ? " dds-table--flush" : ""}${resizable ? " dds-data-table--resizable" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
-        aria-busy={loading ? true : undefined}
+        aria-busy={loading || skeleton ? true : undefined}
         aria-rowcount={virtual ? skeleton ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
       >
         <caption className={props.hideCaption ? "dds-data-table__sr-only" : "dds-table__caption"}>{caption}</caption>

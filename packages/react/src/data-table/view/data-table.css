@@ -449,6 +449,9 @@
     pointer-events: none;
     height: var(--dds-data-last-row-height);
   }
+  .dds-data-table__waiting { animation: dds-skeleton-in var(--dds-duration-fast) var(--dds-easing-out) backwards; }
+  .dds-data-table__waiting[data-late] { animation-delay: 200ms; }
+  .dds-table__body[data-revealing] { animation: dds-skeleton-in var(--dds-duration-base) var(--dds-easing-out); }
   /* 로딩 행도 글자 한 줄 높이를 지켜 데이터가 왔을 때 행 높이가 바뀌지 않는다. */
   .dds-data-table .dds-data-table__skeleton {
     display: block;
