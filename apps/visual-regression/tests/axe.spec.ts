@@ -91,3 +91,11 @@ test("Toast: 겹쳤을 때와 펼쳤을 때 axe를 통과한다", async ({ page 
     await page.mouse.move(5, 5);
   }
 });
+
+for (const theme of ["light", "dark"])
+  test(`차트 구간: 고른 차트와 표가 axe를 통과한다 (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/iframe.html?id=chart-range--state-matrix&viewMode=story&globals=theme:${theme}`);
+    await expect(page.locator(".dds-chart__range").first()).toBeVisible();
+    expect(await violations(page, "#storybook-root")).toEqual([]);
+  });

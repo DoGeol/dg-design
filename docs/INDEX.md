@@ -66,7 +66,7 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
-| [2026-12-28 차트 고도화](decisions/2026-12-28-chart-upgrade.md) | 결정 · 구현 전 | 값이 바뀔 때의 움직임, 구간을 골라 앱에 알려 주기 |
+| [2026-12-28 차트 고도화](decisions/2026-12-28-chart-upgrade.md) | 구현 완료 | 값이 바뀔 때의 움직임, 구간을 골라 앱에 알려 주기 |
 | [2026-12-28 움직임 더하기](decisions/2026-12-28-motion-upgrade.md) | 구현 완료 | 달 넘김, 목록 추가와 삭제, 탭 내용, 겹치는 토스트의 안과 떨어뜨린 안 |
 | [2026-12-28 DataTable 고도화](decisions/2026-12-28-data-table-upgrade.md) | 구현 완료 | 고정 머리글, 행 열기, 열 폭, 행 펼치기의 방향과 떨어뜨린 안. 세부 다섯 가지는 스펙에서 정한다 |
 | [2026-12-28 차트 패키지](decisions/2026-12-28-chart-package.md) | 활성 | `packages/chart`를 따로 둔 까닭, 색 순서를 계산한 법, 하지 않은 것 |
@@ -115,7 +115,7 @@
 | [2026-11-04 Carousel 스펙](specs/2026-11-04-carousel.md) | 승인 · 구현 전 | scroll-snap 기반 compound, 마우스 드래그·키보드·inert, 자동재생 제외, 질문 10개 추천대로 확정, 소비처 게이트 미확인 |
 | [2026-12-28 DataTable 고도화 스펙](specs/2026-12-28-data-table-upgrade.md) | 구현 완료 | 고정 머리글, 행 열기, 열 폭, 행 펼치기의 API와 합격 조건 |
 | [2026-12-28 움직임 스펙](specs/2026-12-28-motion-upgrade.md) | 구현 완료 | 달 넘김, `useListMotion`, 탭 내용, 겹치는 토스트 |
-| [2026-12-28 차트 고도화 스펙](specs/2026-12-28-chart-upgrade.md) | 승인 · 구현 전 | 값이 바뀔 때의 움직임, `onRangeChange` |
+| [2026-12-28 차트 고도화 스펙](specs/2026-12-28-chart-upgrade.md) | 구현 완료 | 값이 바뀔 때의 움직임, `onRangeChange` |
 | [2026-12-24 간소화 스프레드시트 스펙](specs/2026-12-24-web-sheet.md) | 구현 완료(실제 Excel·기기 확인 남음) | 새 패키지 `@dg-design/sheet`. xlsx를 열어 고치고 받는다. 표와 명령 함수만 낸다. [계획](plans/2026-12-25-web-sheet.md), [조사](reports/web-sheet-research/) |
 | [2026-12-24 확인 창(alertdialog) 스펙](specs/2026-12-24-alert-dialog.md) | 구현 완료 | `role="alertdialog"`면 바깥 누름으로 닫히지 않는다. 새 prop 없음 |
 | [2026-12-24 Avatar.Group 스펙](specs/2026-12-24-avatar-group.md) | 구현 완료 | 지름의 1/4 겹침, `mask` 분리선, `Avatar.Count` |

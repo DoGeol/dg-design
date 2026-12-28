@@ -71,6 +71,21 @@ export function Revenue() {
 
 모두 앱이 계산한 값을 받는다. 거르기, 합치기, 정렬은 하지 않는다.
 
+## 구간 고르기
+
+`LineChart`와 세운 `BarChart`에 `onRangeChange`를 주면 구간을 고를 수 있다. 차트는 고른 곳을 보이기만 하고, 합계나 표를 바꾸는 일은 앱이 한다.
+
+```tsx
+const [range, setRange] = useState<ChartRange | null>(null);
+const days = range ? sales.slice(range.start, range.end + 1) : sales;
+
+<LineChart range={range} onRangeChange={setRange} categories={DAYS} series={[{ name: "매출", values: sales }]} />;
+```
+
+- `start`와 `end`는 `categories`의 번호이고 양 끝을 담는다. `range`를 주지 않으면 차트가 스스로 기억한다.
+- 마우스는 끌거나 누른 뒤 Shift를 누른 채 누른다. 손가락은 시작과 끝을 차례로 누른다. 키보드는 Shift와 화살표다. 그냥 누르거나 Escape를 누르면 풀린다.
+- 번호는 앱의 데이터와 함께 바뀌지 않는다. 기간을 바꾸면 `range`도 `null`로 되돌린다. 번호가 넘치면 차트는 고르지 않은 것으로 본다.
+
 ## 색
 
 | `palette` | 쓰는 때 |
@@ -101,10 +116,12 @@ export function Revenue() {
 - 스크린리더 사용자에게는 표가 가장 빠르다. `ChartFrame`을 쓰거나 표로 바꾸는 버튼을 둔다.
 - 문구는 한국어다. `messages`로 일부만 바꾼다.
 - 처음 나타날 때 한 번 움직이고, 움직임을 줄이라는 설정을 따른다.
+- 값만 바뀌면 앞의 값에서 새 값까지 400ms 동안 이어진다. 계열 이름이나 항목 수가 바뀌면 바로 새로 그린다. 값 풍선, 표, 낭독은 움직이는 중에도 새 값이다.
+- 구간을 고르면 "12월 5일부터 12월 11일까지 골랐습니다."처럼 읽는다. 문구는 `messages`의 `range`, `rangeHint`, `rangeEnd`다.
 
 ## 알아 둘 것
 
 - 폭은 부모를 채우고 높이는 `height`(기본 240)다. 폭을 잰 뒤에 그리므로 서버에서 만든 화면에는 자리만 있다.
 - 히트맵은 칸이 16px보다 좁아지면 가로로 스크롤한다.
 - 선 하나에 값이 수천 개면 느려진다. 앱이 날이나 주로 묶어서 넘긴다.
-- 확대와 끌기, 세로축 두 개, 점 흩뿌리기, 지도, 실시간으로 흐르는 차트는 없다.
+- 확대, 세로축 두 개, 점 흩뿌리기, 지도, 실시간으로 흐르는 차트는 없다.

@@ -3,12 +3,15 @@ import "./chart.css";
 import * as React from "react";
 
 import { axisWidth, XLabels, YAxis } from "./axes";
-import { colorOf, join, labelOf, Legend, titleOf, useChart, ValueTable } from "./frame";
+import { colorOf, join, labelOf, Legend, titleOf, useChart, ValueTable, warn } from "./frame";
 import { fit, formatNumber, formatShort, niceTicks, textWidth } from "./math";
 import { Plot } from "./plot";
-import type { ChartBaseProps, ChartCategory, ChartPalette, ChartSeries } from "./types";
+import { RangeBand, useRange } from "./range";
+import { useTween } from "./tween";
+import type { ChartBaseProps, ChartCategory, ChartPalette, ChartRange, ChartRangeProps, ChartSeries } from "./types";
 
-export interface BarChartProps extends ChartBaseProps {
+/** 구간은 세운 막대에서만 고른다. */
+export interface BarChartProps extends ChartBaseProps, ChartRangeProps {
   categories: readonly ChartCategory[];
   series: readonly ChartSeries[];
   /** 계열이 둘 이상일 때 나란히 놓거나 쌓는다. 기본 `grouped`. */
@@ -54,15 +57,14 @@ interface Segment {
 function segmentsOf(values: readonly number[], stacked: boolean): Segment[] {
   if (!stacked) return values.map((value, series) => ({ series, from: 0, to: value, tip: true }));
   const sums = { up: 0, down: 0 };
-  const segments = values.flatMap((value, series) => {
-    if (value === 0) return [];
-    const side = value > 0 ? "up" : "down";
+  const segments = values.map((value, series) => {
+    const side = value < 0 ? "down" : "up";
     const from = sums[side];
     sums[side] += value;
-    return [{ series, from, to: sums[side], tip: false }];
+    return { series, from, to: sums[side], tip: false };
   });
   for (const total of [sums.up, sums.down]) {
-    const last = segments.filter((segment) => total !== 0 && segment.to === total).at(-1);
+    const last = segments.filter((segment) => segment.from !== segment.to && segment.to === total).at(-1);
     if (last) last.tip = true;
   }
   return segments;
@@ -70,7 +72,7 @@ function segmentsOf(values: readonly number[], stacked: boolean): Segment[] {
 
 /** 항목끼리 견주는 값. */
 export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
-  ({ label, view, messages, categories, series, layout = "grouped", orientation = "vertical", height = 240, palette, format = formatNumber, formatAxis = formatShort, className, ...props }, ref) => {
+  ({ label, view, messages, categories, series, layout = "grouped", orientation = "vertical", height = 240, palette, format = formatNumber, formatAxis = formatShort, range, onRangeChange, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const count = categories.length;
     const stacked = layout === "stacked" && series.length > 1;
@@ -79,7 +81,11 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     const show = (value: number | null | undefined) => (value == null ? "–" : format(value));
     const totalOf = (index: number) => series.reduce((sum, item) => sum + (item.values[index] ?? 0), 0);
 
-    const rows = categories.map((_, index) => segmentsOf(series.map((item) => item.values[index] ?? 0), stacked));
+    const segmentRows = (values: readonly (readonly (number | null)[])[]) => categories.map((_, index) => segmentsOf(values.map((item) => item[index] ?? 0), stacked));
+    const rows = segmentRows(series.map((item) => item.values));
+    const drawn = segmentRows(useTween(series.map((item) => item.values.slice(0, count)), JSON.stringify([asTable, flat, stacked, count, series.map((item) => item.name)])));
+    const chosen = useRange({ range, onRangeChange: flat ? undefined : onRangeChange }, count);
+    if (flat && onRangeChange) warn("[Chart] `onRangeChange` works only on vertical bars.");
     const ends = rows.flat().map((segment) => segment.to);
     const [min, max] = [Math.min(0, ...ends), Math.max(0, ...ends)];
     const lanes = stacked ? 1 : series.length;
@@ -90,7 +96,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     ];
 
     /** 막대 하나. `at`은 막대가 놓인 자리(굵기 방향), `scale`은 값이 뻗는 방향이다. */
-    const bar = (segment: Segment, index: number, at: number, size: number, scale: (value: number) => number, active: number | null) => {
+    const bar = (segment: Segment, index: number, at: number, size: number, scale: (value: number) => number, active: number | null, part: ChartRange | null = null) => {
       const [a, b] = [scale(segment.from), scale(segment.to)];
       // 쌓은 조각 사이는 배경색 틈으로 나눈다. 틈보다 얇은 조각은 그대로 둔다.
       const gap = segment.from !== 0 && Math.abs(b - a) > GAP * 2 ? GAP : 0;
@@ -103,6 +109,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           key={`${index}-${segment.series}`}
           className="dds-chart__bar"
           data-on={active === index || undefined}
+          data-outside={(part && (index < part.start || index > part.end)) || undefined}
           data-grow={flat ? (up ? "right" : "left") : up ? "up" : "down"}
           style={{ fill: colors[segment.series], "--_index": index } as React.CSSProperties}
           d={flat ? barPath(edge, at, length, size, end) : barPath(at, edge, size, length, end)}
@@ -113,7 +120,8 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     const vertical = () => {
       const ticks = niceTicks(min, max);
       const [low, high] = [ticks[0]!, ticks.at(-1)!];
-      const y = (value: number) => height - BOTTOM - ((value - low) / (high - low)) * (height - BOTTOM - TOP);
+      // 눈금은 바로 새 값이라, 움직이는 동안의 앞 값이 그림 밖으로 나가지 않게 막는다.
+      const y = (value: number) => height - BOTTOM - ((Math.max(low, Math.min(high, value)) - low) / (high - low)) * (height - BOTTOM - TOP);
       const x0 = axisWidth(ticks, formatAxis);
       const bandOf = (width: number) => (width - 12 - x0) / count;
       return {
@@ -123,7 +131,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           return index >= 0 && index < count ? index : null;
         },
         at: (index: number, width: number) => ({ x: x0 + bandOf(width) * (index + 0.5), y: y(Math.max(0, ...rows[index]!.map((segment) => segment.to))) }),
-        draw: (width: number, active: number | null) => {
+        draw: (width: number, active: number | null, part: ChartRange | null) => {
           const band = bandOf(width);
           const size = Math.max(1, Math.min(stacked ? 24 : lanes > 1 ? 18 : 24, (band * 0.76 - GAP * (lanes - 1)) / lanes));
           const group = lanes * size + GAP * (lanes - 1);
@@ -132,8 +140,9 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
             <>
               <YAxis ticks={ticks} y={y} x0={x0} x1={width - 12} format={formatAxis} />
               <XLabels labels={categories.map(labelOf)} x={center} y={height - 8} />
-              {rows.map((segments, index) =>
-                segments.map((segment) => bar(segment, index, center(index) - group / 2 + (stacked ? 0 : segment.series * (size + GAP)), size, y, active)),
+              {part ? <RangeBand left={x0 + band * part.start} right={x0 + band * (part.end + 1)} top={TOP} bottom={height - BOTTOM} /> : null}
+              {drawn.map((segments, index) =>
+                segments.map((segment) => bar(segment, index, center(index) - group / 2 + (stacked ? 0 : segment.series * (size + GAP)), size, y, active, part)),
               )}
             </>
           );
@@ -148,7 +157,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       // 나란한 막대에 값을 모두 적으면 숫자만 보인다. 값 풍선과 표에 맡긴다.
       const tips = lanes === 1 ? categories.map((_, index) => format(stacked ? totalOf(index) : series[0]?.values[index] ?? 0)) : [];
       const room = tips.length ? Math.max(...tips.map(textWidth)) * 1.1 + 10 : 0;
-      const scaleOf = (width: number) => (value: number) => (max === min ? 0 : ((value - min) / (max - min)) * Math.max(0, width - room));
+      const scaleOf = (width: number) => (value: number) => (max === min ? 0 : ((Math.max(min, Math.min(max, value)) - min) / (max - min)) * Math.max(0, width - room));
       const top = (index: number) => index * row + ROW_LABEL;
       return {
         height: count * row - ROW_GAP,
@@ -159,7 +168,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         at: (index: number, width: number) => ({ x: Math.min(width * 0.6, scaleOf(width)(Math.max(0, ...rows[index]!.map((segment) => segment.to)))), y: top(index) + thick / 2 }),
         draw: (width: number, active: number | null) => {
           const scale = scaleOf(width);
-          return rows.map((segments, index) => (
+          return drawn.map((segments, index) => (
             <g key={index}>
               <text className="dds-chart__axis" x={0} y={top(index) - 7}>{fit(labelOf(categories[index]!), width)}</text>
               {segments.map((segment) => bar(segment, index, top(index) + (stacked ? 0 : segment.series * (size + GAP)), size, scale, active))}
@@ -180,7 +189,8 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         {shape ? (
           <Plot
             name={name}
-            hint={text.hint}
+            hint={!flat && onRangeChange ? `${text.hint} ${text.rangeHint}` : text.hint}
+            select={flat || !onRangeChange ? undefined : { ...chosen, endHint: text.rangeEnd, say: ({ start, end }) => text.range(titleOf(categories[start]!), titleOf(categories[end]!)) }}
             height={shape.height}
             count={count}
             pick={shape.pick}
@@ -191,6 +201,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         ) : filled ? (
           <ValueTable
             name={name}
+            range={chosen.range}
             head={[...series.map((item) => item.name), ...(stacked ? [text.total] : [])]}
             rows={categories.map((category, index) => [titleOf(category), ...readRows(index).map((row) => row.value)])}
           />

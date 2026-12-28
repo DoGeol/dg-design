@@ -1,6 +1,9 @@
 import * as React from "react";
 
 import { join, Key, type Mark } from "./frame";
+import { type RangeSelect, useRangeGesture } from "./range";
+import { useIsomorphicLayoutEffect } from "./tween";
+import type { ChartRange } from "./types";
 
 export interface Readout {
   title: string;
@@ -24,15 +27,15 @@ interface PlotProps {
   pick: (x: number, y: number, width: number) => number | null;
   read: (index: number, width: number) => Readout;
   className?: string;
-  children: (width: number, active: number | null) => React.ReactNode;
+  /** 주면 구간을 고를 수 있다. */
+  select?: RangeSelect;
+  children: (width: number, active: number | null, range: ChartRange | null) => React.ReactNode;
 }
 
-// 서버에서 useLayoutEffect를 부르면 React 18이 경고한다.
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 const GAP = 14;
 
 /** 폭 재기, 포인터와 키보드로 값 고르기, 값 풍선, 낭독. 그림은 `children`이 그린다. */
-export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pick, read, className, children }: PlotProps) {
+export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pick, read, className, select, children }: PlotProps) {
   const boxRef = React.useRef<HTMLDivElement>(null);
   const tipRef = React.useRef<HTMLDivElement>(null);
   const hintId = React.useId();
@@ -51,6 +54,14 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
   }, []);
 
   const width = Math.max(measured, minWidth);
+  /** `inside`면 그림 밖의 포인터를 가까운 끝으로 본다. */
+  const indexAt = (event: React.PointerEvent<HTMLDivElement>, inside: boolean) => {
+    const box = event.currentTarget;
+    const { left, top } = box.getBoundingClientRect();
+    const x = event.clientX - left + box.scrollLeft;
+    return pick(inside ? Math.max(read(0, width).x, Math.min(read(count - 1, width).x, x)) : x, event.clientY - top, width);
+  };
+  const gesture = useRangeGesture(select, count, (event) => indexAt(event, event.type !== "pointerdown"), setSpoken);
   // 값이 줄어 고른 자리가 사라졌으면 고르지 않은 것이다.
   const active = chosen !== null && chosen < count ? chosen : null;
   const readout = active !== null && measured > 0 ? read(active, width) : null;
@@ -70,16 +81,19 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
   React.useEffect(() => {
     if (!open) return;
     const close = (event: PointerEvent) => {
-      if (!boxRef.current?.contains(event.target as Node)) setChosen(null);
+      if (boxRef.current?.contains(event.target as Node)) return;
+      setChosen(null);
+      gesture.leave();
     };
     document.addEventListener("pointerdown", close, true);
     return () => document.removeEventListener("pointerdown", close, true);
   }, [open]);
 
-  const point = (event: React.PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget;
-    const { left, top } = box.getBoundingClientRect();
-    setChosen(pick(event.clientX - left + box.scrollLeft, event.clientY - top, width));
+  const point = (event: React.PointerEvent<HTMLDivElement>) => setChosen(indexAt(event, gesture.dragging));
+
+  const say = (index: number) => {
+    const { title, rows } = read(index, width);
+    return `${title}, ${rows.map((row) => `${row.name} ${row.value}`).join(", ")}`;
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -94,17 +108,17 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
     } else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
     else {
-      if (event.key === "Escape" && active !== null) {
-        // 창 안에 있으면 값 풍선만 닫는다.
-        event.stopPropagation();
-        setChosen(null);
-      }
+      if (event.key !== "Escape") return;
+      // 구간을 먼저 풀고, 한 번 더 누르면 값 풍선을 닫는다. 창 안에 있어도 창은 닫지 않는다.
+      if (gesture.clear()) setSpoken(active === null ? "" : say(active));
+      else if (active !== null) setChosen(null);
+      else return;
+      event.stopPropagation();
       return;
     }
     event.preventDefault();
     setChosen(next);
-    const { title, rows } = read(next, width);
-    setSpoken(`${title}, ${rows.map((row) => `${row.name} ${row.value}`).join(", ")}`);
+    if (!gesture.move(active, next, event.shiftKey)) setSpoken(say(next));
     scrollTo(read(next, width).x);
   };
 
@@ -124,18 +138,29 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
         aria-label={name}
         aria-describedby={hintId}
         style={{ height }}
-        onPointerMove={point}
-        onPointerDown={point}
+        data-selectable={select ? "" : undefined}
+        {...gesture.handlers}
+        onPointerMove={(event) => {
+          gesture.handlers?.onPointerMove(event);
+          point(event);
+        }}
+        onPointerDown={(event) => {
+          gesture.handlers?.onPointerDown(event);
+          point(event);
+        }}
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch") setChosen(null);
         }}
         onScroll={() => setChosen((now) => (document.activeElement === boxRef.current ? now : null))}
-        onBlur={() => setChosen(null)}
+        onBlur={() => {
+          setChosen(null);
+          gesture.leave();
+        }}
         onKeyDown={onKeyDown}
       >
         {measured > 0 ? (
-          <svg aria-hidden="true" width={width} height={height} data-active={open || undefined}>
-            {children(width, active)}
+          <svg aria-hidden="true" width={width} height={height} data-active={(open && !gesture.range) || undefined}>
+            {children(width, active, gesture.range)}
           </svg>
         ) : null}
       </div>
@@ -149,6 +174,7 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
               <strong>{row.value}</strong>
             </div>
           ))}
+          {gesture.waiting ? <p>{select!.endHint}</p> : null}
         </div>
       ) : null}
       <span id={hintId} hidden>{hint}</span>

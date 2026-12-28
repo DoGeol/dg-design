@@ -5,6 +5,7 @@ import * as React from "react";
 import { colorOf, join, Legend, useChart, ValueTable } from "./frame";
 import { formatNumber, formatPercent } from "./math";
 import { Plot } from "./plot";
+import { useTween } from "./tween";
 import type { ChartBaseProps, ChartItem, ChartPalette } from "./types";
 
 export interface DonutChartProps extends ChartBaseProps {
@@ -28,7 +29,10 @@ export const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
     const total = values.reduce((sum, value) => sum + value, 0);
     const colors = items.map((item, index) => colorOf(index, item.color, palette));
     const starts = values.map((_, index) => values.slice(0, index).reduce((sum, value) => sum + value, 0) / total);
-    const alone = values.filter((value) => value > 0).length === 1;
+    // 이름이 다른 조각을 이어 그리면 같은 것이 커지고 작아진 것처럼 보인다. 합이 0이던 것은 이을 고리가 없다.
+    const drawn = useTween([values], JSON.stringify([asTable, total === 0, items.map((item) => item.label)]))[0]!.map((value) => value ?? 0);
+    const drawnTotal = drawn.reduce((sum, value) => sum + value, 0);
+    const alone = drawn.filter((value) => value > 0).length === 1;
 
     if (total === 0 || asTable) {
       return (
@@ -80,9 +84,9 @@ export const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
                     cx={width / 2}
                     cy={SIZE / 2}
                     r={RADIUS}
-                    strokeWidth={values[index] ? STROKE : 0}
-                    strokeDasharray={`${Math.max(0, (values[index]! / total) * ROUND - (alone ? 0 : 2))} ${ROUND}`}
-                    strokeDashoffset={-starts[index]! * ROUND}
+                    strokeWidth={drawn[index] ? STROKE : 0}
+                    strokeDasharray={`${Math.max(0, (drawn[index]! / drawnTotal) * ROUND - (alone ? 0 : 2))} ${ROUND}`}
+                    strokeDashoffset={(-drawn.slice(0, index).reduce((sum, value) => sum + value, 0) / drawnTotal) * ROUND}
                     transform={`rotate(-90 ${width / 2} ${SIZE / 2})`}
                   />
                 ))}

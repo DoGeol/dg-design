@@ -2,7 +2,7 @@ import "./chart.css";
 
 import * as React from "react";
 
-import type { ChartBaseProps, ChartCategory, ChartColor, ChartMessages, ChartPalette } from "./types";
+import type { ChartBaseProps, ChartCategory, ChartColor, ChartMessages, ChartPalette, ChartRange } from "./types";
 
 const MESSAGES: ChartMessages = {
   showTable: "표로 보기",
@@ -14,6 +14,9 @@ const MESSAGES: ChartMessages = {
   less: "적음",
   more: "많음",
   empty: "보여 줄 값이 없습니다.",
+  rangeHint: "Shift와 화살표 키로 구간을 고르고 Escape로 풉니다.",
+  rangeEnd: "끝을 누르세요",
+  range: (start, end) => `${start}부터 ${end}까지 골랐습니다.`,
 };
 
 const FrameContext = React.createContext<{ title: string; view: "chart" | "table"; messages: ChartMessages } | null>(null);
@@ -118,7 +121,7 @@ export const Legend = ({ items }: { items: readonly LegendItem[] }) => (
   </ul>
 );
 
-export function ValueTable({ name, head, rows }: { name: string; head: readonly string[]; rows: readonly (readonly string[])[] }) {
+export function ValueTable({ name, head, rows, range }: { name: string; head: readonly string[]; rows: readonly (readonly string[])[]; range?: ChartRange | null }) {
   return (
     // 길면 스크롤하므로 키보드로도 닿아야 한다. region으로 두면 틀과 이름이 같은 랜드마크가 둘 생긴다.
     <div className="dds-chart__table" tabIndex={0} role="group" aria-label={name}>
@@ -131,7 +134,7 @@ export function ValueTable({ name, head, rows }: { name: string; head: readonly 
         </thead>
         <tbody>
           {rows.map(([first, ...cells], index) => (
-            <tr key={index}>
+            <tr key={index} data-on={(range && index >= range.start && index <= range.end) || undefined}>
               <th scope="row">{first}</th>
               {cells.map((cell, column) => <td key={column}>{cell}</td>)}
             </tr>
