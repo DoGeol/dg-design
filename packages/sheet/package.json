@@ -1,6 +1,6 @@
 {
   "name": "@dg-design/sheet",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "xlsx를 열어 고치고 다시 받는 간소화 스프레드시트. 표와 명령 함수만 내고 버튼은 앱이 만든다.",
   "license": "MIT",
   "repository": {
