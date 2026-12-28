@@ -14,6 +14,7 @@ Dogeol Design System(DDS). [daangn/seed-design](https://github.com/daangn/seed-d
 | [`@dg-design/tokens`](packages/tokens) | OKLCH로 파생한 팔레트를 CSS 변수, Tailwind v4 브릿지, 타입으로 낸다. 코드젠이 WCAG 대비를 검사한다. |
 | [`@dg-design/react`](packages/react) | React 컴포넌트. plain CSS와 CVA로 만들어 Tailwind 없이 쓴다. |
 | [`@dg-design/sheet`](packages/sheet) | xlsx를 열어 고치고 다시 받는 간소화 스프레드시트. 앞의 두 패키지 없이 쓴다. |
+| [`@dg-design/chart`](packages/chart) | 선, 막대, 도넛, 히트맵, 깔때기, 작은 추세선. 토큰이 있으면 색과 다크 모드를 따라가고 없어도 쓴다. |
 
 컴포넌트별 사용법은 [packages/react/README.md](packages/react/README.md), 버전별 변경은 각 패키지의 `CHANGELOG.md`에 있다.
 
@@ -44,7 +45,7 @@ Tailwind v4에서는 tokens.css를 먼저 불러오고 `@import "@dg-design/toke
 pnpm install
 pnpm generate    # tokens.css·tailwind.css·타입 생성, 대비 검사(미달이면 실패)
 pnpm build       # 전체 빌드
-pnpm typecheck   # 4개 프로젝트 tsc --noEmit
+pnpm typecheck   # 5개 프로젝트 tsc --noEmit
 pnpm --filter @dg-design/react test       # 컴포넌트 테스트(vitest)
 pnpm vr          # Playwright 시각 회귀
 pnpm --filter @dg-design/storybook dev    # Storybook(툴바에 다크 토글)
@@ -55,6 +56,7 @@ pnpm --filter @dg-design/storybook dev    # Storybook(툴바에 다크 토글)
 | `packages/tokens` | 토큰 단일 소스와 코드젠 |
 | `packages/react` | 컴포넌트 |
 | `packages/sheet` | 스프레드시트 |
+| `packages/chart` | 차트 |
 | `apps/storybook` | 데모와 상태 매트릭스 |
 | `apps/visual-regression` | 시각 회귀 테스트. 기준 이미지는 CI에서만 만든다 |
 

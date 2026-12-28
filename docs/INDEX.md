@@ -66,6 +66,7 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
+| [2026-12-28 차트 패키지](decisions/2026-12-28-chart-package.md) | 활성 | `packages/chart`를 따로 둔 까닭, 색 순서를 계산한 법, 하지 않은 것 |
 | [2026-12-28 새 디자인](decisions/2026-12-28-new-look.md) | 활성 | 높이 네 단계, 솟은 입력 칸, 크기 28·32·40·48, 스프링 움직임, 부품별로 바꾼 것, Safari 움직임 수정 |
 | [2026-12-25 간소화 스프레드시트 구현](decisions/2026-12-25-web-sheet-implementation.md) | 활성 | `packages/sheet` 구조를 고른 까닭, 쓰는 앱이 알아야 할 것, 확인하지 못한 것 |
 | [2026-12-23 전체 리뷰 수정](decisions/2026-12-23-review-fixes.md) | 활성 | `bg-layer-floating`·터치 입력 16px·`color-scheme`, Switch·Slider 트랙 경계, Button outline·loading `aria-disabled`, Pagination `asChild` |

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@dg-design/chart": "workspace:*",
     "@dg-design/react": "workspace:*",
     "@dg-design/sheet": "workspace:*",
     "@dg-design/tokens": "workspace:*",
