@@ -1,13 +1,13 @@
-dds-save-status dds-save-status--status_saved | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-save-status__icon | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-save-status__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-save-status dds-save-status--status_dirty | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
+dds-save-status dds-save-status--status_saved | rgb(165, 179, 190) | rgb(36, 48, 55) | none | rgb(165, 179, 190) | none
+dds-save-status__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-save-status__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-save-status dds-save-status--status_dirty | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | none
 dds-save-status__icon | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
 dds-save-status__label | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
-dds-save-status dds-save-status--status_saving | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-save-status__icon | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-spinner dds-spinner--size_small | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgba(0, 0, 0, 0) rgb(174, 178, 178) rgb(174, 178, 178) | none
-dds-save-status__label | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-save-status dds-save-status--status_error | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-save-status dds-save-status--status_saving | rgb(165, 179, 190) | rgb(36, 48, 55) | none | rgb(165, 179, 190) | none
+dds-save-status__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-spinner dds-spinner--size_small | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(165, 179, 190)) | rgb(165, 179, 190) | none
+dds-save-status__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-save-status dds-save-status--status_error | rgb(243, 177, 171) | rgb(67, 21, 20) | none | rgb(243, 177, 171) | none
 dds-save-status__icon | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-save-status__label | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none

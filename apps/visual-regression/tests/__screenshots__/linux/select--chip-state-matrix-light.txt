@@ -1,26 +1,26 @@
-dds-select__trigger dds-select__trigger--variant_chip | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(36, 39, 39) | rgb(228, 233, 232) 0px 0px 0px 1px inset
-dds-select__value | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--variant_chip | rgb(15, 70, 70) | rgb(223, 252, 251) | none | rgb(15, 70, 70) | none
-dds-select__value | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-select__trigger dds-select__trigger--variant_chip | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(228, 233, 232) | none
-dds-select__value | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--variant_chip | rgb(15, 70, 70) | rgb(223, 252, 251) | none | rgb(15, 70, 70) | none
-dds-select__trigger dds-select__trigger--variant_chip::before | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-select__value | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-select__trigger dds-select__trigger--variant_chip | rgb(15, 70, 70) | rgb(223, 252, 251) | none | rgb(15, 70, 70) | none
-dds-select__value | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(15, 70, 70) | rgba(0, 0, 0, 0) | none | rgb(15, 70, 70) | none
-dds-select__content dds-select__content--chip | rgb(36, 39, 39) | rgb(255, 255, 255) | none | rgb(228, 233, 232) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
-dds-select__option | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__check | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__option-label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__option | rgb(36, 39, 39) | rgba(15, 18, 18, 0.06) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__check | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__option-label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__option | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__check | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__option-label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
+dds-select__trigger dds-select__trigger--variant_chip | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-select__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--variant_chip | rgb(27, 97, 94) | rgb(228, 251, 249) | none | rgb(27, 97, 94) | rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-select__value | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-select__trigger dds-select__trigger--variant_chip | rgb(127, 143, 153) | rgb(231, 237, 241) | none | rgb(227, 232, 236) | none
+dds-select__value | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--variant_chip | rgb(27, 97, 94) | rgb(228, 251, 249) | none | rgb(27, 97, 94) | rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-select__trigger dds-select__trigger--variant_chip::before | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-select__value | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-select__trigger dds-select__trigger--variant_chip | rgb(27, 97, 94) | rgb(228, 251, 249) | none | rgb(27, 97, 94) | rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-select__value | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-select__content dds-select__content--chip | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.1) 0px 6px 14px -4px, rgba(17, 22, 27, 0.26) 0px 28px 56px -14px
+dds-select__option | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__option-label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__option | rgb(27, 40, 49) | rgba(12, 18, 23, 0.06) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__option-label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__option | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__check | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__option-label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none

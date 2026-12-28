@@ -1,31 +1,31 @@
-dds-avatar dds-avatar--size_xsmall | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_xlarge | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
-dds-avatar dds-avatar--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(58, 62, 62) | none
-dds-avatar__image | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-avatar__fallback | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-avatar__badge | rgb(241, 246, 246) | rgb(87, 197, 197) | none | rgb(241, 246, 246) | none
+dds-avatar dds-avatar--size_xsmall | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_xlarge | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none
+dds-avatar dds-avatar--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) | none
+dds-avatar__image | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-avatar__fallback | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-avatar__badge | rgb(237, 241, 244) | rgb(89, 197, 191) | none | rgb(237, 241, 244) | none

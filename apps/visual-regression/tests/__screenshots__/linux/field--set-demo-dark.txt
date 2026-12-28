@@ -1,40 +1,40 @@
-dds-field-set | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field-set__legend | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field__description | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-field-set | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field-set__legend | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-field-set | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field-set__legend | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-switch dds-switch--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | rgba(17, 22, 27, 0.07) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.07) 0px 1px 1px 0px
+dds-field-set | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field-set__legend | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-switch dds-switch--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-switch__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-switch__track | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgb(137, 141, 141) 0px 0px 0px 1px inset
-dds-switch__thumb | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
-dds-switch__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field__description | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-field | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-switch dds-switch--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-switch__track | rgb(237, 241, 244) | rgb(72, 88, 98) | none | rgb(237, 241, 244) | rgb(127, 143, 153) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.55) 0px 1px 3px 0px inset, rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset
+dds-switch__thumb | rgb(237, 241, 244) | rgb(255, 255, 255) | none | rgb(237, 241, 244) | rgba(17, 22, 27, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-switch__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-field | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-switch dds-switch--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-switch__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-switch__track | rgb(241, 246, 246) | rgb(82, 86, 86) | none | rgb(241, 246, 246) | rgb(137, 141, 141) 0px 0px 0px 1px inset
-dds-switch__thumb | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(241, 246, 246) | none
-dds-switch__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field__description | rgb(174, 178, 178) | rgba(0, 0, 0, 0) | none | rgb(174, 178, 178) | none
-dds-field-set | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field-set__legend | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-text-field dds-text-field--size_medium | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(137, 141, 141) | none
-dds-field | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-field__label | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-text-field dds-text-field--size_medium | rgb(241, 246, 246) | rgb(15, 18, 18) | none | rgb(137, 141, 141) | none
+dds-switch__track | rgb(237, 241, 244) | rgb(72, 88, 98) | none | rgb(237, 241, 244) | rgb(127, 143, 153) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.55) 0px 1px 3px 0px inset, rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset
+dds-switch__thumb | rgb(237, 241, 244) | rgb(255, 255, 255) | none | rgb(237, 241, 244) | rgba(17, 22, 27, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-switch__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-field-set | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field-set__legend | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-text-field dds-text-field--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-field | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-field__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-text-field dds-text-field--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px

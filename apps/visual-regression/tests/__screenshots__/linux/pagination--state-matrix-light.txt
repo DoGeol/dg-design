@@ -1,39 +1,39 @@
-dds-pagination | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__chevron | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | rgb(96, 100, 100) 0px 0px 0px 1px inset
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__chevron | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-pagination__chevron | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | rgb(96, 100, 100) 0px 0px 0px 1px inset
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__ellipsis | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-pagination__sr-only | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-pagination__chevron | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-pagination | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__list | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | rgb(96, 100, 100) 0px 0px 0px 1px inset
-dds-pagination__item | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
+dds-pagination | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__list | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__chevron | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | rgb(127, 143, 153) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__chevron | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__list | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-pagination__chevron | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | rgb(127, 143, 153) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__ellipsis | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-pagination__sr-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-pagination__chevron | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-pagination | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__list | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_weak | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | rgb(127, 143, 153) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.2) 0px 1px 2px 0px inset, rgba(17, 22, 27, 0.07) 0px 0px 0px 1px inset
+dds-pagination__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-pagination__link dds-button dds-button--size_medium dds-button--intent_neutral dds-button--variant_ghost | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
