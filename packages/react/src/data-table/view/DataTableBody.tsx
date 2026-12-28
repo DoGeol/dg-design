@@ -6,6 +6,7 @@ import { Checkbox } from "../../checkbox/Checkbox";
 import { ChevronRightIcon } from "../../icon/chevron-right-icon";
 import { Skeleton } from "../../skeleton/Skeleton";
 import { alignClass, columnId, rowKeyOf, type DataColumn, type DataTableLabels, type RowKey } from "../model/data-table-model";
+import { ExpandedRow } from "./ExpandedRow";
 import { onRowAuxClick, onRowClick, onRowMouseDown, ROW_ACTION } from "./row-press";
 
 type DataTableBodyProps<T> = {
@@ -19,12 +20,19 @@ type DataTableBodyProps<T> = {
   selectable: boolean;
   rowLabel: ((row: T) => string) | undefined;
   onRowOpen: ((row: T) => void) | undefined;
+  renderExpanded: ((row: T) => React.ReactNode) | undefined;
+  expandedSet: ReadonlySet<React.Key>;
+  /** 펼치기 칸의 위치. 칸이 없으면 undefined. */
+  expandStyle: React.CSSProperties | undefined;
+  /** 남는 폭을 받는 빈 칸을 넣을 자리. 없으면 undefined. */
+  fillAt: number | undefined;
   selectedSet: ReadonlySet<React.Key>;
   virtual: false | { height: number; rowHeight: number };
   range: { first: number; end: number };
   span: number;
   pinStyle: (column: DataColumn<T>) => React.CSSProperties | undefined;
   onToggleRow: (key: React.Key) => void;
+  onToggleExpanded: (key: React.Key) => void;
 };
 
 /** 가상 스크롤이 아닌 표의 로딩 행 수. 가상 스크롤은 높이를 채운다. */
@@ -47,13 +55,28 @@ export function DataTableBody<T>({
   selectable,
   rowLabel,
   onRowOpen,
+  renderExpanded,
+  expandedSet,
+  expandStyle,
+  fillAt,
   selectedSet,
   virtual,
   range,
   span,
   pinStyle,
   onToggleRow,
+  onToggleExpanded,
 }: DataTableBodyProps<T>): React.ReactElement {
+  const expandedId = React.useId();
+  const cells = (render: (column: DataColumn<T>) => React.ReactNode, rowAction: boolean) => {
+    const list = columns.map((column) => (
+      <td key={columnId(column)} className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))} style={pinStyle(column)} {...(rowAction && column.rowAction && { [ROW_ACTION]: "" })}>
+        {render(column)}
+      </td>
+    ));
+    if (fillAt !== undefined) list.splice(fillAt, 0, <td key=":fill" aria-hidden="true" className="dds-table__cell dds-data-table__fill" />);
+    return list;
+  };
   if (loading) {
     const count = virtual ? Math.ceil(virtual.height / virtual.rowHeight) : SKELETON_ROWS;
     return (
@@ -61,11 +84,8 @@ export function DataTableBody<T>({
         {Array.from({ length: count }, (_, index) => (
           <tr key={index} aria-hidden="true" className="dds-table__row dds-data-table__row dds-data-table__skeleton-row" style={virtual ? { height: virtual.rowHeight } : undefined}>
             {selectable ? <td className="dds-table__cell dds-data-table__pinned dds-data-table__select" style={{ left: 0 }} /> : null}
-            {columns.map((column) => (
-              <td key={columnId(column)} className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))} style={pinStyle(column)}>
-                <Skeleton className="dds-data-table__skeleton" radius="small" />
-              </td>
-            ))}
+            {expandStyle ? <td className="dds-table__cell dds-data-table__pinned dds-data-table__expand" style={expandStyle} /> : null}
+            {cells(() => <Skeleton className="dds-data-table__skeleton" radius="small" />, false)}
             {onRowOpen ? <td className="dds-table__cell dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} /> : null}
           </tr>
         ))}
@@ -82,18 +102,36 @@ export function DataTableBody<T>({
         const index = range.first + offset;
         const key = rowKeyOf(row, rowKey);
         const label = rowLabel?.(row);
-        return (
+        const detail = renderExpanded?.(row);
+        const expanded = expandedSet.has(key);
+        const rowElement = (
           <tr key={key} data-row-index={index} aria-rowindex={virtual ? index + 2 : undefined} className="dds-table__row dds-data-table__row" style={virtual ? { height: virtual.rowHeight } : undefined} {...press}>
             {selectable ? (
               <td className="dds-table__cell dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
                 <Checkbox aria-label={labels.selectRow(caption, label ?? key)} checked={selectedSet.has(key)} motion="none" onChange={() => onToggleRow(key)} />
               </td>
             ) : null}
-            {columns.map((column) => (
-              <td key={columnId(column)} className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))} style={pinStyle(column)} {...(column.rowAction && { [ROW_ACTION]: "" })}>
-                <span className="dds-data-table__cell-content" onPointerEnter={titleWhenClipped}>{column.cell ? column.cell(row) : column.field === undefined || row[column.field] == null ? "" : String(row[column.field])}</span>
+            {expandStyle ? (
+              <td className="dds-table__cell dds-data-table__pinned dds-data-table__expand" style={expandStyle}>
+                {detail == null ? null : (
+                  <Button
+                    size="xsmall"
+                    intent="neutral"
+                    variant="ghost"
+                    iconOnly
+                    aria-label={labels.expandRow(label ?? String(key))}
+                    aria-expanded={expanded}
+                    aria-controls={`${expandedId}-${index}`}
+                    onClick={() => onToggleExpanded(key)}
+                  >
+                    <ChevronRightIcon size={16} />
+                  </Button>
+                )}
               </td>
-            ))}
+            ) : null}
+            {cells((column) => (
+              <span className="dds-data-table__cell-content" onPointerEnter={titleWhenClipped}>{column.cell ? column.cell(row) : column.field === undefined || row[column.field] == null ? "" : String(row[column.field])}</span>
+            ), true)}
             {onRowOpen ? (
               <td className="dds-table__cell dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} {...{ [ROW_ACTION]: "" }}>
                 <Button
@@ -113,6 +151,13 @@ export function DataTableBody<T>({
               </td>
             ) : null}
           </tr>
+        );
+        if (!renderExpanded) return rowElement;
+        return (
+          <React.Fragment key={key}>
+            {rowElement}
+            <ExpandedRow id={`${expandedId}-${index}`} open={expanded && detail != null} span={span}>{detail}</ExpandedRow>
+          </React.Fragment>
         );
       })}
       {virtual && range.end < rows.length ? <tr aria-hidden="true" className="dds-data-table__spacer"><td colSpan={span} style={{ height: (rows.length - range.end) * virtual.rowHeight }} /></tr> : null}

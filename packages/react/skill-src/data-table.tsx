@@ -1,6 +1,6 @@
 /**
  * @title DataTable
- * @summary 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·행 열기·머리글과 열 고정·가상 스크롤을 내장한다.
+ * @summary 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·행 열기와 펼치기·머리글과 열 고정·열 폭 조절·가상 스크롤을 내장한다.
  *
  * ## 언제 쓰나
  *
@@ -38,14 +38,21 @@
  * - 행 안의 체크박스·버튼·다른 링크를 누르거나 글자를 끌어 고르면 행은 열리지 않는다. 직접 만든 `div` 버튼은 막지 못하니 `button`으로 만든다.
  * - `tr`에 `onClick`이나 `role`을 직접 붙이지 않는다. 둘은 함께 쓰지 않고 `rowAction` 열은 하나만 둔다.
  *
+ * ## 행 펼치기
+ *
+ * - 행마다 짧은 내용(메모, 주문 안의 상품)을 그 자리에서 견줘 보면 `renderExpanded`를 준다. `null`을 돌려주면 그 행에는 화살표가 없다. 길거나 고칠 것이 있으면 `onRowOpen`으로 창을 연다. 둘을 함께 써도 된다. 화살표는 펼치고 나머지는 연다.
+ * - 펼친 행은 `rowKey`를 따라 정렬과 쪽 이동 뒤에도 남는다. 한 번에 하나만 펼치려면 `expandedKeys`를 들고 새로 펼친 것만 남긴다(아래 `ExpandOne` 예제).
+ * - 내용은 펼칠 때 처음 그린다. 서버에서 받아야 하면 그 안의 컴포넌트가 불러오고 `Skeleton`을 보인다. `virtual`과는 함께 쓰지 못한다(타입 오류).
+ *
+ * ## 열 폭 바꾸기
+ *
+ * - 글 길이가 제각각인 열이 많은 넓은 표에 `resizable`을 준다. 열마다 Tab이 한 번 늘어나니 열이 서너 개뿐인 표에는 주지 않는다. 터치 기기에는 경계가 없다.
+ * - 폭을 기억하려면 `columnWidths`와 `onColumnWidthsChange`를 저장소에 잇는다(아래 `ResizableColumns` 예제). 끌기는 놓을 때 한 번 부른다. 모두 처음 폭으로 돌리는 버튼은 `{}`를 준다.
+ * - 열마다 `width`를 준다. 없는 열은 처음 끌 때 그때의 폭으로 굳는다. 열 폭의 합보다 표가 넓으면 끝에 빈 칸이 생긴다.
+ *
  * ## 서버 데이터
  *
- * - `manual`을 켜고 서버가 정렬·필터한 현재 페이지를 `data`로 준다(아래 `ServerData` 예제). 표는 받은 순서 그대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. 켜지 않으면 받은 행을 표가 다시 정렬하고 걸러 행이 사라질 수 있다.
- * - 요청·늦추기·취소, 정렬이나 필터를 바꿀 때 첫 페이지로 돌리기, 오류 화면은 앱이 한다. 서버가 정렬을 지원하지 않는 열은 `sortable`을 뺀다.
- * - `filters`는 바로 갱신하고 **요청만** 늦춘다. `filters`를 늦추면 입력칸이 글자를 되돌려 한글 조합이 끊긴다.
- * - `loading`은 조건이 바뀐 그 렌더부터 켠다. effect에서 켜면 한 번 늦어, 새 필터에 이전 건수를 붙여 알린다.
- * - `manual`에서 `sortable` 비교 함수·`filterValue`·`locale`은 쓰이지 않는다. 계산 열은 타입 때문에 자리만 채운다(`sortable: () => 0`).
- * - 선택은 키 목록이라 쪽을 넘겨도 남고, 머리글 체크박스는 현재 페이지의 행만 켜고 끈다.
+ * `manual`을 켜고 서버가 정렬·필터한 현재 페이지를 `data`로 준다. 켜지 않으면 받은 행을 표가 다시 정렬하고 걸러 행이 사라질 수 있다. 요청·쪽 이동·실패 화면은 [서버에서 목록 받기](guides/server-list.md)를 따른다.
  *
  * ## 불러오는 중의 두 모양
  *
@@ -70,7 +77,9 @@
  * | `columns` | `DataColumn<T>[]` | 또는 `children` render prop의 `Column` (둘 중 하나만) |
  * | `maxHeight` · `stickyHeader` | `number \| string` · boolean | 위 "머리글을 붙이는 세 가지" |
  * | `onRowOpen` | `(row) => void` | 행을 누르면 부른다. 위 "행 열기" |
- * | `rowLabel` | `(row) => string` | 체크박스와 열기 버튼의 이름에 쓰는 행 이름. 생략하면 `rowKey`다. 키가 내부 id면 꼭 준다 |
+ * | `renderExpanded` | `(row) => ReactNode` | 위 "행 펼치기". `expandedKeys`·`defaultExpandedKeys`·`onExpandedKeysChange`(`rowKey` 목록) |
+ * | `resizable` | boolean | 위 "열 폭 바꾸기". `columnWidths`·`defaultColumnWidths`·`onColumnWidthsChange`(`Record<열 id, px>`) |
+ * | `rowLabel` | `(row) => string` | 체크박스와 열기·펼치기 버튼의 이름에 쓰는 행 이름. 생략하면 `rowKey`다. 키가 내부 id면 꼭 준다 |
  * | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
  * | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |
  * | `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | 걸린 열만 담긴다. 모두 지우려면 `{}` |
@@ -79,7 +88,7 @@
  * | `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
  * | `emptyText` | ReactNode | 필터에 맞는 행이 없을 때의 문구. 자료가 처음부터 없으면 표 대신 `StatePanel`을 쓴다 |
  * | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
- * | `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`openRow`·`scroll` |
+ * | `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`openRow`·`expandRow`·`resizeColumn`·`scroll` |
  * | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |
  *
  * `DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수) · `rowAction`(이 칸의 링크를 행 전체에서 누른다).
@@ -87,7 +96,7 @@
  * 좁은 화면에서는 꼭 볼 열 두세 개를 앞에 둔다. 나머지는 상세로 보내거나 `List`로 바꾼다.
  * `filter`를 준 열은 머리글에 깔때기 버튼이 생긴다. `"text"`는 입력칸, `{ options }`는 `전체`를 포함한 라디오이고 고르거나 입력하는 즉시 반영된다. 데스크톱은 Popover, 모바일 밀도(`data-dds-density="mobile"`)는 하단 Sheet다.
  * `sortable`과 `filter`를 함께 준 열은 `width`를 130px 이상으로 둔다. 터치 화면에서 세 글자 머리글까지 보이는 폭이고, 더 길면 한 글자에 12px씩 더한다. 모자라면 머리글이 말줄임되고(터치로는 전체를 볼 수 없다), 120px보다 좁으면 필터 버튼이 라벨 아래 줄로 내려가 머리글이 높아진다.
- * 열에 `width`를 하나도 안 주면 열이 내용만큼 넓어진다(가상 스크롤 제외). 하나라도 주면 표 폭이 고정돼 넘치는 글은 말줄임하고, `width`가 없는 열은 남는 폭을 똑같이 나눠 갖는다(최소 120px) — 글이 긴 열에는 `width`를 준다. 모든 열에 `width`가 있고 표가 합계보다 넓으면 비율대로 늘어난다.
+ * 열에 `width`를 하나도 안 주면 열이 내용만큼 넓어진다(가상 스크롤 제외). 하나라도 주면 표 폭이 고정돼 넘치는 글은 말줄임하고, `width`가 없는 열은 남는 폭을 똑같이 나눠 갖는다(최소 120px) — 글이 긴 열에는 `width`를 준다. 모든 열에 `width`가 있고 표가 합계보다 넓으면 비율대로 늘어난다(`resizable`이면 늘지 않고 끝에 빈 칸이 생긴다).
  * 말줄임된 칸은 마우스를 올리면 전체 글이 툴팁으로 뜬다. 키보드·터치로는 볼 수 없으니 꼭 읽어야 하는 글이면 `width`를 넉넉히 준다.
  * 고정 열(`pin`) 옆에 열 하나(120px)도 보이지 않을 만큼 좁아지면 고정이 모두 풀려 함께 가로 스크롤된다. 넓어지면 다시 고정된다.
  * 계산 열에 `filter`를 주려면 `filterValue`도 준다. 열 id는 유일해야 하고 열이 하나도 없으면 에러다.
@@ -102,18 +111,15 @@
  * - `caption`이 표 이름이 된다. 스크롤 영역은(`virtual`이거나 내용이 넘칠 때) `"{caption} 스크롤"` region으로 키보드 포커스를 받는다.
  * - 정렬 가능한 머리글은 `"{header} 정렬"` 버튼이며 `aria-sort`가 반영된다. 필터 버튼은 `"{header} 필터"`이고 걸리면 `"{header} 필터: {값}"`이 된다.
  * - 필터가 걸리면 `role="status"`로 결과 건수를 알린다. `loading` 동안 비웠다가 끝나면 다시 알린다. 열린 필터 창에도 같은 문구가 보인다. 이 이름과 문구는 모두 `labels`로 바꾼다.
- * - 행 체크박스 이름은 `"{caption} {rowLabel} 선택"`, 열기 버튼은 `"{rowLabel} 열기"`다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
+ * - 행 체크박스 이름은 `"{caption} {rowLabel} 선택"`, 열기 버튼은 `"{rowLabel} 열기"`, 펼치기 버튼은 `"{rowLabel} 펼치기"`다. 열 폭 경계는 `"{header} 열 폭"`이고 화살표로 8px씩 바꾸고 Enter로 되돌린다. 가상 스크롤에서도 `rowKey`가 안정적이어야 선택이 유지된다.
  */
-import { Alert } from "@dg-design/react/alert";
 import { Badge } from "@dg-design/react/badge";
 import { Button } from "@dg-design/react/button";
-import { type DataColumn, DataTable, type DataTableFilters, type DataTableSort } from "@dg-design/react/data-table";
+import { type DataColumn, DataTable, type DataTableColumnWidths, type DataTableFilters } from "@dg-design/react/data-table";
 import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { SearchIcon } from "@dg-design/react/icon";
 import { DropdownMenu } from "@dg-design/react/dropdown-menu";
-import { Pagination } from "@dg-design/react/pagination";
 import { Select } from "@dg-design/react/select";
-import { StatePanel } from "@dg-design/react/state-panel";
 import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
@@ -326,131 +332,54 @@ export function VisibleColumns() {
   );
 }
 
-type Query = { page: number; sort: DataTableSort; filters: DataTableFilters; wait: number };
-/** rows가 null이면 아직 한 번도 받지 못했다 */
-type Result = { query: Query; page: number; rows: Project[] | null; total: number; failed: boolean };
+const WIDTHS_KEY = "projects.column-widths";
 
-const PAGE_SIZE = 2;
-
-/** 서버를 흉내 낸다. 앱에서는 `fetch(url, { signal })`로 바꾸고, 응답이 실패면 던진다 */
-async function fetchProjects({ page, sort, filters }: Query, signal: AbortSignal) {
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  signal.throwIfAborted();
-  const found = projects.filter((row) => row.name.includes(filters.name ?? ""));
-  if (sort) found.sort((a, b) => (sort.direction === "asc" ? 1 : -1) * a.name.localeCompare(b.name, "ko"));
-  return { rows: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: found.length };
+/** 열 폭 바꾸기 — 바꾼 폭을 이 브라우저에 기억한다 */
+export function ResizableColumns() {
+  // 서버에서 그리는 앱이면 저장한 값은 effect에서 읽는다. 여기서는 처음 그릴 때 읽는다.
+  const [widths, setWidths] = React.useState<DataTableColumnWidths>(() => JSON.parse(localStorage.getItem(WIDTHS_KEY) ?? "{}"));
+  const save = (next: DataTableColumnWidths) => {
+    setWidths(next);
+    localStorage.setItem(WIDTHS_KEY, JSON.stringify(next));
+  };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dds-dimension-x3)", justifyItems: "start" }}>
+      <Button size="small" intent="neutral" variant="weak" disabled={Object.keys(widths).length === 0} onClick={() => save({})}>
+        열 폭 처음으로
+      </Button>
+      <DataTable
+        data={projects}
+        rowKey="id"
+        caption="폭을 바꾸는 표"
+        resizable
+        columnWidths={widths}
+        onColumnWidthsChange={save}
+        columns={[
+          { field: "name", header: "이름", width: 200, sortable: true },
+          { field: "owner", header: "담당", width: 120 },
+          { field: "tasks", header: "작업 수", width: 100, align: "end" },
+        ]}
+      />
+    </div>
+  );
 }
 
-/** 서버 데이터 — 요청 늦추기·취소, 쪽 이동, 실패 안내까지 앱이 갖는다 */
-export function ServerData() {
-  const [query, setQuery] = React.useState<Query>({ page: 1, sort: null, filters: {}, wait: 0 });
-  const [result, setResult] = React.useState<Result | null>(null);
-  const [selected, setSelected] = React.useState<readonly React.Key[]>([]);
-  const statusRef = React.useRef<HTMLParagraphElement>(null);
-  // 받은 결과의 조건과 지금 조건을 견준다. 조건이 바뀐 그 렌더부터 참이 된다.
-  const loading = result?.query !== query;
-
-  React.useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetchProjects(query, controller.signal).then(
-        (data) => setResult({ ...data, query, page: query.page, failed: false }),
-        () => {
-          if (controller.signal.aborted) return;
-          // 이전 행은 남기고 실패만 표시한다.
-          setResult((last) => ({ page: 1, rows: null, total: 0, ...last, query, failed: true }));
-        },
-      );
-    }, query.wait);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
-  const rows = result?.rows ?? [];
-  const total = result?.total ?? 0;
-  const failed = !loading && result?.failed === true;
-  const last = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const change = (next: Partial<Query>) => setQuery({ ...query, wait: 0, ...next });
-  const retry = (
-    <Button
-      size="small"
-      intent="neutral"
-      variant="outline"
-      onClick={() => {
-        // 이 버튼은 곧 사라진다. 포커스를 남는 곳으로 옮긴다.
-        statusRef.current?.focus();
-        change({});
-      }}
-    >
-      다시 시도
-    </Button>
-  );
-
+/** 행 펼치기 — 한 번에 하나만 펼친다 */
+export function ExpandOne() {
+  const [opened, setOpened] = React.useState<readonly React.Key[]>([]);
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dds-dimension-x3)" }}>
-      {failed && result?.rows ? (
-        <Alert intent="critical" title="목록을 새로 불러오지 못했어요" description="아래는 이전 결과입니다." actions={retry} />
-      ) : null}
-      {failed && !result?.rows ? (
-        <StatePanel.Root role="alert" minHeight={240}>
-          <StatePanel.Title>목록을 불러오지 못했어요</StatePanel.Title>
-          <StatePanel.Actions>{retry}</StatePanel.Actions>
-        </StatePanel.Root>
-      ) : (
-        <DataTable
-          manual
-          data={rows}
-          // 실패하면 이전 건수가 새 필터의 결과로 읽히지 않게 뺀다.
-          totalCount={failed ? undefined : total}
-          loading={loading}
-          rowKey="id"
-          caption="서버 프로젝트"
-          columns={[
-            { field: "name", header: "이름", sortable: true, filter: "text" },
-            { field: "owner", header: "담당" },
-          ]}
-          sort={query.sort}
-          onSortChange={(sort) => change({ sort, page: 1 })}
-          filters={query.filters}
-          // 글자마다 요청하지 않는다. 조건은 바로 바꾸고 요청만 늦춘다.
-          onFiltersChange={(filters) => change({ filters, page: 1, wait: 250 })}
-          selectable
-          selectedKeys={selected}
-          onSelectedKeysChange={setSelected}
-        />
-      )}
-      <Pagination.Root aria-label="프로젝트 페이지네이션">
-        <Pagination.List>
-          <Pagination.Item>
-            <Pagination.Previous asChild disabled={query.page === 1}>
-              <button type="button" onClick={() => change({ page: query.page - 1 })} />
-            </Pagination.Previous>
-          </Pagination.Item>
-          {Array.from({ length: last }, (_, index) => index + 1).map((page) => (
-            <Pagination.Item key={page}>
-              <Pagination.Link asChild isActive={page === query.page}>
-                <button type="button" onClick={() => change({ page })}>
-                  {page}
-                </button>
-              </Pagination.Link>
-            </Pagination.Item>
-          ))}
-          <Pagination.Item>
-            <Pagination.Next asChild disabled={query.page >= last}>
-              <button type="button" onClick={() => change({ page: query.page + 1 })} />
-            </Pagination.Next>
-          </Pagination.Item>
-        </Pagination.List>
-      </Pagination.Root>
-      {/* 쪽 이동 버튼에 포커스가 남아 있으므로 바뀐 쪽을 알린다. 건수는 표가 알린다. */}
-      <p ref={statusRef} role="status" tabIndex={-1}>
-        {result && rows.length > 0
-          ? `${result.page}페이지, ${(result.page - 1) * PAGE_SIZE + 1}–${(result.page - 1) * PAGE_SIZE + rows.length}번째`
-          : null}
-      </p>
-    </div>
+    <DataTable
+      data={projects}
+      rowKey="id"
+      caption="펼치는 표"
+      rowLabel={(row) => row.name}
+      columns={columns}
+      renderExpanded={(row) =>
+        row.status === "active" ? `${row.owner} 님이 남은 작업 ${row.tasks}건을 진행하고 있습니다.` : null
+      }
+      expandedKeys={opened}
+      onExpandedKeysChange={(keys) => setOpened(keys.slice(-1))}
+    />
   );
 }
 

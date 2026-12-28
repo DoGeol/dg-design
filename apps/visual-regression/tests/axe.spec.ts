@@ -67,10 +67,10 @@ for (const theme of ["light", "dark"])
   });
 
 for (const theme of ["light", "dark"])
-  for (const story of ["open-in-scroll", "sticky-page"])
-    test(`DataTable 행 열기 ${story} ${theme}: axe를 통과한다`, async ({ page }) => {
-      await page.goto(`/iframe.html?id=datatable-rows--${story}&viewMode=story`);
-      await expect(page.getByRole("table")).toBeVisible();
+  for (const story of ["datatable-rows--open-in-scroll", "datatable-rows--sticky-page", "datatable-columns--resize", "datatable-columns--expand"])
+    test(`${story} ${theme}: axe를 통과한다`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await expect(page.locator("#storybook-root").getByRole("table").first()).toBeVisible();
       await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
       expect(await violations(page, '[class~="dds-data-table__wrapper"]')).toEqual([]);
     });

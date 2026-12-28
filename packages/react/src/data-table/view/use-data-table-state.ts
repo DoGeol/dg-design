@@ -44,7 +44,7 @@ function useProcessedRows<T>(
  * undefined를 계속 넘기면 표가 상태를 들고, 값을 넘기다 undefined로 바꾸면 비운다(부모의 "초기화").
  * useControllableState는 controlled가 되기 전에 든 값을 남겨 초기화 때 되살린다 — 값을 받는 동안 비워 둔다.
  */
-function useTableState<S>(
+export function useTableState<S>(
   value: S | undefined,
   defaultValue: S | undefined,
   empty: S,
@@ -70,6 +70,13 @@ export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly
     EMPTY_SELECTION,
     props.onSelectedKeysChange,
   );
+  const [expandedKeys, setExpandedKeys] = useTableState(
+    props.expandedKeys,
+    props.defaultExpandedKeys,
+    EMPTY_SELECTION,
+    props.onExpandedKeysChange,
+  );
+  const expandedSet = React.useMemo(() => new Set(expandedKeys), [expandedKeys]);
   const effectiveFilters = filters ?? EMPTY_FILTERS;
   const effectiveSelectedKeys = selectedKeys ?? EMPTY_SELECTION;
   const processedRows = useProcessedRows(props, columns, sort, effectiveFilters);
@@ -91,11 +98,10 @@ export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly
     setFilters(next);
   }
 
-  function toggleRow(key: React.Key) {
-    const next = new Set(effectiveSelectedKeys);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    setSelectedKeys([...next]);
+  function toggled(keys: ReadonlySet<React.Key>, key: React.Key) {
+    const next = new Set(keys);
+    if (!next.delete(key)) next.add(key);
+    return [...next];
   }
 
   function toggleAll() {
@@ -113,11 +119,13 @@ export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly
     sort,
     filters: effectiveFilters,
     selectedSet,
+    expandedSet,
     allSelected,
     someSelected,
     onSort: (id: string) => setSort(nextSort(sort, id)),
     onFilter: setFilter,
-    onToggleRow: toggleRow,
+    onToggleRow: (key: React.Key) => setSelectedKeys(toggled(selectedSet, key)),
+    onToggleExpanded: (key: React.Key) => setExpandedKeys(toggled(expandedSet, key)),
     onToggleAll: toggleAll,
   };
 }

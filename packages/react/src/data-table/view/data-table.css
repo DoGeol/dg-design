@@ -295,22 +295,111 @@
   .dds-data-table__row:has([data-row-action] :is(a[href], button:not(:disabled))) {
     cursor: pointer;
   }
-  .dds-data-table__row > .dds-data-table__select {
+  .dds-data-table__row > :is(.dds-data-table__select, .dds-data-table__expand) {
     cursor: auto;
   }
-  .dds-data-table .dds-data-table__open {
+  .dds-data-table :is(.dds-data-table__open, .dds-data-table__expand) {
     width: 44px;
     min-width: 44px;
     padding: 0;
     text-align: center;
     vertical-align: middle;
   }
-  .dds-data-table__open > .dds-button {
+  :is(.dds-data-table__open, .dds-data-table__expand) > .dds-button {
     vertical-align: middle;
     color: var(--dds-color-fg-neutral-weak);
   }
-  [dir="rtl"] .dds-data-table__open svg {
+  [dir="rtl"] :is(.dds-data-table__open, .dds-data-table__expand) svg {
     transform: scaleX(-1);
+  }
+  .dds-data-table__expand > .dds-button[aria-expanded="true"] svg {
+    rotate: 90deg;
+  }
+  [dir="rtl"] .dds-data-table__expand > .dds-button[aria-expanded="true"] svg {
+    rotate: -90deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-data-table__expand svg {
+      transition: rotate var(--dds-duration-base) var(--dds-easing-out);
+    }
+  }
+
+  /* 펼친 내용. 표의 면보다 한 단계 뒤로 물려 다음 행과 구분한다. 여백과 선은 접히는 상자 안에 둬야 높이가 0까지 준다. */
+  .dds-data-table__expanded > td {
+    padding: 0;
+    background-color: var(--dds-color-bg-layer-base);
+  }
+  /* 내용의 폭을 표의 고유 폭에서 뺀다. 넣으면 펼칠 때 열이 넓어진다. */
+  .dds-data-table__expanded-root {
+    contain: inline-size;
+  }
+  /* 넓은 표를 가로로 스크롤해도 보이는 폭 안에 머문다. */
+  .dds-data-table__expanded-view {
+    position: sticky;
+    inset-inline: 0;
+    width: var(--dds-data-view-width, 100%);
+    max-width: 100%;
+  }
+  .dds-data-table__expanded-content {
+    border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
+    padding: var(--dds-dimension-x4);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  .dds-data-table .dds-data-table__fill {
+    padding: 0;
+  }
+
+  /* 열 폭을 바꾸는 경계. 잡는 자리를 칸 안쪽에만 둔다 — 머리글 칸은 하나하나 고정이라 다음 칸이 바깥 절반을 덮는다.
+     손가락으로는 정렬 버튼과 구분해 잡기 어려워 마우스를 쓰는 기기에만 그린다. */
+  .dds-data-table__resizer {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dds-data-table__resizer {
+      display: block;
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      z-index: 1;
+      width: var(--dds-dimension-x3);
+      outline: none;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+    }
+    .dds-data-table__resizer[data-side="start"] {
+      inset-inline: 0 auto;
+    }
+    .dds-data-table__resizer::after {
+      content: "";
+      position: absolute;
+      inset-block: var(--dds-dimension-x3);
+      inset-inline-end: 0;
+      width: var(--dds-dimension-x0_5);
+      border-radius: var(--dds-radius-r-full);
+      background-color: var(--dds-color-stroke-neutral-weak);
+    }
+    .dds-data-table__resizer[data-side="start"]::after {
+      inset-inline: 0 auto;
+    }
+    .dds-data-table__resizer:is(:hover, :focus-visible, [data-dragging])::after {
+      inset-block: var(--dds-dimension-x1_5);
+      background-color: var(--dds-color-bg-brand-solid);
+    }
+    .dds-data-table__resizer:focus-visible {
+      outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
+      outline-offset: calc(-1 * var(--dds-dimension-x0_5));
+    }
+    /* 칸 여백으로 나와 있던 필터 버튼이 경계를 덮지 않게 들인다. */
+    .dds-data-table--resizable .dds-data-table__filter {
+      margin-inline: 0;
+    }
+    /* 끝 열이 여백을 없애면 글자가 경계 밑으로 들어간다. 빈 칸이 생기기 전과 후의 자리도 같아진다. */
+    .dds-data-table--resizable.dds-table--flush > * > tr > :last-child:not(.dds-data-table__open) {
+      padding-inline-end: var(--dds-dimension-x4);
+    }
   }
 
   /* flush: 체크박스를 앞으로 붙이되 포커스 링이 잘리지 않을 4px는 남긴다. 옆 칸의 앞 여백까지 두면 글자가 너무 멀어진다. */
@@ -320,11 +409,14 @@
   .dds-table--flush .dds-data-table__select > .dds-checkbox {
     justify-content: flex-start;
   }
-  .dds-table--flush > * > tr > .dds-data-table__select + * {
+  .dds-table--flush > * > tr > :is(.dds-data-table__select, .dds-data-table__expand) + * {
     padding-inline-start: 0;
   }
   .dds-table--flush .dds-data-table__open {
     text-align: end;
+  }
+  .dds-table--flush .dds-data-table__expand:first-child {
+    text-align: start;
   }
   /* 필터 버튼은 칸 여백으로 12px 나와 있다. 여백이 없으면 칸 밖으로 잘린다. */
   .dds-table--flush > * > tr > :first-child .dds-data-table__filter {
