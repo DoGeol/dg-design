@@ -49,7 +49,27 @@ export type DatePickerStateProps<T> = {
   onValueChange?: (value: T | null) => void;
 };
 /** 컴포넌트가 스스로 그리는 고정 문구. 시작·종료 이름은 `startLabel`·`endLabel`, 오류는 `errorMessages`로 바꾼다. */
-export interface DatePickerMessages {
+/** 달력에 쓰는 문구. 날짜와 기간은 `locale`로 적힌 글이 들어온다. */
+export interface CalendarMessages {
+  previousYear: string;
+  previousMonth: string;
+  nextMonth: string;
+  nextYear: string;
+  today: (date: string) => string;
+  selected: (date: string) => string;
+  todaySelected: (date: string) => string;
+  /** 고를 수 있는 처음과 끝 날의 이름 뒤에 붙는다. */
+  firstAvailable: string;
+  lastAvailable: string;
+  dateRange: (start: string, end: string) => string;
+  /** 고른 뒤에 읽는다. */
+  selectedDate: (date: string) => string;
+  selectedRange: (range: string) => string;
+  /** 기간 달력의 날짜 칸에 포커스가 있을 때의 사용법. */
+  startRange: string;
+  finishRange: string;
+}
+export interface DatePickerMessages extends CalendarMessages {
   /** `label`이 문자열이 아닐 때 창·달력의 이름 */
   title: string;
   /** 값이 없는 닫힌 필드 */
@@ -65,10 +85,6 @@ export interface DatePickerMessages {
   clear: string;
   cancel: string;
   apply: string;
-  previousYear: string;
-  previousMonth: string;
-  nextMonth: string;
-  nextYear: string;
   /** 서머타임 중복 시각의 오프셋 선택 제목 — 단일 / 범위의 시작 / 범위의 종료 */
   offset: string;
   startOffset: string;

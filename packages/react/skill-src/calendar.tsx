@@ -26,6 +26,7 @@
  * | `isDateUnavailable` | `(date) => boolean` | 취소선. 포커스는 가지만 고를 수 없고, 기간은 이 날을 넘어갈 수 없다 |
  * | `getDayNote` | `(date) => string \| undefined` | 점을 찍고, 돌려준 글을 날짜 이름 뒤에 붙여 읽는다. 글은 화면에 보이지 않는다 |
  * | `readOnly` | | 고르기만 막는다. 달은 넘길 수 있다 |
+ * | `messages` | `Partial<CalendarMessages>` | 이동 버튼과 화면 낭독기가 읽는 말. **한국어와 영어만 들어 있다.** 다른 언어는 영어로 읽히니 넘긴다 |
  *
  * - 화살표로 옮기는 것만으로는 값이 바뀌지 않는다. Enter·Space나 클릭이 고른다.
  * - 폭은 일곱 칸이다(데스크톱 224px, 터치 기기와 모바일 밀도 308px). 부모를 채우려면 `style={{ inlineSize: "100%" }}`.
