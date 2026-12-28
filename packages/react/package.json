@@ -77,6 +77,10 @@
       "types": "./dist/color-field/ColorField.d.ts",
       "default": "./dist/color-field/ColorField.js"
     },
+    "./command": {
+      "types": "./dist/command/Command.d.ts",
+      "default": "./dist/command/Command.js"
+    },
     "./context-menu": {
       "types": "./dist/context-menu/ContextMenu.d.ts",
       "default": "./dist/context-menu/ContextMenu.js"

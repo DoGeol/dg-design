@@ -35,10 +35,10 @@ import { useSheetPresentation, type Presentation } from "../internal/use-sheet-p
 import { SelectContent } from "./select-content";
 import {
   SelectContext,
-  SelectGroupContext,
   useSelectContext,
   type SelectContextValue,
 } from "./select-context";
+import { SelectGroup, SelectLabel } from "./select-group";
 
 export interface SelectRootProps {
   /** controlled 값. */
@@ -388,46 +388,8 @@ export const SelectOption = React.forwardRef<HTMLButtonElement, SelectOptionProp
 );
 SelectOption.displayName = "Select.Option";
 
-export interface SelectGroupProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-export const SelectGroup = React.forwardRef<HTMLDivElement, SelectGroupProps>(
-  ({ className, children, ...props }, ref) => {
-    const labelId = React.useId();
-    return (
-      <SelectGroupContext.Provider value={labelId}>
-        <div
-          ref={ref}
-          role="group"
-          aria-labelledby={labelId}
-          className={clsx("dds-select__group", className)}
-          {...props}
-        >
-          {children}
-        </div>
-      </SelectGroupContext.Provider>
-    );
-  },
-);
-SelectGroup.displayName = "Select.Group";
-
-export interface SelectLabelProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-export const SelectLabel = React.forwardRef<HTMLDivElement, SelectLabelProps>(
-  ({ className, id, ...props }, ref) => {
-    const groupLabelId = React.useContext(SelectGroupContext);
-    return (
-      <div
-        ref={ref}
-        id={id ?? groupLabelId}
-        className={clsx("dds-select__label", className)}
-        {...props}
-      />
-    );
-  },
-);
-SelectLabel.displayName = "Select.Label";
-
 export { SelectContent, type SelectContentProps } from "./select-content";
+export { SelectGroup, SelectLabel, type SelectGroupProps, type SelectLabelProps } from "./select-group";
 
 /**
  * compound: Select.Root/Trigger/Content/Option/Group/Label.

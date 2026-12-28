@@ -33,6 +33,16 @@ for (const [name, story, trigger] of [
     expect(await violations(page, '[role="dialog"]')).toEqual([]);
   });
 
+test("Command: 연 창이 axe를 통과한다", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/iframe.html?id=command--state-matrix&viewMode=story");
+    await page.evaluate((value) => document.documentElement.setAttribute("data-dds-theme", value), theme);
+    const dialog = page.getByRole("dialog");
+    await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    expect(await violations(page, '[role="dialog"]'), theme).toEqual([]);
+  }
+});
+
 test("SheetGrid: 모서리 칸까지 axe를 통과한다", async ({ page }) => {
   await page.goto("/iframe.html?id=spreadsheet--functional-demo&viewMode=story");
   await expect(page.getByRole("columnheader", { name: "전체 선택" })).toBeAttached();

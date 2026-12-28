@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../button/Button";
 import { mergeRefs } from "../internal/merge-refs";
 import { closeOnTab, handleOpenKeyDown } from "../internal/select-core";
-import { SelectSearchInput, SelectSearchStatus } from "../internal/select-search";
+import { keepSearchFocus, SelectSearchInput, SelectSearchStatus } from "../internal/select-search";
 import { SelectSheet } from "../internal/select-sheet";
 import { useSelectContext } from "./select-context";
 
@@ -17,11 +17,6 @@ export interface SelectContentProps extends Omit<React.HTMLAttributes<HTMLDivEle
    * 검색을 쓰면 보일 옵션이 없을 때의 문구이고 기본은 "검색 결과가 없습니다."다. `null`이면 넣지 않는다.
    */
   emptyText?: React.ReactNode;
-}
-
-/** 목록의 무엇을 눌러도 검색 입력에서 포커스를 빼앗지 않는다. */
-function keepSearchFocus(event: React.MouseEvent) {
-  if (!(event.target as HTMLElement).closest("input, .dds-select__done")) event.preventDefault();
 }
 
 /** ref와 속성은 목록(listbox)에 붙는다. 검색 팝오버의 `className`·`style`만 검색 입력을 함께 담은 패널에 붙는다. */

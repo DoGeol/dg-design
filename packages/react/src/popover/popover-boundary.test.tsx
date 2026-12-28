@@ -121,6 +121,16 @@ describe("Popover Tab", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "뒤" }));
   });
 
+  it("Safari에서 버튼까지 옮기는 Option+Tab도 끝에서 닫는다", async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+    await user.click(screen.getByRole("button", { name: "열기" }));
+    await user.keyboard("{Alt>}{Tab}{Tab}{/Alt}");
+    expect(panel()).toBeTruthy();
+    await user.keyboard("{Alt>}{Tab}{/Alt}");
+    expect(panel()).toBeNull();
+  });
+
   it("Tab으로 닫히는 동안에는 패널이 Tab 대상에서 빠지고, 다시 열면 돌아온다", async () => {
     const user = userEvent.setup();
     render(

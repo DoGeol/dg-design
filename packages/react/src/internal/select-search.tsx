@@ -204,6 +204,11 @@ export function useSelectSearch({
   };
 }
 
+/** 목록의 무엇을 눌러도 검색 입력에서 포커스를 빼앗지 않는다. */
+export function keepSearchFocus(event: React.MouseEvent) {
+  if (!(event.target as HTMLElement).closest("input, .dds-select__done")) event.preventDefault();
+}
+
 /** Safari는 조합을 확정하는 Enter를 isComposing=false로 보내 keyCode 229까지 본다. */
 export function isComposing(event: React.KeyboardEvent): boolean {
   return event.nativeEvent.isComposing || event.keyCode === 229;
@@ -213,6 +218,7 @@ interface SelectSearchInputAttributes extends React.InputHTMLAttributes<HTMLInpu
   search: { query: string; setQuery: (value: string) => void; searchProps: SelectSearchInputProps };
   sheet: boolean;
   setOpen: (open: boolean) => void;
+  inputRef?: React.Ref<HTMLInputElement>;
   /** 조합 중이 아닐 때의 화살표·Enter. */
   onNavigate: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
@@ -222,6 +228,7 @@ export function SelectSearchInput({
   search,
   sheet,
   setOpen,
+  inputRef,
   onNavigate,
   className,
   ...props
@@ -229,6 +236,7 @@ export function SelectSearchInput({
   const { searchProps } = search;
   return (
     <input
+      ref={inputRef}
       type="text"
       autoComplete="off"
       {...searchProps}
@@ -243,7 +251,10 @@ export function SelectSearchInput({
       }}
       onKeyDown={(event) => {
         // React 이벤트는 portal 밖 조상(메뉴 등)까지 올라간다 — 타이핑이 그쪽 typeahead에 걸리지 않게 끊는다.
-        if (event.key !== "Escape") event.stopPropagation();
+        // ⌘K 같은 앱의 단축키는 통과시킨다. 조합 중이면 글자 대신 "Process"가 온다. 방향키는 조합 키를 보지 않는
+        // 메뉴·탭이 있어 함께 눌러도 끊는다.
+        const shortcut = (event.metaKey || event.ctrlKey) && (event.key.length === 1 || event.key === "Process");
+        if (event.key !== "Escape" && !shortcut) event.stopPropagation();
         searchProps.onKeyDown?.(event);
         if (event.defaultPrevented) return;
         // Sheet에서는 Tab이 아래 버튼으로 간다. 조합 중이어도 Tab은 포커스를 옮긴다 — 입력기가 가져간 키(229)만 남는다.
