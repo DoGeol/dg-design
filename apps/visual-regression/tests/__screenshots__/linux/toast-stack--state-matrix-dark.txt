@@ -1,0 +1,23 @@
+
+dds-toast__viewport | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast dds-toast--intent_neutral | rgb(237, 241, 244) | rgb(27, 36, 43) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.4) 0px 2px 6px 0px, rgba(0, 0, 0, 0.8) 0px 30px 64px -14px
+dds-toast__icon | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-toast__body | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast dds-toast--intent_neutral | rgb(237, 241, 244) | rgb(27, 36, 43) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.4) 0px 2px 6px 0px, rgba(0, 0, 0, 0.8) 0px 30px 64px -14px
+dds-toast__icon | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-toast__body | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast dds-toast--intent_neutral | rgb(237, 241, 244) | rgb(27, 36, 43) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.4) 0px 2px 6px 0px, rgba(0, 0, 0, 0.8) 0px 30px 64px -14px
+dds-toast__icon | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-toast__body | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-toast__close::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
