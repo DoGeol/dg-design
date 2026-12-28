@@ -1,0 +1,176 @@
+/* 색은 아래 변수로 바꾼다. 앱의 클래스에 적으면 레이어 밖이라 불러오는 차례와 상관없이 이긴다.
+   여섯 색의 순서는 색각이 다른 사람도 옆 색과 구분하도록 계산해 정했다. 하나를 바꾸면 이웃한 색과 다시 견준다. */
+@layer dds {
+  :root,
+  [data-dds-theme="light"] {
+    --dds-chart-1: #00948e;
+    --dds-chart-2: #6d47b8;
+    --dds-chart-3: #e8721c;
+    --dds-chart-4: #1d6ec9;
+    --dds-chart-5: #e6a800;
+    --dds-chart-6: #cd5394;
+    --dds-chart-step-1: #004d4a;
+    --dds-chart-step-2: #007974;
+    --dds-chart-step-3: #00a59e;
+    --dds-chart-step-4: #59c5bf;
+    --dds-chart-heat-1: #c3efeb;
+    --dds-chart-heat-2: #70cdc7;
+    --dds-chart-heat-3: #009a94;
+    --dds-chart-heat-4: #00635f;
+    --dds-chart-empty: #eef1f3;
+  }
+  [data-dds-theme="dark"] {
+    --dds-chart-1: #00b2ac;
+    --dds-chart-2: #8a66d9;
+    --dds-chart-3: #e8721c;
+    --dds-chart-4: #3986e4;
+    --dds-chart-5: #c79100;
+    --dds-chart-6: #db5fa1;
+    --dds-chart-step-1: #a8eee8;
+    --dds-chart-step-2: #49c7c0;
+    --dds-chart-step-3: #009791;
+    --dds-chart-step-4: #006662;
+    --dds-chart-heat-1: #004744;
+    --dds-chart-heat-2: #006f6b;
+    --dds-chart-heat-3: #00a19b;
+    --dds-chart-heat-4: #80ded7;
+    --dds-chart-empty: #222d34;
+  }
+
+  /* DDS 토큰이 없는 앱에서는 뒤의 값을 쓴다. */
+  :where(.dds-chart, .dds-chart-frame) {
+    --dds-chart-text: var(--dds-color-fg-neutral, #1b2831);
+    --dds-chart-text-weak: var(--dds-color-fg-neutral-weak, #556671);
+    --dds-chart-neutral: var(--dds-color-stroke-neutral, #7f8f99);
+    --dds-chart-grid: var(--dds-color-stroke-neutral-weak, #e3e8ec);
+    /* 겹친 표식 둘레와 값 풍선의 바탕. 차트를 다른 색 면에 두면 바꾼다. */
+    --dds-chart-surface: var(--dds-color-bg-layer-default, #fff);
+    --dds-chart-focus: var(--dds-color-stroke-focus-ring, #087c77);
+  }
+
+  .dds-chart { color: var(--dds-chart-text); font-size: 13px; line-height: 1.5; }
+  .dds-chart-frame { color: var(--dds-chart-text); container-type: inline-size; }
+  .dds-chart-frame__head { display: flex; align-items: flex-start; gap: 8px; margin-block-end: 10px; }
+  .dds-chart-frame__titles { flex: 1; min-width: 0; }
+  .dds-chart-frame__title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .dds-chart-frame__description { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--dds-chart-text-weak); }
+  .dds-chart-frame__toggle {
+    flex: none;
+    position: relative;
+    min-height: 28px;
+    margin: -2px -8px 0 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--dds-chart-text-weak);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .dds-chart-frame__toggle:hover { background: var(--dds-color-bg-transparent-hover, rgb(12 18 23 / 0.06)); color: var(--dds-chart-text); }
+  .dds-chart-frame__toggle:active { background: var(--dds-color-bg-transparent-pressed, rgb(12 18 23 / 0.1)); }
+  .dds-chart-frame__toggle:focus-visible { outline: 2px solid var(--dds-chart-focus); }
+  /* 손가락으로 누르는 기기에서는 글자 크기는 두고 누르는 넓이만 44px로 넓힌다. */
+  @media (pointer: coarse) { .dds-chart-frame__toggle::after { content: ""; position: absolute; inset: -8px 0; } }
+
+  .dds-chart__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; padding: 0; list-style: none; color: var(--dds-chart-text-weak); }
+  .dds-chart__legend li { display: flex; align-items: center; gap: 6px; }
+  .dds-chart__legend-value { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--dds-chart-text); }
+  .dds-chart__key { flex: none; display: inline-block; inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--_color); }
+  .dds-chart__key:is([data-mark="line"], [data-mark="dash"]) { inline-size: 16px; block-size: 0; border-radius: 0; background: none; border-block-start: 2px solid var(--_color); }
+  .dds-chart__key[data-mark="dash"] { border-block-start-style: dashed; }
+
+  /* 숫자가 커지는 쪽은 글의 방향과 상관없이 오른쪽이다. */
+  .dds-chart__plot { position: relative; border-radius: 6px; direction: ltr; }
+  /* 스크롤 상자에 모서리를 주면 그 안의 막대까지 깎인다. 링은 바깥 요소에 그린다. */
+  .dds-chart__plot:has(> .dds-chart__canvas:focus-visible) { outline: 2px solid var(--dds-chart-focus); outline-offset: 4px; }
+  .dds-chart__canvas { overflow: auto hidden; outline: none; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
+  .dds-chart__canvas svg { display: block; overflow: visible; }
+  .dds-chart__axis { fill: var(--dds-chart-text-weak); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .dds-chart__value { fill: var(--dds-chart-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dds-chart__total { fill: var(--dds-chart-text); font-size: 20px; font-weight: 600; }
+  .dds-chart__grid { stroke: var(--dds-chart-grid); }
+  .dds-chart__cross, .dds-chart__grid[data-zero] { stroke: var(--dds-chart-neutral); }
+  .dds-chart__line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dds-chart__line[data-dashed] { stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .dds-chart__area { opacity: 0.1; }
+  .dds-chart__dot { stroke: var(--dds-chart-surface); stroke-width: 2; }
+  .dds-chart__arc { fill: none; }
+  .dds-chart__bar, .dds-chart__arc { transition: opacity 120ms ease-out; }
+  [data-active] > * > .dds-chart__bar:not([data-on]), [data-active] > .dds-chart__bar:not([data-on]), [data-active] .dds-chart__arc:not([data-on]) { opacity: 0.35; }
+  .dds-chart__cell[data-on] { stroke: var(--dds-chart-text); stroke-width: 2; }
+
+  .dds-chart__tip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 1;
+    min-inline-size: 128px;
+    max-inline-size: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--dds-chart-grid);
+    border-radius: 10px;
+    background: var(--dds-color-bg-layer-floating, #fff);
+    box-shadow: var(--dds-shadow-overlay, 0 8px 24px rgb(17 22 27 / 0.14));
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .dds-chart__tip p { margin: 0 0 2px; color: var(--dds-chart-text-weak); }
+  .dds-chart__tip div { display: flex; align-items: center; gap: 8px; }
+  .dds-chart__tip strong { margin-inline-start: auto; padding-inline-start: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* 조각이 많은 도넛은 옆에 자리가 있으면 이름을 옆에 둔다. */
+  .dds-chart--donut { container-type: inline-size; }
+  .dds-chart--donut > .dds-chart__legend { display: grid; gap: 6px; margin: 12px 0 0; }
+  .dds-chart__donut { inline-size: 196px; max-inline-size: 100%; margin-inline: auto; }
+
+  .dds-chart__scale { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: 8px 0 0; color: var(--dds-chart-text-weak); font-size: 12px; }
+
+  .dds-chart__funnel { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .dds-chart__funnel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+  .dds-chart__funnel-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dds-chart__funnel-value small { margin-inline-end: 8px; font-size: 12px; font-weight: 400; color: var(--dds-chart-text-weak); }
+  .dds-chart__funnel-track { grid-column: 1 / -1; block-size: 14px; border-radius: 0 4px 4px 0; background: var(--dds-chart-empty); }
+  .dds-chart__funnel-track > span { display: block; block-size: 100%; border-radius: 0 4px 4px 0; background: var(--dds-chart-1); transform-origin: 0 50%; }
+
+  .dds-chart__table { max-block-size: 320px; overflow: auto; border-radius: 6px; }
+  .dds-chart__table:focus-visible { outline: 2px solid var(--dds-chart-focus); outline-offset: 2px; }
+  .dds-chart__table table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .dds-chart__table :is(th, td) { padding: 7px 8px; border-block-end: 1px solid var(--dds-chart-grid); text-align: end; font-weight: 400; white-space: nowrap; }
+  .dds-chart__table tbody th { text-align: start; }
+  .dds-chart__table thead :is(th, td) { position: sticky; inset-block-start: 0; background: var(--dds-chart-surface); color: var(--dds-chart-text-weak); }
+
+  .dds-chart__empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--dds-chart-text-weak); }
+  .dds-chart__sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 폭이 달라도 선 굵기와 높이는 같다. */
+  .dds-chart--spark { display: block; inline-size: calc(100% - 6px); block-size: 32px; overflow: visible; }
+  .dds-chart--spark path { vector-effect: non-scaling-stroke; }
+  .dds-chart__spark-ring { stroke: var(--dds-chart-surface); stroke-width: 12; stroke-linecap: round; }
+  .dds-chart__spark-dot { stroke-width: 8; stroke-linecap: round; }
+
+  /* 처음 나타날 때 한 번만 움직인다. 값을 고르거나 폭이 바뀔 때는 움직이지 않는다. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-chart__line[pathLength] { animation: dds-chart-draw 800ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .dds-chart__line:not([pathLength]), .dds-chart__area, .dds-chart--spark path, .dds-chart__dot, .dds-chart__value, .dds-chart__cell { animation: dds-chart-fade 400ms 250ms ease-out backwards; }
+    .dds-chart__bar { transform-box: fill-box; animation: dds-chart-up 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: min(calc(var(--_index) * 25ms), 300ms); }
+    .dds-chart__bar[data-grow="up"] { transform-origin: 50% 100%; }
+    .dds-chart__bar[data-grow="down"] { transform-origin: 50% 0; }
+    .dds-chart__bar[data-grow="right"], .dds-chart__funnel-track > span { animation-name: dds-chart-side; transform-origin: 0 50%; }
+    .dds-chart__bar[data-grow="left"] { animation-name: dds-chart-side; transform-origin: 100% 50%; }
+    .dds-chart__funnel-track > span { animation: dds-chart-side 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--_index) * 60ms); }
+    .dds-chart__arcs { transform-box: fill-box; transform-origin: center; animation: dds-chart-turn 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  }
+  @keyframes dds-chart-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes dds-chart-fade { from { opacity: 0; } }
+  @keyframes dds-chart-up { from { transform: scaleY(0); } }
+  @keyframes dds-chart-side { from { transform: scaleX(0); } }
+  @keyframes dds-chart-turn { from { opacity: 0; transform: rotate(-60deg) scale(0.94); } }
+
+  /* 고대비 모드는 SVG의 색을 지우지 않는다. 면과 글자만 시스템 색으로 맞춘다. */
+  @media (forced-colors: active) {
+    .dds-chart__axis, .dds-chart__value, .dds-chart__total { fill: CanvasText; }
+    .dds-chart__key, .dds-chart__funnel-track > span { forced-color-adjust: none; }
+  }
+}

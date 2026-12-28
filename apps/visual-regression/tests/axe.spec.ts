@@ -38,3 +38,14 @@ test("SheetGrid: 모서리 칸까지 axe를 통과한다", async ({ page }) => {
   await expect(page.getByRole("columnheader", { name: "전체 선택" })).toBeAttached();
   expect(await violations(page, '[role="grid"]')).toEqual([]);
 });
+
+for (const theme of ["light", "dark"])
+  test(`차트: 그림과 표가 axe를 통과한다 (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/iframe.html?id=chart--functional-demo&viewMode=story&globals=theme:${theme}`);
+    await expect(page.locator(".dds-chart svg").first()).toBeVisible();
+    expect(await violations(page, "#storybook-root")).toEqual([]);
+    const toggles = page.getByRole("button", { name: "표로 보기" });
+    while (await toggles.count()) await toggles.first().click();
+    expect(await violations(page, "#storybook-root")).toEqual([]);
+  });

@@ -63,12 +63,15 @@ jobs:
       - name: Test sheet
         run: pnpm --filter @dg-design/sheet run test
 
+      - name: Test chart
+        run: pnpm --filter @dg-design/chart run test
+
       # storybook typecheck가 react의 dist/index.d.ts를 참조하므로 build 뒤에 돈다
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Check package quality
-        run: pnpm --filter @dg-design/react --filter @dg-design/sheet exec publint
+        run: pnpm --filter @dg-design/react --filter @dg-design/sheet --filter @dg-design/chart exec publint
 
   visual-regression:
     runs-on: ubuntu-latest

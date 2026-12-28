@@ -49,7 +49,7 @@ jobs:
         run: pnpm build
 
       - name: Check package quality
-        run: pnpm --filter @dg-design/react --filter @dg-design/sheet exec publint
+        run: pnpm --filter @dg-design/react --filter @dg-design/sheet --filter @dg-design/chart exec publint
 
       # changeset이 있으면 Version Packages PR을 만들고, 그 PR이 머지된 push에서는 publish한다
       - name: Version or publish
