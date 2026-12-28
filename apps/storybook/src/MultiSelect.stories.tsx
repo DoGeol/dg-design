@@ -81,6 +81,21 @@ export const SearchTriggerDemo: StoryObj<typeof meta> = {
   ),
 };
 
+/** 만들기가 없는 검색. 비활성 항목만 남으면 고를 것이 하나도 없다(`multiselect--search-only-demo`). */
+export const SearchOnlyDemo: StoryObj<typeof meta> = {
+  name: "Search only demo",
+  render: () => (
+    <div style={{ padding: 24, maxWidth: 360 }}>
+      <MultiSelect.Root search="trigger" searchProps={{ "aria-label": "과일 검색" }}>
+        <MultiSelect.Trigger placeholder="과일을 고르세요" />
+        <MultiSelect.Content>
+          <DemoOptions />
+        </MultiSelect.Content>
+      </MultiSelect.Root>
+    </div>
+  ),
+};
+
 /** `search="content"` 기능 데모. Playwright가 `multiselect--search-content-demo`를 쓴다. */
 export const SearchContentDemo: StoryObj<typeof meta> = {
   name: "Search content demo",

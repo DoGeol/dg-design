@@ -9,6 +9,8 @@ export interface TableRootProps extends React.TableHTMLAttributes<HTMLTableEleme
     "children" | "dangerouslySetInnerHTML"
   >;
   wrapperRef?: React.Ref<HTMLDivElement>;
+  /** 첫 칸과 마지막 칸의 바깥쪽 여백을 없애 글자를 표 밖의 제목과 맞춘다. */
+  flush?: boolean;
 }
 
 /**
@@ -17,13 +19,13 @@ export interface TableRootProps extends React.TableHTMLAttributes<HTMLTableEleme
  * 키보드 스크롤 영역이 필요하면 wrapperProps와 wrapperRef를 별도로 쓴다.
  */
 export const TableRoot = React.forwardRef<HTMLTableElement, TableRootProps>(
-  ({ className, wrapperProps, wrapperRef, ...props }, ref) => (
+  ({ className, wrapperProps, wrapperRef, flush, ...props }, ref) => (
     <div
       {...wrapperProps}
       ref={wrapperRef}
       className={clsx("dds-table__wrapper", wrapperProps?.className)}
     >
-      <table ref={ref} className={clsx("dds-table", className)} {...props} />
+      <table ref={ref} className={clsx("dds-table", flush && "dds-table--flush", className)} {...props} />
     </div>
   ),
 );

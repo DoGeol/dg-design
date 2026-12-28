@@ -28,6 +28,10 @@ type DataTableBaseProps<T> = {
   data: readonly T[];
   rowKey: RowKey<T>;
   caption: string;
+  /** 표 이름을 화면에서만 감춘다. 바로 위에 같은 제목이 있을 때 쓴다. 스크린리더에는 그대로 읽힌다. */
+  hideCaption?: boolean;
+  /** 첫 칸과 마지막 칸의 바깥쪽 여백을 없애 글자를 표 밖의 제목과 맞춘다. */
+  flush?: boolean;
   virtual?: DataTableVirtual;
   selectable?: boolean;
   /** `data`가 이미 정렬·필터된 현재 페이지다. 받은 순서대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. */
@@ -174,12 +178,12 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
       {loading && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
-        className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}`}
+        className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}${props.flush ? " dds-table--flush" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
         aria-busy={loading ? true : undefined}
         aria-rowcount={virtual ? skeleton ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
       >
-        <caption className="dds-table__caption">{caption}</caption>
+        <caption className={props.hideCaption ? "dds-data-table__sr-only" : "dds-table__caption"}>{caption}</caption>
         <colgroup>
           {selectable ? <col style={{ width: 44 }} /> : null}
           {orderedColumns.map((column) => <col key={columnId(column)} style={column.width ? { width: column.width } : undefined} />)}

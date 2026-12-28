@@ -274,6 +274,27 @@
     align-items: center;
   }
 
+  /* flush: 체크박스를 앞으로 붙이되 포커스 링이 잘리지 않을 4px는 남긴다. 옆 칸의 앞 여백까지 두면 글자가 너무 멀어진다. */
+  .dds-table--flush > * > tr > .dds-data-table__select {
+    padding-inline-start: var(--dds-dimension-x1);
+  }
+  .dds-table--flush .dds-data-table__select > .dds-checkbox {
+    justify-content: flex-start;
+  }
+  .dds-table--flush > * > tr > .dds-data-table__select + * {
+    padding-inline-start: 0;
+  }
+  /* 필터 버튼은 칸 여백으로 12px 나와 있다. 여백이 없으면 칸 밖으로 잘린다. */
+  .dds-table--flush > * > tr > :first-child .dds-data-table__filter {
+    margin-inline-start: 0;
+  }
+  .dds-table--flush > * > tr > :last-child .dds-data-table__filter {
+    margin-inline-end: 0;
+  }
+  .dds-table--flush > * > tr > :is(:first-child, :last-child) .dds-data-table__filter:focus-visible {
+    outline-offset: calc(-1 * var(--dds-dimension-x0_5) - var(--_inset));
+  }
+
   .dds-data-table__cell-content {
     display: block;
     /* 말줄임이 안쪽 버튼의 포커스 링(2px + 간격 2px)과 xsmall 버튼(28)의 모바일 조작 영역 44까지 자르지 않게,

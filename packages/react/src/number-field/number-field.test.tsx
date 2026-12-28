@@ -287,6 +287,21 @@ describe("오류", () => {
     expect(box().getAttribute("aria-invalid")).toBe("false");
   });
 
+  it("messages로 준 문구만 바뀐다", async () => {
+    const { rerender } = render(<NumberField aria-label="금액" required max={10} messages={{ invalid: "숫자로 입력하십시오.", corrected: (value) => `${value}로 고쳤습니다.` }} />);
+    await enter("3만");
+    expect(alertText()).toBe("숫자로 입력하십시오.");
+    await enter("99");
+    expect(screen.getByRole("status").textContent).toBe("10로 고쳤습니다.");
+    await enter("");
+    expect(alertText()).toBe("값을 입력하세요.");
+    rerender(<NumberField aria-label="금액" required max={10} messages={{ required: "금액을 입력하십시오.", invalid: undefined }} />);
+    await enter("3만");
+    expect(alertText()).toBe("숫자로 입력하세요.");
+    await enter("");
+    expect(alertText()).toBe("금액을 입력하십시오.");
+  });
+
   it("Field.Root required를 따라 비우면 오류다", async () => {
     const spy = vi.fn();
     render(

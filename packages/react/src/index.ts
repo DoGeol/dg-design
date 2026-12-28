@@ -73,7 +73,7 @@ export {
   type CollapsibleTriggerProps,
   type CollapsibleContentProps,
 } from "./collapsible/Collapsible";
-export { ColorField, type ColorFieldProps } from "./color-field/ColorField";
+export { ColorField, type ColorFieldMessages, type ColorFieldProps } from "./color-field/ColorField";
 export {
   ContextMenu,
   ContextMenuRoot,
@@ -312,7 +312,7 @@ export {
   type MultiSelectOptionProps,
 } from "./multi-select/MultiSelect";
 export { NotificationBadge, type NotificationBadgeProps } from "./notification-badge/NotificationBadge";
-export { NumberField, type NumberFieldProps } from "./number-field/NumberField";
+export { NumberField, type NumberFieldMessages, type NumberFieldProps } from "./number-field/NumberField";
 export {
   Pagination,
   PaginationRoot,

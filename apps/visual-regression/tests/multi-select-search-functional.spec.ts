@@ -140,3 +140,21 @@ test.describe('MultiSelect search="content" 키보드', () => {
     await expect(listbox).toBeVisible();
   });
 });
+
+// react 0.31.1에서는 화면에서 사라진 이전 항목이 풀렸다(#86).
+test("고른 뒤 비활성 항목만 남는 검색어로 바꾸고 바로 Enter를 눌러도 고른 것이 풀리지 않는다", async ({ page }) => {
+  await page.goto("/iframe.html?id=multiselect--search-only-demo&viewMode=story");
+  const input = page.locator("#storybook-root").getByRole("combobox");
+  await input.click();
+  await page.keyboard.type("apple");
+  await page.getByRole("option", { name: "Apple" }).click();
+  const chip = page.locator("#storybook-root .dds-chip", { hasText: "Apple" });
+  await expect(chip).toHaveCount(1);
+  await input.fill("");
+  await page.keyboard.type("durian");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("option", { name: /Durian/ })).toBeVisible();
+  await expect(input).not.toHaveAttribute("aria-activedescendant");
+  await expect(chip).toHaveCount(1);
+});

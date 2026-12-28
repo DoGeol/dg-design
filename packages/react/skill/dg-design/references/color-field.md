@@ -23,6 +23,7 @@
 | `onValueChange` | `(value: string \| null) => void` | 값이 바뀔 때. **고르기 창에서는 고르는 동안 계속**, 친 글자는 칸을 떠나거나 Enter 또는 버튼을 누를 때 한 번 부른다. **값은 여기서 저장한다** |
 | `onValueCommit` | `(value: string \| null) => void` | 고르기를 마쳤을 때. 최근 색 목록처럼 놓치거나 여러 번 불려도 괜찮은 일에만 쓴다. 저장 버튼의 클릭보다 늦거나 오지 않을 수 있고, Safari는 창을 닫기 전에도 여러 번 부를 수 있다 |
 | `placeholder` | string | 비웠을 때 쓰이는 기본색(`#2b7fff`)을 준다. 네모 칸도 그 색을 보인다. 색이 아니면 네모 칸은 사선이다 |
+| `messages` | `{ invalid, required, pick, pickEmpty }` | 부품이 스스로 보이는 문구를 일부만 바꾼다. 앱이 합쇼체이거나 다른 언어일 때 준다. `pick`·`pickEmpty`는 색 고르기 버튼의 이름이다 |
 | 나머지 | `TextField`와 같다 | `size`·`variant`·`suffix`·`disabled`·`readOnly`·`required`·`name`. `prefix`는 받지 않는다. `ref`는 글자 칸이고 `onChange`는 글자를 칠 때만 불린다 |
 
 - `#` 생략, 대문자, 앞뒤 공백, 3자리(`#abc`)를 읽어 `#aabbcc`로 고친다. 투명도가 붙은 4·8자리와 `red` 같은 이름은 읽지 못한다.

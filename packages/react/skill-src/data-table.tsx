@@ -47,6 +47,8 @@
  * | `data` | `readonly T[]` | 행 데이터 |
  * | `rowKey` | 필드 이름 또는 `(row) => key` | 문자열·유한 숫자만 허용(아니면 에러) |
  * | `caption` | string | 필수. 표 이름 |
+ * | `hideCaption` | boolean | 바로 위에 같은 제목이 있을 때 이름을 화면에서만 감춘다. 스크린리더에는 그대로 읽힌다 |
+ * | `flush` | boolean | 첫 칸과 마지막 칸의 바깥 여백을 없애 글자를 화면 제목과 맞춘다. 바탕이 표의 면(`bg-layer-default`)과 같은 곳에서 쓴다. 회색 바탕에서는 글자가 면 끝에 붙어 보인다 |
  * | `columns` | `DataColumn<T>[]` | 또는 `children` render prop의 `Column` (둘 중 하나만) |
  * | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
  * | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |

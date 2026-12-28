@@ -6,16 +6,13 @@ import type { AxeResults } from "axe-core";
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 /** WCAG와 권고 규칙(best-practice)에 걸린 것을 `규칙 선택자`로 준다. */
-async function violations(page: Page, selector: string, skip: string[] = []) {
+async function violations(page: Page, selector: string) {
   await page.addScriptTag({ path: AXE });
-  return page.evaluate(
-    async ([root, rules]) => {
-      const { axe } = window as unknown as { axe: { run(root: string, options: object): Promise<AxeResults> } };
-      const result = await axe.run(root, { rules: Object.fromEntries(rules.map((id) => [id, { enabled: false }])) });
-      return result.violations.flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id} ${target.join(" ")}`));
-    },
-    [selector, skip] as const,
-  );
+  return page.evaluate(async (root) => {
+    const { axe } = window as unknown as { axe: { run(root: string): Promise<AxeResults> } };
+    const result = await axe.run(root);
+    return result.violations.flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id} ${target.join(" ")}`));
+  }, selector);
 }
 
 for (const [name, story, trigger] of [
@@ -33,8 +30,7 @@ for (const [name, story, trigger] of [
     await dialog.getByRole("button", { name: "다음 달" }).click();
     await expect(title).not.toHaveText(before!);
 
-    // 날짜 칸의 이름은 #107에서 따로 고친다.
-    expect(await violations(page, '[role="dialog"]', ["label-content-name-mismatch"])).toEqual([]);
+    expect(await violations(page, '[role="dialog"]')).toEqual([]);
   });
 
 test("SheetGrid: 모서리 칸까지 axe를 통과한다", async ({ page }) => {

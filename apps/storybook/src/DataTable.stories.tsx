@@ -8,6 +8,7 @@ import { FilterToolbox } from "@dg-design/react/filter-toolbox";
 import { SearchIcon } from "@dg-design/react/icon";
 import { Pagination } from "@dg-design/react/pagination";
 import { Select } from "@dg-design/react/select";
+import { Table } from "@dg-design/react/table";
 import { TextField } from "@dg-design/react/text-field";
 import * as React from "react";
 
@@ -59,6 +60,42 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   render: () => (
     <div style={{ maxWidth: 660, padding: 24 }}>
       <DataTable data={users} rowKey="id" caption="사용자 목록" columns={columns} selectable />
+    </div>
+  ),
+};
+
+const plainColumns = columns.map(({ width: _width, pin: _pin, ...column }) => column) as DataColumn<User>[];
+
+/** 화면 제목 바로 아래에 놓은 표. 이름은 감추고 양 끝 칸을 제목과 맞춘다. 바탕이 표의 면과 같은 화면에서 쓴다. */
+export const EdgeAligned: StoryObj<typeof meta> = {
+  name: "Edge aligned",
+  render: () => (
+    <div style={{ padding: 24, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 32, background: "var(--dds-color-bg-layer-default)" }}>
+      <section>
+        <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>사용자</h2>
+        <DataTable data={users} rowKey="id" caption="사용자" hideCaption flush columns={plainColumns} />
+      </section>
+      <section>
+        <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>고르는 사용자</h2>
+        <DataTable data={users} rowKey="id" caption="고르는 사용자" hideCaption flush selectable columns={plainColumns} />
+      </section>
+      <section>
+        <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>요금</h2>
+        <Table.Root flush aria-label="요금">
+          <Table.Header>
+            <Table.Row>
+              <Table.Head>요금제</Table.Head>
+              <Table.Head style={{ textAlign: "end" }}>월</Table.Head>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            <Table.Row>
+              <Table.Cell>기본</Table.Cell>
+              <Table.Cell style={{ textAlign: "end" }}>9,900원</Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table.Root>
+      </section>
     </div>
   ),
 };

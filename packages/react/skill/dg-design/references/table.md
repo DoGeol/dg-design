@@ -20,7 +20,7 @@
 
 | 부품 | 대응 요소 | 메모 |
 | --- | --- | --- |
-| `Table.Root` | `table` | `overflow-x:auto` div로 감싸진다. `wrapperProps`·`wrapperRef`는 감싸는 div용, 나머지 props·`ref`는 table용 |
+| `Table.Root` | `table` | `overflow-x:auto` div로 감싸진다. `wrapperProps`·`wrapperRef`는 감싸는 div용, 나머지 props·`ref`는 table용. `flush`는 첫 칸과 마지막 칸의 바깥 여백을 없애 글자를 표 밖의 제목과 맞춘다 |
 | `Table.Caption` | `caption` | 표 이름 |
 | `Table.Header` · `Table.Body` · `Table.Footer` | `thead` · `tbody` · `tfoot` | |
 | `Table.Row` | `tr` | |
