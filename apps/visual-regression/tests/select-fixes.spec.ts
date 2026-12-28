@@ -36,9 +36,9 @@ test("오류 상태 트리거는 hover 중에도 테두리가 빨갛다", async 
   await expect(trigger).toHaveCSS("border-color", critical);
 
   const valid = page.getByRole("combobox", { name: "좋아하는 과일" });
-  const rest = await valid.evaluate((node) => getComputedStyle(node).borderColor);
+  const rest = await valid.evaluate((node) => getComputedStyle(node).boxShadow);
   await valid.hover();
-  await expect(valid).not.toHaveCSS("border-color", rest);
+  await expect(valid).not.toHaveCSS("box-shadow", rest);
 });
 
 test("Tab은 목록을 닫고 다음 칸으로, Shift+Tab은 이전 칸으로 간다", async ({ page }) => {

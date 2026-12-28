@@ -23,42 +23,25 @@
     align-items: flex-start;
     gap: var(--dds-dimension-x2);
     padding: var(--dds-dimension-x3) var(--dds-dimension-x4);
-    border-radius: var(--dds-radius-r3);
+    border: 1px solid var(--dds-color-stroke-neutral-weak);
+    border-radius: var(--dds-radius-r3_5);
+    background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
+    color: var(--dds-color-fg-neutral);
     font-family: inherit;
   }
 
   /* 입장 모션은 Provider가 data-state를 붙인 항목만 — 정적 View는 마운트 때 움직이지 않는다. */
   .dds-toast[data-state] {
-    animation: dds-toast-in var(--dds-duration-base) var(--dds-easing-out);
+    animation: dds-toast-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
-  /* intent: Badge의 weak 조합(bg-{intent}-weak + fg-{intent})을 그대로 쓴다 —
-     대비 검사 기존 통과분이라 신규 색 토큰이 없다. */
-  .dds-toast--intent_brand {
-    background-color: var(--dds-color-bg-brand-weak);
-    color: var(--dds-color-fg-brand);
-  }
-  .dds-toast--intent_neutral {
-    background-color: var(--dds-color-bg-neutral-weak);
-    color: var(--dds-color-fg-neutral);
-  }
-  .dds-toast--intent_critical {
-    background-color: var(--dds-color-bg-critical-weak);
-    color: var(--dds-color-fg-critical);
-  }
-  .dds-toast--intent_positive {
-    background-color: var(--dds-color-bg-positive-weak);
-    color: var(--dds-color-fg-positive);
-  }
-  .dds-toast--intent_warning {
-    background-color: var(--dds-color-bg-warning-weak);
-    color: var(--dds-color-fg-warning);
-  }
-  .dds-toast--intent_informative {
-    background-color: var(--dds-color-bg-informative-weak);
-    color: var(--dds-color-fg-informative);
-  }
+  /* 뜻은 아이콘 색이 맡고 면은 다른 뜨는 패널과 같다. fg-{intent}는 떠 있는 면 위 글자 대비를 이미 통과한다. */
+  .dds-toast--intent_brand .dds-toast__icon { color: var(--dds-color-fg-brand); }
+  .dds-toast--intent_critical .dds-toast__icon { color: var(--dds-color-fg-critical); }
+  .dds-toast--intent_positive .dds-toast__icon { color: var(--dds-color-fg-positive); }
+  .dds-toast--intent_warning .dds-toast__icon { color: var(--dds-color-fg-warning); }
+  .dds-toast--intent_informative .dds-toast__icon { color: var(--dds-color-fg-informative); }
 
   /* 높이를 제목 한 줄에 맞춰 첫 줄 가운데에 선다 — 아이콘이 더 커도 토스트 높이가 바뀌지 않는다. */
   .dds-toast__icon {
@@ -83,7 +66,7 @@
     margin: 0;
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-toast__description {
@@ -96,7 +79,7 @@
     margin-top: var(--dds-dimension-x1);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   /* Toast.View의 action에 넣은 맨 링크 — 브라우저 기본 파랑은 다크에서 안 읽힌다.
@@ -173,21 +156,22 @@
   }
 
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다.
-     퇴장은 입장(base)보다 짧은 fast. */
+     퇴장은 입장보다 짧은 fast. */
   .dds-toast[data-state="closed"] {
     animation-name: dds-toast-out;
     animation-duration: var(--dds-duration-fast);
+    animation-timing-function: var(--dds-easing-out);
     animation-fill-mode: forwards;
   }
 
   @keyframes dds-toast-in {
     from {
       opacity: 0;
-      transform: translateX(var(--dds-dimension-x4));
+      transform: translateX(var(--dds-dimension-x6)) scale(0.96);
     }
     to {
       opacity: 1;
-      transform: translateX(0);
+      transform: none;
     }
   }
   @keyframes dds-toast-out {
@@ -231,8 +215,7 @@
      끌어서 해제한 경우도 같다 — 손을 뗀 뒤의 이동은 애니메이션이라 뺀다. */
   @media (prefers-reduced-motion: reduce) {
     .dds-toast[data-state] {
-      animation-name: dds-overlay-fade-in;
-      animation-duration: var(--dds-duration-fast);
+      animation: dds-overlay-fade-in var(--dds-duration-fast) var(--dds-easing-out);
     }
     .dds-toast[data-state="closed"] {
       animation-name: dds-overlay-fade-out;

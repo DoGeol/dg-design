@@ -23,7 +23,7 @@
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
-    animation: dds-overlay-pop-in var(--dds-duration-fast) var(--dds-easing-out);
+    animation: dds-overlay-pop-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
   /* 높이가 제한되면 줄어들 것은 목록이지 항목이 아니다 — 구분선(1px)이 사라지고 두 줄 항목이 겹친다.
@@ -35,6 +35,8 @@
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다. */
   .dds-dropdown-menu__content[data-state="closed"] {
     animation-name: dds-overlay-pop-out;
+    animation-duration: var(--dds-duration-fast);
+    animation-timing-function: var(--dds-easing-out);
     animation-fill-mode: forwards;
   }
 
@@ -172,14 +174,14 @@
     color: var(--dds-color-fg-neutral-weak);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
 
   /* reduce는 확대만 빼고 opacity 페이드(fast)를 남긴다(모션 API 결정 §6). presence는 이 길이를 읽어 퇴장을 기다린다. */
   @media (prefers-reduced-motion: reduce) {
     .dds-dropdown-menu__content {
-      animation-name: dds-overlay-fade-in;
+      animation: dds-overlay-fade-in var(--dds-duration-fast) var(--dds-easing-out);
     }
     .dds-dropdown-menu__content[data-state="closed"] {
       animation-name: dds-overlay-fade-out;

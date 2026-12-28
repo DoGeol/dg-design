@@ -77,8 +77,8 @@ export interface DatePickerMessages {
 export interface DatePickerCommonProps {
   /** 닫힌 필드의 버튼에 붙는다. 창 안 입력칸은 `${id}-date`·`${id}-time`이다. */
   id?: string;
-  /** 트리거 크기. xsmall은 데스크톱 28(모바일 밀도에서는 medium), large는 TextField large와 같다. */
-  size?: "xsmall" | "medium" | "large";
+  /** 트리거 크기. TextField와 같은 높이다. xsmall·small은 모바일 밀도에서 medium으로 그린다. */
+  size?: "xsmall" | "small" | "medium" | "large";
   label?: ReactNode;
   description?: ReactNode;
   /** 앱 검증 오류. 닫힌 필드에 critical 테두리와 문구를 그리고 트리거의 `aria-describedby`로 잇는다. */

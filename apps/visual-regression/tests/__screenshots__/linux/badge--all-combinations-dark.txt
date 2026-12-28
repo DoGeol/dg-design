@@ -1,54 +1,54 @@
-dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_small | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_small | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_medium | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_medium | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_large | rgb(131, 232, 231) | rgb(7, 45, 45) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_large | rgb(131, 232, 231) | rgba(0, 0, 0, 0) | none | rgb(131, 232, 231) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_small | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_medium | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(208, 213, 213) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_large | rgb(241, 246, 246) | rgb(36, 39, 39) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(239, 149, 142) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_small | rgb(243, 177, 171) | rgb(75, 9, 11) | none | rgb(243, 177, 171) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_small | rgb(132, 232, 226) | rgb(7, 45, 43) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_small | rgb(132, 232, 226) | rgba(0, 0, 0, 0) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_medium | rgb(132, 232, 226) | rgb(7, 45, 43) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_medium | rgb(132, 232, 226) | rgba(0, 0, 0, 0) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_weak dds-badge--size_large | rgb(132, 232, 226) | rgb(7, 45, 43) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_brand dds-badge--variant_outline dds-badge--size_large | rgb(132, 232, 226) | rgba(0, 0, 0, 0) | none | rgb(132, 232, 226) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(204, 213, 220) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(204, 213, 220) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(204, 213, 220) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_large | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_outline dds-badge--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(251, 141, 133) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_small | rgb(243, 177, 171) | rgb(67, 21, 20) | none | rgb(243, 177, 171) | none
 dds-badge dds-badge--intent_critical dds-badge--variant_outline dds-badge--size_small | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(239, 149, 142) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_medium | rgb(243, 177, 171) | rgb(75, 9, 11) | none | rgb(243, 177, 171) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(251, 141, 133) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_medium | rgb(243, 177, 171) | rgb(67, 21, 20) | none | rgb(243, 177, 171) | none
 dds-badge dds-badge--intent_critical dds-badge--variant_outline dds-badge--size_medium | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(239, 149, 142) | none | rgb(15, 18, 18) | none
-dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_large | rgb(243, 177, 171) | rgb(75, 9, 11) | none | rgb(243, 177, 171) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(251, 141, 133) | none | rgb(12, 18, 23) | none
+dds-badge dds-badge--intent_critical dds-badge--variant_weak dds-badge--size_large | rgb(243, 177, 171) | rgb(67, 21, 20) | none | rgb(243, 177, 171) | none
 dds-badge dds-badge--intent_critical dds-badge--variant_outline dds-badge--size_large | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(87, 206, 97) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(87, 206, 97) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_small | rgb(131, 242, 137) | rgb(6, 48, 11) | none | rgb(131, 242, 137) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_outline dds-badge--size_small | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
-dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(87, 206, 97) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(87, 206, 97) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(131, 242, 137) | rgb(6, 48, 11) | none | rgb(131, 242, 137) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_outline dds-badge--size_medium | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
-dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(87, 206, 97) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(87, 206, 97) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_large | rgb(131, 242, 137) | rgb(6, 48, 11) | none | rgb(131, 242, 137) | none
 dds-badge dds-badge--intent_positive dds-badge--variant_outline dds-badge--size_large | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
-dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(240, 208, 141) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(243, 191, 66) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_weak dds-badge--size_small | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_outline dds-badge--size_small | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
-dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(240, 208, 141) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(243, 191, 66) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_weak dds-badge--size_medium | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_outline dds-badge--size_medium | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
-dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(240, 208, 141) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_warning dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(243, 191, 66) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_weak dds-badge--size_large | rgb(240, 208, 141) | rgb(49, 36, 5) | none | rgb(240, 208, 141) | none
 dds-badge dds-badge--intent_warning dds-badge--variant_outline dds-badge--size_large | rgb(240, 208, 141) | rgba(0, 0, 0, 0) | none | rgb(240, 208, 141) | none
-dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_small | rgb(15, 18, 18) | rgb(128, 182, 238) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_small | rgb(12, 18, 23) | rgb(128, 182, 238) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_weak dds-badge--size_small | rgb(128, 182, 238) | rgb(6, 40, 70) | none | rgb(128, 182, 238) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_outline dds-badge--size_small | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
-dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_medium | rgb(15, 18, 18) | rgb(128, 182, 238) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_medium | rgb(12, 18, 23) | rgb(128, 182, 238) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_weak dds-badge--size_medium | rgb(128, 182, 238) | rgb(6, 40, 70) | none | rgb(128, 182, 238) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_outline dds-badge--size_medium | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none
-dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_large | rgb(15, 18, 18) | rgb(128, 182, 238) | none | rgb(15, 18, 18) | none
+dds-badge dds-badge--intent_informative dds-badge--variant_solid dds-badge--size_large | rgb(12, 18, 23) | rgb(128, 182, 238) | none | rgb(12, 18, 23) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_weak dds-badge--size_large | rgb(128, 182, 238) | rgb(6, 40, 70) | none | rgb(128, 182, 238) | none
 dds-badge dds-badge--intent_informative dds-badge--variant_outline dds-badge--size_large | rgb(128, 182, 238) | rgba(0, 0, 0, 0) | none | rgb(128, 182, 238) | none

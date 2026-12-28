@@ -119,7 +119,7 @@ export function useOverlayPosition(
         ],
       }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
         // 크기 없는 커서 기준점은 영역 모서리에 닿기만 해도 가려진 것으로 나온다.
-        const { width, height } = reference.getBoundingClientRect();
+        const { left, top, width, height } = reference.getBoundingClientRect();
         const covered =
           (width > 0 && height > 0 && middlewareData.hide?.referenceHidden) || isInCoveredPanel(reference);
         const coveredChanged = covered !== Boolean(floating.style.clipPath);
@@ -128,6 +128,12 @@ export function useOverlayPosition(
         if (coveredChanged) openPanels.forEach((updatePanel, panel) => panel !== floating && updatePanel());
         floating.style.left = `${x}px`;
         floating.style.top = `${y + (finalPlacement.startsWith("top") ? overlap : -overlap)}px`;
+
+        // 누른 자리에서 펼쳐진다(overlay-motion.css의 확대 기준점).
+        const side = finalPlacement.split("-")[0]!;
+        const far = side === "top" || side === "left" ? "100%" : "0%";
+        floating.style.transformOrigin =
+          side === "left" || side === "right" ? `${far} ${top + height / 2 - y}px` : `${left + width / 2 - x}px ${far}`;
 
         // 열릴 때의 포커스·활성 표시는 높이를 줄이기 전에 스크롤됐다 — 줄어든 목록 안으로 다시 맞춘다.
         if (!positioned) {
@@ -139,7 +145,6 @@ export function useOverlayPosition(
 
         if (!arrowElement || !middlewareData.arrow) return;
         const { x: arrowX, y: arrowY } = middlewareData.arrow;
-        const side = finalPlacement.split("-")[0]!;
         const staticSide = STATIC_SIDE[side]!;
         // flip 이후의 최종 side. CSS가 패널 밖으로 나온 두 변에만 테두리를 그린다.
         arrowElement.dataset.side = side;

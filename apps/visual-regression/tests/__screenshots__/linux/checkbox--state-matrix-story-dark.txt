@@ -1,162 +1,162 @@
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(240, 70, 70) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_small | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(240, 70, 70) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_medium | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_medium | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgb(58, 62, 62) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgb(48, 63, 73) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(170, 170, 170) | rgba(0, 0, 0, 0) | none | rgb(170, 170, 170) | none
-dds-checkbox__box | rgb(137, 141, 141) | rgb(58, 62, 62) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(127, 143, 153) | rgb(27, 40, 49) | none | rgba(0, 0, 0, 0) | none
+dds-checkbox__box::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(240, 70, 70) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(36, 48, 55) | none | rgb(240, 70, 70) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-checkbox dds-checkbox--size_large | rgb(241, 246, 246) | rgba(0, 0, 0, 0) | none | rgb(241, 246, 246) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-checkbox dds-checkbox--size_large | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-checkbox__input | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
-dds-checkbox__box | rgb(15, 18, 18) | rgb(87, 197, 197) | none | rgba(0, 0, 0, 0) | none
-dds-checkbox__box::before | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
-dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(15, 18, 18) | rgba(0, 0, 0, 0) | none | rgb(15, 18, 18) | none
+dds-checkbox__box | rgb(12, 18, 23) | rgb(89, 197, 191) | none | rgb(89, 197, 191) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-checkbox__box::before | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(12, 18, 23) | rgba(0, 0, 0, 0) | none | rgb(12, 18, 23) | none

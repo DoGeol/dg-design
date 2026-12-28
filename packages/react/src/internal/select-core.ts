@@ -15,6 +15,7 @@ export const selectTrigger = cva("dds-select__trigger", {
   variants: {
     size: {
       xsmall: "dds-select__trigger--size_xsmall",
+      small: "dds-select__trigger--size_small",
       medium: "dds-select__trigger--size_medium",
       large: "dds-select__trigger--size_large",
     },

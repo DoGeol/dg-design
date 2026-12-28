@@ -13,6 +13,7 @@
     --dds-slider-filled: var(--dds-color-bg-brand-solid);
     --dds-slider-rest: var(--dds-color-bg-neutral-weak-pressed);
     --dds-slider-rest-edge: var(--dds-color-stroke-neutral);
+    --dds-slider-groove: inset 0 1px 2px rgb(0 0 0 / 0.16);
     /* 남은 구간은 옅은 면 + 1px 경계다 — 면이 진하면 채움과(1.2:1), 옅기만 하면 페이지와(1.48:1) 안 갈린다.
        경계를 border로 그으면 손잡이가 1px 밀려 배경 세 겹으로 그린다: 채움, 1px 안쪽 면, 경계색. */
     --dds-slider-track:
@@ -34,14 +35,14 @@
      -webkit-slider-runnable-track는 명시 height가 입력 박스 높이보다 작으면
      세로 중앙 정렬되므로 시각 두께는 그대로다. */
   .dds-slider--size_small {
-    --dds-slider-track-height: 4px;
-    --dds-slider-thumb-size: 14px;
+    --dds-slider-track-height: 6px;
+    --dds-slider-thumb-size: 16px;
     height: var(--dds-size-touch-target);
   }
 
   .dds-slider--size_medium {
-    --dds-slider-track-height: 6px;
-    --dds-slider-thumb-size: 18px;
+    --dds-slider-track-height: 8px;
+    --dds-slider-thumb-size: 20px;
     height: var(--dds-size-touch-target);
   }
 
@@ -51,6 +52,7 @@
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
     background: var(--dds-slider-track);
+    box-shadow: var(--dds-slider-groove);
     border: none;
   }
 
@@ -60,6 +62,7 @@
     height: var(--dds-slider-track-height);
     border-radius: var(--dds-radius-r-full);
     background: var(--dds-slider-track);
+    box-shadow: var(--dds-slider-groove);
     border: none;
   }
 
@@ -71,15 +74,16 @@
     width: var(--dds-slider-thumb-size);
     height: var(--dds-slider-thumb-size);
     border-radius: var(--dds-radius-r-full);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-raised);
     border: var(--dds-dimension-x0_5) solid var(--dds-color-bg-brand-solid);
+    box-shadow: var(--dds-shadow-raised);
     margin-top: calc((var(--dds-slider-track-height) - var(--dds-slider-thumb-size)) / 2);
     cursor: pointer;
     transition: box-shadow var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):hover::-webkit-slider-thumb {
-    box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak);
+    box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak), var(--dds-shadow-raised-hover);
   }
 
   /* Firefox Thumb */
@@ -88,14 +92,15 @@
     width: var(--dds-slider-thumb-size);
     height: var(--dds-slider-thumb-size);
     border-radius: var(--dds-radius-r-full);
-    background-color: var(--dds-color-bg-layer-default);
+    background-color: var(--dds-color-bg-raised);
     border: var(--dds-dimension-x0_5) solid var(--dds-color-bg-brand-solid);
+    box-shadow: var(--dds-shadow-raised);
     cursor: pointer;
     transition: box-shadow var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   .dds-slider:not(:is(:disabled, [disabled], [data-disabled])):hover::-moz-range-thumb {
-    box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak);
+    box-shadow: 0 0 0 6px var(--dds-color-bg-brand-weak), var(--dds-shadow-raised-hover);
   }
 
   /* 오류: 벤더 선택자는 한 규칙으로 묶으면 모르는 브라우저가 통째로 버린다. */
@@ -128,6 +133,7 @@
     --dds-slider-filled: var(--dds-color-fg-disabled);
     --dds-slider-rest: var(--dds-color-bg-disabled);
     --dds-slider-rest-edge: var(--dds-color-bg-disabled);
+    --dds-slider-groove: none;
   }
 
   .dds-slider:is(:disabled, [disabled], [data-disabled])::-webkit-slider-thumb {
@@ -151,6 +157,7 @@
       --dds-color-stroke-neutral: CanvasText;
       --dds-color-bg-disabled: Canvas;
       --dds-color-fg-disabled: GrayText;
+      --dds-slider-groove: none;
     }
     .dds-slider:is(:disabled, [disabled], [data-disabled]) {
       --dds-slider-rest-edge: GrayText;

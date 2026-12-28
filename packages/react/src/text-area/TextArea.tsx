@@ -13,6 +13,7 @@ const textArea = cva("dds-text-area", {
   variants: {
     size: {
       xsmall: "dds-text-area--size_xsmall",
+      small: "dds-text-area--size_small",
       medium: "dds-text-area--size_medium",
       large: "dds-text-area--size_large",
     },

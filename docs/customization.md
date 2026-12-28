@@ -48,6 +48,8 @@ react 0.23.0의 xsmall 입력(TextField·TextArea·Select·MultiSelect)은 token
 
 react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-color-bg-layer-floating`을 읽는다. 이 변수가 없으면 패널 배경이 투명해진다 — **react 0.32.0 이상은 tokens 0.14.0 이상과 함께 올린다.** `createTheme` 결과를 파일로 저장해 쓰는 앱은 새 tokens로 다시 생성한다.
 
+react 0.37.0의 새 모양은 tokens 0.15.0의 그림자(`--dds-shadow-inset`·`card`·`raised`·`raised-hover`), 면(`--dds-color-bg-raised`·`bg-layer-base`), 테두리(`--dds-color-stroke-raised`·`stroke-field-*`), 움직임(`--dds-duration-spring`·`--dds-easing-spring`·`glide`), `field-small` 역할을 읽는다. 이 변수가 없으면 입력과 외곽선 버튼의 배경이 투명해지고 창이 열리는 움직임이 멈춘다 — **react 0.37.0 이상은 tokens 0.15.0 이상과 함께 올리고 함께 내린다.** 저장해 둔 `createTheme` CSS는 다시 생성한다.
+
 ## 다크 모드와 중첩 스코프
 
 `<html data-dds-theme="dark">`가 문서 전체를 다크로 바꾼다. 하위 요소에 `data-dds-theme="light"` 또는 `"dark"`를 붙이면 그 서브트리만 해당 모드가 된다 — 다크 안의 라이트, 라이트 안의 다크, 여러 겹 중첩 모두 **가장 가까운 조상의 값**을 따른다(tokens 0.8.0부터).
@@ -64,7 +66,16 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 
 Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 DatePicker 팝오버는 `body`에 붙지만 트리거가 속한 구역의 테마를 따른다. Dialog·Sheet는 문서 테마를 따른다. 전체 화면 요소나 네이티브 `<dialog>` 안에서 연 오버레이는 `body` 대신 그 안에 붙지만 테마 규칙은 같다. 구역 테마가 필요하면 `Content`에 `data-dds-theme`를 직접 준다.
 
-면은 두 층이다. 페이지·카드는 `--dds-color-bg-layer-default`, 그 위에 떠 있는 면은 `--dds-color-bg-layer-floating`이다. 라이트에서는 둘 다 흰색이고 다크에서는 떠 있는 면이 한 단계 밝다. 앱이 직접 만드는 팝업에도 뒤의 것을 쓴다.
+면은 네 단계다. 앱이 직접 만드는 면도 아래 짝을 쓴다. 그림자 값은 테마마다 달라서 중첩 스코프를 따라 바뀐다(tokens 0.15.0부터).
+
+| 높이 | 배경 | 그림자 | 쓰는 곳 |
+|---|---|---|---|
+| 바닥 | `--dds-color-bg-layer-base` | 없음(파인 면은 `--dds-shadow-inset`) | 페이지, 읽기 전용 입력 |
+| 평평 | `--dds-color-bg-layer-default` | `--dds-shadow-card` | 카드, 표 |
+| 솟음 | `--dds-color-bg-raised` | `--dds-shadow-raised`, hover는 `raised-hover` | 버튼, 입력, 필터 칩 |
+| 뜸 | `--dds-color-bg-layer-floating` | `--dds-shadow-overlay` | 창, 메뉴, 토스트, 앱이 만드는 팝업 |
+
+경계는 그림자가 아니라 테두리 1px가 맡는다. 다크에서는 그림자가 거의 안 보이고 고대비 모드는 그림자를 지운다. 페이지 배경을 `bg-layer-default`로 두던 앱은 그대로 두어도 된다. 카드와 페이지가 같은 색이고 테두리와 그림자만 카드를 구분한다.
 
 스코프가 먹는 조건 둘:
 
@@ -79,24 +90,25 @@ Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 D
 |---|---|---|
 | `--dds-space-page-inset` · `field-gap` · `group-gap` | 32 · 12 · 24 | 20 · 14 · 28 |
 | `--dds-space-panel-inset` · `field-inset` · `sheet-inset` | 40 · 12 · 24 | 20 · 16 · 20 |
-| `--dds-space-field-xsmall-inset` | 8 | 16 |
+| `--dds-space-field-xsmall-inset` · `field-small-inset` | 8 · 10 | 16 · 16 |
 | `--dds-space-select-panel-inset` · `menu-inset` · `tab-inset` · `tab-panel-gap` | 8 · 6 · 12 · 24 | 같음 |
 | `--dds-space-list-inset` · `list-leading-gap` | 12 · 8 | 16 · 8 |
 | `--dds-size-field-height` · `cta-height` | 40 · 48 | 56 · 52 |
-| `--dds-size-field-xsmall-height` | 28 | 56 |
-| `--dds-size-option-height` · `menu-item-height` · `chip-height` | 36 · 36 · 24 | 48 · 48 · 32 |
+| `--dds-size-field-xsmall-height` · `field-small-height` | 28 · 32 | 56 · 56 |
+| `--dds-size-option-height` · `menu-item-height` · `chip-height` · `filter-chip-height` | 36 · 36 · 24 · 28 | 48 · 48 · 32 · 32 |
 | `--dds-size-list-row-1` · `list-row-2` · `setting-row-height` | 48 · 56 · 48 | 56 · 64 · 56 |
 | `--dds-size-touch-target` | 24 | 44 |
-| `--dds-size-mark` · `tab-height` · `table-row` | 16 · 40 · 44 | 같음 |
-| `--dds-radius-field` · `button` | 4 · 6 | 14 · 12 |
-| `--dds-radius-field-xsmall` / `--dds-font-size-field-xsmall` / `--dds-line-height-field-xsmall` | 4 / 12 / 16 | 14 / 16 / 24 |
-| `--dds-radius-select-panel` · `option` · `menu` · `menu-item` · `chip` · `sheet` · `setting-row` | 12 · 4 · 12 · 6 · 6 · 0 · 14 | 같음 |
+| `--dds-size-mark` · `tab-height` · `table-row` | 18 · 40 · 44 | 같음 |
+| `--dds-radius-field` · `button` | 10 · 10 | 14 · 12 |
+| `--dds-radius-field-xsmall` / `--dds-font-size-field-xsmall` / `--dds-line-height-field-xsmall` | 8 / 12 / 16 | 14 / 16 / 24 |
+| `--dds-radius-field-small` / `--dds-font-size-field-small` / `--dds-line-height-field-small` | 8 / 13 / 18 | 14 / 16 / 24 |
+| `--dds-radius-select-panel` · `option` · `menu` · `menu-item` · `chip` · `sheet` · `setting-row` | 16 · 8 · 14 · 8 · 9999 · 0 · 14 | 같음 |
 | `--dds-font-size-field` · `body` / `--dds-line-height-body` | 14 · 14 / 19 | 16 · 16 / 24 |
 
-값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 화면 폭 35rem 이하에서는 밀도와 상관없이 20px를 넘지 않는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
+값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표이고, 반경과 작은 크기는 [새 디자인](decisions/2026-12-28-new-look.md)에서 바꿨다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 화면 폭 35rem 이하에서는 밀도와 상관없이 20px를 넘지 않는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
 
 - **루트에만 붙인다.** 테마와 달리 하위 요소 중첩을 지원하지 않는다 — Dialog·Popover 같은 포털은 `body`에 붙어 하위 스코프를 벗어나므로, 화면 일부만 모바일로 두면 그 안에서 연 오버레이가 데스크톱 값으로 열린다.
-- **속성이 없어도 터치 기기(`pointer: coarse`)에서는 네 값이 모바일 값이 된다**: `--dds-size-touch-target`(44), `--dds-font-size-field`·`--dds-font-size-field-xsmall`(16), `--dds-line-height-field-xsmall`(24). iOS는 16px 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 입력 높이는 데스크톱 값 그대로다.
+- **속성이 없어도 터치 기기(`pointer: coarse`)에서는 여섯 값이 모바일 값이 된다**: `--dds-size-touch-target`(44), `--dds-font-size-field`·`field-small`·`field-xsmall`(16), `--dds-line-height-field-small`·`field-xsmall`(24). iOS는 16px 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 입력 높이는 데스크톱 값 그대로다.
 - 언제 모바일로 둘지(뷰포트 폭, 기기, 사용자 설정)는 소비 앱이 정한다.
 - 역할 토큰을 `:root`에서 오버라이드하면 그 값이 밀도와 상관없이 쓰인다(tokens.css보다 나중에 로드되면 같은 명시도의 밀도 블록을 이긴다). 밀도마다 다르게 두려면 `:root:not([data-dds-density="mobile"])`과 `[data-dds-density="mobile"]`에 나눠 적는다.
 

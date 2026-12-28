@@ -11,6 +11,7 @@ import { InfoIcon } from "../icon/info-icon";
 import { PositiveIcon } from "../icon/positive-icon";
 import { WarningIcon } from "../icon/warning-icon";
 import { registerNotificationLayer } from "../internal/dialog-stack";
+import { springTiming } from "../internal/motion-tokens";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
 import { useReorderFlip } from "../internal/use-reorder-flip";
@@ -79,9 +80,6 @@ export interface ToastHandle {
 const DURATION_MS = 5000;
 /** `max`의 기본값. 이보다 많으면 화면 한쪽이 목록이 되고 아래쪽이 잘린다. */
 const DEFAULT_MAX = 3;
-/** 스냅백 길이·곡선. WAAPI는 CSS 변수를 못 읽어 토큰과 같은 값을 여기 적는다(base / easing-out). */
-const SNAP_BACK_MS = 200;
-const EASING = "cubic-bezier(0, 0, 0.2, 1)";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -285,10 +283,7 @@ function ToastItem({ entry, closeLabel, heldRef, returnFocusRef, onClose, onExit
       node.style.opacity = "";
       // reduce에서는 되돌아가는 것도 이동이라 즉시 제자리다.
       if (prefersReducedMotion()) return;
-      node.animate([from, { transform: "none", opacity: "1" }], {
-        duration: SNAP_BACK_MS,
-        easing: EASING,
-      });
+      node.animate([from, { transform: "none", opacity: "1" }], springTiming(node, "spring"));
     },
   });
 

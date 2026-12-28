@@ -24,7 +24,7 @@
  * | --- | --- | --- |
  * | `Select.Root` | `value`·`defaultValue`·`onValueChange`·`name`·`disabled`·`required`·`presentation` | `disabled`는 트리거를 끄고 값도 폼 제출에서 뺀다. `required`는 값 없이 폼이 제출되지 않게 한다(안 주면 `Field.Root`의 `required`를 따른다). `presentation`: `popover`(기본)·`sheet`·`auto`(루트 `data-dds-density="mobile"`이면 Sheet) |
  * | `Select.Root` | `search`(`content`)·`filter`·`onSearchChange`·`searchProps` | 목록 위에 검색 입력을 둔다. 기본 필터는 `textValue`(없으면 표시 글자)에 검색어가 들어 있는지 본다. `filter={null}`이면 거르지 않는다(서버 검색). 닫으면 검색어를 비우며 `onSearchChange("")`를 부른다. `searchProps`는 `placeholder`·`aria-label`·핸들러 |
- * | `Select.Trigger` | `placeholder`·`variant`(`field` 기본·`chip`)·`size`·`active` | 선택 값의 표시 이름을 보여 준다. `size`는 variant마다 다르다 — `field`: `xsmall`(28, 모바일 밀도에서는 `medium`)·`medium` 기본·`large`, `chip`: `small`(20, 모바일은 `medium`)·`medium` 기본 |
+ * | `Select.Trigger` | `placeholder`·`variant`(`field` 기본·`chip`)·`size`·`active` | 선택 값의 표시 이름을 보여 준다. `size`는 variant마다 다르다 — `field`: `xsmall`(28)·`small`(32)·`medium` 기본·`large`(모바일 밀도에서 앞의 둘은 `medium`), `chip`: `small`(20, 모바일은 `medium`)·`medium` 기본 |
  * | `Select.Content` | `title`·`emptyText` | `title`은 Sheet 표시일 때 보이는 제목, `emptyText`는 옵션이 하나도 없을 때(불러오는 중 등) 보일 문구. 검색을 켜면 보일 옵션이 없을 때의 문구이고 기본은 "검색 결과가 없습니다."(`null`이면 없음). 검색 팝오버에서 `className`·`style`은 패널에, `ref`와 나머지는 목록에 붙는다 |
  * | `Select.Option` | `value`·`disabled`·`label`·`textValue` | `label`: 트리거에 보일 이름(children이 풍부할 때), `textValue`: 타이핑 검색용. `value=""`는 비어 있음을 고르는 옵션이다 — `required`는 채우지 못한다 |
  * | `Select.Group` · `Select.Label` | — | 옵션 묶음과 묶음 제목 |

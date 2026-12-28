@@ -64,7 +64,7 @@
 
   .dds-breadcrumb__page {
     color: var(--dds-color-fg-neutral);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-breadcrumb__separator {

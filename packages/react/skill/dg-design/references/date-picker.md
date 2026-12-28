@@ -37,7 +37,7 @@
 | `open`·`defaultOpen`·`onOpenChange` | boolean, `(open: boolean) => void` | 창의 열림. `open`을 주면 앱이 `onOpenChange`를 받아 바꿔야 열리고 닫힌다. 휴대폰의 뒤로 가기로 창만 닫을 때 쓴다 |
 | `label`·`description`·`locale`·`name` | | `name`을 주면 폼 제출에 실린다 |
 | `id` | | 닫힌 버튼에 붙는다. 밖에 둔 `<label htmlFor>`와 앵커가 닿는다 |
-| `size` | `xsmall` · `medium`(기본) · `large` | 트리거만. `xsmall`은 28(모바일 밀도에서는 `medium`), `large`는 TextField large와 같다 |
+| `size` | `xsmall` · `small` · `medium`(기본) · `large` | 트리거만. 높이는 TextField의 같은 이름 크기와 같다(28·32·40·48, 모바일 밀도에서 앞의 둘은 `medium`) |
 | `hourCycle` | `12` · `24` | 시간 입력과 표시. 넘기지 않으면 `locale`을 따른다 |
 | `required` | | 라벨 옆 별표와 스크린리더용 "필수"를 붙이고, 창 안에서 빈 값을 확정하지 못하게 한다. 빈 채로 폼을 제출하는 것은 막지 않으니 앱에서 검증해 `error`로 알린다. 바깥 `Field.Root`의 `required`도 똑같이 받는다 |
 | `minValue`·`maxValue`·`isDateUnavailable` | | 제약. 위반하면 열린 패널에, 바깥을 눌러 닫혀 입력이 버려지면 닫힌 필드에 이유를 보인다 |

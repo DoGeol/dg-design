@@ -77,12 +77,12 @@ test("RadioGroup segmented: 좁으면 안에서만 스크롤되고 선택한 항
     await expect(frame.getByRole("radio", { name })).toBeChecked();
     const [view, target] = [await box(group), await box(item(name))];
     // 긴 항목은 보이는 폭보다 넓을 수 있다 — 시작 쪽이 보이면 된다.
-    expect(target.x).toBeGreaterThanOrEqual(view.x + 2);
+    expect(target.x).toBeGreaterThanOrEqual(view.x + 3);
     expect(target.x).toBeLessThan(view.x + view.width / 2);
-    // 링 2px가 트랙의 위아래 여백 2px 안에 들어간다.
+    // 링 2px가 트랙의 위아래 여백 3px 안에 들어간다.
     expect(await item(name).evaluate((el) => getComputedStyle(el).outlineOffset)).toBe("0px");
-    expect(target.y - view.y).toBe(2);
-    expect(view.y + view.height - target.y - target.height).toBe(2);
+    expect(target.y - view.y).toBe(3);
+    expect(view.y + view.height - target.y - target.height).toBe(3);
   }
 });
 
@@ -91,11 +91,11 @@ test("RadioGroup segmented: 큰 글자에서는 트랙이 자라고 옆의 높�
   const frame = page.getByTestId("motion-segmented");
   const group = frame.getByRole("radiogroup");
   await frame.evaluate((el) => (el.style.cssText = "display: flex; height: 200px"));
-  expect((await box(group)).height).toBe(36);
+  expect((await box(group)).height).toBe(40);
   await page.evaluate(() => (document.documentElement.style.fontSize = "48px"));
   const label = await box(group.locator(".dds-radio__label").first());
   const view = await box(group);
-  expect(view.height).toBeGreaterThan(36);
+  expect(view.height).toBeGreaterThan(40);
   expect(label.y).toBeGreaterThanOrEqual(view.y);
   expect(label.y + label.height).toBeLessThanOrEqual(view.y + view.height);
 });
@@ -165,7 +165,7 @@ for (const theme of ["light", "dark"]) {
 
 for (const [id, item, desktop] of [
   ["checkbox--with-label", ".dds-checkbox", 19],
-  ["switch--with-label", ".dds-switch", 20],
+  ["switch--with-label", ".dds-switch", 22],
   ["radiogroup--functional-demo", ".dds-radio", 19],
 ] as const) {
   test(`${item} 라벨 행: 모바일 밀도 44, 데스크톱 ${desktop}`, async ({ page }) => {
@@ -289,9 +289,10 @@ test("Switch·Slider: 오류면 컨트롤에 critical 선이 생기고 비활성
   const control = page.getByRole("switch");
   const track = page.locator(".dds-switch__track");
   const critical = await token(track, "--dds-color-stroke-critical");
-  await expect(track).not.toHaveCSS("box-shadow", `${critical} 0px 0px 0px 1px`);
+  const line = (color: string) => new RegExp(`^${color.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`);
+  await expect(track).not.toHaveCSS("box-shadow", line(critical));
   await control.evaluate((el) => el.setAttribute("aria-invalid", "true"));
-  await expect(track).toHaveCSS("box-shadow", `${critical} 0px 0px 0px 1px`);
+  await expect(track).toHaveCSS("box-shadow", line(critical));
   await control.evaluate((el: HTMLInputElement) => (el.disabled = true));
   await expect(track).toHaveCSS("box-shadow", "none");
 

@@ -3,9 +3,17 @@
     display: inline-flex;
     align-items: center;
     gap: var(--dds-dimension-x1);
+    box-sizing: border-box;
+    /* 세로 flex에 넣어도 알약이 줄 끝까지 늘어나지 않는다. */
+    width: fit-content;
     max-width: 100%;
+    /* 한 줄이면 24 높이의 알약이고, 문구가 두 줄이 되어도 모서리가 글자를 파먹지 않는다. */
+    padding: var(--dds-dimension-x1) var(--dds-dimension-x2_5) var(--dds-dimension-x1) var(--dds-dimension-x1_5);
+    border-radius: var(--dds-radius-r3);
+    background-color: var(--dds-color-bg-neutral-weak);
     font-family: inherit;
     font-size: var(--dds-font-size-t2);
+    font-weight: var(--dds-font-weight-medium);
     line-height: var(--dds-line-height-t2);
     color: var(--dds-color-fg-neutral-weak);
     word-break: keep-all;
@@ -57,9 +65,21 @@
   }
 
   /* 저장 완료에서만 켜진다. 도중에 다른 status가 오면 이 속성이 사라져 전환이 즉시 취소된다.
-     reduce에서도 유지 — 위치·크기 변화 없이 opacity만 바꾸므로 없앨 이유가 없다. */
+     reduce에서도 투명도는 유지한다 — 위치·크기가 변하지 않는다. */
   .dds-save-status__icon[data-crossfade] > [data-layer] {
     transition: opacity var(--dds-duration-fast) var(--dds-easing-out);
+  }
+
+  /* 저장이 끝나면 체크가 Checkbox처럼 튀어나온다. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-save-status--status_saving .dds-save-status__icon > [data-layer="glyph"] {
+      transform: scale(0.5);
+    }
+    .dds-save-status__icon[data-crossfade] > [data-layer="glyph"] {
+      transition:
+        opacity var(--dds-duration-fast) var(--dds-easing-out),
+        transform var(--dds-duration-spring) var(--dds-easing-spring);
+    }
   }
 
   /* 사라지는 스피너는 회전을 멈춘다 — 보이지 않는 무한 애니메이션은 비용만 낸다.
@@ -76,6 +96,7 @@
   }
 
   .dds-save-status--status_dirty {
+    background-color: var(--dds-color-bg-warning-weak);
     color: var(--dds-color-fg-warning);
   }
 
@@ -84,6 +105,7 @@
   }
 
   .dds-save-status--status_error {
+    background-color: var(--dds-color-bg-critical-weak);
     color: var(--dds-color-fg-critical);
   }
 }

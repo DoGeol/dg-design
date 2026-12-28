@@ -202,6 +202,18 @@ describe("RadioGroup 선택 전환", () => {
     expect(motionOn()).toBe(false);
   });
 
+  it("Safari처럼 label이 넘긴 input 클릭의 detail이 0이어도 모션을 켠다", async () => {
+    const zero = (event: MouseEvent) =>
+      event.target instanceof HTMLInputElement && event.detail > 0 && Object.defineProperty(event, "detail", { value: 0 });
+    document.addEventListener("click", zero, true);
+    const user = userEvent.setup();
+    render(<Basic defaultValue="standard" />);
+
+    await user.click(screen.getByText("빠른배송"));
+    expect(motionOn()).toBe(true);
+    document.removeEventListener("click", zero, true);
+  });
+
   it("키보드 화살표 선택은 모션을 켜지 않고 남아 있던 모션도 끈다", async () => {
     const user = userEvent.setup();
     render(<Basic defaultValue="standard" />);

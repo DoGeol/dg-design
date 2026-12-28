@@ -8,6 +8,7 @@ import { markFieldControl, useFieldControl } from "../field/field-context";
 import { CheckIcon } from "../icon/check-icon";
 import { MinusIcon } from "../icon/minus-icon";
 import { mergeRefs } from "../internal/merge-refs";
+import { transitionsSettled } from "../internal/motion-tokens";
 
 const checkbox = cva("dds-checkbox", {
   variants: {
@@ -68,17 +69,28 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     });
 
     // 포인터로 누른 변경만 모션을 허용한다. label을 눌러도 결국 input click 하나로 도착하므로
-    // (실측: PointerEvent detail=1) 여기 한 곳에서만 판단하면 label·input 클릭이 중복되지 않는다.
+    // 여기 한 곳에서만 판단하면 label·input 클릭이 중복되지 않는다.
     // 키보드 활성화는 detail=0이라 같은 자리에서 걸러지고, 그때 남아 있던 모션 상태도 함께 꺼진다.
+    // Safari는 label이 넘긴 input click도 detail=0이라, 바로 앞의 label 클릭을 기억해 구분한다.
     // 사용자가 preventDefault로 취소하면 값이 안 바뀌므로 모션도 켜지 않는다.
     const [pointerMotion, setPointerMotion] = React.useState(false);
+    const labelClickRef = React.useRef(false);
     const handleClick = (event: React.MouseEvent<HTMLInputElement>) => {
       onClick?.(event);
-      setPointerMotion(motion === "auto" && event.detail > 0 && !event.defaultPrevented);
+      const pointer = event.detail > 0 || labelClickRef.current;
+      labelClickRef.current = false;
+      setPointerMotion(motion === "auto" && pointer && !event.defaultPrevented);
     };
 
     return (
-      <label className={clsx(checkbox({ size }), className)} style={style} hidden={hidden}>
+      <label
+        className={clsx(checkbox({ size }), className)}
+        style={style}
+        hidden={hidden}
+        onClick={(event) => {
+          if (event.target !== inputRef.current) labelClickRef.current = event.detail > 0;
+        }}
+      >
         <input
           type="checkbox"
           ref={setRef}
@@ -95,7 +107,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           aria-hidden="true"
           data-motion={pointerMotion ? "" : undefined}
           // 전환이 끝나면 바로 해제한다 — 포인터 뒤의 프로그램 변경·키보드 조작에 모션이 남지 않는다.
-          onTransitionEnd={() => setPointerMotion(false)}
+          onTransitionEnd={(event) => transitionsSettled(event.currentTarget) && setPointerMotion(false)}
         >
           <CheckIcon size={16} className="dds-checkbox__check-icon" />
           <MinusIcon size={16} className="dds-checkbox__dash-icon" />

@@ -12,14 +12,18 @@
     text-align: left;
     cursor: pointer;
     color: var(--dds-color-fg-neutral);
-    background-color: var(--dds-color-bg-layer-default);
-    border: 1px solid var(--dds-color-stroke-neutral);
-    transition: border-color var(--dds-duration-fast) var(--dds-easing-out);
+    background-color: var(--dds-color-bg-raised);
+    border: 1px solid;
+    border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom);
+    box-shadow: var(--dds-shadow-raised);
+    transition:
+      border-color var(--dds-duration-fast) var(--dds-easing-out),
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out);
   }
 
-  /* :where()로 명시도를 낮춘다 — 아래 focus·invalid 테두리가 hover 중에도 이겨야 한다. */
+  /* :where()로 명시도를 낮춘다 — 아래 focus 그림자가 hover 중에도 이겨야 한다. */
   .dds-select__trigger:where(:not(:is(:disabled, [disabled], [data-disabled]))):hover {
-    border-color: var(--dds-color-fg-neutral);
+    box-shadow: var(--dds-shadow-raised-hover);
   }
 
   /* focus: 입력류는 바깥 링 없이 테두리로만 표시한다 — 2px 테두리 위 링이 실제 화면에서 너무 두꺼워 보였다.
@@ -27,7 +31,7 @@
   .dds-select__trigger:focus-visible {
     outline: none;
     border-color: var(--dds-color-stroke-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring), var(--dds-shadow-raised-hover);
   }
 
   .dds-select__trigger[aria-invalid="true"] {
@@ -35,12 +39,13 @@
   }
 
   .dds-select__trigger[aria-invalid="true"]:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical), var(--dds-shadow-raised-hover);
   }
 
   .dds-select__trigger:is(:disabled, [disabled], [data-disabled]) {
     cursor: not-allowed;
     border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
   }
@@ -54,6 +59,14 @@
     font-size: var(--dds-font-size-field-xsmall);
     line-height: var(--dds-line-height-field-xsmall);
   }
+  /* 칩 트리거의 small도 이 클래스를 쓴다 — 아래 칩 규칙이 높이·여백·글자를 덮는다. */
+  .dds-select__trigger--size_small {
+    height: var(--dds-size-field-small-height);
+    padding-inline: var(--dds-space-field-small-inset);
+    border-radius: var(--dds-radius-field-small);
+    font-size: var(--dds-font-size-field-small);
+    line-height: var(--dds-line-height-field-small);
+  }
   .dds-select__trigger--size_medium {
     height: var(--dds-size-field-height);
     padding-inline: var(--dds-space-field-inset);
@@ -62,9 +75,14 @@
     line-height: var(--dds-line-height-t4);
   }
   .dds-select__trigger--size_large {
-    height: var(--dds-dimension-x13);
-    padding-inline: var(--dds-dimension-x4);
+    height: var(--dds-size-cta-height);
+    padding-inline: var(--dds-dimension-x3_5);
     border-radius: var(--dds-radius-r3);
+    font-size: var(--dds-font-size-t5);
+    line-height: var(--dds-line-height-t5);
+  }
+  [data-dds-density="mobile"] .dds-select__trigger--size_large {
+    padding-inline: var(--dds-dimension-x4);
     font-size: var(--dds-font-size-t6);
     line-height: var(--dds-line-height-t6);
   }
@@ -74,22 +92,22 @@
     position: relative;
     width: auto;
     max-width: 100%;
-    height: var(--dds-size-chip-height);
+    height: var(--dds-size-filter-chip-height);
     gap: var(--dds-dimension-x1);
-    padding-inline: var(--dds-dimension-x2) var(--dds-dimension-x1_5);
+    padding-inline: var(--dds-dimension-x3) var(--dds-dimension-x2);
     border: 0;
     border-radius: var(--dds-radius-chip);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-neutral-weak);
-    font-size: var(--dds-font-size-t2);
-    line-height: var(--dds-line-height-t2);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-raised), var(--dds-shadow-raised);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
     vertical-align: middle;
   }
   .dds-select__trigger--variant_chip:not(:is(:disabled, [disabled], [data-disabled])):hover {
-    background-color: var(--dds-color-bg-transparent-hover);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-raised), var(--dds-shadow-raised-hover);
   }
   .dds-select__trigger--variant_chip[data-active]:not(:is(:disabled, [disabled], [data-disabled])) {
     background-color: var(--dds-color-bg-brand-weak);
-    box-shadow: none;
+    box-shadow: var(--dds-shadow-inset);
     color: var(--dds-color-fg-brand);
   }
   .dds-select__trigger--variant_chip[data-active]:not(:is(:disabled, [disabled], [data-disabled])):hover {
@@ -98,10 +116,10 @@
   .dds-select__trigger--variant_chip:focus-visible {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-neutral-weak);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-raised), var(--dds-shadow-raised);
   }
   .dds-select__trigger--variant_chip[data-active]:focus-visible {
-    box-shadow: none;
+    box-shadow: var(--dds-shadow-inset);
   }
   .dds-select__trigger--variant_chip:is(:disabled, [disabled], [data-disabled]) {
     box-shadow: none;
@@ -118,8 +136,7 @@
     line-height: var(--dds-line-height-t1);
   }
   [data-dds-density="mobile"] .dds-select__trigger--variant_chip {
-    height: var(--dds-size-chip-height);
-    padding-inline: var(--dds-dimension-x3) var(--dds-dimension-x2);
+    height: var(--dds-size-filter-chip-height);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
   }
@@ -127,7 +144,7 @@
   [data-dds-density="mobile"] .dds-select__trigger--variant_chip::before {
     content: "";
     position: absolute;
-    inset-block: calc((var(--dds-size-chip-height) - var(--dds-size-touch-target)) / 2);
+    inset-block: calc((var(--dds-size-filter-chip-height) - var(--dds-size-touch-target)) / 2);
     inset-inline: 0;
   }
   /* 12rem은 제안값 — 상태 매트릭스에서 가장 긴 옵션이 줄바꿈 없이 들어가는지 보고 확정한다(P4 스펙). */
@@ -182,7 +199,7 @@
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
-    animation: dds-overlay-pop-in var(--dds-duration-fast) var(--dds-easing-out);
+    animation: dds-overlay-pop-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
   /* Sheet 표시(presentation)의 목록 — 패널 외관은 Sheet가 맡고 여기는 세로 목록만. */
@@ -241,7 +258,7 @@
     padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2);
     margin-block-end: var(--dds-space-select-panel-inset);
     border: 1px solid var(--dds-color-stroke-neutral);
-    border-radius: var(--dds-radius-r1_5);
+    border-radius: var(--dds-radius-option);
     background-color: var(--dds-color-bg-neutral-weak);
     font-size: var(--dds-font-size-field);
     line-height: var(--dds-line-height-t4);
@@ -273,6 +290,8 @@
   /* forwards가 없으면 animationend와 unmount 사이에 base 스타일로 스냅백해 번쩍인다. */
   .dds-select__content[data-state="closed"] {
     animation-name: dds-overlay-pop-out;
+    animation-duration: var(--dds-duration-fast);
+    animation-timing-function: var(--dds-easing-out);
     animation-fill-mode: forwards;
   }
 
@@ -354,7 +373,7 @@
     color: var(--dds-color-fg-neutral-weak);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-select__empty {
@@ -379,7 +398,7 @@
   /* reduce는 확대만 빼고 opacity 페이드(fast)를 남긴다(모션 API 결정 §6). presence는 이 길이를 읽어 퇴장을 기다린다. */
   @media (prefers-reduced-motion: reduce) {
     .dds-select__content {
-      animation-name: dds-overlay-fade-in;
+      animation: dds-overlay-fade-in var(--dds-duration-fast) var(--dds-easing-out);
     }
     .dds-select__content[data-state="closed"] {
       animation-name: dds-overlay-fade-out;

@@ -24,7 +24,7 @@
 | `MultiSelect.Root` | `search`(`trigger`·`content`)·`filter`·`onCreate`·`createLabel` | 기본 필터는 조합 중인 한글("김ㅊ")도 맞춘다. `filter={null}`은 서버 검색. `onCreate`는 앞뒤 공백을 뗀 이름을 받아 Promise로 새 옵션 `{ value, label }`을 돌려주고, 그 옵션이 선택된다. 만들기 문구 `createLabel`이 없으면 만들기가 나오지 않는다 |
 | `MultiSelect.Root` | `createErrorLabel`(`(error, query) => 문구`) | `onCreate`가 실패하면 목록 아래에 보인다. 검색어는 남아 다시 만들 수 있다. 안 주면 실패가 보이지 않으니 서버에 저장하면 꼭 준다 |
 | `MultiSelect.Root` | `searchValue`·`onSearchChange`·`searchProps` | 검색어는 목록을 닫으면(`trigger`는 고를 때도) 비워진다. `searchProps`의 핸들러는 내부 동작보다 먼저 불린다 |
-| `MultiSelect.Trigger` | `placeholder`·`formatCount`·`children`·`size`(`xsmall`·`medium` 기본·`large`) | 2개 이상 고르면 이름이 아니라 `formatCount`의 문구(기본 "N개 선택됨")가 나온다. 이름을 보이려면 고른 값을 이름으로 바꿔 `children`으로 준다. 비었을 때 `undefined`를 주면 `placeholder`가 나온다. `search="trigger"`의 칩에는 쓰이지 않고 Sheet 표시에서만 쓰인다. `size`는 Select 필드와 같다. `search="trigger"` + `xsmall`이면 안의 칩이 `small`이 된다. `search="trigger"`면 `ref`·`id`·`aria-*`는 안쪽 입력에, `className`은 바깥 상자에 붙는다 |
+| `MultiSelect.Trigger` | `placeholder`·`formatCount`·`children`·`size`(`xsmall`·`small`·`medium` 기본·`large`) | 2개 이상 고르면 이름이 아니라 `formatCount`의 문구(기본 "N개 선택됨")가 나온다. 이름을 보이려면 고른 값을 이름으로 바꿔 `children`으로 준다. 비었을 때 `undefined`를 주면 `placeholder`가 나온다. `search="trigger"`의 칩에는 쓰이지 않고 Sheet 표시에서만 쓰인다. `size`는 Select 필드와 같다. `search="trigger"` + `xsmall`이면 안의 칩이 `small`이 된다. `search="trigger"`면 `ref`·`id`·`aria-*`는 안쪽 입력에, `className`은 바깥 상자에 붙는다 |
 | `MultiSelect.Content` | `title`·`emptyText` | Sheet 표시일 때 제목. 보일 옵션이 없을 때의 문구(검색을 쓰면 기본 "검색 결과가 없습니다.") |
 | `MultiSelect.Option` | `value`·`disabled`·`label`·`textValue` | `Select.Option`과 같은 규칙 |
 | `MultiSelect.Group` · `MultiSelect.Label` | — | 묶음 |

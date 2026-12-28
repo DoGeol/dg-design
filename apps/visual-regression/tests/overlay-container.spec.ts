@@ -57,7 +57,8 @@ for (const [name, enter] of Object.entries(HOSTS)) {
       // 패널의 컨테이너가 앱 요소의 자식이 돼도 배치(gap)를 밀지 않는다.
       expect(await host.evaluate((el) => el.scrollHeight)).toBe(before);
       // 테마는 트리거 구역의 것을 따른다.
-      await expect(page.locator(".dds-select__content")).toHaveCSS("color", "rgb(241, 246, 246)");
+      const panel = page.locator(".dds-select__content");
+      await expect(panel).toHaveCSS("color-scheme", "dark");
       await page.getByRole("option", { name: "완료" }).click();
       await expect(host.getByRole("combobox", { name: "상태" })).toHaveText("완료");
 

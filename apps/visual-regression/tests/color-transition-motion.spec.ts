@@ -12,9 +12,9 @@ import { hasStory } from "./motion-helpers";
 const DURATION = "0.15s";
 
 const CASES = [
-  { story: "switch--state-matrix-story", selector: ".dds-switch__track", properties: "background-color" },
-  { story: "checkbox--state-matrix-story", selector: ".dds-checkbox__box", properties: "background-color, border-color" },
-  { story: "chip--state-matrix", selector: ".dds-chip--filter", properties: "background-color, box-shadow, color" },
+  { story: "switch--state-matrix-story", selector: ".dds-switch__track", properties: "background-color, box-shadow" },
+  { story: "checkbox--state-matrix-story", selector: ".dds-checkbox__box", properties: "background-color, border-color, box-shadow" },
+  { story: "chip--state-matrix", selector: ".dds-chip--filter", properties: "background-color, box-shadow, color, scale" },
   { story: "tabs--state-matrix", selector: ".dds-tabs__trigger", properties: "background-color, color" },
   { story: "breadcrumb--state-matrix", selector: ".dds-breadcrumb__link", properties: "color" },
   { story: "fileinput--state-matrix", selector: ".dds-file-input__dropzone", properties: "background-color, border-color" },

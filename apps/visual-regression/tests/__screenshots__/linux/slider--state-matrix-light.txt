@@ -6,7 +6,7 @@ dds-slider dds-slider--size_small | rgb(157, 150, 142) | rgba(0, 0, 0, 0) | none
 dds-slider dds-slider--size_small | rgb(157, 150, 142) | rgba(0, 0, 0, 0) | none | rgb(157, 150, 142) | none
 dds-slider dds-slider--size_small | rgb(157, 150, 142) | rgba(0, 0, 0, 0) | none | rgb(157, 150, 142) | none
 dds-slider dds-slider--size_small | rgb(197, 197, 197) | rgba(0, 0, 0, 0) | none | rgba(118, 118, 118, 0.3) | none
-dds-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
+dds-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-slider dds-slider--size_medium | rgb(157, 150, 142) | rgba(0, 0, 0, 0) | none | rgb(157, 150, 142) | none
-dds-field__description | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-field__description | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none

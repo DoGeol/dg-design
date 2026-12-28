@@ -515,7 +515,7 @@ for (const [width, height] of [
     // floating-ui는 다음 microtask에 자리를 정한다.
     await expect.poll(async () => (await rect(apply)).bottom).toBeLessThanOrEqual(height - 8);
     expect((await rect(popover(page))).top).toBeGreaterThanOrEqual(0);
-    expect((await rect(apply)).height).toBe(36);
+    expect((await rect(apply)).height).toBe(32);
     await popover(page).getByText("부서 30", { exact: true }).click();
     await expect(popover(page).getByRole("checkbox").last()).toBeChecked();
     await apply.click();

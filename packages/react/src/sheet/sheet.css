@@ -29,8 +29,9 @@
     /* 한국어가 좁은 패널에서 "않습/니다"처럼 음절 단위로 쪼개지지 않게 어절 단위로 줄바꿈한다 */
     word-break: keep-all;
     overflow-wrap: anywhere;
-    animation-duration: var(--dds-duration-base);
-    animation-timing-function: var(--dds-easing-out);
+    /* 화면 끝에 붙는 면이라 넘치면 틈이 보인다 — 스프링 대신 넘침 없이 길게 잦아드는 서랍 곡선. */
+    animation-duration: var(--dds-duration-spring);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   /* Dialog와 같은 이유 — 열릴 때 프로그램 포커스를 받는 패널 자체에는 링을 그리지 않는다. */
@@ -105,7 +106,7 @@
   }
 
   /* forwards가 없으면 animationend와 React unmount 사이 1~2프레임 동안
-     base 위치로 스냅백해 사라지기 직전에 번쩍인다(dialog.css와 같은 함정). 퇴장은 입장(base)보다 짧은 fast. */
+     base 위치로 스냅백해 사라지기 직전에 번쩍인다(dialog.css와 같은 함정). 퇴장은 입장보다 짧은 fast. */
   :is(.dds-sheet__overlay, .dds-sheet__content)[data-state="closed"] {
     animation-duration: var(--dds-duration-fast);
   }
@@ -220,7 +221,7 @@
     margin: 0;
     font-size: var(--dds-font-size-t7);
     line-height: var(--dds-line-height-t7);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-sheet__description {

@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
+import { transitionsSettled } from "../internal/motion-tokens";
 import { useFormReset } from "../internal/select-form";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useSelectionIndicator } from "../internal/use-selection-indicator";
@@ -106,6 +107,7 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
   // 포인터로 누른 선택만 움직인다. radio는 change 직전에 항상 click이 먼저 오고(실측),
   // 키보드 화살표·프로그램 click은 detail=0으로 도착한다 — 그 한 가지로 갈린다.
   const pointerSelectRef = React.useRef(false);
+  const labelClickRef = React.useRef(false);
   // 실제 값 변경 시점에 찍는다. 선택이 바뀌지 않는 클릭은 아무것도 남기지 않고,
   // 소비자가 늦게 controlled 값을 바꾸면 그 변경은 프로그램 변경으로 처리된다.
   const animateNextRef = React.useRef(false);
@@ -114,7 +116,14 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
   const handleClick = React.useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       onClick?.(event);
-      pointerSelectRef.current = event.detail > 0 && !event.defaultPrevented;
+      const pointer = event.detail > 0;
+      // label 클릭 다음에 input 클릭이 온다. Safari는 그 input 클릭이 detail=0이라 앞의 label 클릭을 기억한다.
+      if (!(event.target instanceof HTMLInputElement)) {
+        labelClickRef.current = pointer;
+        return;
+      }
+      pointerSelectRef.current = (pointer || labelClickRef.current) && !event.defaultPrevented;
+      labelClickRef.current = false;
     },
     [onClick],
   );
@@ -133,7 +142,7 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
   const handleTransitionEnd = React.useCallback(
     (event: React.TransitionEvent<HTMLDivElement>) => {
       onTransitionEnd?.(event);
-      setPointerMotion(false);
+      if (transitionsSettled(event.currentTarget)) setPointerMotion(false);
     },
     [onTransitionEnd],
   );

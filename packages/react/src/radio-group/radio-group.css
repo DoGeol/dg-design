@@ -58,15 +58,20 @@
     /* 점을 겹쳐 둘 컨테이닝 블록 */
     position: relative;
     box-sizing: border-box;
-    width: var(--dds-dimension-x4);
-    height: var(--dds-dimension-x4);
+    width: var(--dds-size-mark);
+    height: var(--dds-size-mark);
     border-radius: var(--dds-radius-r-full);
-    border: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-neutral);
-    background-color: transparent;
+    border: 1px solid var(--dds-color-stroke-neutral);
+    background-color: var(--dds-color-bg-raised);
+    box-shadow: var(--dds-shadow-raised);
+    transition:
+      background-color var(--dds-duration-fast) var(--dds-easing-out),
+      border-color var(--dds-duration-fast) var(--dds-easing-out),
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out);
   }
   /* 첫 줄 가운데: (줄 높이 − 원) ÷ 2 */
   .dds-radio__box:has(~ .dds-radio__label) {
-    margin-block-start: calc((var(--dds-line-height-t4) - var(--dds-dimension-x4)) / 2);
+    margin-block-start: calc((var(--dds-line-height-t4) - var(--dds-size-mark)) / 2);
   }
 
   /* display 토글 대신 opacity로 드러낸다. 흐름에서 빼는(position: absolute) 이유는 정렬이다 —
@@ -80,21 +85,31 @@
     border-radius: var(--dds-radius-r-full);
     background-color: var(--dds-color-fg-brand-contrast);
     opacity: 0;
+    transform: scale(0.4);
     transition-property: none;
   }
 
   .dds-radio__input:checked ~ .dds-radio__box .dds-radio__dot {
     opacity: 1;
+    transform: none;
   }
 
   /* 포인터로 누른 선택에만 켜진다 — 나가는 점과 들어오는 점이 같이 교차한다. */
   .dds-radio-group[data-motion] .dds-radio__dot {
-    transition: opacity var(--dds-duration-fast) var(--dds-easing-out);
+    transition:
+      opacity var(--dds-duration-fast) var(--dds-easing-out),
+      transform var(--dds-duration-spring) var(--dds-easing-spring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dds-radio-group[data-motion] .dds-radio__dot {
+      transition: opacity var(--dds-duration-fast) var(--dds-easing-out);
+    }
   }
 
   .dds-radio__input:checked ~ .dds-radio__box {
-    border-color: transparent;
+    border-color: var(--dds-color-bg-brand-solid);
     background-color: var(--dds-color-bg-brand-solid);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), var(--dds-shadow-raised);
   }
 
   /* 오류: aria-invalid는 그룹에 걸리므로 그룹 기준으로 선택 안 된 원의 테두리만 바꾼다. */
@@ -106,14 +121,17 @@
 
   .dds-radio__input:not(:checked):not(:is(:disabled, [disabled], [data-disabled])):hover
     ~ .dds-radio__box {
-    background-color: var(--dds-color-bg-transparent-hover);
+    background-color: var(--dds-color-bg-neutral-weak);
+    box-shadow: var(--dds-shadow-raised-hover);
   }
   .dds-radio__input:checked:not(:is(:disabled, [disabled], [data-disabled])):hover
     ~ .dds-radio__box {
+    border-color: var(--dds-color-bg-brand-solid-hover);
     background-color: var(--dds-color-bg-brand-solid-hover);
   }
   .dds-radio__input:checked:not(:is(:disabled, [disabled], [data-disabled])):active
     ~ .dds-radio__box {
+    border-color: var(--dds-color-bg-brand-solid-pressed);
     background-color: var(--dds-color-bg-brand-solid-pressed);
   }
 
@@ -125,6 +143,7 @@
   /* disabled는 테두리도 연하게 — enabled와 같은 진한 테두리면 위계가 없다(Checkbox와 동일 정책). */
   .dds-radio__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-radio__box {
     border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
     background-color: var(--dds-color-bg-disabled);
   }
   .dds-radio__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-radio__box .dds-radio__dot {
@@ -182,8 +201,10 @@
     height: fit-content;
     /* 선택 배경의 컨테이닝 블록 */
     position: relative;
-    padding: var(--dds-dimension-x0_5);
+    /* 바탕은 파인 면, 고른 항목은 그 안에서 솟은 면이다. */
+    padding: 3px;
     background-color: var(--dds-color-bg-neutral-weak);
+    box-shadow: var(--dds-shadow-inset);
     border-radius: var(--dds-radius-r-full);
     gap: var(--dds-dimension-x0_5);
     box-sizing: border-box;
@@ -194,20 +215,19 @@
   }
 
   .dds-radio-group--variant_segmented.dds-radio-group--size_xsmall {
-    min-height: var(--dds-dimension-x6);
-  }
-
-  .dds-radio-group--variant_segmented.dds-radio-group--size_small {
     min-height: var(--dds-dimension-x7);
   }
 
-  .dds-radio-group--variant_segmented.dds-radio-group--size_medium {
-    min-height: var(--dds-dimension-x9);
+  .dds-radio-group--variant_segmented.dds-radio-group--size_small {
+    min-height: var(--dds-dimension-x8);
   }
 
-  /* 44는 dimension 스케일에 없다(tokens.ts table-row와 같은 이유) — 리터럴로 둔다. */
+  .dds-radio-group--variant_segmented.dds-radio-group--size_medium {
+    min-height: var(--dds-dimension-x10);
+  }
+
   .dds-radio-group--variant_segmented.dds-radio-group--size_large {
-    min-height: 44px;
+    min-height: var(--dds-dimension-x12);
   }
 
   /* 선택 배경 하나가 항목 사이를 옮겨 다닌다. 좌표·크기는 JS가 최종값으로 직접 넣고
@@ -222,7 +242,7 @@
     opacity: 0;
     border-radius: var(--dds-radius-r-full);
     background-color: var(--dds-radio-group-thumb, var(--dds-color-bg-layer-default));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 0 1px var(--dds-color-stroke-raised), var(--dds-shadow-raised);
     transform-origin: 0 0;
     pointer-events: none;
   }
@@ -251,26 +271,26 @@
 
   .dds-radio-group--variant_segmented.dds-radio-group--size_xsmall .dds-radio {
     padding: 0 var(--dds-dimension-x2);
-    font-size: var(--dds-font-size-t1);
-    line-height: var(--dds-line-height-t1);
-  }
-
-  .dds-radio-group--variant_segmented.dds-radio-group--size_small .dds-radio {
-    padding: 0 var(--dds-dimension-x2_5);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
   }
 
-  .dds-radio-group--variant_segmented.dds-radio-group--size_medium .dds-radio {
-    padding: 0 var(--dds-dimension-x3);
+  .dds-radio-group--variant_segmented.dds-radio-group--size_small .dds-radio {
+    padding: 0 var(--dds-dimension-x2_5);
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
   }
 
-  .dds-radio-group--variant_segmented.dds-radio-group--size_large .dds-radio {
-    padding: 0 var(--dds-dimension-x4);
+  .dds-radio-group--variant_segmented.dds-radio-group--size_medium .dds-radio {
+    padding: 0 var(--dds-dimension-x3_5);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
+  }
+
+  .dds-radio-group--variant_segmented.dds-radio-group--size_large .dds-radio {
+    padding: 0 var(--dds-dimension-x4_5);
+    font-size: var(--dds-font-size-t5);
+    line-height: var(--dds-line-height-t5);
   }
 
   .dds-radio-group--variant_segmented .dds-radio__box {
@@ -291,7 +311,7 @@
   .dds-radio-group--variant_segmented .dds-radio[data-state="checked"] {
     background-color: var(--dds-radio-group-thumb, var(--dds-color-bg-layer-default));
     color: var(--dds-color-fg-neutral);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 0 1px var(--dds-color-stroke-raised), var(--dds-shadow-raised);
   }
 
   /* 배경이 실제로 자리를 잡은 뒤에는 항목 자체 배경을 지운다 — 그전(SSR·측정 불가)에는
@@ -305,12 +325,12 @@
   }
 
   .dds-radio-group--variant_segmented .dds-radio[data-state="checked"] .dds-radio__label {
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-radio-group--variant_segmented .dds-radio:has(.dds-radio__input:focus-visible) {
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
-    /* 링이 트랙 안쪽 여백 2px를 정확히 채운다 — 더 바깥이면 스크롤 영역이 자른다. */
+    /* 링이 트랙 안쪽 여백(3px) 안에 든다 — 더 바깥이면 스크롤 영역이 자른다. */
     outline-offset: 0;
   }
 

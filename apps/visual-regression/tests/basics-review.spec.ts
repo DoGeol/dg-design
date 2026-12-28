@@ -52,7 +52,7 @@ test.describe("Button 배치", () => {
       const button = await box(row.getByRole("button", { name }));
       const sibling = await box(row.locator("> span"));
       // 줄 높이 80에 늘어나지 않고, 줄바꿈으로 커지지도 않는다.
-      expect(button.height, id).toBe(36);
+      expect(button.height, id).toBe(32);
       expect(button.width, id).toBeGreaterThan(60);
       expect(sibling.right, id).toBeLessThanOrEqual(button.x);
       expect(button.right, id).toBeLessThanOrEqual((await box(row)).right + 0.5);

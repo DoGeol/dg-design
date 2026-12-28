@@ -5,10 +5,14 @@
     box-sizing: border-box;
     font-family: inherit;
     color: var(--dds-color-fg-neutral);
-    background-color: var(--dds-color-bg-layer-default);
-    border: 1px solid var(--dds-color-stroke-neutral);
+    background-color: var(--dds-color-bg-raised);
+    border: 1px solid;
+    border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom);
+    box-shadow: var(--dds-shadow-raised);
     resize: none;
-    transition: border-color var(--dds-duration-fast) var(--dds-easing-out);
+    transition:
+      border-color var(--dds-duration-fast) var(--dds-easing-out),
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   /* placeholder는 비활성 텍스트가 아니라 WCAG 1.4.3 대비(4.5:1) 대상이다 — fg-disabled는 3.4:1이라 못 쓴다. 비활성 필드 안에서만 disabled 색 */
@@ -20,18 +24,19 @@
     color: var(--dds-color-fg-disabled);
   }
 
-  /* hover: TextField와 동일 — 별도 hover 토큰이 없어 stroke-neutral보다 진한 fg-neutral로 대체 */
+  /* hover: TextField와 동일 — 선 색은 그대로 두고 조금 더 뜬다. */
   /* 제외 조건은 :where()로 감싼다 — 명시도가 올라가면 뒤의 포커스·오류 테두리를 이긴다. 읽기 전용도 같다. */
   .dds-text-area:where(:not(:disabled, [disabled], [data-disabled], :read-only)):hover {
-    border-color: var(--dds-color-fg-neutral);
+    box-shadow: var(--dds-shadow-raised-hover);
   }
 
-  /* readonly: disabled와 구분되는 자체 스타일 — bg-neutral-weak 계열 (TextField 동일) */
+  /* readonly: disabled와 구분되는 자체 스타일 — 솟지 않은 바탕(bg-layer-base) (TextField 동일) */
   .dds-text-area:read-only:where(:not(:disabled, [disabled], [data-disabled])) {
     cursor: default;
     resize: none;
-    background-color: var(--dds-color-bg-neutral-weak);
+    background-color: var(--dds-color-bg-layer-base);
     border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
   }
 
   /* focus: 입력류는 바깥 링 없이 테두리로만 표시한다 — 2px 테두리 위 링이 실제 화면에서 너무 두꺼워 보였다.
@@ -39,7 +44,7 @@
   .dds-text-area:focus-visible {
     outline: none;
     border-color: var(--dds-color-stroke-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring), var(--dds-shadow-raised-hover);
   }
 
   .dds-text-area[aria-invalid="true"] {
@@ -47,13 +52,14 @@
   }
 
   .dds-text-area[aria-invalid="true"]:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical), var(--dds-shadow-raised-hover);
   }
 
   .dds-text-area:is(:disabled, [disabled], [data-disabled]) {
     cursor: not-allowed;
     resize: none;
     border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
   }
@@ -115,8 +121,19 @@
     font-size: var(--dds-font-size-field-xsmall);
     line-height: var(--dds-line-height-field-xsmall);
   }
+  .dds-text-area--size_small {
+    --dds-text-area-padding-block: calc(
+      (var(--dds-size-field-small-height) - var(--dds-line-height-field-small) - 2px) / 2
+    );
+    padding-block: var(--dds-text-area-padding-block);
+    padding-inline: var(--dds-space-field-small-inset);
+    border-radius: var(--dds-radius-field-small);
+    font-size: var(--dds-font-size-field-small);
+    line-height: var(--dds-line-height-field-small);
+  }
   .dds-text-area--size_medium {
-    --dds-text-area-padding-block: var(--dds-dimension-x2);
+    /* 한 줄이면 TextField와 높이가 같다. */
+    --dds-text-area-padding-block: calc((var(--dds-size-field-height) - var(--dds-line-height-body) - 2px) / 2);
     padding-block: var(--dds-text-area-padding-block);
     padding-inline: var(--dds-space-field-inset);
     border-radius: var(--dds-radius-field);
@@ -124,15 +141,16 @@
     /* 밀도 없는 터치 기기는 글자만 16으로 커진다 — 14 기준 19px 줄에 붙지 않게 한다. */
     line-height: max(var(--dds-line-height-body), 1.35em);
   }
-  /* 모바일 한 줄 높이를 필드 높이에 맞춘다: (56 − 24) ÷ 2. */
-  [data-dds-density="mobile"] .dds-text-area--size_medium {
-    --dds-text-area-padding-block: var(--dds-dimension-x4);
-  }
   .dds-text-area--size_large {
     --dds-text-area-padding-block: var(--dds-dimension-x3);
     padding-block: var(--dds-text-area-padding-block);
-    padding-inline: var(--dds-dimension-x4);
+    padding-inline: var(--dds-dimension-x3_5);
     border-radius: var(--dds-radius-r3);
+    font-size: var(--dds-font-size-t5);
+    line-height: var(--dds-line-height-t5);
+  }
+  [data-dds-density="mobile"] .dds-text-area--size_large {
+    padding-inline: var(--dds-dimension-x4);
     font-size: var(--dds-font-size-t6);
     line-height: var(--dds-line-height-t6);
   }
@@ -141,6 +159,9 @@
   [data-dds-density="mobile"] .dds-text-area--variant_box:not(:is(:disabled, [disabled], [data-disabled])):not(:read-only) {
     background-color: var(--dds-color-bg-neutral-weak);
   }
+  [data-dds-density="mobile"] .dds-text-area--variant_box:not(:focus-visible) {
+    box-shadow: none;
+  }
 
   /* line: 아래 경계만. 크기 조절 손잡이가 아래 경계를 가려 resize는 끈다. */
   [data-dds-density="mobile"] .dds-text-area.dds-text-area--variant_line {
@@ -148,7 +169,14 @@
     border-radius: 0;
     padding-inline: 0;
     background-color: transparent;
+    box-shadow: none;
     resize: none;
+  }
+  /* 남는 변이 아래 하나라 다크에서도 그 변이 3:1을 맡는다. */
+  [data-dds-density="mobile"] .dds-text-area--variant_line:where(
+      :not(:focus-visible, [aria-invalid="true"], :disabled, [data-disabled], :read-only)
+    ) {
+    border-color: var(--dds-color-stroke-neutral);
   }
   [data-dds-density="mobile"] .dds-text-area.dds-text-area--variant_line:is(:disabled, [disabled], [data-disabled], :read-only) {
     background-color: transparent;

@@ -1,128 +1,134 @@
-dds-property-field-group | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__value | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__value | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__value | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__description | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field-group | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__value | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | rgb(199, 39, 45) 0px 0px 0px 1px inset
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__error-message | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger::after | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__value | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__value | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__description | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field-group | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__value | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__description | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field-group | rgb(36, 39, 39) | rgb(241, 246, 246) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | rgb(199, 39, 45) 0px 0px 0px 1px inset
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-select__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__error-message | rgb(115, 17, 21) | rgba(0, 0, 0, 0) | none | rgb(115, 17, 21) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-property-field__trigger | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger::before | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__trigger::after | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__value | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-property-field__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field dds-property-field | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(36, 39, 39) | none
-dds-field dds-property-field::before | rgb(36, 39, 39) | rgba(0, 0, 0, 0) | none | rgb(228, 233, 232) rgb(36, 39, 39) rgb(36, 39, 39) | none
-dds-field__label | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::before | rgb(137, 141, 141) | rgb(228, 233, 232) | none | rgb(137, 141, 141) | none
-dds-select__trigger dds-select__trigger--size_medium::after | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-select__value | rgb(137, 141, 141) | rgba(0, 0, 0, 0) | none | rgb(137, 141, 141) | none
-dds-icon dds-icon--size_16 dds-select__caret | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
-dds-field__description | rgb(96, 100, 100) | rgba(0, 0, 0, 0) | none | rgb(96, 100, 100) | none
+dds-property-field-group | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.05) 0px 1px 2px 0px, rgba(17, 22, 27, 0.07) 0px 4px 10px -3px
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__value | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-field__description | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field-group | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.05) 0px 1px 2px 0px, rgba(17, 22, 27, 0.07) 0px 4px 10px -3px
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | rgb(199, 39, 45) 0px 0px 0px 1px inset
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field__error-message | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__value | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-field__description | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field-group | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.05) 0px 1px 2px 0px, rgba(17, 22, 27, 0.07) 0px 4px 10px -3px
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__value | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-field__description | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field-group | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.05) 0px 1px 2px 0px, rgba(17, 22, 27, 0.07) 0px 4px 10px -3px
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | rgb(199, 39, 45) 0px 0px 0px 1px inset
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-select__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field__error-message | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-property-field__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__trigger::after | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__value | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-property-field__caret | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-field dds-property-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-field dds-property-field::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
+dds-field__label | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__trigger dds-select__trigger--size_medium::after | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-select__value | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-icon dds-icon--size_16 dds-select__caret | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
+dds-field__description | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none

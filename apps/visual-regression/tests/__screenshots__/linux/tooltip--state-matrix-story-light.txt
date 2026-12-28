@@ -1,12 +1,12 @@
-dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
-dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
-dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
-dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(25, 97, 97) | none | rgb(255, 255, 255) | none
-dds-tooltip__content | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
-dds-tooltip__arrow | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none
-dds-tooltip__content | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
-dds-tooltip__arrow | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none
-dds-tooltip__content | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
-dds-tooltip__arrow | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none
-dds-tooltip__content | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | rgba(15, 15, 15, 0.18) 0px 12px 32px 0px, rgba(15, 15, 15, 0.08) 0px 4px 8px 0px
-dds-tooltip__arrow | rgb(255, 255, 255) | rgb(58, 62, 62) | none | rgb(255, 255, 255) | none
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(8, 124, 119) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(255, 255, 255) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(8, 124, 119) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(255, 255, 255) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(8, 124, 119) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(255, 255, 255) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(8, 124, 119) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(255, 255, 255) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-tooltip__content | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 2px 3px 0px, rgba(17, 22, 27, 0.22) 0px 7px 12px -5px
+dds-tooltip__arrow | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | none
+dds-tooltip__content | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 2px 3px 0px, rgba(17, 22, 27, 0.22) 0px 7px 12px -5px
+dds-tooltip__arrow | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | none
+dds-tooltip__content | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 2px 3px 0px, rgba(17, 22, 27, 0.22) 0px 7px 12px -5px
+dds-tooltip__arrow | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | none
+dds-tooltip__content | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 2px 3px 0px, rgba(17, 22, 27, 0.22) 0px 7px 12px -5px
+dds-tooltip__arrow | rgb(255, 255, 255) | rgb(48, 63, 73) | none | rgb(255, 255, 255) | none

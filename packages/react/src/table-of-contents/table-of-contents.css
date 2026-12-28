@@ -18,7 +18,7 @@
     margin: 0 0 var(--dds-dimension-x2);
     padding: 0 var(--dds-dimension-x2);
     font-size: var(--dds-font-size-body);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     line-height: var(--dds-line-height-body);
     color: var(--dds-color-fg-neutral);
     word-break: keep-all;
@@ -51,7 +51,7 @@
     color: var(--dds-color-fg-neutral);
     font: inherit;
     font-size: var(--dds-font-size-body);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     line-height: var(--dds-line-height-body);
     padding: var(--dds-dimension-x1) var(--dds-dimension-x2);
     cursor: pointer;
@@ -189,7 +189,7 @@
   /* active: aria-current="location" + 왼쪽 표시선 + 굵기 */
   .dds-table-of-contents__link[aria-current="location"] {
     color: var(--dds-color-fg-brand);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-table-of-contents__link[aria-current="location"]::before {

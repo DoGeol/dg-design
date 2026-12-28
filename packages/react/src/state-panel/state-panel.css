@@ -8,7 +8,7 @@
     text-align: center;
     min-height: 16rem;
     padding: var(--dds-dimension-x6) var(--dds-dimension-x4);
-    border-radius: var(--dds-radius-r3);
+    border-radius: var(--dds-radius-r4);
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
@@ -28,7 +28,7 @@
     margin: 0;
     font-size: var(--dds-font-size-t5);
     line-height: var(--dds-line-height-t5);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     color: var(--dds-color-fg-neutral);
   }
 

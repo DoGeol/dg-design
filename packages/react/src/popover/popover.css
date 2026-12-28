@@ -9,9 +9,9 @@
     max-width: min(24rem, calc(100vw - var(--dds-dimension-x4)));
     padding: var(--dds-dimension-x4);
     /* 부유형 패널(Popover·HoverCard·Menu·Select 목록)은 백드롭이 없어 그림자만으로는 다크에서
-       페이지에 묻힌다 — 테두리 1px로 경계를 긋는다. radius는 12로 통일 */
+       페이지에 묻힌다 — 테두리 1px로 경계를 긋는다. radius는 14로 통일 */
     border: 1px solid var(--dds-color-stroke-neutral-weak);
-    border-radius: var(--dds-radius-r3);
+    border-radius: var(--dds-radius-r3_5);
     /* 한국어가 좁은 패널에서 "않습/니다"처럼 음절 단위로 쪼개지지 않게 어절 단위로 줄바꿈한다 */
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -19,7 +19,7 @@
     box-shadow: var(--dds-shadow-overlay);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
-    animation: dds-overlay-pop-in var(--dds-duration-fast) var(--dds-easing-out);
+    animation: dds-overlay-pop-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
   /* Dialog와 같은 이유 — 열릴 때 프로그램 포커스를 받는 패널 자체에는 링을 그리지 않는다. */
@@ -32,6 +32,8 @@
     /* Dialog와 같은 이유 — 닫히는 동안 또 눌리지 않게 한다. */
     pointer-events: none;
     animation-name: dds-overlay-pop-out;
+    animation-duration: var(--dds-duration-fast);
+    animation-timing-function: var(--dds-easing-out);
     animation-fill-mode: forwards;
   }
 
@@ -73,7 +75,7 @@
   /* reduce는 확대만 빼고 opacity 페이드(fast)를 남긴다(모션 API 결정 §6). presence는 이 길이를 읽어 퇴장을 기다린다. */
   @media (prefers-reduced-motion: reduce) {
     .dds-popover__content {
-      animation-name: dds-overlay-fade-in;
+      animation: dds-overlay-fade-in var(--dds-duration-fast) var(--dds-easing-out);
     }
     .dds-popover__content[data-state="closed"] {
       animation-name: dds-overlay-fade-out;

@@ -1,0 +1,40 @@
+/* 새 크기: 모든 조작 부품이 28 · 32 · 40 · 48 한 줄 자를 쓴다. 모바일 밀도는 건드리지 않는다. */
+:root[data-look="a"] { --w-strong: 600; }
+
+/* 부품마다 이름이 다른 size 클래스를 같은 높이·글자·모서리로 모은다 */
+[data-look="a"] :is([class*="--size_xsmall"]) { --h: 28px; --f: 12px; --lh: 16px; --r: 8px; --pad: 10px; --in: 9px; --g: 4px; }
+[data-look="a"] :is([class*="--size_small"], [data-size="small"] :is(.dds-text-field, .dds-select__trigger)) { --h: 32px; --f: 13px; --lh: 18px; --r: 8px; --pad: 12px; --in: 10px; --g: 6px; }
+[data-look="a"] [class*="--size_medium"] { --h: 40px; --f: 14px; --lh: 20px; --r: 10px; --pad: 16px; --in: 12px; --g: 8px; }
+[data-look="a"] [class*="--size_large"] { --h: 48px; --f: 16px; --lh: 22px; --r: 12px; --pad: 20px; --in: 14px; --g: 8px; }
+/* 위 medium보다 뒤에 와야 작은 칸이 이긴다 */
+[data-look="a"] [data-size="small"] :is(.dds-text-field, .dds-select__trigger) { --h: 32px; --f: 13px; --lh: 18px; --r: 8px; --in: 10px; }
+
+[data-look="a"] .dds-button:not(.dds-date-picker__trigger) { --dds-button-height: var(--h); --dds-button-inset: var(--pad); gap: var(--g); border-radius: var(--r); font-size: var(--f); line-height: var(--lh); font-weight: var(--w-strong); }
+/* 앞에 아이콘이 있으면 그쪽 여백을 줄여야 눈으로 볼 때 가운데가 맞는다 */
+[data-look="a"] .dds-button:not(.dds-button--icon-only, .dds-date-picker__trigger):has(> [data-layer="content"] > svg:first-child) { padding-inline-start: calc(var(--pad) - 3px); }
+[data-look="a"] .dds-button--icon-only { width: var(--h); padding-inline: 0; }
+[data-look="a"] :is(input.dds-text-field, .dds-text-field__wrapper, .dds-select__trigger:not(.dds-select__trigger--variant_chip)) { height: var(--h); padding-inline: var(--in); border-radius: var(--r); font-size: var(--f); line-height: var(--lh); }
+[data-look="a"] .dds-text-area { padding-block: 9px; line-height: 20px; }
+
+[data-look="a"] .dds-radio-group--variant_segmented { min-height: var(--h); padding: 3px; }
+[data-look="a"] .dds-radio-group--variant_segmented .dds-radio { padding-inline: calc(var(--pad) - 2px); font-size: var(--f); line-height: var(--lh); }
+[data-look="a"] .dds-radio-group--variant_segmented .dds-radio[data-state="checked"] .dds-radio__label { font-weight: var(--w-strong); }
+[data-look="a"] .dds-radio-group--variant_segmented .dds-radio__label { font-size: inherit; line-height: inherit; }
+
+[data-look="a"] .dds-chip--filter { --dds-chip-height: 28px; font-size: 13px; line-height: 18px; }
+[data-look="a"] .dds-badge { font-weight: 500; }
+[data-look="a"] .dds-badge--size_medium { --dds-badge-height: 22px; padding-inline: 8px; font-size: 12px; line-height: 16px; }
+
+[data-look="a"] :is(.dds-checkbox--size_medium .dds-checkbox__box, .dds-radio-group--variant_default .dds-radio__box) { width: 18px; height: 18px; }
+[data-look="a"] .dds-checkbox--size_medium .dds-checkbox__box { border-radius: 5px; }
+[data-look="a"] :is(.dds-checkbox--size_medium .dds-checkbox__label, .dds-radio-group--variant_default .dds-radio__label) { line-height: 20px; }
+[data-look="a"] :is(.dds-checkbox--size_medium .dds-checkbox__box, .dds-radio-group--variant_default .dds-radio__box):has(~ :is(.dds-checkbox__label, .dds-radio__label)) { margin-top: 1px; }
+[data-look="a"] .dds-switch--size_medium .dds-switch__track { width: 36px; height: 22px; }
+[data-look="a"] .dds-switch--size_medium .dds-switch__thumb { width: 18px; height: 18px; --dds-switch-thumb-travel: 14px; }
+
+[data-look="a"] :is(.dds-field__label, .dds-date-picker__label) { font-size: 13px; line-height: 18px; font-weight: var(--w-strong); }
+[data-look="a"] :is(.dds-field__description, .dds-field__error-message) { font-size: 12px; line-height: 17px; }
+[data-look="a"] .dds-tabs__trigger { font-weight: var(--w-strong); }
+[data-look="a"] .dds-table__head { font-size: 12px; font-weight: 500; }
+[data-look="a"] .chart h2 { font-weight: 500; }
+[data-look="a"] :is(h1, .grid :not(.chart) > header h2, .hello h2, section > h2, .shop, .nav-items button[aria-current], .steps i) { font-weight: 650; }

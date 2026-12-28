@@ -9,14 +9,16 @@
     color: var(--dds-color-fg-neutral);
     font: inherit;
     cursor: pointer;
-    transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
+    transition:
+      background-color var(--dds-duration-fast) var(--dds-easing-out),
+      scale var(--dds-duration-fast) var(--dds-easing-out);
   }
 
   /* hover·pressed 배경과 focus 링이 글자에 붙지 않게 4×8 여백을 둔다. 작은 문구 트리거라 모바일에서는 조작 영역(44)까지 키운다.
      Accordion 트리거도 이 클래스를 받지만 행 전체를 채우는 배경이라 여백·radius 모두 제외한다. */
   :where(.dds-collapsible__trigger:not(.dds-accordion__trigger)) {
     gap: var(--dds-dimension-x1);
-    border-radius: var(--dds-radius-r1);
+    border-radius: var(--dds-radius-r2);
     padding-inline: var(--dds-dimension-x2);
   }
 
@@ -24,6 +26,12 @@
   :where(.dds-collapsible__trigger:not(:is(.dds-accordion__trigger, .dds-button))) {
     min-height: var(--dds-size-touch-target);
     padding-block: var(--dds-dimension-x1);
+    font-weight: var(--dds-font-weight-semibold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.dds-collapsible__trigger:active:not(:is(.dds-accordion__trigger, .dds-button, :disabled, [disabled], [data-disabled]))) {
+      scale: 0.97;
+    }
   }
 
   @media (hover: hover) {

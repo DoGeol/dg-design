@@ -59,13 +59,13 @@
     border: 0;
     /* 활성 밑줄은 비활성일 때도 투명하게 자리를 잡아 전환 시 글자가 흔들리지 않는다. */
     border-bottom: 2px solid transparent;
-    border-radius: var(--dds-radius-r1) var(--dds-radius-r1) 0 0;
+    border-radius: var(--dds-radius-r2) var(--dds-radius-r2) 0 0;
     background-color: transparent;
     color: var(--dds-color-fg-neutral-weak);
     font-family: inherit;
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     white-space: nowrap;
     cursor: pointer;
     /* border-color는 넣지 않는다 — 활성 밑줄은 list의 이동 표시(WAAPI)가 맡고,

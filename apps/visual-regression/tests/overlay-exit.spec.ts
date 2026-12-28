@@ -219,7 +219,8 @@ test.describe("DropdownMenu 퇴장·재열림 (use-overlay 공유 훅 대표)", 
 
     await pressEscape(page, menu);
     await expect(menu).toHaveAttribute("data-state", "closed");
-    await trigger.click();
+    // 버튼이 hover로 1px 뜨는 동안 Playwright가 멈추길 기다리면 퇴장(150ms)이 먼저 끝난다.
+    await trigger.click({ force: true });
 
     await expect(menu).toHaveAttribute("data-state", "open");
     // 언마운트 뒤 새로 열린 것이 아니라 닫히던 그 노드여야 "퇴장 중" 재열림이다.
@@ -335,10 +336,10 @@ test.describe("닫히는 오버레이의 inert (B5)", () => {
 });
 
 /**
- * 퇴장은 입장(base 200ms)보다 짧은 fast(150ms)다. 퇴장 구간을 프레임 타이밍으로 잡으면 흔들리므로,
+ * 퇴장은 입장(패널은 spring 420ms, 백드롭은 base 200ms)보다 짧은 fast(150ms)다. 퇴장 구간을 프레임 타이밍으로 잡으면 흔들리므로,
  * 닫힌 상태 클래스를 단 요소를 직접 만들어 계산된 길이를 읽는다 — CSS 규칙 자체가 대상이다.
  */
-test.describe("퇴장 길이는 fast, 입장은 base", () => {
+test.describe("퇴장 길이는 fast, 입장은 더 길다", () => {
   const cases = [
     { story: DIALOG_DEMO, classes: ["dds-dialog__content", "dds-dialog__overlay"] },
     { story: SHEET_DEMO, classes: ["dds-sheet__content dds-sheet--side_right", "dds-sheet__overlay"] },
@@ -363,7 +364,7 @@ test.describe("퇴장 길이는 fast, 입장은 base", () => {
           };
           return { open: read("open"), closed: read("closed") };
         }, className);
-        expect(durations, className).toEqual({ open: "0.2s", closed: "0.15s" });
+        expect(durations, className).toEqual({ open: className.endsWith("__overlay") ? "0.2s" : "0.42s", closed: "0.15s" });
       }
     });
   }

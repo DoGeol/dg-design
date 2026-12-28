@@ -1,9 +1,6 @@
 import * as React from "react";
+import { springTiming } from "./motion-tokens";
 import { useLatestRef } from "./use-latest-ref";
-
-/** 토큰과 같은 값(--dds-duration-fast / --dds-easing-out). WAAPI는 CSS 변수를 못 읽어 여기서 맞춘다. */
-const DURATION_MS = 150;
-const EASING = "cubic-bezier(0, 0, 0.2, 1)";
 
 interface Rect {
   left: number;
@@ -145,9 +142,21 @@ export function useSelectionIndicator<T extends HTMLElement = HTMLElement>({
     const sy = horizontal || to.height === 0 ? 1 : from.height / to.height;
     if (dx === 0 && dy === 0 && sx === 1 && sy === 1) return;
 
+    // 확대·축소는 둥근 모서리까지 눌러 알약이 네모로 보인다. 줄어든 만큼 반지름을 키워 되돌린다.
+    const radius = Math.min(
+      Number.parseFloat(getComputedStyle(indicator).borderTopLeftRadius) || 0,
+      next.width / 2,
+      next.height / 2,
+    );
     animationRef.current = indicator.animate(
-      [{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: "none" }],
-      { duration: DURATION_MS, easing: EASING },
+      [
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+          borderRadius: `${radius / (sx || 1)}px / ${radius / (sy || 1)}px`,
+        },
+        { transform: "none", borderRadius: `${radius}px` },
+      ],
+      springTiming(indicator, "glide"),
     );
   }, [axisRef, enabledRef, valueRef]);
 

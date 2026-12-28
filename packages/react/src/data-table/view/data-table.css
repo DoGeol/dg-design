@@ -25,9 +25,11 @@
     table-layout: fixed;
     min-width: 100%;
     width: max-content;
+    /* 머리글·고정 열이 불투명이라 표 전체를 같은 면으로 깐다 — 페이지 배경이 다르면 그 칸들만 떠 보인다. */
+    background-color: var(--dds-color-bg-layer-default);
     /* 머리글 라벨 줄. 모바일은 위아래 간격(x2)까지 합쳐 정렬·필터 버튼의 누르는 영역이 44가 된다. */
     --dds-data-heading-height: max(
-      var(--dds-line-height-t3),
+      var(--dds-line-height-t2),
       calc(var(--dds-size-touch-target) - 2 * var(--dds-dimension-x2))
     );
   }

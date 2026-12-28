@@ -3,6 +3,8 @@
     display: block;
     flex-shrink: 0;
     background-color: var(--dds-color-stroke-neutral-weak);
+    /* 파인 줄: 빛이 위에서 와 홈의 아래쪽 턱이 밝다. 흰 면에서는 턱이 면과 같은 색이라 선만 보인다. */
+    box-shadow: 0 1px 0 var(--dds-color-bg-layer-default);
   }
 
   .dds-separator--orientation_horizontal {
@@ -13,5 +15,6 @@
   .dds-separator--orientation_vertical {
     width: 1px;
     align-self: stretch;
+    box-shadow: 1px 0 0 var(--dds-color-bg-layer-default);
   }
 }

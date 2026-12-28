@@ -69,9 +69,7 @@ test("TextField line: focus는 아래만 2px", async ({ page }) => {
   const line = columns(page).mobile.getByRole("textbox", { name: "invalid" }).nth(1);
   await line.focus();
   await page.keyboard.press("End");
-  const s = await style(line);
-  expect(s.shadow).toContain("inset");
-  expect(s.shadow).toMatch(/0px -1px 0px 0px/);
+  await expect(line).toHaveCSS("box-shadow", /^rgb\(.+\) 0px -1px 0px 0px inset$/);
 });
 
 test("TextArea box·line: 모바일만 바뀌고 line은 크기 조절 손잡이가 없다", async ({ page }) => {

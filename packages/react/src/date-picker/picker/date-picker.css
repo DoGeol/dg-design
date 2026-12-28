@@ -4,25 +4,27 @@
   /* 트리거는 값을 보여 주는 입력류라 TextField·Select 트리거와 같은 필드 외관이다(Button은 동작·로딩 배선만 빌린다).
      button.css의 variant 규칙보다 앞서도록 두 클래스로 잡는다. */
   /* 요약이 길면(시간·시간대 범위) 값을 숨기지 않고 줄바꿈한다 — 그래서 높이는 min-height다. */
-  .dds-date-picker__trigger.dds-button { justify-content: flex-start; width: 100%; height: auto; min-height: var(--dds-size-field-height); padding: var(--dds-dimension-x1) var(--dds-space-field-inset); border: 1px solid var(--dds-color-stroke-neutral); border-radius: var(--dds-radius-field); background-color: var(--dds-color-bg-layer-default); color: var(--dds-color-fg-neutral); font-size: var(--dds-font-size-field); font-weight: var(--dds-font-weight-regular); white-space: normal; text-align: start; }
+  .dds-date-picker__trigger.dds-button { justify-content: flex-start; width: 100%; height: auto; min-height: var(--dds-size-field-height); padding: var(--dds-dimension-x1) var(--dds-space-field-inset); border: 1px solid; border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom); box-shadow: var(--dds-shadow-raised); background-image: none; translate: none; border-radius: var(--dds-radius-field); background-color: var(--dds-color-bg-raised); color: var(--dds-color-fg-neutral); font-size: var(--dds-font-size-field); font-weight: var(--dds-font-weight-regular); white-space: normal; text-align: start; }
   .dds-date-picker__trigger.dds-button > [data-layer="content"] { justify-content: space-between; min-width: 0; overflow-wrap: break-word; }
   /* xsmall은 field-xsmall 역할 토큰(모바일 밀도에서 medium 값), large는 TextField large와 같은 값. */
   .dds-date-picker__trigger--size_xsmall.dds-button { min-height: var(--dds-size-field-xsmall-height); padding: var(--dds-dimension-x0_5) var(--dds-space-field-xsmall-inset); border-radius: var(--dds-radius-field-xsmall); font-size: var(--dds-font-size-field-xsmall); }
-  .dds-date-picker__trigger--size_large.dds-button { min-height: var(--dds-dimension-x13); padding-inline: var(--dds-dimension-x4); border-radius: var(--dds-radius-r3); font-size: var(--dds-font-size-t6); line-height: var(--dds-line-height-t6); }
+  .dds-date-picker__trigger--size_small.dds-button { min-height: var(--dds-size-field-small-height); padding: var(--dds-dimension-x0_5) var(--dds-space-field-small-inset); border-radius: var(--dds-radius-field-small); font-size: var(--dds-font-size-field-small); line-height: var(--dds-line-height-field-small); }
+  .dds-date-picker__trigger--size_large.dds-button { min-height: var(--dds-size-cta-height); padding-inline: var(--dds-dimension-x3_5); border-radius: var(--dds-radius-r3); font-size: var(--dds-font-size-t5); line-height: var(--dds-line-height-t5); }
+  [data-dds-density="mobile"] .dds-date-picker__trigger--size_large.dds-button { padding-inline: var(--dds-dimension-x4); font-size: var(--dds-font-size-t6); line-height: var(--dds-line-height-t6); }
   .dds-date-picker__trigger.dds-button[data-placeholder], .dds-date-picker__trigger .dds-icon { color: var(--dds-color-fg-neutral-weak); }
   /* 읽기 전용은 TextField와 같은 면이다. 열어서 달력을 볼 수는 있다. */
-  .dds-date-picker__trigger.dds-button[data-readonly] { border-color: var(--dds-color-stroke-neutral-weak); }
+  .dds-date-picker__trigger.dds-button[data-readonly] { border-color: var(--dds-color-stroke-neutral-weak); box-shadow: none; }
   /* 속성을 겹쳐 써야 button.css의 hover·pressed 배경을 이긴다. */
-  .dds-date-picker__trigger.dds-button[data-readonly][data-readonly] { background-color: var(--dds-color-bg-neutral-weak); }
-  .dds-date-picker__trigger.dds-button:not(:is(:disabled, [disabled], [data-disabled], [data-readonly])):is(:hover, [data-hover], :active, [data-pressed]) { border-color: var(--dds-color-fg-neutral); background-color: var(--dds-color-bg-layer-default); }
-  .dds-date-picker__trigger.dds-button:focus-visible { outline: none; border-color: var(--dds-color-stroke-focus-ring); box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring); }
-  .dds-date-picker__trigger.dds-button:is(:disabled, [disabled], [data-disabled]) { border-color: var(--dds-color-stroke-neutral-weak); background-color: var(--dds-color-bg-disabled); color: var(--dds-color-fg-disabled); }
+  .dds-date-picker__trigger.dds-button[data-readonly][data-readonly] { background-color: var(--dds-color-bg-layer-base); }
+  .dds-date-picker__trigger.dds-button:not(:is(:disabled, [disabled], [data-disabled], [data-readonly])):is(:hover, [data-hover], :active, [data-pressed]) { background-color: var(--dds-color-bg-raised); box-shadow: var(--dds-shadow-raised-hover); }
+  .dds-date-picker__trigger.dds-button:focus-visible { outline: none; border-color: var(--dds-color-stroke-focus-ring); box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring), var(--dds-shadow-raised-hover); }
+  .dds-date-picker__trigger.dds-button:is(:disabled, [disabled], [data-disabled]) { border-color: var(--dds-color-stroke-neutral-weak); box-shadow: none; background-color: var(--dds-color-bg-disabled); color: var(--dds-color-fg-disabled); }
   .dds-date-picker__trigger.dds-button:is(:disabled, [disabled], [data-disabled]) .dds-icon { color: inherit; }
   .dds-date-picker__trigger.dds-button[data-invalid]:not(:is(:disabled, [disabled], [data-disabled])) { border-color: var(--dds-color-stroke-critical); }
-  .dds-date-picker__trigger.dds-button[data-invalid]:focus-visible { box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical); }
-  .dds-date-picker__label { font-size: var(--dds-font-size-t4); line-height: var(--dds-line-height-t4); font-weight: var(--dds-font-weight-bold); }
+  .dds-date-picker__trigger.dds-button[data-invalid]:focus-visible { box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical), var(--dds-shadow-raised-hover); }
+  .dds-date-picker__label { font-size: var(--dds-font-size-t3); line-height: var(--dds-line-height-t3); font-weight: var(--dds-font-weight-semibold); }
   .dds-date-picker__required { margin-inline-start: var(--dds-dimension-x0_5); color: var(--dds-color-fg-critical); }
-  .dds-date-picker__description, .dds-date-picker__error { margin: 0; font-size: var(--dds-font-size-t3); line-height: var(--dds-line-height-t3); overflow-wrap: anywhere; }
+  .dds-date-picker__description, .dds-date-picker__error { margin: 0; font-size: var(--dds-font-size-t2); line-height: var(--dds-line-height-t2); overflow-wrap: anywhere; }
   .dds-date-picker__description { color: var(--dds-color-fg-neutral-weak); }
   .dds-date-picker__error { color: var(--dds-color-fg-critical); }
   /* 날짜 칸 한 변. 데스크톱 32px, 터치 기기·모바일 밀도에서는 touch-target(44px)을 따라 폭이 같이 커진다(calendar.css와 같은 식).

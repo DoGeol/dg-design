@@ -62,10 +62,11 @@ pnpm add @dg-design/react @dg-design/tokens
     }
   </script>
   ```
-  다크를 지원하지 않으면 첫 줄을 뺀다. 사용자가 테마를 고르는 앱은 저장한 값을 먼저 보고, 고른 값이 있으면 기기 설정을 따르지 않는다. SSR이면 `<html suppressHydrationWarning>`을 준다. 바탕색은 앱이 `body`에 `--dds-color-bg-layer-default`로 준다.
+  다크를 지원하지 않으면 첫 줄을 뺀다. 사용자가 테마를 고르는 앱은 저장한 값을 먼저 보고, 고른 값이 있으면 기기 설정을 따르지 않는다. SSR이면 `<html suppressHydrationWarning>`을 준다. 바탕색은 앱이 `body`에 `--dds-color-bg-layer-base`로 준다.
 - 밀도를 켜면 입력·버튼·옵션·목록·Sheet 치수와 조작 영역 44px이 함께 바뀐다. 밀도가 없어도 터치 기기(`pointer: coarse`)에서는 `--dds-size-touch-target`(44px)과 입력 글자(16px)만 바뀌고 입력 높이는 그대로다.
 - 색·간격은 px·hex 대신 토큰을 쓴다: `var(--dds-color-fg-neutral)`, `var(--dds-space-field-gap)`, `var(--dds-dimension-x4)`. 이름은 [토큰 이름표](references/tokens.md)에서 찾는다. palette(`--dds-color-palette-*`)는 내부 구현이라 쓰지 않는다.
-- 직접 만드는 팝업처럼 페이지 위에 떠 있는 면의 배경은 `--dds-color-bg-layer-floating`, 페이지·카드는 `--dds-color-bg-layer-default`를 쓴다.
+- 직접 만드는 면은 높이에 맞는 배경과 그림자를 짝지어 쓴다. 페이지는 `--dds-color-bg-layer-base`(그림자 없음), 카드·본문은 `--dds-color-bg-layer-default` + `--dds-shadow-card`, 팝업처럼 떠 있는 면은 `--dds-color-bg-layer-floating` + `--dds-shadow-overlay`다. 경계는 그림자가 아니라 테두리 1px(`--dds-color-stroke-neutral-weak`)로 낸다.
+- 한 줄에 놓는 버튼·입력·칸 고르기는 `size` 이름을 같게 준다. 높이가 같아진다(데스크톱 28·32·40·48).
 
 ## layout 최소 권장
 
@@ -135,7 +136,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [PropertyField](references/property-field.md) | `@dg-design/react/property-field` | 라벨은 왼쪽, 값을 고르는 트리거는 오른쪽에 두는 설정 행. 텍스트 입력이 아니라 선택창을 연다. |
 | [RadioGroup](references/radio-group.md) | `@dg-design/react/radio-group` | 서로 배타적인 소수의 선택지 중 하나를 고른다. 기본 점 모양과 segmented(탭 모양) 두 가지. |
 | [ResizeHandle](references/resize-handle.md) | `@dg-design/react/resize-handle` | 분할 패널의 너비와 높이를 포인터 드래그와 키보드로 조절하는 조작 손잡이. |
-| [SaveStatus](references/save-status.md) | `@dg-design/react/save-status` | 자동 저장 상태(저장됨·변경됨·저장 중·오류)를 아이콘과 문구로 보여 주는 한 줄 표시. |
+| [SaveStatus](references/save-status.md) | `@dg-design/react/save-status` | 자동 저장 상태(저장됨·변경됨·저장 중·오류)를 아이콘과 문구로 보여 주는 작은 알약. |
 | [Select](references/select.md) | `@dg-design/react/select` | 목록에서 값 하나를 고르는 드롭다운(listbox). 여러 개는 MultiSelect. |
 | [Separator](references/separator.md) | `@dg-design/react/separator` | 내용을 나누는 얇은 구분선. 가로·세로. |
 | [Sheet](references/sheet.md) | `@dg-design/react/sheet` | 화면 가장자리에서 슬라이드해 들어오는 모달 패널 — 옆 상세 패널(side view)과 모바일 하단 시트. |

@@ -5,7 +5,7 @@
     gap: var(--dds-dimension-x2);
     box-sizing: border-box;
     padding: var(--dds-dimension-x4);
-    border-radius: var(--dds-radius-r2);
+    border-radius: var(--dds-radius-r3);
     font-family: inherit;
     background-color: var(--dds-alert-bg);
     color: var(--dds-alert-fg);
@@ -60,7 +60,7 @@
     margin: 0;
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-alert__description {

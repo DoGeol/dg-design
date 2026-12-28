@@ -2,16 +2,17 @@
  * DDS 토큰 단일 진실 소스.
  *
  * palette = OKLCH 파생 램프(모드 무관 단일 값). semantic = palette 참조 + light/dark 쌍.
- * 값 추가·변경은 이 파일만 고친다. `generate.ts`는 여기서 읽어 CSS·타입을 만든다.
+ * 색은 이 파일, 치수·글자·그림자·모션·역할은 scales.ts다. 값 추가·변경은 두 파일만 고친다.
+ * `generate.ts`는 여기서 읽어 CSS·타입을 만든다.
  */
+export * from "./scales.ts";
 
 export type Oklch = { l: number; c: number; h: number };
 
-/** 청록. 스펙 Round 11 확정. */
-export const BRAND_HUE = 195;
-/** gray도 같은 hue를 쓰되 chroma만 낮춘다 — 완전 무채색이 아닌 차가운 중성. */
-export const GRAY_HUE = 195;
-export const GRAY_CHROMA = 0.005;
+/** 청록. 195에서 5도 초록 쪽으로 옮겼다 — 195는 solid 밝기의 sRGB 상한이 낮아 탁하다(2026-12-27). */
+export const BRAND_HUE = 190;
+/** 푸른 기가 도는 중성. brand(190)와 같은 hue면 회색이 녹색으로 읽힌다. */
+export const GRAY_HUE = 238;
 
 export const STEPS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
 
@@ -24,12 +25,21 @@ export const STEPS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as cons
  */
 export const LIGHTNESS = [0.97, 0.929, 0.869, 0.76, 0.64, 0.54, 0.45, 0.36, 0.27, 0.18];
 
+/** gray 스텝별 chroma. 밝은 면은 거의 무채색, 글자·어두운 면은 푸른 기를 준다(2026-12-27 새 디자인). */
+const GRAY_CHROMA = [0.006, 0.008, 0.013, 0.022, 0.024, 0.027, 0.026, 0.026, 0.024, 0.013];
+
 /**
- * brand 스텝별 chroma. hue 195의 sRGB 최대 chroma는 L≈0.87에서 0.148로 정점을 찍고
- * 양쪽으로 급히 좁아진다(L=0.97에서 0.044, L=0.45에서 0.077, L=0.18에서 0.031).
- * 각 스텝의 상한 대비 ~85~90%로 잡았다. 넘기면 generate가 gamut 검사에서 실패한다.
+ * 라이트 solid·포커스 전용 스텝의 lightness. 700을 직접 밝히면 다크 weak-pressed(700)가 4.5:1을 놓친다 —
+ * 두 모드가 같은 램프를 나눠 쓰므로 칸을 따로 둔다.
  */
-const BRAND_CHROMA = [0.03, 0.06, 0.095, 0.1, 0.092, 0.082, 0.068, 0.055, 0.041, 0.027];
+export const SOLID_LIGHTNESS = 0.53;
+
+/**
+ * brand 스텝별 chroma. sRGB 상한은 L≈0.87에서 정점을 찍고 양쪽으로 급히 좁아진다.
+ * 어두운 스텝은 상한의 85~90%, 옅은 면(100·200)은 형광으로 보이지 않게 그보다 낮췄다.
+ * 넘기면 generate가 gamut 검사에서 실패한다.
+ */
+const BRAND_CHROMA = [0.024, 0.042, 0.095, 0.1, 0.092, 0.082, 0.068, 0.055, 0.041, 0.027];
 
 /**
  * 스텝별 "sRGB 상한 대비 비율". 위 brand 램프(hue 195, 수작업)의 실측값이고,
@@ -54,7 +64,7 @@ export const INTENT_HUES = {
  * 넘기면 generate가 gamut 검사에서 실패한다.
  */
 const INTENT_CHROMA: Record<keyof typeof INTENT_HUES, number[]> = {
-  critical: [0.01, 0.019, 0.045, 0.11, 0.207, 0.195, 0.162, 0.131, 0.097, 0.064],
+  critical: [0.01, 0.019, 0.045, 0.135, 0.207, 0.195, 0.162, 0.131, 0.072, 0.064],
   // 100만 0.035에서 낮췄다 — 옅은 면의 채도가 critical·informative의 두 배면 완료가 오류보다 눈에 띈다.
   positive: [0.02, 0.071, 0.175, 0.184, 0.17, 0.151, 0.125, 0.101, 0.076, 0.05],
   warning: [0.022, 0.041, 0.092, 0.12, 0.111, 0.099, 0.082, 0.066, 0.049, 0.033],
@@ -71,24 +81,35 @@ function ramp(name: string, hue: number, chroma: number | number[]): Record<stri
   );
 }
 
-/** primitive 팔레트 63개 (brand 10 + gray 12 + intent 41). 비공개 API — 타입으로 export하지 않는다. */
+/** primitive 팔레트. 비공개 API — 타입으로 export하지 않는다. */
 export const palette: Record<string, Oklch> = {
   ...ramp("brand", BRAND_HUE, BRAND_CHROMA),
+  "brand-650": { l: SOLID_LIGHTNESS, c: 0.09, h: BRAND_HUE },
   "gray-00": { l: 1, c: 0, h: GRAY_HUE },
   ...ramp("gray", GRAY_HUE, GRAY_CHROMA),
   // fg-neutral-weak가 bg-transparent-pressed(gray-1000/0.12) 위에서도 4.5:1을 넘기도록
   // gray만 공용 램프(0.54)보다 어둡게 둔다. brand·intent 600은 그대로.
-  "gray-600": { l: 0.5, c: GRAY_CHROMA, h: GRAY_HUE },
-  // 다크 bg-layer-floating 전용. 페이지(1000)보다 밝고 weak 버튼 면(900)보다 어두워야 둘 다와 갈린다.
-  "gray-950": { l: 0.225, c: GRAY_CHROMA, h: GRAY_HUE },
+  "gray-600": { l: 0.5, c: 0.027, h: GRAY_HUE },
+  // 페이지(50)와 흰 카드 사이에 weak 면(100)이 묻히지 않게 공용 램프(0.97)보다 내린다.
+  "gray-100": { l: 0.956, c: 0.006, h: GRAY_HUE },
+  "gray-150": { l: 0.942, c: 0.008, h: GRAY_HUE },
+  "gray-50": { l: 0.971, c: 0.003, h: GRAY_HUE },
+  // 다크의 층: 페이지(1000) < 카드(950) < 떠 있는 패널(925) < 솟은 칸·weak 면(875). 그림자가 안 보이는 만큼 밝기로 가른다.
+  "gray-950": { l: 0.22, c: 0.016, h: GRAY_HUE },
+  "gray-925": { l: 0.255, c: 0.018, h: GRAY_HUE },
+  "gray-875": { l: 0.3, c: 0.021, h: GRAY_HUE },
   ...ramp("critical", INTENT_HUES.critical, INTENT_CHROMA.critical),
+  "critical-650": { l: 0.55, c: 0.195, h: INTENT_HUES.critical },
   // 빨강·파랑은 L 0.97의 sRGB 상한이 낮아(0.015) 옅은 면이 흰색으로 보인다 — 100만 한 단계 내려 채도 자리를 만든다.
   "critical-100": { l: 0.96, c: 0.019, h: INTENT_HUES.critical },
   // 다크 fg-critical 전용. 300은 거의 흰 분홍이고 400은 눌린 면(700) 위에서 4.5:1에 못 미친다.
   "critical-350": { l: 0.82, c: 0.078, h: INTENT_HUES.critical },
   ...ramp("positive", INTENT_HUES.positive, INTENT_CHROMA.positive),
+  "positive-650": { l: 0.52, c: 0.14, h: INTENT_HUES.positive },
   ...ramp("warning", INTENT_HUES.warning, INTENT_CHROMA.warning),
+  "warning-350": { l: 0.83, c: 0.148, h: INTENT_HUES.warning },
   ...ramp("informative", INTENT_HUES.informative, INTENT_CHROMA.informative),
+  "informative-650": { l: SOLID_LIGHTNESS, c: 0.14, h: INTENT_HUES.informative },
   "informative-100": { l: 0.96, c: 0.019, h: INTENT_HUES.informative },
 };
 
@@ -96,7 +117,7 @@ export const palette: Record<string, Oklch> = {
 export type ColorRef = string;
 
 /**
- * semantic 색 토큰 48개 (brand 8 + neutral 9 + intent 20 + 공통 10 + 오버레이 1).
+ * semantic 색 토큰.
  *
  * 모드별 방향: light는 hover/pressed가 어두워지고, dark는 밝아진다.
  * 양쪽 모두 페이지 배경과의 대비가 커지는 방향이다.
@@ -105,20 +126,20 @@ export type ColorRef = string;
  */
 export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }> = {
   // ── brand (8)
-  "bg-brand-solid": { light: "brand-700", dark: "brand-400" },
-  "bg-brand-solid-hover": { light: "brand-800", dark: "brand-300" },
-  "bg-brand-solid-pressed": { light: "brand-900", dark: "brand-200" },
+  "bg-brand-solid": { light: "brand-650", dark: "brand-400" },
+  "bg-brand-solid-hover": { light: "brand-700", dark: "brand-300" },
+  "bg-brand-solid-pressed": { light: "brand-800", dark: "brand-200" },
   "bg-brand-weak": { light: "brand-100", dark: "brand-900" },
   "bg-brand-weak-hover": { light: "brand-200", dark: "brand-800" },
   "bg-brand-weak-pressed": { light: "brand-300", dark: "brand-700" },
-  "fg-brand": { light: "brand-800", dark: "brand-300" },
+  "fg-brand": { light: "brand-700", dark: "brand-300" },
   "fg-brand-contrast": { light: "gray-00", dark: "gray-1000" },
 
   // ── neutral (9)
   "bg-neutral-solid": { light: "gray-800", dark: "gray-300" },
   "bg-neutral-solid-hover": { light: "gray-900", dark: "gray-200" },
   "bg-neutral-solid-pressed": { light: "gray-1000", dark: "gray-100" },
-  "bg-neutral-weak": { light: "gray-100", dark: "gray-900" },
+  "bg-neutral-weak": { light: "gray-100", dark: "gray-875" },
   "bg-neutral-weak-hover": { light: "gray-200", dark: "gray-800" },
   "bg-neutral-weak-pressed": { light: "gray-300", dark: "gray-700" },
   "fg-neutral": { light: "gray-900", dark: "gray-100" },
@@ -129,58 +150,79 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
 
   // ── critical (8) — intent 중 유일하게 hover/pressed가 있다. Badge 때는 base만 뒀는데
   // (비인터랙티브) 파괴적 액션 Button이 생기면서 상태 축이 필요해졌다. 스텝은 brand와 동형.
-  "bg-critical-solid": { light: "critical-700", dark: "critical-400" },
-  "bg-critical-solid-hover": { light: "critical-800", dark: "critical-300" },
-  "bg-critical-solid-pressed": { light: "critical-900", dark: "critical-200" },
+  "bg-critical-solid": { light: "critical-650", dark: "critical-400" },
+  "bg-critical-solid-hover": { light: "critical-700", dark: "critical-300" },
+  "bg-critical-solid-pressed": { light: "critical-800", dark: "critical-200" },
   "bg-critical-weak": { light: "critical-100", dark: "critical-900" },
   "bg-critical-weak-hover": { light: "critical-200", dark: "critical-800" },
   "bg-critical-weak-pressed": { light: "critical-300", dark: "critical-700" },
-  "fg-critical": { light: "critical-800", dark: "critical-350" },
+  "fg-critical": { light: "critical-700", dark: "critical-350" },
   "fg-critical-contrast": { light: "gray-00", dark: "gray-1000" },
 
   // ── positive (4)
-  "bg-positive-solid": { light: "positive-700", dark: "positive-400" },
+  "bg-positive-solid": { light: "positive-650", dark: "positive-400" },
   "bg-positive-weak": { light: "positive-100", dark: "positive-900" },
-  "fg-positive": { light: "positive-800", dark: "positive-300" },
+  "fg-positive": { light: "positive-700", dark: "positive-300" },
   "fg-positive-contrast": { light: "gray-00", dark: "gray-1000" },
 
   // ── warning (4)
   // 유일하게 solid가 밝은 쪽 스텝이고 contrast가 양 모드 모두 어둡다.
   // 황색은 어두운 스텝에서 갈색으로 읽혀 경고로 안 보이고, 밝은 황색 위 흰 글자는 4.5:1이 불가능하다.
-  "bg-warning-solid": { light: "warning-400", dark: "warning-300" },
+  "bg-warning-solid": { light: "warning-350", dark: "warning-350" },
   "bg-warning-weak": { light: "warning-100", dark: "warning-900" },
-  "fg-warning": { light: "warning-800", dark: "warning-300" },
+  "fg-warning": { light: "warning-700", dark: "warning-300" },
   "fg-warning-contrast": { light: "gray-1000", dark: "gray-1000" },
 
   // ── informative (4)
-  "bg-informative-solid": { light: "informative-700", dark: "informative-400" },
+  "bg-informative-solid": { light: "informative-650", dark: "informative-400" },
   "bg-informative-weak": { light: "informative-100", dark: "informative-900" },
-  "fg-informative": { light: "informative-800", dark: "informative-400" },
+  "fg-informative": { light: "informative-700", dark: "informative-400" },
   "fg-informative-contrast": { light: "gray-00", dark: "gray-1000" },
 
-  // ── 공통 (10)
-  "bg-layer-default": { light: "gray-00", dark: "gray-1000" },
+  // ── 공통
+  // 앱의 페이지 배경. 카드(default)가 그 위에 뜨도록 한 단계 낮다. 부품에서는 읽기 전용 칸의 파인 바탕으로만 쓴다.
+  "bg-layer-base": { light: "gray-50", dark: "gray-1000" },
+  "bg-layer-default": { light: "gray-00", dark: "gray-950" },
   // 페이지 위에 떠 있는 면(Dialog·Popover·메뉴·Select 목록). 라이트는 그림자가, 다크는 이 밝기 차이가 층을 만든다.
-  "bg-layer-floating": { light: "gray-00", dark: "gray-950" },
-  "bg-disabled": { light: "gray-200", dark: "gray-800" },
+  "bg-layer-floating": { light: "gray-00", dark: "gray-925" },
+  // 손이 닿는 솟은 면(입력 칸·outline 버튼·필터 칩). 다크는 떠 있는 패널 위에서도 갈리게 가장 밝다.
+  "bg-raised": { light: "gray-00", dark: "gray-875" },
+  // 못 쓰는 면이 쓰는 면보다 눈에 띄지 않게: 라이트는 연한 면(100)에 가깝게, 다크는 솟은 칸(875)보다 어둡게.
+  "bg-disabled": { light: "gray-150", dark: "gray-900" },
   "bg-transparent-hover": { light: "gray-1000/0.06", dark: "gray-00/0.08" },
   "bg-transparent-pressed": { light: "gray-1000/0.12", dark: "gray-00/0.14" },
   // 다크도 500 — 600은 bg-disabled 위 1.81:1이라 잠긴 Checkbox의 켜짐·꺼짐이 안 읽힌다(면제 대상이지만 정보다).
   "fg-disabled": { light: "gray-500", dark: "gray-500" },
-  "stroke-focus-ring": { light: "brand-700", dark: "brand-400" },
-  "stroke-neutral": { light: "gray-600", dark: "gray-500" },
+  "stroke-focus-ring": { light: "brand-650", dark: "brand-400" },
+  "stroke-neutral": { light: "gray-500", dark: "gray-500" },
   "stroke-neutral-weak": { light: "gray-200", dark: "gray-800" },
+  // 솟은 면의 테두리. 빛이 위에서 온다: 라이트는 아래 변이, 다크는 위 변이 3:1을 지키고 나머지 변은 옅다.
+  // 글자가 스스로를 알리는 버튼은 옅은 변만, 비어 있을 수 있는 입력 칸은 짙은 변까지 쓴다.
+  "stroke-raised": { light: "gray-1000/0.17", dark: "gray-00/0.14" },
+  "stroke-field-top": { light: "gray-1000/0.17", dark: "gray-500" },
+  "stroke-field-bottom": { light: "gray-500", dark: "gray-00/0.1" },
   "stroke-critical": { light: "critical-600", dark: "critical-500" },
 
-  // ── 오버레이 (1)
-  // Dialog 등의 백드롭. 전체 페이지를 덮는 막이라 표면색이 아니라 고정 알파의
-  // gray-1000으로 두 모드 동일 처리 — 다크에서도 gray-1000이 밝은 카드류를
-  // 균일 비율로 어둡게 하므로 모드별로 다른 베이스가 필요 없다. 대비 검사 없음.
-  "bg-overlay": { light: "gray-1000/0.5", dark: "gray-1000/0.5" },
+  // ── 오버레이
+  // Dialog 등의 백드롭. 두 모드 모두 gray-1000이고 알파만 다르다 — 라이트는 패널 그림자가
+  // 막에 묻히지 않게 옅고, 다크는 카드와 패널의 밝기 차이가 작아 더 짙다. 대비 검사 없음.
+  "bg-overlay": { light: "gray-1000/0.4", dark: "gray-1000/0.65" },
 };
 
-/** `backdrop`은 알파 bg가 깔리는 면. 기본은 bg-layer-default. */
-export type ContrastCheck = { fg: string; bg: string; backdrop?: string; min: number };
+/** `backdrop`은 알파 bg가 깔리는 면. 기본은 bg-layer-default. `mode`를 주면 그 모드에서만 잰다. */
+export type ContrastCheck = { fg: string; bg: string; backdrop?: string; min: number; mode?: "light" | "dark" };
+
+/** 글자가 놓이는 면마다 같은 글자색을 잰다. */
+const textOn = (bg: string): ContrastCheck[] =>
+  ["fg-neutral", "fg-neutral-weak", "fg-brand", "fg-critical", "fg-positive", "fg-warning", "fg-informative"].map(
+    (fg) => ({ fg, bg, min: 4.5 }),
+  );
+
+/** 입력 칸의 짙은 변. 모드마다 다른 변이 3:1을 맡는다(WCAG 1.4.11). */
+const fieldEdgeOn = (bg: string): ContrastCheck[] => [
+  { fg: "stroke-field-bottom", bg, min: 3.0, mode: "light" },
+  { fg: "stroke-field-top", bg, min: 3.0, mode: "dark" },
+];
 
 /** 명시 배열. 규칙 기반 생성을 쓰지 않는다 (스펙 "대비 검사"). */
 export const contrastChecks: ContrastCheck[] = [
@@ -235,13 +277,10 @@ export const contrastChecks: ContrastCheck[] = [
   { fg: "fg-neutral-weak", bg: "bg-brand-weak-hover", min: 4.5 },
   { fg: "fg-neutral-weak", bg: "bg-critical-weak-hover", min: 4.5 },
   // 떠 있는 면 위 글자
-  { fg: "fg-neutral", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-neutral-weak", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-brand", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-critical", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-positive", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-warning", bg: "bg-layer-floating", min: 4.5 },
-  { fg: "fg-informative", bg: "bg-layer-floating", min: 4.5 },
+  ...textOn("bg-layer-floating"),
+  // 페이지 배경과 솟은 면 위 글자
+  ...textOn("bg-layer-base"),
+  ...textOn("bg-raised"),
   { fg: "fg-neutral-weak", bg: "bg-transparent-hover", backdrop: "bg-layer-floating", min: 4.5 },
   { fg: "fg-neutral-weak", bg: "bg-transparent-pressed", backdrop: "bg-layer-floating", min: 4.5 },
   // 포커스 링 (비텍스트)
@@ -249,212 +288,18 @@ export const contrastChecks: ContrastCheck[] = [
   { fg: "stroke-focus-ring", bg: "bg-neutral-weak", min: 3.0 },
   { fg: "stroke-focus-ring", bg: "bg-brand-weak", min: 3.0 },
   { fg: "stroke-focus-ring", bg: "bg-layer-floating", min: 3.0 },
+  { fg: "stroke-focus-ring", bg: "bg-layer-base", min: 3.0 },
+  { fg: "stroke-focus-ring", bg: "bg-raised", min: 3.0 },
   // 인터랙티브 컨트롤 테두리 (비텍스트)
   { fg: "stroke-neutral", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
   { fg: "stroke-critical", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
   { fg: "stroke-neutral", bg: "bg-layer-floating", min: 3.0 },
   { fg: "stroke-critical", bg: "bg-layer-floating", min: 3.0 },
+  ...fieldEdgeOn("bg-layer-default"),
+  ...fieldEdgeOn("bg-layer-floating"),
+  ...fieldEdgeOn("bg-layer-base"),
   // Switch 켜짐·꺼짐 트랙, Slider 채운·남은 구간
   { fg: "bg-brand-solid", bg: "bg-neutral-weak-pressed", min: 3.0 },
   // 비활성은 WCAG 1.4.3 면제라 4.5를 요구하지 않는다. 잠긴 값은 읽혀야 하므로 바닥만 둔다.
   { fg: "fg-disabled", bg: "bg-disabled", min: 2.5 },
 ];
-
-// ── 비색상 (모드 분기 없음 → semantic 레이어 없음)
-
-/** 4px 배수 수치 스케일. 컴포넌트가 직접 참조한다. */
-export const dimension = {
-  x0_5: "2px",
-  x1: "4px",
-  x1_5: "6px",
-  x2: "8px",
-  x2_5: "10px",
-  x3: "12px",
-  x3_5: "14px",
-  x4: "16px",
-  x4_5: "18px",
-  x5: "20px",
-  x6: "24px",
-  x7: "28px",
-  x8: "32px",
-  x9: "36px",
-  x10: "40px",
-  x12: "48px",
-  x13: "52px",
-  x14: "56px",
-  x16: "64px",
-} as const;
-
-/**
- * 오버레이 층은 하나. 모든 DDS 오버레이가 같은 값을 쓰고, 오버레이끼리의 순서는
- * portal이 body에 append되는 DOM 순서가 정한다 — 층을 나누면 그 순서를 두 곳에서
- * 관리하게 된다.
- *
- * 2000은 흔한 앱 크롬 스택 위: Bootstrap 최대 1080(tooltip), MUI 1500(tooltip),
- * Chakra 1800(tooltip). 정수 상한 근처(999999)로 도망가지 않아 소비 앱이 의도적으로
- * DDS 위에 무언가를 올릴 여지를 남긴다.
- *
- * toast만 별도 층이다. Toast viewport는 마운트 시 1회 생성돼 body 앞쪽에 남으므로
- * 나중에 append되는 모달 아래로 깔린다 — DOM 순서 규칙이 유일하게 통하지 않는 곳이라
- * 값으로 올린다(dialog-stack의 inert 면제와 짝). 2100은 overlay 위 한 칸이고,
- * 사이의 2001~2099는 소비 앱이 자기 것을 끼워 넣을 여지로 비워둔다.
- */
-export const zIndex = { overlay: "2000", toast: "2100" } as const;
-
-export const radius = {
-  r0_5: "2px",
-  r1: "4px",
-  r1_5: "6px",
-  r2: "8px",
-  r2_5: "10px",
-  r3: "12px",
-  r3_5: "14px",
-  r4: "16px",
-  r5: "20px",
-  r6: "24px",
-  "r-full": "9999px",
-} as const;
-
-/** font-size와 line-height는 별도 스케일이되 `t` 인덱스를 공유한다. */
-export const fontSize = {
-  t1: "0.6875rem",
-  t2: "0.75rem",
-  t3: "0.8125rem",
-  t4: "0.875rem",
-  t5: "1rem",
-  t6: "1.125rem",
-  t7: "1.25rem",
-  t8: "1.375rem",
-  t9: "1.5rem",
-  t10: "1.625rem",
-} as const;
-
-export const lineHeight = {
-  t1: "0.9375rem",
-  t2: "1rem",
-  t3: "1.125rem",
-  t4: "1.1875rem",
-  t5: "1.375rem",
-  t6: "1.5rem",
-  t7: "1.6875rem",
-  t8: "1.875rem",
-  t9: "2rem",
-  t10: "2.1875rem",
-} as const;
-
-export const fontWeight = { regular: "400", bold: "700" } as const;
-
-/**
- * 그림자. 소비자가 부유 패널(Dialog·Sheet·Popover·Menu·Select 목록 등)뿐이라
- * sm/md/lg 스케일을 만들지 않는다 — 소비자 늘면 그때. 모드 분기 없음: 어두운 알파
- * 그림자는 다크 배경에서 거의 보이지 않으므로 패널 경계는 그림자가 아니라 각 패널의
- * stroke-neutral-weak 테두리 1px가 맡는다(백드롭 없는 Popover·Menu도 같다). 그림자는
- * 라이트에서 깊이감만 더한다.
- */
-export const shadow = {
-  overlay: "0 12px 32px rgba(15, 15, 15, 0.18), 0 4px 8px rgba(15, 15, 15, 0.08)",
-} as const;
-
-/**
- * duration-fast는 Switch·Checkbox의 150ms 하드코딩과 소급 통일 — 값을 바꾸면 그쪽 VR이 깨진다.
- *
- * spin은 한 번 도는 데 걸리는 시간이라 fast/base 스케일과 성격이 다르다(전이가 아니라
- * 주기). 1000ms는 Tailwind `animate-spin`의 기본값 — 가장 널리 쓰이는 값이라 사용자가
- * "정상 속도"로 읽는다.
- */
-export const duration = {
-  fast: "150ms",
-  base: "200ms",
-  spin: "1000ms",
-} as const;
-
-/**
- * out은 Material 표준 감속 곡선. 유한한 전이(열림·닫힘)는 전부 이 하나로 충분하다.
- *
- * linear는 "easing 1종으로 충분(YAGNI)"을 뒤집은 것이다. 근거: Spinner의 무한 회전은
- * 전이가 아니라 반복이라, 감속 곡선을 쓰면 매 바퀴 이음매에서 눈에 띄게 걸린다.
- * 유한 전이용 곡선을 늘린 게 아니라 무한 애니메이션이라는 새 범주가 생긴 것이다.
- */
-export const easing = {
-  out: "cubic-bezier(0, 0, 0.2, 1)",
-  linear: "linear",
-} as const;
-
-// ── 역할 (밀도 분기 있음)
-
-/** desktop은 `:root`, mobile은 `[data-dds-density="mobile"]` 블록에 들어간다. mobile이 없으면 두 밀도가 같다. */
-export type RoleValue = { desktop: string; mobile?: string };
-
-/**
- * 역할 토큰. 컴포넌트·앱이 스케일 스텝 대신 "무엇에 쓰는 값인지"로 고른다.
- * `--dds-{group}-{id}`로 방출한다. 값은 flex 적용 결정(docs/decisions/2026-10-09-flex-adoption-direction.md)
- * 치수표 그대로다. 새 역할은 그 값을 읽는 컴포넌트와 함께 넣는다.
- *
- * 스케일 스텝을 참조해 값의 출처를 하나로 둔다. 스케일에 없는 값만 리터럴이다.
- */
-export const roles = {
-  space: {
-    // page-inset·field-gap·group-gap은 앱 레이아웃용 — 컴포넌트는 읽지 않는다.
-    "page-inset": { desktop: dimension.x8, mobile: dimension.x5 },
-    "field-gap": { desktop: dimension.x3, mobile: dimension.x3_5 },
-    "group-gap": { desktop: dimension.x6, mobile: dimension.x7 },
-    "panel-inset": { desktop: dimension.x10, mobile: dimension.x5 },
-    "field-inset": { desktop: dimension.x3, mobile: dimension.x4 },
-    // field-xsmall-*: 데스크톱 28 입력(Button xsmall과 같은 줄). 모바일은 medium 값 — 16px 미만 입력은 iOS가 확대한다.
-    "field-xsmall-inset": { desktop: dimension.x2, mobile: dimension.x4 },
-    "select-panel-inset": { desktop: dimension.x2 },
-    "menu-inset": { desktop: dimension.x1_5 },
-    "sheet-inset": { desktop: dimension.x6, mobile: dimension.x5 },
-    "tab-inset": { desktop: dimension.x3 },
-    "tab-panel-gap": { desktop: dimension.x6 },
-    "list-inset": { desktop: dimension.x3, mobile: dimension.x4 },
-    "list-leading-gap": { desktop: dimension.x2 },
-  },
-  size: {
-    "field-height": { desktop: dimension.x10, mobile: dimension.x14 },
-    "field-xsmall-height": { desktop: dimension.x7, mobile: dimension.x14 },
-    "cta-height": { desktop: dimension.x12, mobile: dimension.x13 },
-    "option-height": { desktop: dimension.x9, mobile: dimension.x12 },
-    "menu-item-height": { desktop: dimension.x9, mobile: dimension.x12 },
-    "chip-height": { desktop: dimension.x6, mobile: dimension.x8 },
-    mark: { desktop: dimension.x4 },
-    "tab-height": { desktop: dimension.x10 },
-    "list-row-1": { desktop: dimension.x12, mobile: dimension.x14 },
-    "list-row-2": { desktop: dimension.x14, mobile: dimension.x16 },
-    // 속성 행(PropertyField)이 먼저 읽는다 — 입력(40)보다 높은 설정 행 리듬이다.
-    "setting-row-height": { desktop: dimension.x12, mobile: dimension.x14 },
-    // 44는 4px 스케일에 없다 — 표 행과 모바일 조작 영역에만 쓰여 스텝을 늘리지 않는다.
-    "table-row": { desktop: "44px" },
-    // 데스크톱 24는 WCAG 2.5.8 최소, 모바일 44는 터치 행 최소.
-    "touch-target": { desktop: dimension.x6, mobile: "44px" },
-  },
-  radius: {
-    field: { desktop: radius.r1, mobile: radius.r3_5 },
-    "field-xsmall": { desktop: radius.r1, mobile: radius.r3_5 },
-    button: { desktop: radius.r1_5, mobile: radius.r3 },
-    // 패널 안 행은 패널 반경 − 패널 여백으로 동심을 맞춘다(12 − 8 = 4, 12 − 6 = 6).
-    "select-panel": { desktop: radius.r3 },
-    option: { desktop: radius.r1 },
-    menu: { desktop: radius.r3 },
-    "menu-item": { desktop: radius.r1_5 },
-    chip: { desktop: radius.r1_5 },
-    // Sheet는 화면 가장자리에 붙는 면이라 모서리가 없다(2026-10-09 사용자 결정).
-    sheet: { desktop: "0" },
-    // 모바일 속성 묶음 표면. 모바일 입력 반경(14)과 같은 톤.
-    "setting-row": { desktop: radius.r3_5 },
-  },
-  "font-size": {
-    field: { desktop: fontSize.t4, mobile: fontSize.t5 },
-    "field-xsmall": { desktop: fontSize.t2, mobile: fontSize.t5 },
-    body: { desktop: fontSize.t4, mobile: fontSize.t5 },
-  },
-  "line-height": {
-    // 모바일 16/24는 t 인덱스 짝(t5 = 16/22)을 벗어난다 — 역할이 짝을 정한다.
-    body: { desktop: lineHeight.t4, mobile: lineHeight.t6 },
-    // 모바일은 TextArea 본문 줄(24)에 맞춘다. 높이가 고정된 TextField·Select는 줄 높이와 상관없이 가운데다.
-    "field-xsmall": { desktop: lineHeight.t2, mobile: lineHeight.t6 },
-  },
-  stroke: {
-    "icon-width": { desktop: "2" },
-  },
-} as const satisfies Record<string, Record<string, RoleValue>>;

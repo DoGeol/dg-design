@@ -11,6 +11,7 @@ import {
   CHROMA_RATIO_PROFILE,
   INTENT_HUES,
   LIGHTNESS,
+  SOLID_LIGHTNESS,
   STEPS,
   palette as basePalette,
 } from "./tokens.ts";
@@ -92,12 +93,15 @@ export function createTheme(options: CreateThemeOptions): CreateThemeResult {
     brandRamp[`brand-${step}`] = { l, c: maxChroma(l, hue) * CHROMA_RATIO_PROFILE[i]!, h: hue };
   });
 
+  brandRamp["brand-650"] = { l: SOLID_LIGHTNESS, c: maxChroma(SOLID_LIGHTNESS, hue) * 0.95, h: hue };
+
   // gray는 brand hue를 따라간다(차가운/따뜻한 중성 자동 연동). 나머지는 기본 팔레트에서 읽는다 —
-  // gray 전용 보정(600)과 추가 스텝(00·950)이 여기서도 유지되게.
+  // gray 전용 보정과 추가 스텝이 여기서도 유지되게. 채도는 절반만 쓴다: 기본 팔레트의 푸른 회색만큼
+  // 물들이면 빨강·노랑 브랜드의 회색이 갈색으로 보인다.
   const grayRamp: Palette = Object.fromEntries(
     Object.entries(basePalette)
       .filter(([name]) => name.startsWith("gray-"))
-      .map(([name, color]) => [name, { ...color, h: hue }]),
+      .map(([name, color]) => [name, { ...color, c: color.c / 2, h: hue }]),
   );
 
   // intent 4종은 의미색이라 브랜드와 독립 — 기본 팔레트 값을 그대로 쓴다.

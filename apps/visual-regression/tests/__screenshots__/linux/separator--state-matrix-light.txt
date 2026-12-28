@@ -1,4 +1,4 @@
-dds-separator dds-separator--orientation_horizontal | rgb(36, 39, 39) | rgb(228, 233, 232) | none | rgb(36, 39, 39) | none
-dds-separator dds-separator--orientation_horizontal | rgb(36, 39, 39) | rgb(228, 233, 232) | none | rgb(36, 39, 39) | none
-dds-separator dds-separator--orientation_vertical | rgb(36, 39, 39) | rgb(228, 233, 232) | none | rgb(36, 39, 39) | none
-dds-separator dds-separator--orientation_vertical | rgb(36, 39, 39) | rgb(228, 233, 232) | none | rgb(36, 39, 39) | none
+dds-separator dds-separator--orientation_horizontal | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | rgb(255, 255, 255) 0px 1px 0px 0px
+dds-separator dds-separator--orientation_horizontal | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | rgb(255, 255, 255) 0px 1px 0px 0px
+dds-separator dds-separator--orientation_vertical | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | rgb(255, 255, 255) 1px 0px 0px 0px
+dds-separator dds-separator--orientation_vertical | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | rgb(255, 255, 255) 1px 0px 0px 0px

@@ -224,7 +224,7 @@ interface SelectTriggerBaseProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
 /** size 단계는 variant마다 다르다 — 필드는 입력 높이 축, 칩은 Chip 높이 축(small은 데스크톱 20). */
 export type SelectTriggerProps = SelectTriggerBaseProps &
   (
-    | { variant?: "field"; size?: "xsmall" | "medium" | "large" }
+    | { variant?: "field"; size?: "xsmall" | "small" | "medium" | "large" }
     | { variant: "chip"; size?: "small" | "medium" }
   );
 

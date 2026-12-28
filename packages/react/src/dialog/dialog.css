@@ -25,7 +25,7 @@
     padding: max(var(--dds-dimension-x6), var(--_top)) var(--dds-dimension-x6) max(var(--dds-dimension-x6), var(--_bottom));
     /* 다크에서는 패널·페이지·백드롭 합성색이 모두 같고 어두운 그림자도 묻힌다 — 경계는 테두리가 맡는다. */
     border: 1px solid var(--dds-color-stroke-neutral-weak);
-    border-radius: var(--dds-radius-r4);
+    border-radius: var(--dds-radius-r5);
     /* 한국어가 좁은 패널에서 "않습/니다"처럼 음절 단위로 쪼개지지 않게 어절 단위로 줄바꿈한다 */
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -35,7 +35,7 @@
     font-family: inherit;
     /* 중앙 정렬 자체가 transform이라 scale 애니메이션도 keyframes 안에서 함께 쓴다. */
     transform: translate(-50%, -50%);
-    animation: dds-dialog-content-in var(--dds-duration-base) var(--dds-easing-out);
+    animation: dds-dialog-content-in var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
   /* 작업형 — 본문 32rem + Aside 16rem. 높이는 내용만큼이되 90dvh에서 멈추고 Body가 스크롤한다. */
@@ -62,7 +62,7 @@
   }
 
   /* forwards가 없으면 animationend와 React unmount 사이 1~2프레임 동안
-     base 스타일로 스냅백해 사라지기 직전에 번쩍인다. 퇴장은 입장(base)보다 짧은 fast — 닫은 뒤 기다리게 하지 않는다. */
+     base 스타일로 스냅백해 사라지기 직전에 번쩍인다. 퇴장은 입장보다 짧은 fast — 닫은 뒤 기다리게 하지 않는다. */
   .dds-dialog__overlay[data-state="closed"] {
     animation-name: dds-overlay-fade-out;
     animation-duration: var(--dds-duration-fast);
@@ -74,6 +74,7 @@
     pointer-events: none;
     animation-name: dds-dialog-content-out;
     animation-duration: var(--dds-duration-fast);
+    animation-timing-function: var(--dds-easing-out);
     animation-fill-mode: forwards;
   }
 
@@ -81,7 +82,7 @@
     margin: 0;
     font-size: var(--dds-font-size-t7);
     line-height: var(--dds-line-height-t7);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-dialog__description {
@@ -101,7 +102,7 @@
   @keyframes dds-dialog-content-in {
     from {
       opacity: 0;
-      transform: translate(-50%, -48%) scale(0.96);
+      transform: translate(-50%, calc(-50% + var(--dds-dimension-x4))) scale(0.95);
     }
     to {
       opacity: 1;
@@ -129,6 +130,7 @@
     }
     .dds-dialog__content {
       animation-name: dds-overlay-fade-in;
+      animation-timing-function: var(--dds-easing-out);
     }
     .dds-dialog__content[data-state="closed"] {
       animation-name: dds-overlay-fade-out;
