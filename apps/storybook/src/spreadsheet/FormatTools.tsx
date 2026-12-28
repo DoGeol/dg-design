@@ -54,6 +54,7 @@ export function FormatTools({ editor, run }: ToolsProps) {
     ["쉼표", kind === "number" && comma, { kind: "number", decimals, comma: !(kind === "number" && comma) }],
     ["퍼센트", kind === "percent", { kind: "percent", decimals }],
     ["날짜", kind === "date", { kind: "date" }],
+    ["글자", kind === "text", { kind: "text" }],
   ];
 
   return (

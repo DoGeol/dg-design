@@ -7,7 +7,7 @@ dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size
 dds-panel__body | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-field | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-field__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-text-area dds-text-area--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgba(12, 18, 23, 0.17) rgba(12, 18, 23, 0.17) rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-area dds-text-area--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-panel__footer | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) rgb(27, 40, 49) rgb(27, 40, 49) | none
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | rgba(17, 22, 27, 0.07) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.07) 0px 1px 1px 0px
 dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(255, 255, 255) | rgb(8, 124, 119) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(255, 255, 255) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px

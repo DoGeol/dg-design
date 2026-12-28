@@ -21,6 +21,7 @@ function checkedColor(color: string): string {
 function formatCode(spec: NumberFormatSpec): string {
   if (spec.kind === "general") return "General";
   if (spec.kind === "date") return "yyyy-mm-dd";
+  if (spec.kind === "text") return "@";
   // Excel의 소수 자릿수는 0~30이다.
   const decimals = Math.min(30, Math.max(0, Math.trunc(spec.decimals) || 0));
   const fraction = decimals ? `.${"0".repeat(decimals)}` : "";

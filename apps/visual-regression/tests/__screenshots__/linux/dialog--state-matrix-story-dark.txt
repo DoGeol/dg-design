@@ -4,5 +4,5 @@ dds-dialog__content | rgb(237, 241, 244) | rgb(27, 36, 43) | none | rgb(48, 63, 
 dds-dialog__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-dialog__description | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-dialog__actions | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | rgba(17, 22, 27, 0.07) 0px -1px 0px 0px inset, rgba(17, 22, 27, 0.07) 0px 1px 1px 0px
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px
 dds-button dds-button--intent_brand dds-button--variant_solid dds-button--size_medium | rgb(12, 18, 23) | rgb(89, 197, 191) | linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 14px) | rgb(12, 18, 23) | rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px

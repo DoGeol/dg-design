@@ -191,7 +191,7 @@ export function SpreadsheetExample() {
       <p role="alert" className="spreadsheet-problem">
         {problem}
       </p>
-      <SheetGrid ref={grid} editor={editor} className="spreadsheet-grid" aria-label={fileName} onReject={report} />
+      <SheetGrid ref={grid} editor={editor} className="spreadsheet-grid" aria-label={fileName} cornerLabel="전체 선택" onReject={report} />
       <SheetTabs editor={editor} run={run} />
       <p role="status">{status}</p>
 

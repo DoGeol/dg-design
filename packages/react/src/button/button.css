@@ -98,16 +98,16 @@
     animation-play-state: paused;
   }
 
-  /* 올리면 1px 뜬다. 묶음 안에서는 이음매가 어긋나 뜨지 않는다. */
+  /* 올리면 조금 뜬다. 묶음 안에서는 이음매가 어긋나 뜨지 않는다. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     :is(.dds-button--variant_solid, .dds-button--variant_outline):not(:is(:disabled, [disabled], [data-disabled], [data-loading], :active)):hover {
-      translate: 0 -1px;
+      translate: 0 calc(-1 * var(--dds-space-hover-lift));
     }
     /* 뜬 만큼 아래를 메운다 — 비면 맨 아랫줄에서 hover가 풀렸다 걸렸다 하며 떨린다. */
     :is(.dds-button--variant_solid, .dds-button--variant_outline):not(:active):hover::after {
       content: "";
       position: absolute;
-      inset: 100% 0 -1px;
+      inset: 100% 0 calc(-1 * var(--dds-space-hover-lift));
     }
     .dds-button-group > .dds-button:not(:active):hover {
       translate: none;
@@ -184,10 +184,9 @@
 
   /* variant: solid — 빛이 위에서 온다: 윗면 광택과 밝은 윗변, 어두운 아랫변. 색은 상태가 바꾸고 이 세 겹은 그대로다. */
   .dds-button--variant_solid {
-    --dds-button-edge: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.16);
+    --dds-button-edge: var(--dds-shadow-edge-solid);
     background-color: var(--dds-button-solid-bg);
-    /* 흰 글자 4.5:1을 지키려고 글자가 시작되기 전에 거의 끝낸다. %로 적으면 두 줄 라벨의 첫 줄이 밝은 쪽에 걸린다. */
-    background-image: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 14px);
+    background-image: var(--dds-gradient-solid);
     box-shadow: var(--dds-button-edge), var(--dds-shadow-raised);
     color: var(--dds-button-solid-fg);
   }
@@ -197,7 +196,7 @@
   .dds-button--variant_solid:not(:is(:disabled, [disabled], [data-disabled], [data-loading])):is(:active, [data-pressed]) {
     background-color: var(--dds-button-solid-bg-pressed);
     background-image: none;
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.26);
+    box-shadow: var(--dds-shadow-inset);
   }
   .dds-button--variant_solid:is(:disabled, [disabled], [data-disabled], [data-loading]) {
     background-color: var(--dds-color-bg-disabled);
@@ -209,7 +208,7 @@
   /* variant: weak */
   .dds-button--variant_weak {
     background-color: var(--dds-button-weak-bg);
-    box-shadow: inset 0 -1px 0 rgb(17 22 27 / 0.07), 0 1px 1px rgb(17 22 27 / 0.07);
+    box-shadow: var(--dds-shadow-edge-weak);
     color: var(--dds-button-weak-fg);
   }
   .dds-button--variant_weak:not(:is(:disabled, [disabled], [data-disabled], [data-loading]))[data-hover] {
@@ -239,9 +238,9 @@
 
   /* variant: outline — 솟은 면. 테두리는 안쪽 그림자라 테두리가 없는 다른 변형과 크기가 같다. */
   .dds-button--variant_outline {
-    --dds-button-edge: inset 0 0 0 1px var(--dds-button-outline-stroke), inset 0 -1px 0 rgb(17 22 27 / 0.08);
+    --dds-button-edge: inset 0 0 0 1px var(--dds-button-outline-stroke), var(--dds-shadow-edge-outline);
     background-color: var(--dds-color-bg-raised);
-    background-image: linear-gradient(rgb(17 22 27 / 0), rgb(17 22 27 / 0.025));
+    background-image: var(--dds-gradient-outline);
     box-shadow: var(--dds-button-edge), var(--dds-shadow-raised);
     color: var(--dds-button-ghost-fg);
   }

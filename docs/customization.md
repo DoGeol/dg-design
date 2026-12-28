@@ -50,6 +50,8 @@ react 0.32.0의 떠 있는 면(Select 목록 등)은 tokens 0.14.0의 `--dds-col
 
 react 0.37.0의 새 모양은 tokens 0.15.0의 그림자(`--dds-shadow-inset`·`card`·`raised`·`raised-hover`), 면(`--dds-color-bg-raised`·`bg-layer-base`), 테두리(`--dds-color-stroke-raised`·`stroke-field-*`), 움직임(`--dds-duration-spring`·`--dds-easing-spring`·`glide`), `field-small` 역할을 읽는다. 이 변수가 없으면 입력과 외곽선 버튼의 배경이 투명해지고 창이 열리는 움직임이 멈춘다 — **react 0.37.0 이상은 tokens 0.15.0 이상과 함께 올리고 함께 내린다.** 저장해 둔 `createTheme` CSS는 다시 생성한다.
 
+react 0.38.0의 입력과 버튼은 tokens 0.16.0의 `--dds-color-stroke-field`, `--dds-shadow-edge-*`, `--dds-gradient-*`, `--dds-space-hover-lift`를 읽는다. 이 변수가 없으면 입력의 테두리와 버튼의 그림자가 사라진다 — **react 0.38.0 이상은 tokens 0.16.0 이상과 함께 올린다.** 저장해 둔 `createTheme` CSS는 다시 생성한다. `--dds-color-stroke-field-top`·`-bottom`은 없어졌다. 이 둘을 덮어썼다면 `--dds-color-stroke-field` 하나로 바꾼다.
+
 ## 다크 모드와 중첩 스코프
 
 `<html data-dds-theme="dark">`가 문서 전체를 다크로 바꾼다. 하위 요소에 `data-dds-theme="light"` 또는 `"dark"`를 붙이면 그 서브트리만 해당 모드가 된다 — 다크 안의 라이트, 라이트 안의 다크, 여러 겹 중첩 모두 **가장 가까운 조상의 값**을 따른다(tokens 0.8.0부터).
@@ -76,6 +78,29 @@ Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 D
 | 뜸 | `--dds-color-bg-layer-floating` | `--dds-shadow-overlay` | 창, 메뉴, 토스트, 앱이 만드는 팝업 |
 
 경계는 그림자가 아니라 테두리 1px가 맡는다. 다크에서는 그림자가 거의 안 보이고 고대비 모드는 그림자를 지운다. 페이지 배경을 `bg-layer-default`로 두던 앱은 그대로 두어도 된다. 카드와 페이지가 같은 색이고 테두리와 그림자만 카드를 구분한다.
+
+### 납작한 버튼
+
+그림자와 광택 없이 색 면만 쓰는 화면은 그 구역에서 토큰을 끈다(tokens 0.16.0부터). 버튼마다 클래스를 붙이지 않아도 된다.
+
+```css
+.flat {
+  --dds-shadow-raised: 0 0 transparent;
+  --dds-shadow-raised-hover: 0 0 transparent;
+  --dds-shadow-edge-solid: 0 0 transparent;
+  --dds-shadow-edge-weak: 0 0 transparent;
+  --dds-shadow-edge-outline: 0 0 transparent;
+  --dds-gradient-solid: none;
+  --dds-gradient-outline: none;
+  --dds-space-hover-lift: 0px;
+}
+```
+
+- **그림자 토큰을 끄는 값은 `none`이 아니라 `0 0 transparent`다.** 부품이 테두리와 그림자를 한 목록에 잇는데, 목록 안에 `none`이 있으면 선언 전체가 무효가 되어 outline 버튼과 필터 칩의 테두리까지 사라진다.
+- `--dds-space-hover-lift`는 단위를 붙여 `0px`로 쓴다.
+- 누르는 동안의 파인 그림자는 `--dds-shadow-inset`이다. 스위치 홈과 칸 고르기 바탕도 같은 값을 쓰므로 따로 적었다. 필요하면 같은 방법으로 끈다.
+- `--dds-shadow-raised`는 입력, 칩, 스위치 노브도 함께 쓴다. 버튼만 바꾸려면 버튼을 감싼 요소에 적는다.
+- `body`에 붙는 메뉴와 창에는 닿지 않는다. 거기까지 바꾸려면 `:root`에 적는다. 이때 `[data-dds-theme]`를 쓰는 앱은 그 셀렉터에도 같이 적는다.
 
 스코프가 먹는 조건 둘:
 

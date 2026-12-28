@@ -13,8 +13,7 @@
     cursor: pointer;
     color: var(--dds-color-fg-neutral);
     background-color: var(--dds-color-bg-raised);
-    border: 1px solid;
-    border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom);
+    border: 1px solid var(--dds-color-stroke-field);
     box-shadow: var(--dds-shadow-raised);
     transition:
       border-color var(--dds-duration-fast) var(--dds-easing-out),

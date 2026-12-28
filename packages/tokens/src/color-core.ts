@@ -14,6 +14,7 @@ import {
   easing,
   fontSize,
   fontWeight,
+  gradient,
   lineHeight,
   radius,
   roles,
@@ -147,8 +148,7 @@ export function checkContrast(palette: Palette): string[] {
   const failures: string[] = [];
 
   for (const mode of MODES) {
-    for (const { fg, bg, backdrop: under = "bg-layer-default", min, mode: only } of contrastChecks) {
-      if (only && only !== mode) continue;
+    for (const { fg, bg, backdrop: under = "bg-layer-default", min } of contrastChecks) {
       const backdrop = parseRef(palette, semanticColors[under]![mode]).rgb;
       const pair = `${fg} on ${bg}${under === "bg-layer-default" ? "" : ` over ${under}`}`;
       const ratio = contrastRatio(
@@ -196,9 +196,11 @@ export function tokensCss(
     Object.entries(semanticColors).map(
       ([name, value]) => `--dds-color-${name}: ${cssColor(parseRef(palette, value[mode]))};`,
     );
-  // 그림자는 모드마다 값이 달라 색과 같은 블록에 둔다. `:root`에만 두면 중첩 스코프가 바깥 모드 값을 물려받는다.
-  const shadowVars = (mode: Mode) =>
-    Object.entries(shadow).map(([name, value]) => `--dds-shadow-${name}: ${value[mode]};`);
+  // 그림자와 광택은 모드마다 값이 달라 색과 같은 블록에 둔다. `:root`에만 두면 중첩 스코프가 바깥 모드 값을 물려받는다.
+  const shadowVars = (mode: Mode) => [
+    ...Object.entries(shadow).map(([name, value]) => `--dds-shadow-${name}: ${value[mode]};`),
+    ...Object.entries(gradient).map(([name, value]) => `--dds-gradient-${name}: ${value[mode]};`),
+  ];
   const scale = (prefix: string, entries: Record<string, string>) =>
     Object.entries(entries).map(([name, value]) => `--dds-${prefix}-${name}: ${value};`);
   const roleVars = (density: "desktop" | "mobile") =>

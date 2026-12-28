@@ -26,6 +26,7 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 | `--dds-space-tab-panel-gap` | 탭 줄과 패널 사이 | 24px |
 | `--dds-space-list-inset` | List 행 좌우 | 12px (16px) |
 | `--dds-space-list-leading-gap` | List 행의 앞 아이콘과 글자 사이 | 8px |
+| `--dds-space-hover-lift` | 올린 버튼이 뜨는 거리. 끄는 값은 `0px` | 1px |
 | `--dds-size-field-height` | 입력 높이 | 40px (56px) |
 | `--dds-size-field-xsmall-height` | `xsmall` 입력 높이 | 28px (56px) |
 | `--dds-size-field-small-height` | `small` 입력 높이 | 32px (56px) |
@@ -89,8 +90,7 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 | `--dds-color-stroke-neutral-weak` | 구분선, 카드·패널 테두리 | #e3e8ec |
 | `--dds-color-stroke-neutral` | 체크박스 등 조작 요소 테두리 | #7f8f99 |
 | `--dds-color-stroke-raised` | 솟은 면의 옅은 테두리 | rgb(12 18 23 / 0.17) |
-| `--dds-color-stroke-field-top` | 입력 위쪽 테두리 | rgb(12 18 23 / 0.17) |
-| `--dds-color-stroke-field-bottom` | 입력 아래쪽 테두리 | #7f8f99 |
+| `--dds-color-stroke-field` | 입력 테두리 | #7f8f99 |
 | `--dds-color-stroke-critical` | 오류 테두리 | #c7272d |
 | `--dds-color-stroke-focus-ring` | 포커스 링 | #087c77 |
 | `--dds-color-bg-transparent-hover` | 배경 없는 행·버튼의 hover | rgb(12 18 23 / 0.06) |
@@ -129,6 +129,8 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 | `--dds-shadow-card` | 카드 | 0 1px 2px rgb(17 22 27 / 0.05), 0 4px 10px -3px rgb(17 22 27 / 0.07) |
 | `--dds-shadow-raised` `-hover` | 손이 닿는 솟은 면. 버튼, 입력 | 0 1px 2px rgb(17 22 27 / 0.1), 0 3px 6px -3px rgb(17 22 27 / 0.12) · 0 2px 3px rgb(17 22 27 / 0.1), 0 7px 12px -5px rgb(17 22 27 / 0.22) |
 | `--dds-shadow-overlay` | 떠 있는 패널 | 0 6px 14px -4px rgb(17 22 27 / 0.1), 0 28px 56px -14px rgb(17 22 27 / 0.26) |
+| `--dds-shadow-edge-*` | 버튼(`solid`·`weak`·`outline`)의 모서리 결. 끄는 값은 `0 0 transparent`. `none`을 주면 outline 테두리까지 사라진다 | solid inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.16), weak inset 0 -1px 0 rgb(17 22 27 / 0.07), 0 1px 1px rgb(17 22 27 / 0.07), outline inset 0 -1px 0 rgb(17 22 27 / 0.08) |
+| `--dds-gradient-*` | 버튼(`solid`·`outline`) 바탕의 광택. 끄는 값은 `none` | solid linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 14px), outline linear-gradient(rgb(17 22 27 / 0), rgb(17 22 27 / 0.025)) |
 | `--dds-z-*` | 겹침 순서. 앱 헤더는 `overlay`보다 낮게 둔다 | overlay 2000, toast 2100 |
 | `--dds-duration-*` | 전환 시간. `fast`는 hover·닫힘, `base`는 높이 변화·뒤 막, `spring`은 `spring`·`glide` 곡선과 함께, `spin`은 회전 한 바퀴 | fast 150ms, base 200ms, spring 420ms, spin 1000ms |
 | `--dds-easing-*` | 전환 곡선. `spring`은 나타나는 것, `glide`는 테두리 안에서 옮겨 가는 것, `linear`는 무한 회전에만 쓴다 | out cubic-bezier(0, 0, 0.2, 1), linear linear, spring cubic-bezier(0, 0, 0.2, 1), glide cubic-bezier(0, 0, 0.2, 1) |

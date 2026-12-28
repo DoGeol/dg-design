@@ -76,6 +76,7 @@ describe("줄 수 있는 서식을 주고 읽는다", () => {
     ["소수", { numberFormat: { kind: "number", decimals: 3, comma: false } }, { numberFormat: { kind: "number", decimals: 3, comma: false, code: "0.000" } }],
     ["퍼센트", { numberFormat: { kind: "percent", decimals: 1 } }, { numberFormat: { kind: "percent", decimals: 1, comma: false, code: "0.0%" } }],
     ["날짜", { numberFormat: { kind: "date" } }, { numberFormat: { kind: "date", decimals: 0, comma: false, code: "yyyy-mm-dd" } }],
+    ["글자", { numberFormat: { kind: "text" } }, { numberFormat: { kind: "text", decimals: 0, comma: false, code: "@" } }],
   ])("%s", async (_, patch, expected) => {
     const { editor } = start();
     const before = getFormat(editor);

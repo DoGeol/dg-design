@@ -17,6 +17,7 @@ const toggleGroupRoot = cva("dds-toggle-group", {
       vertical: "dds-toggle-group--orientation_vertical",
     },
     size: {
+      xsmall: "dds-toggle-group--size_xsmall",
       small: "dds-toggle-group--size_small",
       medium: "dds-toggle-group--size_medium",
       large: "dds-toggle-group--size_large",
@@ -34,6 +35,7 @@ const toggleGroupRoot = cva("dds-toggle-group", {
 const toggleGroupItem = cva("dds-toggle-group-item", {
   variants: {
     size: {
+      xsmall: "dds-toggle-group-item--size_xsmall",
       small: "dds-toggle-group-item--size_small",
       medium: "dds-toggle-group-item--size_medium",
       large: "dds-toggle-group-item--size_large",
@@ -54,7 +56,7 @@ type DivProps = Omit<
 >;
 
 interface ToggleGroupRootCommonProps extends DivProps {
-  size?: "small" | "medium" | "large";
+  size?: "xsmall" | "small" | "medium" | "large";
   orientation?: "horizontal" | "vertical";
   disabled?: boolean;
   /** horizontal에서 넘치는 항목을 가로 스크롤 대신 다음 줄로 보낸다. vertical에서는 효과 없음. */
@@ -83,7 +85,7 @@ export type ToggleGroupRootProps = ToggleGroupSingleProps | ToggleGroupMultipleP
 
 interface ToggleGroupContextValue {
   state: ToggleGroupState;
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large";
   orientation: "horizontal" | "vertical";
   disabled: boolean;
   registerItem?: (value: string) => () => void;

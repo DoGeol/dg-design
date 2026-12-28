@@ -1,7 +1,7 @@
 import { parseFormat } from "./parse";
 
 export interface FormatInfo {
-  kind: "general" | "number" | "percent" | "date" | "other";
+  kind: "general" | "number" | "percent" | "date" | "text" | "other";
   decimals: number;
   comma: boolean;
 }
@@ -32,7 +32,7 @@ export function builtinFormat(id: number): string | undefined {
 
 /** 형식 코드에 맞는 내장 번호. 어느 로캘에서나 모양이 같은 번호만 준다. 없으면 undefined(사용자 형식으로 만든다). */
 export function builtinId(code: string): number | undefined {
-  return [0, 1, 2, 3, 4, 9, 10].find((id) => BUILTIN[id] === code);
+  return [0, 1, 2, 3, 4, 9, 10, 49].find((id) => BUILTIN[id] === code);
 }
 
 /** 형식 코드의 종류·자릿수·쉼표. 첫 구역을 본다. 통화처럼 글자가 붙어도 숫자다. */
@@ -40,7 +40,8 @@ export function describeFormat(code: string): FormatInfo {
   const section = parseFormat(code)?.numbers[0];
   const pattern = section?.number;
   let kind: FormatInfo["kind"] = "other";
-  if (section?.kind === "date") kind = "date";
+  if (code === "@") kind = "text";
+  else if (section?.kind === "date") kind = "date";
   else if (section?.kind === "general" && section.tokens.length === 1) kind = "general";
   else if (section?.percent && pattern) kind = "percent";
   else if (pattern && !pattern.exponentDigits && section.shift === 0) kind = "number";

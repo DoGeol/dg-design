@@ -143,7 +143,8 @@ function CalendarView({ state, aria, locale, visibleMonths = 1, messages }: {
       <div className="dds-date-picker-calendar__nav">
         {navButton(text.previousYear, "M8 4L4 8l4 4M12 4L8 8l4 4", previousYearDisabled, () => state.focusPreviousSection(true))}
         {navButton(text.previousMonth, "M10 4L6 8l4 4", Boolean(aria.prevButtonProps.isDisabled), () => state.focusPreviousPage())}
-        <h2 className="dds-date-picker-calendar__title" role="status">{title}</h2>
+        {/* 제목에 role을 직접 주면 제목 역할이 사라져 화면 낭독기의 제목 목록에서 빠진다. */}
+        <div role="status"><h2 className="dds-date-picker-calendar__title">{title}</h2></div>
         {navButton(text.nextMonth, "M6 4l4 4-4 4", Boolean(aria.nextButtonProps.isDisabled), () => state.focusNextPage())}
         {navButton(text.nextYear, "M4 4l4 4-4 4M8 4l4 4-4 4", nextYearDisabled, () => state.focusNextSection(true))}
       </div>

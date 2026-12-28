@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /** 한 줄에 놓이는 조작 부품은 크기 이름이 같으면 높이도 같다(docs/plans/2026-12-27-new-look.md 크기 표). */
 const HEIGHTS = { xsmall: 28, small: 32, medium: 40, large: 48 } as const;
 const CONTROLS =
-  ".dds-button:not(.dds-date-picker__trigger), .dds-text-field, .dds-select__trigger, .dds-date-picker__trigger, .dds-text-area, .dds-radio-group--variant_segmented";
+  ".dds-button:not(.dds-date-picker__trigger), .dds-text-field, .dds-select__trigger, .dds-date-picker__trigger, .dds-text-area, .dds-radio-group--variant_segmented, .dds-toggle-group-item";
 
 test("데스크톱: 같은 크기 이름의 조작 부품은 높이가 모두 같다", async ({ page }) => {
   await page.goto("/iframe.html?id=control-sizes--state-matrix&viewMode=story");
@@ -14,7 +14,7 @@ test("데스크톱: 같은 크기 이름의 조작 부품은 높이가 모두 �
     const found = await controls.evaluateAll((els) =>
       els.map((el) => `${el.className.split(" ").slice(0, 2).join(".")} ${el.getBoundingClientRect().height}`),
     );
-    expect(found.length, size).toBeGreaterThanOrEqual(9);
+    expect(found.length, size).toBeGreaterThanOrEqual(11);
     expect(found.filter((entry) => !entry.endsWith(` ${height}`)), size).toEqual([]);
   }
 });
@@ -27,4 +27,10 @@ test("모바일 밀도: 입력은 56을 지키고 버튼은 줄지 않는다", a
   for (const size of ["xsmall", "small", "medium"]) expect(await height(size, ".dds-text-field"), size).toBe(56);
   for (const [size, want] of [["xsmall", 28], ["small", 36], ["medium", 40], ["large", 52]] as const)
     expect(await height(size, ".dds-button--variant_solid"), size).toBe(want);
+  // 옆으로 넘치면 스크롤하는 묶음이라, 28 위아래로 나온 44 조작 영역이 잘리지 않아야 한다.
+  const item = mobile.locator('[data-size="xsmall"] .dds-toggle-group-item').first();
+  const box = (await item.boundingBox())!;
+  expect(box.height).toBe(28);
+  for (const y of [box.y - 7, box.y + box.height + 7])
+    expect(await item.evaluate((el, at) => el.contains(document.elementFromPoint(at.x, at.y)), { x: box.x + box.width / 2, y })).toBe(true);
 });

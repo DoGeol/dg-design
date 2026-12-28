@@ -196,11 +196,10 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   "stroke-focus-ring": { light: "brand-650", dark: "brand-400" },
   "stroke-neutral": { light: "gray-500", dark: "gray-500" },
   "stroke-neutral-weak": { light: "gray-200", dark: "gray-800" },
-  // 솟은 면의 테두리. 빛이 위에서 온다: 라이트는 아래 변이, 다크는 위 변이 3:1을 지키고 나머지 변은 옅다.
-  // 글자가 스스로를 알리는 버튼은 옅은 변만, 비어 있을 수 있는 입력 칸은 짙은 변까지 쓴다.
+  // 솟은 면의 옅은 테두리. 글자가 스스로를 알리는 버튼과 칩이 쓴다.
   "stroke-raised": { light: "gray-1000/0.17", dark: "gray-00/0.14" },
-  "stroke-field-top": { light: "gray-1000/0.17", dark: "gray-500" },
-  "stroke-field-bottom": { light: "gray-500", dark: "gray-00/0.1" },
+  // 비어 있을 수 있는 입력 칸의 테두리. 네 변이 같은 색이라야 테두리로 읽힌다.
+  "stroke-field": { light: "gray-500", dark: "gray-500" },
   "stroke-critical": { light: "critical-600", dark: "critical-500" },
 
   // ── 오버레이
@@ -209,20 +208,14 @@ export const semanticColors: Record<string, { light: ColorRef; dark: ColorRef }>
   "bg-overlay": { light: "gray-1000/0.4", dark: "gray-1000/0.65" },
 };
 
-/** `backdrop`은 알파 bg가 깔리는 면. 기본은 bg-layer-default. `mode`를 주면 그 모드에서만 잰다. */
-export type ContrastCheck = { fg: string; bg: string; backdrop?: string; min: number; mode?: "light" | "dark" };
+/** `backdrop`은 알파 bg가 깔리는 면. 기본은 bg-layer-default. */
+export type ContrastCheck = { fg: string; bg: string; backdrop?: string; min: number };
 
 /** 글자가 놓이는 면마다 같은 글자색을 잰다. */
 const textOn = (bg: string): ContrastCheck[] =>
   ["fg-neutral", "fg-neutral-weak", "fg-brand", "fg-critical", "fg-positive", "fg-warning", "fg-informative"].map(
     (fg) => ({ fg, bg, min: 4.5 }),
   );
-
-/** 입력 칸의 짙은 변. 모드마다 다른 변이 3:1을 맡는다(WCAG 1.4.11). */
-const fieldEdgeOn = (bg: string): ContrastCheck[] => [
-  { fg: "stroke-field-bottom", bg, min: 3.0, mode: "light" },
-  { fg: "stroke-field-top", bg, min: 3.0, mode: "dark" },
-];
 
 /** 명시 배열. 규칙 기반 생성을 쓰지 않는다 (스펙 "대비 검사"). */
 export const contrastChecks: ContrastCheck[] = [
@@ -295,9 +288,10 @@ export const contrastChecks: ContrastCheck[] = [
   { fg: "stroke-critical", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
   { fg: "stroke-neutral", bg: "bg-layer-floating", min: 3.0 },
   { fg: "stroke-critical", bg: "bg-layer-floating", min: 3.0 },
-  ...fieldEdgeOn("bg-layer-default"),
-  ...fieldEdgeOn("bg-layer-floating"),
-  ...fieldEdgeOn("bg-layer-base"),
+  { fg: "stroke-field", bg: "bg-layer-default", min: 3.0 }, // WCAG 1.4.11
+  { fg: "stroke-field", bg: "bg-layer-floating", min: 3.0 },
+  { fg: "stroke-field", bg: "bg-layer-base", min: 3.0 },
+  { fg: "stroke-field", bg: "bg-raised", min: 3.0 }, // 칸의 안쪽 면
   // Switch 켜짐·꺼짐 트랙, Slider 채운·남은 구간
   { fg: "bg-brand-solid", bg: "bg-neutral-weak-pressed", min: 3.0 },
   // 비활성은 WCAG 1.4.3 면제라 4.5를 요구하지 않는다. 잠긴 값은 읽혀야 하므로 바닥만 둔다.

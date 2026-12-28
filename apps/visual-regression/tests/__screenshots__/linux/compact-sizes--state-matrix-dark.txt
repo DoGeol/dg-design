@@ -1,7 +1,7 @@
-dds-text-area dds-text-area--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--resizable | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--auto-resize | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--auto-resize dds-text-area--max-rows | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--resizable | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--auto-resize | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--auto-resize dds-text-area--max-rows | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-chip dds-chip--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
 dds-chip__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chip__remove | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
@@ -12,7 +12,7 @@ dds-chip__label | rgb(132, 232, 226) | rgba(0, 0, 0, 0) | none | rgb(132, 232, 2
 dds-select__trigger dds-select__trigger--variant_chip dds-select__trigger--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | rgba(255, 255, 255, 0.14) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-select__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-select__trigger dds-select__trigger--size_xsmall dds-multi-select__trigger--search | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-select__trigger dds-select__trigger--size_xsmall dds-multi-select__trigger--search | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-chip dds-chip--size_small | rgb(237, 241, 244) | rgb(48, 63, 73) | none | rgb(237, 241, 244) | none
 dds-chip__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chip__remove | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
@@ -55,11 +55,11 @@ dds-pagination__link dds-button dds-button--size_small dds-button--intent_neutra
 dds-pagination__chevron | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-icon dds-icon--size_16 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-date-picker | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-icon dds-icon--size_16 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-alert dds-alert--intent_neutral | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
 dds-alert__icon | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -70,10 +70,10 @@ dds-alert__close | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 
 dds-file-input | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-file-input__actions | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-file-input__trigger | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgba(255, 255, 255, 0.14) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--resizable | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--auto-resize | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
-dds-text-area dds-text-area--size_medium dds-text-area--auto-resize dds-text-area--max-rows | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--resizable | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--auto-resize | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-text-area dds-text-area--size_medium dds-text-area--auto-resize dds-text-area--max-rows | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-chip dds-chip--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
 dds-chip__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chip__remove | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
@@ -87,7 +87,7 @@ dds-select__trigger dds-select__trigger--variant_chip dds-select__trigger--size_
 dds-select__trigger dds-select__trigger--variant_chip dds-select__trigger--size_small::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-select__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-select__trigger dds-select__trigger--size_xsmall dds-multi-select__trigger--search | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-select__trigger dds-select__trigger--size_xsmall dds-multi-select__trigger--search | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-chip dds-chip--size_small | rgb(237, 241, 244) | rgb(48, 63, 73) | none | rgb(237, 241, 244) | none
 dds-chip__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chip__remove | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
@@ -143,12 +143,12 @@ dds-pagination__link dds-button dds-button--size_small dds-button--intent_neutra
 dds-pagination__chevron | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_xsmall::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-icon dds-icon--size_16 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-date-picker | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-date-picker__label | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.1) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(127, 143, 153) | rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
 dds-button dds-button--intent_neutral dds-button--variant_weak dds-button--size_medium dds-date-picker__trigger dds-date-picker__trigger--size_large::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-icon dds-icon--size_16 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-alert dds-alert--intent_neutral | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none

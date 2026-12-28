@@ -86,10 +86,18 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
 function MatrixGrid() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* 1. Single 모드 크기별 (small, medium, large) × 선택/미선택/비활성 */}
+      {/* 1. Single 모드 크기별 (xsmall, small, medium, large) × 선택/미선택/비활성 */}
       <div>
-        <Caption>Single 모드 — small, medium, large</Caption>
+        <Caption>Single 모드 — xsmall, small, medium, large</Caption>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <ToggleGroup.Root type="single" size="xsmall" defaultValue="b" aria-label="XSmall 그룹">
+            <ToggleGroup.Item value="a">옵션 A</ToggleGroup.Item>
+            <ToggleGroup.Item value="b">선택됨</ToggleGroup.Item>
+            <ToggleGroup.Item value="c" disabled>
+              비활성
+            </ToggleGroup.Item>
+          </ToggleGroup.Root>
+
           <ToggleGroup.Root type="single" size="small" defaultValue="b" aria-label="Small 그룹">
             <ToggleGroup.Item value="a">옵션 A</ToggleGroup.Item>
             <ToggleGroup.Item value="b">선택됨</ToggleGroup.Item>
