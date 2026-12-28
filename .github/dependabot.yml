@@ -1,0 +1,54 @@
+# 매주 월요일에 새 버전을 찾아 PR을 연다. 까닭과 처리법: docs/decisions/2026-12-29-dependency-updates.md
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    # pnpm의 minimumReleaseAge(3일)보다 길어야 한다. 짧으면 아직 설치할 수 없는 버전으로 PR이 온다.
+    cooldown:
+      default-days: 7
+    # 범위 안의 새 버전은 lockfile만 바꾼다. 공개 패키지의 range가 그대로라 다시 배포하지 않아도 된다.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # 따로 올리면 깨지는 것끼리 묶는다. 앞의 묶음이 먼저 가져간다.
+      storybook:
+        patterns: ["storybook", "@storybook/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # 앱에 함께 설치되는 것
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      dev:
+        dependency-type: development
+        update-types: [minor, patch]
+        # 브라우저가 바뀌면 시각 기준을 다시 만들어야 해서 혼자 온다.
+        exclude-patterns: ["@playwright/test"]
+    ignore:
+      # vite-plugin-dts가 TypeScript 7을 지원하면 지운다.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # CI의 Node 버전(22)을 따라간다.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions:
+        patterns: ["*"]
