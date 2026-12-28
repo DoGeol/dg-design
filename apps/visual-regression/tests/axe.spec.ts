@@ -59,3 +59,12 @@ for (const theme of ["light", "dark"])
     while (await toggles.count()) await toggles.first().click();
     expect(await violations(page, "#storybook-root")).toEqual([]);
   });
+
+for (const theme of ["light", "dark"])
+  for (const story of ["open-in-scroll", "sticky-page"])
+    test(`DataTable 행 열기 ${story} ${theme}: axe를 통과한다`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=datatable-rows--${story}&viewMode=story`);
+      await expect(page.getByRole("table")).toBeVisible();
+      await page.evaluate((value) => { document.documentElement.dataset.ddsTheme = value; }, theme);
+      expect(await violations(page, '[class~="dds-data-table__wrapper"]')).toEqual([]);
+    });

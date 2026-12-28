@@ -10,6 +10,7 @@ type DataTableHeaderProps<T> = {
   caption: string;
   labels: DataTableLabels;
   selectable: boolean;
+  openable: boolean;
   rowCount: number;
   allSelected: boolean;
   someSelected: boolean;
@@ -29,6 +30,7 @@ export function DataTableHeader<T>({
   caption,
   labels,
   selectable,
+  openable,
   rowCount,
   allSelected,
   someSelected,
@@ -87,6 +89,8 @@ export function DataTableHeader<T>({
             </th>
           );
         })}
+        {/* 이름 없는 th는 화면 낭독기에 빈 머리글로 읽힌다. 버튼마다 이름이 있어 머리글이 필요 없다. */}
+        {openable ? <td className="dds-table__head dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} /> : null}
       </tr>
     </thead>
   );

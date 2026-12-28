@@ -5,6 +5,19 @@
     isolation: isolate;
   }
 
+  /* 상자가 스크롤을 맡으면 고정 머리글은 상자에만 붙는다. 가로로 넘치지 않는 동안에는 스크롤이 필요 없으므로 풀어
+     페이지에 붙인다. data-fits는 실제 폭을 잰 뒤에 붙는다 — 재기 전에는 스크롤되는 쪽이 안전하다. */
+  .dds-data-table__wrapper[data-sticky-header][data-fits] {
+    overflow: visible;
+  }
+  /* 스크롤을 푼 상자는 flex·grid 안에서 표보다 좁아지지 못해, 넘친 것을 알 수 없다. */
+  .dds-data-table__wrapper[data-sticky-header] {
+    min-width: 0;
+  }
+  .dds-data-table__wrapper[data-sticky-header][data-fits] .dds-table__head {
+    top: var(--dds-data-table-sticky-top, 0px);
+  }
+
   /* 높이 0인 상자라 표가 밀리지 않는다. 막대는 caption과 머리글 칸의 위 여백에 들어가 글자를 덮지 않는다. */
   .dds-data-table__progress {
     position: sticky;
@@ -15,6 +28,10 @@
     height: 0;
     /* 막대 밑으로 넓힌 정렬·필터 버튼의 누르는 영역을 가리지 않는다. */
     pointer-events: none;
+  }
+
+  .dds-data-table__wrapper[data-sticky-header][data-fits] > .dds-data-table__progress {
+    inset-block-start: var(--dds-data-table-sticky-top, 0px);
   }
 
   .dds-data-table {
@@ -274,6 +291,28 @@
     align-items: center;
   }
 
+  /* 행의 아무 곳이나 눌러 열리는 행. 누를 링크나 버튼이 없는 행은 그대로 둔다. */
+  .dds-data-table__row:has([data-row-action] :is(a[href], button:not(:disabled))) {
+    cursor: pointer;
+  }
+  .dds-data-table__row > .dds-data-table__select {
+    cursor: auto;
+  }
+  .dds-data-table .dds-data-table__open {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .dds-data-table__open > .dds-button {
+    vertical-align: middle;
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  [dir="rtl"] .dds-data-table__open svg {
+    transform: scaleX(-1);
+  }
+
   /* flush: 체크박스를 앞으로 붙이되 포커스 링이 잘리지 않을 4px는 남긴다. 옆 칸의 앞 여백까지 두면 글자가 너무 멀어진다. */
   .dds-table--flush > * > tr > .dds-data-table__select {
     padding-inline-start: var(--dds-dimension-x1);
@@ -283,6 +322,9 @@
   }
   .dds-table--flush > * > tr > .dds-data-table__select + * {
     padding-inline-start: 0;
+  }
+  .dds-table--flush .dds-data-table__open {
+    text-align: end;
   }
   /* 필터 버튼은 칸 여백으로 12px 나와 있다. 여백이 없으면 칸 밖으로 잘린다. */
   .dds-table--flush > * > tr > :first-child .dds-data-table__filter {
@@ -313,6 +355,7 @@
   /* 자리만 채우는 행이라 hover 배경을 받지 않는다. */
   .dds-data-table__skeleton-row {
     pointer-events: none;
+    height: var(--dds-data-last-row-height);
   }
   /* 로딩 행도 글자 한 줄 높이를 지켜 데이터가 왔을 때 행 높이가 바뀌지 않는다. */
   .dds-data-table .dds-data-table__skeleton {

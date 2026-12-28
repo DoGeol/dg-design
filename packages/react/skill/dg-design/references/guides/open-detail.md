@@ -2,23 +2,22 @@
 
 # 목록에서 상세 열기
 
-표의 한 행을 옆 패널로 여는 흐름 — 첫 칸 버튼, 상세 불러오기와 실패, 확인 창 겹치기, 닫은 뒤 포커스.
+표의 한 행을 옆 패널로 여는 흐름 — 행 누르기, 상세 불러오기와 실패, 확인 창 겹치기, 닫은 뒤 포커스.
 
 ## 먼저 정할 것
 
 | 상세의 성격 | 하는 일 |
 | --- | --- |
 | 목록을 보며 여러 건을 훑는다 | 옆 `Sheet`로 연다. 아래 예제가 이 경우다 |
-| 길게 읽거나 오래 고친다 | 상세 화면으로 보낸다. 첫 칸은 버튼 대신 링크다 |
+| 길게 읽거나 오래 고친다 | 상세 화면으로 보낸다. 첫 칸에 링크를 두고 그 열에 `rowAction`을 준다 |
 
 ## 규칙
 
-- 표에는 행을 눌러 여는 prop이 없다. 첫 칸에 버튼을 두고 이름을 "1003 상세 보기"처럼 쓴다. `List`면 `List.Action`에 `onClick`을 준다. 행 전체가 눌리고 시작선도 맞는다.
-- 첫 칸의 `xsmall` 버튼은 안쪽 여백만큼 당겨 글자를 머리글과 맞춘다. 칸이 넘치는 것을 자르므로 포커스 링은 버튼 안쪽에 그린다.
+- 표에 `onRowOpen`을 준다. 행의 아무 곳이나 누르면 열리고, 행 끝에 키보드로 누를 화살표 버튼이 생긴다. 버튼 이름은 `rowLabel`과 `labels.openRow`로 정한다. `List`면 `List.Action`에 `onClick`을 준다.
 - Sheet는 표 밖에 하나만 둔다. 행마다 만들면 그 행이 목록에서 빠질 때 패널도 사라진다.
 - 상세는 id로 따로 불러온다. 그 행이 목록에서 빠져도 내용이 그대로다. 불러온 값은 표의 행에도 넣는다. 안 그러면 패널과 표가 다른 상태를 보인다. id는 닫을 때 비우지 않는다. 닫히는 동안 내용이 먼저 없어진다.
 - 제목은 바로 보이고 본문만 기다린다. 실패는 패널 안에서 알리고 다시 시도하게 한다.
-- 닫으면 그 행의 버튼으로 포커스를 옮긴다. 행이 없으면 그 자리에 온 행, 이전 행, 목록 제목 순이다. Safari는 누른 버튼에 포커스를 주지 않아 Sheet에 맡기면 위치를 잃는다.
+- 닫으면 그 행의 버튼으로 포커스가 돌아온다. 정렬이나 필터로 행이 사라졌을 때를 위해 순서를 함께 기억한다. 행이 없으면 그 자리에 온 행, 이전 행, 목록 제목 순이다.
 - 패널 안의 확인 창은 `Dialog`를 겹쳐 연다. Escape는 맨 위의 창 하나만 닫고, 취소하면 연 버튼으로 돌아온다. 누른 뒤 그 버튼이 없어지는 행동이면 포커스를 패널로 옮긴다.
 - 환불이나 결제는 서버가 처리하고 응답만 잃을 수 있다. "환불하지 못했습니다"라고 단정하지 않는다. 다시 시도는 같은 요청이 두 번 와도 한 번만 처리하는 서버에서만 준다.
 - 패널에서 그 행을 지우면 패널도 닫는다. 지운 뒤의 순서는 [행 삭제하기](delete-row.md)를 따른다.
@@ -34,7 +33,7 @@
 ```tsx
 import { Alert } from "@dg-design/react/alert";
 import { Button } from "@dg-design/react/button";
-import { type DataColumn, DataTable } from "@dg-design/react/data-table";
+import { DataTable } from "@dg-design/react/data-table";
 import { Dialog } from "@dg-design/react/dialog";
 import { CloseIcon } from "@dg-design/react/icon";
 import { Sheet } from "@dg-design/react/sheet";
@@ -181,7 +180,9 @@ function OrderDetail({ id, loadOrder, refundOrder, focusPanel, onChange }: Order
   );
 }
 
-/** 첫 칸 버튼으로 옆 패널을 연다 */
+const openLabel = (id: string) => `${id} 상세 보기`;
+
+/** 행을 눌러 옆 패널을 연다 */
 export function OpenDetail({ loadOrder = requestOrder, refundOrder = requestRefund }: OrderListProps) {
   const [orders, setOrders] = React.useState(sample);
   const [openId, setOpenId] = React.useState("");
@@ -192,7 +193,8 @@ export function OpenDetail({ loadOrder = requestOrder, refundOrder = requestRefu
   const panelRef = React.useRef<HTMLDivElement>(null);
   const opened = React.useRef<{ id: string; index: number } | null>(null);
 
-  const rowButtons = () => Array.from(tableRef.current?.querySelectorAll<HTMLElement>("[data-order]") ?? []);
+  const rowButtons = () => Array.from(tableRef.current?.querySelectorAll<HTMLElement>("tbody button") ?? []);
+  const indexOfRow = (id: string) => rowButtons().findIndex((button) => button.getAttribute("aria-label") === openLabel(id));
   const focusPanel = React.useCallback(() => panelRef.current?.focus(), []);
   const changeOrder = React.useCallback(
     (next: Order) => setOrders((prev) => prev.map((order) => (order.id === next.id ? next : order))),
@@ -204,45 +206,14 @@ export function OpenDetail({ loadOrder = requestOrder, refundOrder = requestRefu
     if (open || !row) return;
     opened.current = null;
     const buttons = rowButtons();
-    const own = buttons.find((button) => button.dataset.order === row.id);
+    const own = buttons[indexOfRow(row.id)];
     (own ?? buttons[row.index] ?? buttons[row.index - 1] ?? headingRef.current)?.focus();
   }, [open]);
-
-  const columns: DataColumn<Order>[] = [
-    {
-      field: "id",
-      header: "주문 번호",
-      cell: ({ id }) => (
-        <Button
-          data-order={id}
-          className="order-open"
-          size="xsmall"
-          intent="neutral"
-          variant="ghost"
-          aria-haspopup="dialog"
-          aria-label={`${id} 상세 보기`}
-          onClick={(event) => {
-            opened.current = { id, index: rowButtons().indexOf(event.currentTarget) };
-            setOpenId(id);
-            setOpen(true);
-          }}
-        >
-          {id}
-        </Button>
-      ),
-    },
-    { field: "customer", header: "주문자", sortable: true },
-    { field: "status", header: "상태" },
-  ];
 
   return (
     <section>
       {/* 앱에서는 CSS 파일에 둔다 */}
       <style>{`
-        .order-open {
-          margin-inline-start: calc(-1 * var(--dds-dimension-x2));
-          outline-offset: calc(-1 * var(--dds-dimension-x0_5));
-        }
         .orders-heading:focus-visible {
           outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
           outline-offset: var(--dds-dimension-x0_5);
@@ -252,7 +223,23 @@ export function OpenDetail({ loadOrder = requestOrder, refundOrder = requestRefu
         주문
       </h2>
       <div ref={tableRef}>
-        <DataTable data={orders} rowKey="id" caption="주문 목록" locale="ko" columns={columns} />
+        <DataTable
+          data={orders}
+          rowKey="id"
+          caption="주문 목록"
+          locale="ko"
+          labels={{ openRow: openLabel }}
+          onRowOpen={({ id }) => {
+            opened.current = { id, index: indexOfRow(id) };
+            setOpenId(id);
+            setOpen(true);
+          }}
+          columns={[
+            { field: "id", header: "주문 번호" },
+            { field: "customer", header: "주문자", sortable: true },
+            { field: "status", header: "상태" },
+          ]}
+        />
       </div>
       <Sheet.Root open={open} onOpenChange={setOpen}>
         <Sheet.Overlay />

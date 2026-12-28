@@ -5,6 +5,7 @@ import "./data-table.css";
 
 import * as React from "react";
 
+import { devWarn } from "../../internal/dev-warning";
 import { Progress } from "../../progress/Progress";
 import {
   columnId,
@@ -32,7 +33,10 @@ type DataTableBaseProps<T> = {
   hideCaption?: boolean;
   /** 첫 칸과 마지막 칸의 바깥쪽 여백을 없애 글자를 표 밖의 제목과 맞춘다. */
   flush?: boolean;
-  virtual?: DataTableVirtual;
+  /** 행을 누르면 부른다. 창을 여는 화면용이다. 주소가 있으면 대신 링크를 넣은 열에 `rowAction`을 준다. */
+  onRowOpen?: (row: T) => void;
+  /** 체크박스와 열기 버튼의 이름에 쓰는 행 이름. 없으면 `rowKey`다. */
+  rowLabel?: (row: T) => string;
   selectable?: boolean;
   /** `data`가 이미 정렬·필터된 현재 페이지다. 받은 순서대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. */
   manual?: boolean;
@@ -61,7 +65,26 @@ type DataTableBaseProps<T> = {
   onSelectedKeysChange?: (keys: DataTableSelection) => void;
 };
 
-export type DataTableProps<T> = DataTableBaseProps<T> &
+/** 머리글을 붙이는 방법은 하나만 고른다. 셋 다 표나 페이지 가운데 무엇이 스크롤하는지를 정한다. */
+type DataTableScroll =
+  | { virtual?: DataTableVirtual; maxHeight?: undefined; stickyHeader?: false }
+  | {
+      virtual?: false;
+      /** 표가 이보다 길면 안에서 스크롤하고 머리글이 위에 붙는다. */
+      maxHeight: number | string;
+      stickyHeader?: false;
+    }
+  | {
+      virtual?: false;
+      maxHeight?: undefined;
+      /**
+       * 페이지를 내릴 때 머리글이 화면 위에 붙는다. 표가 가로로 넘치는 동안에는 붙지 않는다.
+       * 앱의 고정 막대 높이는 CSS 변수 `--dds-data-table-sticky-top`으로 준다.
+       */
+      stickyHeader?: boolean;
+    };
+
+export type DataTableProps<T> = DataTableBaseProps<T> & DataTableScroll &
   (
     | { columns: readonly DataColumn<T>[]; children?: never }
     | { columns?: never; children: (api: { Column: ColumnComponent<T> }) => React.ReactNode }
@@ -88,6 +111,7 @@ const DEFAULT_LABELS: DataTableLabels = {
   filterDone: "완료",
   selectAll: (caption) => `${caption} 필터 결과 전체 선택`,
   selectRow: (caption, key) => `${caption} ${String(key)} 선택`,
+  openRow: (row) => `${row} 열기`,
   scroll: (caption) => `${caption} 스크롤`,
 };
 
@@ -97,9 +121,12 @@ function resolveLabels(labels: Partial<DataTableLabels> = {}, manual: boolean): 
   return { ...defaults, ...Object.fromEntries(Object.entries(labels).filter(([, value]) => value !== undefined)) };
 }
 
-function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolean) {
+/** 체크박스와 열기 버튼 칸의 폭. */
+const EDGE_WIDTH = 44;
+
+function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolean, openable: boolean) {
   const leftOffsets = new Map<string, number>();
-  let left = selectable ? 44 : 0;
+  let left = selectable ? EDGE_WIDTH : 0;
   for (const column of columns) {
     if (column.pin === "left") {
       leftOffsets.set(columnId(column), left);
@@ -107,7 +134,7 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
     }
   }
   const rightOffsets = new Map<string, number>();
-  let right = 0;
+  let right = openable ? EDGE_WIDTH : 0;
   for (const column of [...columns].reverse()) {
     if (column.pin === "right") {
       rightOffsets.set(columnId(column), right);
@@ -125,7 +152,7 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
 const DEFAULT_COLUMN_WIDTH = 120;
 
 export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
-  const { rowKey, caption, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
+  const { rowKey, caption, onRowOpen, rowLabel, maxHeight, stickyHeader, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
   const labels = resolveLabels(props.labels, manual);
   const skeleton = loading === "skeleton" || (loading && props.data.length === 0);
   const columns = React.useMemo(
@@ -141,21 +168,28 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     [columns],
   );
   const state = useDataTableState(props, orderedColumns, skeleton);
-  const pinnedWidth = orderedColumns.reduce((sum, column) => (column.pin ? sum + column.width : sum), selectable ? 44 : 0);
+  const openable = onRowOpen !== undefined;
+  const actionCount = columns.filter((column) => column.rowAction).length;
+  React.useEffect(() => {
+    if (actionCount > 1) devWarn("DataTable: `rowAction` 열은 하나만 둘 수 있습니다. 행을 누르면 첫 열만 눌립니다.");
+    if (actionCount > 0 && openable) devWarn("DataTable: `onRowOpen`과 `rowAction`을 함께 쓰면 `rowAction`만 눌립니다. 하나만 주세요.");
+  }, [actionCount, openable]);
+  const edgeWidth = (selectable ? EDGE_WIDTH : 0) + (openable ? EDGE_WIDTH : 0);
+  const pinnedWidth = orderedColumns.reduce((sum, column) => (column.pin ? sum + column.width : sum), edgeWidth);
   // 고정 열 옆에 열 하나도 못 보일 만큼 좁으면 고정을 푼다 — 고정 열이 가운데 열을 덮어 볼 방법이 없어진다.
   const viewport = useVirtualViewport(virtual, state.rows, orderedColumns, {
     data: props.data, rowKey, loading: skeleton, sort: state.sort, filters: state.filters,
   }, pinnedWidth + DEFAULT_COLUMN_WIDTH);
   const isVirtual = virtual !== false;
-  const span = orderedColumns.length + (selectable ? 1 : 0);
+  const span = orderedColumns.length + (selectable ? 1 : 0) + (openable ? 1 : 0);
   const pinStyle = React.useMemo(
-    () => createPinStyle(orderedColumns, selectable),
-    [orderedColumns, selectable],
+    () => createPinStyle(orderedColumns, selectable, openable),
+    [orderedColumns, selectable, openable],
   );
   // 지킬 width가 하나도 없으면 CSS의 max-content로 두어 열이 내용을 따른다. 가상 스크롤은 보이는
   // 행이 바뀔 때마다 열이 흔들리므로 항상 합계로 고정한다.
   const width = virtual || orderedColumns.some((column) => column.width)
-    ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), selectable ? 44 : 0)
+    ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), edgeWidth)
     : undefined;
   const filterable = orderedColumns.some((column) => column.filter);
   const count = manual ? props.totalCount : state.rows.length;
@@ -166,7 +200,8 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     <div
       ref={viewport.scrollRef}
       className="dds-table__wrapper dds-data-table__wrapper"
-      style={virtual ? { height: virtual.height } : undefined}
+      data-sticky-header={stickyHeader ? "" : undefined}
+      style={virtual ? { height: virtual.height } : maxHeight === undefined ? undefined : { maxHeight }}
       role={virtual || viewport.scrollable ? "region" : undefined}
       aria-label={virtual || viewport.scrollable ? labels.scroll(caption) : undefined}
       tabIndex={virtual || viewport.scrollable ? 0 : undefined}
@@ -185,14 +220,16 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       >
         <caption className={props.hideCaption ? "dds-data-table__sr-only" : "dds-table__caption"}>{caption}</caption>
         <colgroup>
-          {selectable ? <col style={{ width: 44 }} /> : null}
+          {selectable ? <col style={{ width: EDGE_WIDTH }} /> : null}
           {orderedColumns.map((column) => <col key={columnId(column)} style={column.width ? { width: column.width } : undefined} />)}
+          {openable ? <col style={{ width: EDGE_WIDTH }} /> : null}
         </colgroup>
         <DataTableHeader
           columns={orderedColumns}
           caption={caption}
           labels={labels}
           selectable={selectable}
+          openable={openable}
           rowCount={state.rows.length}
           allSelected={state.allSelected}
           someSelected={state.someSelected}
@@ -214,6 +251,8 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           loading={skeleton}
           emptyText={emptyText}
           selectable={selectable}
+          rowLabel={rowLabel}
+          onRowOpen={onRowOpen}
           selectedSet={state.selectedSet}
           virtual={virtual}
           range={viewport.range}
