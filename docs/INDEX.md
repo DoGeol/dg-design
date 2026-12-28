@@ -119,7 +119,7 @@
 | [2026-12-24 하위 메뉴 스펙](specs/2026-12-24-submenu.md) | 구현 완료 | `Sub`·`SubTrigger`·`SubContent`, 좁으면 아래로 |
 | [2026-12-24 Toast 갱신 스펙](specs/2026-12-24-toast-update.md) | 구현 완료 | `toast()`가 `update`·`close`를 돌려준다 |
 | [2026-12-24 Command·Kbd 스펙](specs/2026-12-24-command.md) | Kbd 구현 완료 · Command 구현 보류 | `<kbd>` 표시 하나, 명령 팔레트는 쓰는 화면이 하나 더 생기면 착수 |
-| [2026-12-24 Calendar 스펙](specs/2026-12-24-calendar.md) | 설계 확정 · 구현 보류 | 펼친 달력, 쓰는 화면이 하나 더 생기면 착수 |
+| [2026-12-24 Calendar 스펙](specs/2026-12-24-calendar.md) | 구현 완료 | 펼친 달력(하루·기간·날짜 점), 서버 렌더링과 오늘 표시 |
 | [2026-12-24 올린 파일 목록 예제 스펙](specs/2026-12-24-file-list-example.md) | 구현 완료 | 새 부품 없이 `List`·`Progress`를 조합한 `UploadList` 예제, 목록과 폼 값, 삭제 뒤 포커스 |
 | [2026-12-24 Select 값 비우기 스펙](specs/2026-12-24-select-empty-option.md) | 구현 완료 | `value=""` 옵션으로 비운다. X 버튼·새 prop 없음 |
 | [2026-12-24 NumberField 스펙](specs/2026-12-24-number-field.md) | 구현 완료 | `number \| null` 입력, blur·Enter에 확정, 범위 밖은 가까운 값으로, 쉼표 기본 |

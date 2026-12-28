@@ -3,12 +3,11 @@ import "./toggle-group.css";
 import { cva } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
-import { mergeProps, useToggleButtonGroup, useToggleButtonGroupItem } from "react-aria";
-import { useToggleGroupState, type ToggleGroupState } from "react-stately";
 
 import { CheckIcon } from "../icon/check-icon";
 import { devWarn } from "../internal/dev-warning";
 import { mergeRefs } from "../internal/merge-refs";
+import { useControllableState } from "../internal/use-controllable-state";
 
 const toggleGroupRoot = cva("dds-toggle-group", {
   variants: {
@@ -84,14 +83,23 @@ export type ToggleGroupMultipleProps = ToggleGroupRootCommonProps &
 export type ToggleGroupRootProps = ToggleGroupSingleProps | ToggleGroupMultipleProps;
 
 interface ToggleGroupContextValue {
-  state: ToggleGroupState;
+  type: "single" | "multiple";
+  selected: readonly string[];
+  toggle: (value: string) => void;
   size: "xsmall" | "small" | "medium" | "large";
-  orientation: "horizontal" | "vertical";
   disabled: boolean;
-  registerItem?: (value: string) => () => void;
+  registerItem: (value: string) => () => void;
 }
 
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue | null>(null);
+
+const ITEM = "button[data-dds-toggle-group-item]";
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+/** null은 "선택 없음", undefined는 비제어다. */
+const toList = (value: string | null | readonly string[] | undefined) =>
+  value === undefined ? undefined : value === null ? [] : typeof value === "string" ? [value] : value;
 
 export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootProps>(
   (props, ref) => {
@@ -106,132 +114,96 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
       value,
       defaultValue,
       onValueChange,
-      disallowEmptySelection: disallowEmptySelectionProp,
+      disallowEmptySelection = type === "single",
+      onKeyDownCapture,
+      onFocusCapture,
+      onBlurCapture,
       ...rest
     } = props;
 
     const rootRef = React.useRef<HTMLDivElement>(null);
     const itemValuesRef = React.useRef<Map<string, number>>(new Map());
 
-    // 제어/비제어 값 변경 추적용 ref (값 변경 시에만 콜백 1회 호출)
-    const lastSingleValueRef = React.useRef<string | null | undefined>(
-      type === "single"
-        ? value !== undefined
-          ? value
-          : (defaultValue ?? null)
-        : undefined,
-    );
-    const lastMultipleValuesRef = React.useRef<string[] | undefined>(
-      type === "multiple"
-        ? value !== undefined
-          ? [...value]
-          : [...(defaultValue ?? [])]
-        : undefined,
-    );
-
-    React.useEffect(() => {
-      if (type === "single" && value !== undefined) {
-        lastSingleValueRef.current = value;
-      } else if (type === "multiple" && value !== undefined) {
-        lastMultipleValuesRef.current = [...value];
-      }
-    }, [type, value]);
-
-    const handleSelectionChange = React.useCallback(
-      (keys: Set<React.Key>) => {
-        if (type === "single") {
-          const nextValue = keys.size > 0 ? String([...keys][0]) : null;
-          const previous = value !== undefined ? value : lastSingleValueRef.current;
-          if (nextValue !== previous) {
-            if (value === undefined) lastSingleValueRef.current = nextValue;
-            onValueChange?.(nextValue);
-          }
-        } else {
-          // 중복 없이 Item DOM 순서. 지금 렌더되지 않은 값(검색·권한으로 가린 항목)은 뒤에 그대로 남긴다.
-          const rendered = Array.from(
-            rootRef.current?.querySelectorAll("[data-dds-toggle-group-item]") ?? [],
-            (el) => el.getAttribute("data-value") ?? "",
-          ).filter((v) => keys.has(v));
-          const orderedValues = [...new Set([...rendered, ...Array.from(keys, String)])];
-          const prev = value !== undefined ? value : (lastMultipleValuesRef.current ?? []);
-          const changed =
-            prev.length !== orderedValues.length ||
-            prev.some((v) => !keys.has(v));
-          if (changed) {
-            if (value === undefined) lastMultipleValuesRef.current = orderedValues;
-            (onValueChange as ((val: string[]) => void) | undefined)?.(orderedValues);
-          }
-        }
+    const [selected, setSelected] = useControllableState<readonly string[]>({
+      value: toList(value),
+      defaultValue: toList(defaultValue) ?? [],
+      onChange: (next) => {
+        if (type === "single") (onValueChange as ToggleGroupSingleProps["onValueChange"])?.(next[0] ?? null);
+        else (onValueChange as ToggleGroupMultipleProps["onValueChange"])?.([...next]);
       },
-      [type, value, onValueChange],
-    );
-
-    const disallowEmptySelection =
-      type === "single"
-        ? (disallowEmptySelectionProp ?? true)
-        : (disallowEmptySelectionProp ?? false);
-
-    const selectedKeys = React.useMemo(() => {
-      if (type === "single") {
-        return value !== undefined ? (value != null ? [value] : []) : undefined;
-      }
-      return value !== undefined ? value : undefined;
-    }, [type, value]);
-
-    const defaultSelectedKeys = React.useMemo(() => {
-      if (type === "single") {
-        return defaultValue !== undefined
-          ? defaultValue != null
-            ? [defaultValue]
-            : []
-          : undefined;
-      }
-      return defaultValue !== undefined ? defaultValue : undefined;
-    }, [type, defaultValue]);
-
-    const state = useToggleGroupState({
-      selectionMode: type,
-      disallowEmptySelection,
-      isDisabled: disabled,
-      selectedKeys,
-      defaultSelectedKeys,
-      onSelectionChange: handleSelectionChange,
     });
 
-    const { groupProps } = useToggleButtonGroup(
-      {
-        orientation,
-        isDisabled: disabled,
-        "aria-label": props["aria-label"],
-        "aria-labelledby": props["aria-labelledby"],
+    const toggle = React.useCallback(
+      (item: string) => {
+        const next = new Set(selected);
+        if (next.has(item)) {
+          if (disallowEmptySelection && next.size === 1) return;
+          next.delete(item);
+        } else {
+          if (type === "single") next.clear();
+          next.add(item);
+        }
+        // Item의 DOM 순서로 맞춘다. 지금 렌더되지 않은 값(검색·권한으로 가린 항목)은 뒤에 그대로 남긴다.
+        const rendered = Array.from(
+          rootRef.current?.querySelectorAll<HTMLElement>(ITEM) ?? [],
+          (element) => element.dataset.value ?? "",
+        ).filter((rendered) => next.has(rendered));
+        setSelected([...new Set([...rendered, ...next])]);
       },
-      state,
-      rootRef,
+      [selected, setSelected, disallowEmptySelection, type],
     );
 
-    // DDS 보완: Home / End 키로 첫/마지막 활성 Item 초점 이동
-    const handleKeyDownCapture = React.useCallback(
-      (event: React.KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Home" || event.key === "End") {
-          if (!rootRef.current) return;
-          const items = Array.from(
-            rootRef.current.querySelectorAll<HTMLButtonElement>(
-              'button[data-dds-toggle-group-item]:not([disabled]):not([aria-disabled="true"])',
-            ),
-          );
-          if (items.length > 0) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (event.key === "Home") {
-              items[0]?.focus();
-            } else {
-              items[items.length - 1]?.focus();
-            }
-          }
-        }
-      },
-      [],
-    );
+    // 바깥 toolbar가 화살표와 Tab을 맡는다. 그 안에서는 물러난다.
+    const [nested, setNested] = React.useState(false);
+    useIsomorphicLayoutEffect(() => {
+      setNested(Boolean(rootRef.current?.parentElement?.closest('[role="toolbar"]')));
+    }, []);
+
+    // 묶음은 Tab 한 번에 지나가고, 키보드로 돌아오면 마지막에 있던 항목으로 간다.
+    const lastFocused = React.useRef<HTMLElement | null>(null);
+    const items = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>(`${ITEM}:not(:disabled)`) ?? []);
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDownCapture?.(event);
+      // 포털로 그린 자식의 키는 React 트리로만 올라온다.
+      if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+      const list = items();
+      const current = list.indexOf(document.activeElement as HTMLElement);
+      const { key } = event;
+      let next: HTMLElement | undefined;
+      if (key === "Home") next = list[0];
+      else if (key === "End") next = list.at(-1);
+      else if (nested) return;
+      else if (key === "Tab") {
+        // 끝 항목으로 옮겨 두면 브라우저가 그 자리에서 묶음 밖으로 나간다.
+        lastFocused.current = document.activeElement as HTMLElement;
+        (event.shiftKey ? list[0] : list.at(-1))?.focus();
+        return;
+      } else {
+        // 언어가 아니라 실제 배치 방향을 읽는다(Tabs와 같다).
+        const rtl = orientation === "horizontal" && getComputedStyle(event.currentTarget).direction === "rtl";
+        const [back, forward] = orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : rtl ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+        if (key !== back && key !== forward) return;
+        next = list[current + (key === forward ? 1 : -1)];
+      }
+      next?.focus();
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+      onBlurCapture?.(event);
+      if (!event.currentTarget.contains(event.relatedTarget)) lastFocused.current ??= event.target;
+    };
+
+    const handleFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+      onFocusCapture?.(event);
+      const last = lastFocused.current;
+      if (nested || !last || event.currentTarget.contains(event.relatedTarget) || !event.currentTarget.contains(event.target)) return;
+      lastFocused.current = null;
+      // 마우스로 누른 항목에서는 초점을 빼앗지 않는다.
+      if (last !== event.target && event.target.matches(":focus-visible")) last.focus();
+    };
 
     const registerItem = React.useCallback((value: string) => {
       const currentCount = itemValuesRef.current.get(value) ?? 0;
@@ -260,23 +232,30 @@ export const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupRootP
 
     const contextValue = React.useMemo<ToggleGroupContextValue>(
       () => ({
-        state,
+        type,
+        selected,
+        toggle,
         size,
-        orientation,
         disabled,
         registerItem,
       }),
-      [state, size, orientation, disabled, registerItem],
+      [type, selected, toggle, size, disabled, registerItem],
     );
 
     const setRootRef = React.useMemo(() => mergeRefs(ref, rootRef), [ref]);
-    const mergedProps = mergeProps(groupProps, { onKeyDownCapture: handleKeyDownCapture }, rest);
 
     return (
       <ToggleGroupContext.Provider value={contextValue}>
         <div
-          {...mergedProps}
+          role={type === "single" ? "radiogroup" : nested ? "group" : "toolbar"}
+          // group은 aria-orientation을 받지 않는다.
+          aria-orientation={type === "multiple" && nested ? undefined : orientation}
+          aria-disabled={disabled || undefined}
+          {...rest}
           ref={setRootRef}
+          onKeyDownCapture={handleKeyDown}
+          onFocusCapture={handleFocus}
+          onBlurCapture={handleBlur}
           data-orientation={orientation}
           data-size={size}
           className={clsx(
@@ -307,31 +286,19 @@ export interface ToggleGroupItemProps
 
 export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps>(
   (props, ref) => {
-    const { className, value, disabled: itemDisabled, children, onFocus, ...rest } = props;
+    const { className, value, disabled: itemDisabled, children, onFocus, onClick, ...rest } = props;
     const ctx = React.useContext(ToggleGroupContext);
     if (!ctx) {
       throw new Error("ToggleGroup.Item must be used within ToggleGroup.Root");
     }
 
-    const buttonRef = React.useRef<HTMLButtonElement>(null);
-    const setButtonRef = React.useMemo(() => mergeRefs(ref, buttonRef), [ref]);
     const isDisabled = ctx.disabled || itemDisabled || false;
+    const isSelected = ctx.selected.includes(value);
 
     const { registerItem } = ctx;
     React.useEffect(() => {
-      return registerItem?.(value);
+      return registerItem(value);
     }, [registerItem, value]);
-
-    const { buttonProps, isSelected } = useToggleButtonGroupItem(
-      {
-        id: value,
-        isDisabled,
-        "aria-label": props["aria-label"],
-        "aria-labelledby": props["aria-labelledby"],
-      },
-      ctx.state,
-      buttonRef,
-    );
 
     const handleFocus = React.useCallback(
       (event: React.FocusEvent<HTMLButtonElement>) => {
@@ -342,13 +309,14 @@ export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupIt
       [onFocus],
     );
 
-    const mergedProps = mergeProps(buttonProps, rest);
-
     return (
       <button
         type="button"
-        {...mergedProps}
-        ref={setButtonRef}
+        role={ctx.type === "single" ? "radio" : undefined}
+        aria-checked={ctx.type === "single" ? isSelected : undefined}
+        aria-pressed={ctx.type === "multiple" ? isSelected : undefined}
+        {...rest}
+        ref={ref}
         disabled={isDisabled}
         aria-disabled={isDisabled ? true : undefined}
         data-disabled={isDisabled ? "" : undefined}
@@ -357,6 +325,13 @@ export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupIt
         data-value={value}
         data-dds-toggle-group-item=""
         onFocus={handleFocus}
+        onClick={(event) => {
+          onClick?.(event);
+          if (event.defaultPrevented) return;
+          // Safari는 누른 버튼에 초점을 주지 않는다. 없으면 이어서 누른 화살표가 먹지 않는다.
+          event.currentTarget.focus({ preventScroll: true });
+          ctx.toggle(value);
+        }}
         className={clsx(
           toggleGroupItem({
             size: ctx.size,

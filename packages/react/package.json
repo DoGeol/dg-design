@@ -49,6 +49,10 @@
       "types": "./dist/button/Button.d.ts",
       "default": "./dist/button/Button.js"
     },
+    "./calendar": {
+      "types": "./dist/calendar/Calendar.d.ts",
+      "default": "./dist/calendar/Calendar.js"
+    },
     "./card": {
       "types": "./dist/card/Card.d.ts",
       "default": "./dist/card/Card.js"
@@ -84,6 +88,10 @@
     "./date-picker": {
       "types": "./dist/date-picker/DatePicker.d.ts",
       "default": "./dist/date-picker/DatePicker.js"
+    },
+    "./description-list": {
+      "types": "./dist/description-list/DescriptionList.d.ts",
+      "default": "./dist/description-list/DescriptionList.js"
     },
     "./dialog": {
       "types": "./dist/dialog/Dialog.d.ts",
@@ -180,6 +188,10 @@
     "./slider": {
       "types": "./dist/slider/Slider.d.ts",
       "default": "./dist/slider/Slider.js"
+    },
+    "./sortable": {
+      "types": "./dist/sortable/Sortable.d.ts",
+      "default": "./dist/sortable/Sortable.js"
     },
     "./spinner": {
       "types": "./dist/spinner/Spinner.d.ts",

@@ -54,6 +54,7 @@ export {
   type BreadcrumbSeparatorProps,
 } from "./breadcrumb/Breadcrumb";
 export { Button, ButtonGroup, type ButtonProps, type ButtonGroupProps } from "./button/Button";
+export { Calendar, RangeCalendar, type CalendarProps, type CalendarRange, type RangeCalendarProps } from "./calendar/Calendar";
 export { Card, type CardProps } from "./card/Card";
 export { Checkbox, type CheckboxProps } from "./checkbox/Checkbox";
 export { Chip, FilterChip, type ChipProps, type FilterChipProps } from "./chip/Chip";
@@ -125,6 +126,13 @@ export {
   type DatePickerMessages,
   type DatePickerValidationError,
 } from "./date-picker/DatePicker";
+export {
+  DescriptionList,
+  DescriptionListItem,
+  DescriptionListRoot,
+  type DescriptionListItemProps,
+  type DescriptionListRootProps,
+} from "./description-list/DescriptionList";
 export {
   Dialog,
   DialogRoot,
@@ -411,6 +419,18 @@ export {
 } from "./sheet/Sheet";
 export { Skeleton, type SkeletonProps } from "./skeleton/Skeleton";
 export { Slider, type SliderProps } from "./slider/Slider";
+export {
+  moveItem,
+  Sortable,
+  SortableHandle,
+  SortableItem,
+  SortableMoveButtons,
+  SortableRoot,
+  type SortableHandleProps,
+  type SortableItemProps,
+  type SortableMessages,
+  type SortableRootProps,
+} from "./sortable/Sortable";
 export { Spinner, type SpinnerProps } from "./spinner/Spinner";
 export {
   StatePanel,
