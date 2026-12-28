@@ -1,5 +1,34 @@
 # @dg-design/react
 
+## 0.40.0
+
+### Minor Changes
+
+- 6a815e5: - New `Command`: a command palette, the search window people open with a shortcut to move between screens or run actions. It filters as you type (including Korean that is still being composed), and `Command.Item asChild` turns an item into a link. Your app registers the shortcut; the usage guide has the hook.
+  - Tab no longer leaves an open modal. In `Dialog`, `Sheet`, and `Select`, `MultiSelect` and date pickers shown as a sheet, Tab on the last control now goes back to the first one instead of the browser's address bar. Toasts shown over the modal stay reachable. Popovers and menus still close on Tab as before.
+  - Fixed: in Safari, Option+Tab out of a `Popover`, date picker or table filter now closes it. Before, focus left and the panel stayed open.
+  - Shortcuts such as ⌘K and ⌘S pressed inside the search input of `Select` and `MultiSelect` now reach your app.
+- 996fba6: - `DataTable`: `resizable` lets people change column widths by dragging the header edge, or with the arrow keys (8px a press). Double-click or Enter puts one column back. Keep the widths with `columnWidths`, `defaultColumnWidths` and `onColumnWidthsChange`, which runs once per drag. Leftover width goes to an empty cell, so other columns stay put. Touch devices show no handles.
+  - `DataTable`: `renderExpanded` adds an arrow to each row and shows its content underneath. Return `null` for rows that have none. `expandedKeys`, `defaultExpandedKeys` and `onExpandedKeysChange` work like row selection. It cannot be combined with `virtual`.
+  - New `labels`: `resizeColumn` and `expandRow`. New type `DataTableColumnWidths`.
+  - If you wrap `DataTable` with `Partial<Omit<DataTableProps<T>, …>>`, omit `renderExpanded` too, or the `virtual` check reports a type error.
+- 5d6c9d8: - `DataTable` can keep its header in view. `maxHeight` scrolls inside the table, and `stickyHeader` sticks the header to the page (set `--dds-data-table-sticky-top` to the height of your fixed app bar). While a `stickyHeader` table is too wide for its container, it scrolls sideways and the header does not stick.
+  - `DataTable` rows can open. Give the column that holds a link `rowAction`, and a click anywhere in the row presses that link (Cmd, Ctrl and middle clicks open a new tab). To open a panel or dialog, pass `onRowOpen`; the table adds a button at the end of each row for keyboard and screen reader users. Clicks on checkboxes, buttons, menus and links inside the row, and text selection, do not open it.
+  - `rowLabel` sets the row name used in checkbox and open button labels, instead of `rowKey`.
+  - Skeleton rows now match the height of the rows they replace.
+  - If you wrap `DataTable` and spread `Partial<Omit<DataTableProps, ...>>`, also omit `maxHeight` and `stickyHeader`: the types allow only one of `virtual`, `maxHeight` and `stickyHeader`.
+  - Fixed: the spacing inside a `Select` or `MultiSelect` shown as a sheet no longer depends on the order your bundler puts the CSS in.
+- 0e8e14c: - New `useListMotion` (`@dg-design/react/list-motion`): attach the returned ref to the element that holds your items. Added items fade in, removed items fade out in place, and the rest move to their new spots. `List.Root` and `Sortable.Root` take `motion="auto"` for the same effect (off by default), and the chips of a searchable `MultiSelect` always use it. Nothing moves when more than five items change at once.
+  - Calendars slide in the direction you page when you click the arrow buttons. Keyboard use stays instant.
+  - `Tabs` fades in the new content when you pick a tab with a mouse or finger. `motion="none"` turns this off together with the underline.
+  - `Toast`: two or more toasts now stack, with the latest in front. Hover, focus or tap to spread them; none close while spread. If any toast has an `action` or is `critical`, all stay spread as before.
+  - All of these only fade when the user prefers reduced motion.
+  - Fixed: the drag handle cursor in `Sortable` and the arrow color in `TableOfContents` no longer depend on the order your bundler puts the CSS in.
+- 2bd4e38: - New `Sortable`: a vertical list that people reorder by dragging a handle (mouse or touch), with arrow keys on the handle, or with move buttons. It has no external drag library. `onMove(from, to)` asks your app to change the order, and `moveItem` returns the new array.
+  - New `DescriptionList`: name and value pairs for read-only details. `layout="inline"` puts names on the left, `layout="stacked"` puts names above values in as many columns as fit.
+  - New `Calendar` and `RangeCalendar`: always-visible calendars for picking one day or a period. `getDayNote` marks days that have something and reads the note to screen readers. They use the same calendar as `DatePicker`, without the popover and sheet.
+  - `ToggleGroup` no longer uses `react-aria`. A page that uses it without `DatePicker` loads about 11 KB less (gzip). The API is the same. Two small behaviors changed: left and right arrows follow the layout direction (`dir="rtl"`) instead of the browser language, and a click on an item now bubbles to its parents like any other button.
+
 ## 0.39.0
 
 ### Minor Changes
