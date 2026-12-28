@@ -1,22 +1,11 @@
 import * as React from "react";
+import { longestMs } from "./motion-tokens";
 
 /**
  * 이벤트가 유실됐을 때를 위한 여유. CSS 실계산 길이 위에 얹으므로 토큰 값이 바뀌어도
  * 따라 고칠 필요가 없다 — 애니메이션을 절단하지 않는 것이 유일한 조건이다.
  */
 const FALLBACK_MARGIN_MS = 100;
-
-/** computed style의 시간 목록(`"150ms, 0s"`)에서 가장 긴 값을 ms로 돌려준다. */
-function longestMs(list: string | undefined): number {
-  if (!list) return 0;
-  const values = list.split(",").map((raw) => {
-    const trimmed = raw.trim();
-    const parsed = Number.parseFloat(trimmed);
-    if (Number.isNaN(parsed)) return 0;
-    return trimmed.endsWith("ms") ? parsed : parsed * 1000;
-  });
-  return Math.max(0, ...values);
-}
 
 /**
  * 퇴장에 실제로 걸리는 시간. 0이면 애니메이션이 없다는 뜻이다 — CSS 미로드가 여기 해당한다.

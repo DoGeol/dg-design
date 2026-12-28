@@ -35,10 +35,16 @@ test.describe("RadioGroup 모션", () => {
 
     const start = await probe(root).seek(0);
     expect(start).not.toBeNull();
-    expect(start!.duration).toBe(150);
-    expect(start!.easing).toBe("cubic-bezier(0, 0, 0.2, 1)");
+    expect(start!.duration).toBe(420);
+    expect(start!.easing).toMatch(/^linear\(/);
     expect(Math.abs(start!.left - from.left)).toBeLessThan(0.5);
     expect(Math.abs(start!.width - from.width)).toBeLessThan(0.5);
+    // 가로로 눌린 만큼 반지름을 키워 화면에서는 반원이다. 보정이 없으면 모서리가 네모로 보인다.
+    const cornerWidth = await root.locator(".dds-radio-group__indicator").evaluate((node) => {
+      const scale = node.getBoundingClientRect().width / (node as HTMLElement).offsetWidth;
+      return Number.parseFloat(getComputedStyle(node).borderTopLeftRadius) * scale;
+    });
+    expect(Math.abs(cornerWidth - from.height / 2)).toBeLessThan(0.5);
 
     const to = await probe(root).itemRect(ARCHIVED);
     const end = await probe(root).seek("end");

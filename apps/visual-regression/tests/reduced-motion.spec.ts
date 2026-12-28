@@ -80,11 +80,11 @@ test.describe("prefers-reduced-motion", () => {
    * 오버레이는 reduce에서 바로 사라지지 않고 opacity만 fast로 페이드한다(이동·확대만 뺀다).
    * 대조군: no-preference에서는 각자의 이동 keyframes를 쓴다.
    */
-  const POP = "dds-overlay-pop-in 0.15s";
+  const POP = "dds-overlay-pop-in 0.42s";
   const FADES = [
-    { story: "dialog--functional-demo", cls: "dds-dialog__content", moving: "dds-dialog-content-in 0.2s" },
-    { story: "sheet--functional-demo", cls: "dds-sheet__content dds-sheet--side_right", moving: "dds-sheet-content-in-right 0.2s" },
-    { story: "toast--functional-demo", cls: "dds-toast", moving: "dds-toast-in 0.2s" },
+    { story: "dialog--functional-demo", cls: "dds-dialog__content", moving: "dds-dialog-content-in 0.42s" },
+    { story: "sheet--functional-demo", cls: "dds-sheet__content dds-sheet--side_right", moving: "dds-sheet-content-in-right 0.42s" },
+    { story: "toast--functional-demo", cls: "dds-toast", moving: "dds-toast-in 0.42s" },
     { story: "popover--functional-demo", cls: "dds-popover__content", moving: POP },
     { story: "tooltip--functional-demo", cls: "dds-tooltip__content", moving: POP },
     { story: "hovercard--functional-demo", cls: "dds-hover-card__content", moving: POP },

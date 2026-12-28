@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+
+/** 한 줄에 놓이는 조작 부품은 크기 이름이 같으면 높이도 같다(docs/plans/2026-12-27-new-look.md 크기 표). */
+const HEIGHTS = { xsmall: 28, small: 32, medium: 40, large: 48 } as const;
+const CONTROLS =
+  ".dds-button:not(.dds-date-picker__trigger), .dds-text-field, .dds-select__trigger, .dds-date-picker__trigger, .dds-text-area, .dds-radio-group--variant_segmented";
+
+test("데스크톱: 같은 크기 이름의 조작 부품은 높이가 모두 같다", async ({ page }) => {
+  await page.goto("/iframe.html?id=control-sizes--state-matrix&viewMode=story");
+  const desktop = page.locator("#storybook-root > * > *").first();
+  for (const [size, height] of Object.entries(HEIGHTS)) {
+    const controls = desktop.locator(`[data-size="${size}"]`).locator(CONTROLS);
+    await expect(controls.first()).toBeVisible();
+    const found = await controls.evaluateAll((els) =>
+      els.map((el) => `${el.className.split(" ").slice(0, 2).join(".")} ${el.getBoundingClientRect().height}`),
+    );
+    expect(found.length, size).toBeGreaterThanOrEqual(9);
+    expect(found.filter((entry) => !entry.endsWith(` ${height}`)), size).toEqual([]);
+  }
+});
+
+test("모바일 밀도: 입력은 56을 지키고 버튼은 줄지 않는다", async ({ page }) => {
+  await page.goto("/iframe.html?id=control-sizes--state-matrix&viewMode=story");
+  const mobile = page.locator('[data-dds-density="mobile"]').first();
+  const height = (size: string, selector: string) =>
+    mobile.locator(`[data-size="${size}"]`).locator(selector).first().evaluate((el) => el.getBoundingClientRect().height);
+  for (const size of ["xsmall", "small", "medium"]) expect(await height(size, ".dds-text-field"), size).toBe(56);
+  for (const [size, want] of [["xsmall", 28], ["small", 36], ["medium", 40], ["large", 52]] as const)
+    expect(await height(size, ".dds-button--variant_solid"), size).toBe(want);
+});

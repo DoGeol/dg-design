@@ -21,4 +21,13 @@
     width: var(--dds-dimension-x6);
     height: var(--dds-dimension-x6);
   }
+
+  /* 24 grid를 줄이면 선도 같이 얇아져 16에서 1.33px, 24에서 2px로 벌어진다. 화면에서 1.5·1.67·1.75px로 모은다.
+     선을 토큰으로 그리는 아이콘에만 건다 — 채운 아이콘은 선이 0이다. */
+  .dds-icon--size_16[stroke-width^="var("] {
+    stroke-width: calc(var(--dds-stroke-icon-width, 2) * 1.125px);
+  }
+  .dds-icon--size_24[stroke-width^="var("] {
+    stroke-width: calc(var(--dds-stroke-icon-width, 2) * 0.875px);
+  }
 }

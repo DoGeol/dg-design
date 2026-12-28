@@ -9,10 +9,12 @@
     min-width: var(--dds-dimension-x5);
     min-height: var(--dds-dimension-x5);
     padding-inline: var(--dds-dimension-x1);
-    border: 1px solid var(--dds-color-stroke-neutral-weak);
-    border-radius: var(--dds-radius-r1);
+    /* 자판의 키캡: 아래 변이 두껍다. */
+    border: 1px solid var(--dds-color-stroke-raised);
+    border-bottom-width: 2px;
+    border-radius: 5px;
     /* 배경과 글자색을 함께 정해 진한 버튼·Tooltip 위에서도 부모 색을 물려받지 않고 읽히게 한다. */
-    background-color: var(--dds-color-bg-neutral-weak);
+    background-color: var(--dds-color-bg-raised);
     color: var(--dds-color-fg-neutral);
     font-family: inherit;
     font-size: var(--dds-font-size-t1);

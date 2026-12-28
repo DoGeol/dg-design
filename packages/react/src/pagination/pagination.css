@@ -4,7 +4,7 @@
     --dds-pagination-item: var(--dds-dimension-x10);
   }
   .dds-pagination--size_small {
-    --dds-pagination-item: var(--dds-dimension-x9);
+    --dds-pagination-item: var(--dds-dimension-x8);
   }
   .dds-pagination--size_xsmall {
     --dds-pagination-item: var(--dds-dimension-x7);
@@ -32,7 +32,7 @@
     transform: scaleX(-1);
   }
 
-  /* 쪽 번호 자릿수마다 폭이 달라지지 않게 최소 폭 = 높이(40·36·28) · 좌우 8. button.css 크기 규칙보다 앞서도록 두 클래스로 잡는다.
+  /* 쪽 번호 자릿수마다 폭이 달라지지 않게 최소 폭 = 높이(40·32·28) · 좌우 8. button.css 크기 규칙보다 앞서도록 두 클래스로 잡는다.
      모바일은 조작 영역(44)까지 키운다. */
   .dds-pagination__link.dds-button {
     min-width: max(var(--dds-pagination-item), var(--dds-size-touch-target));
@@ -42,8 +42,8 @@
 
   /* 현재 쪽은 중성 표면 + 진한 숫자. 흰 배경 위 weak 표면만으로는 대비가 1.07:1이라 중성 경계 1px를 함께 둔다(WCAG 1.4.11). */
   .dds-pagination__link[aria-current="page"] {
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-neutral);
-    font-weight: var(--dds-font-weight-bold);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-neutral), var(--dds-shadow-inset);
+    font-weight: var(--dds-font-weight-semibold);
   }
 
   .dds-pagination__ellipsis {

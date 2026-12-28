@@ -42,10 +42,8 @@ test.describe("SaveStatus 모션", () => {
 
     // 사라지는 스피너 레이어가 같은 자리에 남아 현재 opacity에서 이어진다.
     await expect(icon).toHaveAttribute("data-crossfade", "");
-    await expect(icon.locator('[data-layer="glyph"]')).toHaveCSS(
-      "transition-duration",
-      "0.15s",
-    );
+    // 투명도는 150ms, 체크가 커지는 것은 스프링 길이다.
+    await expect(icon.locator('[data-layer="glyph"]')).toHaveCSS("transition-duration", "0.15s, 0.42s");
     await expect(icon.locator('[data-layer="spinner"]')).toHaveCount(1);
 
     await expect

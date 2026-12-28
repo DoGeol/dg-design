@@ -1,13 +1,14 @@
 @layer dds {
-  /* 트랙: neutral-weak 배경 재사용, 신규 색 토큰 0. 두께 6px(x1_5)는 흔한 진행바 눈금. */
+  /* 트랙: neutral-weak 배경 재사용, 신규 색 토큰 0. 파인 홈이 보이도록 두께는 8px. */
   .dds-progress {
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
     width: 100%;
-    height: var(--dds-dimension-x1_5);
+    height: var(--dds-dimension-x2);
     border-radius: var(--dds-radius-r-full);
     background-color: var(--dds-color-bg-neutral-weak);
+    box-shadow: var(--dds-shadow-inset);
   }
 
   .dds-progress__indicator {

@@ -1,0 +1,58 @@
+/* 시안의 움직임. 움직임 줄이기를 켠 기기에서는 통째로 빠지고 DDS 기본(옅어지기)만 남는다. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-look="a"] { --t: 420ms; --lift: 14px; --from: .94; --press: .965; }
+  :root { --out: cubic-bezier(.23, 1, .32, 1); }
+
+  /* 처음 나타날 때 차례로 올라온다 */
+  :root:not([data-look="now"]) .grid > * { animation: rise calc(var(--t) * 1.35) var(--spring) calc(var(--i) * 45ms) backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--lift)) scale(var(--from)); } }
+  :root:not([data-look="now"]) .spark { animation: draw 900ms var(--out) 240ms backwards; }
+  @keyframes draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px -4px -4px 0); } }
+
+  /* 누르기 */
+  :root:not([data-look="now"]) :is(.dds-button:not(.dds-date-picker__trigger), .stat, .dds-chip--filter) { transition: scale var(--t) var(--spring), translate var(--t) var(--spring), box-shadow 220ms ease, background-color 150ms ease, color 150ms ease; }
+  :root:not([data-look="now"]) :is(.dds-button:not(:disabled, [data-loading], .dds-date-picker__trigger), .stat, .dds-chip--filter):active { scale: var(--press); translate: 0 0; transition-duration: 110ms; transition-timing-function: var(--out); }
+  @media (hover: hover) and (pointer: fine) {
+    [data-look="a"] .dds-button--variant_solid:not(:disabled, [data-loading], :active):hover { translate: 0 -1px; box-shadow: var(--solid-up); }
+    [data-look="a"] :is(.dds-button--variant_outline, .dds-chip--filter:not([aria-pressed="true"])):not(:disabled, :active, .dds-date-picker__trigger):hover { translate: 0 -1px; box-shadow: var(--raised-up); }
+    [data-look="a"] .dds-button--variant_outline:not(:disabled, :active):hover { background: var(--face); }
+    [data-look="a"] .stat:hover:not(:active) { translate: 0 -3px; }
+    [data-look="a"] .stat:hover:not([aria-pressed="true"]) { box-shadow: var(--e2); }
+  }
+
+  /* 고르기: 배경이 옮겨 간다 */
+  :root:not([data-look="now"]) .nav-pill { transition: transform var(--t) var(--spring); }
+  :root:not([data-look="now"]) .nav-items button { transition: color 180ms ease; }
+  :root:not([data-look="now"]) .dds-switch__thumb { transition: transform var(--t) var(--spring), scale 160ms var(--out); transform-origin: left; }
+  :root:not([data-look="now"]) .dds-switch__input:checked ~ .dds-switch__track .dds-switch__thumb { transform-origin: right; }
+  :root:not([data-look="now"]) .dds-switch:active .dds-switch__thumb { scale: 1.24 .94; }
+  :root:not([data-look="now"]) .dds-switch__track { transition: background-color 260ms ease; }
+  :root:not([data-look="now"]) .dds-checkbox__input:checked ~ .dds-checkbox__box { animation: tick var(--t) var(--spring); }
+  @keyframes tick { from { scale: .72; } }
+  :root:not([data-look="now"]) .dds-radio__input:checked ~ .dds-radio__box { animation: tick var(--t) var(--spring); }
+  :root:not([data-look="now"]) .todo li .dds-checkbox__label { transition: background-size 320ms var(--out), color 200ms ease; }
+  :root:not([data-look="now"]) .dds-progress__indicator { transition: width calc(var(--t) * 1.4) var(--spring); }
+  :root:not([data-look="now"]) .dds-slider::-webkit-slider-thumb { transition: scale 200ms var(--out); }
+  :root:not([data-look="now"]) .dds-slider:active::-webkit-slider-thumb { scale: 1.25; }
+
+  /* 열기: 누른 자리에서 펼쳐진다 */
+  :root:not([data-look="now"]) :is(.dds-dropdown-menu__content, .dds-popover__content, .dds-select__content)[data-state="open"] { animation: unfold calc(var(--t) * .8) var(--spring); transform-origin: 28px 0; }
+  :root:not([data-look="now"]) .from-end[data-state="open"] { transform-origin: calc(100% - 18px) 0; }
+  :root:not([data-look="now"]) .from-start[data-state="open"] { transform-origin: 28px 0; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-8px) scale(.9); } }
+  :root:not([data-look="now"]) .dds-dialog__content[data-state="open"] { animation: arrive var(--t) var(--spring); }
+  @keyframes arrive { from { opacity: 0; transform: translate(-50%, calc(-50% + var(--lift) * 1.6)) scale(var(--from)); } }
+  :root:not([data-look="now"]) .dds-dialog__overlay[data-state="open"] { animation-duration: 260ms; }
+  :root:not([data-look="now"]) .dds-toast[data-state="open"] { animation: land var(--t) var(--spring); }
+  @keyframes land { from { opacity: 0; transform: translateY(calc(var(--lift) * 1.8)) scale(var(--from)); } }
+  :root:not([data-look="now"]) .dds-toast__icon { animation: tick calc(var(--t) * 1.3) var(--spring) 90ms backwards; }
+
+  /* 바뀐 것 알리기 */
+  :root:not([data-look="now"]) .orders tr .dds-badge { animation: tick var(--t) var(--spring); }
+  :root:not([data-look="now"]) [data-fresh] { animation: fresh 1600ms ease-out; }
+  :root:not([data-look="now"]) [data-fresh] > td > * { animation: drop var(--t) var(--spring); }
+  @keyframes fresh { from, 40% { background-color: var(--dds-color-bg-brand-weak); } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+  :root:not([data-look="now"]) .bulk { transition: transform var(--t) var(--spring), opacity 160ms ease, visibility 160ms; }
+  :root:not([data-look="now"]) .bulk:not([data-open]) { transform: translateY(-10px) scale(.96); transition-duration: 180ms, 140ms, 140ms; transition-timing-function: ease; }
+}

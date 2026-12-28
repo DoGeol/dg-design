@@ -88,6 +88,21 @@ describe("Checkbox 선택 표시 전환", () => {
     expect(motionOn()).toBe(true);
   });
 
+  it("Safari처럼 label이 넘긴 input 클릭의 detail이 0이어도 모션을 켜고, 그 뒤 키보드는 켜지 않는다", async () => {
+    const zero = (event: MouseEvent) =>
+      event.target instanceof HTMLInputElement && event.detail > 0 && Object.defineProperty(event, "detail", { value: 0 });
+    document.addEventListener("click", zero, true);
+    const user = userEvent.setup();
+    render(<Checkbox>약관에 동의합니다</Checkbox>);
+
+    await user.click(screen.getByText("약관에 동의합니다"));
+    expect(motionOn()).toBe(true);
+    screen.getByRole("checkbox").focus();
+    await user.keyboard(" ");
+    expect(motionOn()).toBe(false);
+    document.removeEventListener("click", zero, true);
+  });
+
   it("키보드 Space는 모션 없이 바꾸고, 남아 있던 모션도 끈다", async () => {
     const user = userEvent.setup();
     render(<Checkbox aria-label="약관" />);

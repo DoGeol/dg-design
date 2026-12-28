@@ -17,7 +17,7 @@
  *
  * | prop | 값 | 메모 |
  * | --- | --- | --- |
- * | `size` | `xsmall` · `medium`(기본) · `large` | `small`은 없다. `xsmall`은 한 줄 높이 28, 모바일 밀도에서는 `medium` |
+ * | `size` | `xsmall` · `small` · `medium`(기본) · `large` | 한 줄 높이가 TextField와 같다(28·32·40·48). 모바일 밀도에서 `xsmall`·`small`은 `medium` |
  * | `variant` | `outline`(기본) · `box` · `line` | `box`·`line`은 `[data-dds-density="mobile"]` 안에서만 적용된다 |
  * | `autoResize` | boolean | 입력량에 따라 높이가 늘어난다. `rows`가 최소 줄 수. 기본은 `rows` 높이 고정 + 넘치면 스크롤 |
  * | `resizable` | boolean | 세로 손잡이. 기본 꺼짐(react 0.24.0부터). autoResize와 함께 주면 autoResize가 이긴다 |

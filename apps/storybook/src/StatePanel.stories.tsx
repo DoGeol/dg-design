@@ -69,7 +69,7 @@ export const StateMatrix: Story = {
           네트워크 연결을 확인한 뒤 다시 시도해주세요.
         </StatePanel.Description>
         <StatePanel.Actions>
-          <Button variant="weak" intent="neutral">
+          <Button variant="outline" intent="neutral">
             다시 시도
           </Button>
         </StatePanel.Actions>

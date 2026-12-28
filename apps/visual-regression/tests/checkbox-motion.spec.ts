@@ -40,7 +40,7 @@ test.describe("Checkbox 모션", () => {
     await expect(page.getByTestId("motion-auto")).toBeVisible();
   });
 
-  test("포인터 클릭한 아이콘만 150ms opacity·scale로 전환한다", async ({ page }) => {
+  test("포인터 클릭한 아이콘만 opacity 150ms·scale 스프링으로 전환한다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const root = page.getByTestId("motion-auto");
     const box = root.locator(".dds-checkbox__box");
@@ -53,14 +53,14 @@ test.describe("Checkbox 모션", () => {
 
     await expect(box).toHaveAttribute("data-motion", "");
     await expect(check).toHaveCSS("transition-property", "opacity, transform");
-    await expect(check).toHaveCSS("transition-duration", "1.5s, 1.5s");
+    await expect(check).toHaveCSS("transition-duration", "1.5s, 4.2s");
     await expect(check).toHaveCSS(
       "transition-timing-function",
-      "cubic-bezier(0, 0, 0.2, 1), cubic-bezier(0, 0, 0.2, 1)",
+      /^cubic-bezier\(0, 0, 0\.2, 1\), linear\(/,
     );
 
     await slow.evaluate((el) => el.remove());
-    await expect(check).toHaveCSS("transition-duration", "0.15s, 0.15s");
+    await expect(check).toHaveCSS("transition-duration", "0.15s, 0.42s");
 
     // 전환이 끝나면 모션 허용이 사라진다 — 포인터 뒤에 모션 상태가 남지 않는다.
     await expect(box).not.toHaveAttribute("data-motion", "");

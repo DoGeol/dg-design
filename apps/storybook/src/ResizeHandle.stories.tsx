@@ -172,14 +172,14 @@ function HandleGrid() {
         label="Focus Visible"
         verticalProps={{
           style: {
-            backgroundColor: "var(--dds-color-fg-brand)",
+            backgroundColor: "var(--dds-color-bg-brand-solid)",
             outline: "var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring)",
             outlineOffset: "var(--dds-dimension-x0_5)",
           },
         }}
         horizontalProps={{
           style: {
-            backgroundColor: "var(--dds-color-fg-brand)",
+            backgroundColor: "var(--dds-color-bg-brand-solid)",
             outline: "var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring)",
             outlineOffset: "var(--dds-dimension-x0_5)",
           },

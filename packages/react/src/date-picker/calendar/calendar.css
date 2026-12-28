@@ -17,7 +17,7 @@
   .dds-date-picker-calendar__day { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--_day); border-radius: var(--dds-radius-r2); cursor: pointer; transition: background-color var(--dds-duration-fast) var(--dds-easing-out), color var(--dds-duration-fast) var(--dds-easing-out); }
   [data-dds-density="mobile"] .dds-date-picker-calendar__day { font-size: var(--dds-font-size-t5); }
   /* 점은 배경이 아니라 테두리로 그려 고대비 모드에서도 남는다. */
-  .dds-date-picker-calendar__day[data-today] { font-weight: var(--dds-font-weight-bold); }
+  .dds-date-picker-calendar__day[data-today] { font-weight: var(--dds-font-weight-semibold); }
   .dds-date-picker-calendar__day[data-today]::after { content: ""; position: absolute; inset-block-end: var(--dds-dimension-x1); border: var(--dds-dimension-x0_5) solid; border-radius: 50%; }
   .dds-date-picker-calendar__day[data-outside] { color: var(--dds-color-fg-neutral-weak); }
   .dds-date-picker-calendar__day[data-selected] { background: var(--dds-color-bg-brand-solid); color: var(--dds-color-fg-brand-contrast); }

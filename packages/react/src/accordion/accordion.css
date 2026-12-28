@@ -144,7 +144,7 @@
   .dds-accordion__title {
     color: var(--dds-color-fg-neutral);
     font-size: var(--dds-accordion-title-font-size);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     line-height: var(--dds-accordion-title-line-height);
   }
 
@@ -157,7 +157,7 @@
   .dds-accordion__suffix-icon {
     margin-left: var(--dds-dimension-x3);
     color: var(--dds-color-fg-neutral-weak);
-    transition: transform var(--dds-duration-base) var(--dds-easing-out);
+    transition: transform var(--dds-duration-spring) var(--dds-easing-spring);
   }
 
   .dds-accordion__trigger[aria-expanded="true"] .dds-accordion__suffix-icon {

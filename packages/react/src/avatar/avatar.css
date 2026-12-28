@@ -70,7 +70,7 @@
   .dds-avatar--count {
     background-color: var(--dds-color-bg-neutral-weak);
     color: var(--dds-color-fg-neutral);
-    font-weight: var(--dds-font-weight-bold);
+    font-weight: var(--dds-font-weight-semibold);
     line-height: 1;
     white-space: nowrap;
   }

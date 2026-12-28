@@ -3,8 +3,10 @@
     position: relative;
     flex-shrink: 0;
     touch-action: none;
-    border-radius: var(--dds-radius-r1);
+    /* 파인 홈 위에 솟은 손잡이가 얹힌다(Slider와 같은 모양). */
+    border-radius: var(--dds-radius-r-full);
     background-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: var(--dds-shadow-inset);
     outline: none;
     transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
   }
@@ -43,6 +45,37 @@
     inset-block: -4px;
   }
 
+  /* 손잡이. 짧은 칸에서는 홈보다 길어지지 않게 줄인다. */
+  .dds-resize-handle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    margin: auto;
+    border: 1px solid var(--dds-color-stroke-neutral);
+    border-radius: var(--dds-radius-r-full);
+    background-color: var(--dds-color-bg-raised);
+    box-shadow: var(--dds-shadow-raised);
+    pointer-events: none;
+    transition:
+      border-color var(--dds-duration-fast) var(--dds-easing-out),
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out),
+      scale var(--dds-duration-spring) var(--dds-easing-spring);
+  }
+
+  .dds-resize-handle--orientation_vertical::after {
+    inset-inline: -2px;
+    width: var(--dds-dimension-x2);
+    height: min(28px, 60%);
+  }
+
+  .dds-resize-handle--orientation_horizontal::after {
+    inset-block: -2px;
+    width: min(28px, 60%);
+    height: var(--dds-dimension-x2);
+  }
+
   /* 모바일 밀도: 조작 영역을 최소 44px로 확장 */
   [data-dds-density="mobile"] .dds-resize-handle--orientation_vertical::before {
     inset-inline: min(-4px, calc((100% - var(--dds-size-touch-target)) / 2));
@@ -56,18 +89,32 @@
 
   /* 호버 및 드래깅 활성 피드백 */
   .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):is([data-hover], [data-dragging]) {
-    background-color: var(--dds-color-fg-brand);
+    background-color: var(--dds-color-bg-brand-solid);
+  }
+  .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):is([data-hover], [data-dragging], :focus-visible)::after {
+    border-color: var(--dds-color-bg-brand-solid);
+    box-shadow: var(--dds-shadow-raised-hover);
   }
 
   @media (hover: hover) {
     .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):hover {
-      background-color: var(--dds-color-fg-brand);
+      background-color: var(--dds-color-bg-brand-solid);
+    }
+    .dds-resize-handle:not(:is(:disabled, [disabled], [data-disabled])):hover::after {
+      border-color: var(--dds-color-bg-brand-solid);
+      box-shadow: var(--dds-shadow-raised-hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-resize-handle[data-dragging]:not([data-disabled])::after {
+      scale: 1.2;
     }
   }
 
   /* 키보드 포커스 링 (비입력 2px 외곽 링) */
   .dds-resize-handle:focus-visible {
-    background-color: var(--dds-color-fg-brand);
+    background-color: var(--dds-color-bg-brand-solid);
     outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
     outline-offset: var(--dds-dimension-x0_5);
   }

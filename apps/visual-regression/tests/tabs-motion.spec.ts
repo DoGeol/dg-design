@@ -38,8 +38,8 @@ test.describe("Tabs 모션", () => {
 
     const start = await probe(list).seek(0);
     expect(start).not.toBeNull();
-    expect(start!.duration).toBe(150);
-    expect(start!.easing).toBe("cubic-bezier(0, 0, 0.2, 1)");
+    expect(start!.duration).toBe(420);
+    expect(start!.easing).toMatch(/^linear\(/);
     expect(Math.abs(start!.left - from.left)).toBeLessThan(0.5);
     expect(Math.abs(start!.width - from.width)).toBeLessThan(0.5);
     // 세로로는 움직이지 않는다 — 밑줄은 시작부터 끝까지 같은 높이다.

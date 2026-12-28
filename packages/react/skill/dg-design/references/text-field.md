@@ -24,7 +24,7 @@
 | prop | 값 | 메모 |
 | --- | --- | --- |
 | `type` | `text`(기본) · `email` · `password` · `tel` · `url` · `search` · `number` | 숫자는 `number` 대신 `NumberField`를 쓴다 |
-| `size` | `xsmall`(28) · `medium`(기본) · `large` | `small`은 없다. `xsmall`은 데스크톱 표 툴바·필터 줄에서 Button `xsmall`(28) 옆에 둔다. 모바일 밀도에서는 `medium`으로 그린다(16px 미만 입력은 iOS가 확대). `large`(52)는 밀도와 무관해 모바일 밀도의 `medium`(56)보다 낮다. 모바일 화면은 `medium`을 쓴다 |
+| `size` | `xsmall`(28) · `small`(32) · `medium`(40, 기본) · `large`(48) | Button과 이름이 같으면 높이도 같다. `xsmall`·`small`은 데스크톱 표 툴바·필터 줄에 쓴다. 모바일 밀도에서는 둘 다 `medium`(56)으로 그린다(16px 미만 입력은 iOS가 확대). `large`는 모바일 밀도에서 52라 `medium`보다 낮다. 모바일 화면은 `medium`을 쓴다 |
 | `variant` | `outline`(기본) · `box` · `line` | `box`·`line`은 `[data-dds-density="mobile"]` 안에서만 적용된다 |
 | `prefix`·`suffix` | ReactNode | 둘 중 하나라도 넘기면(값이 `null`·`undefined`여도) wrapper가 생긴다. `className`·`style`은 wrapper에, `ref`와 나머지 prop은 input에 붙는다. 글자만 있는 장식은 전체 폭의 60%를 넘으면 말줄임되니 긴 안내는 `Field.Description`에 둔다. 입력 도중 나타나는 장식은 `suffix={value ? <지우기 버튼> : null}`처럼 prop을 늘 넘긴다. prop 자체를 넣고 빼면 input이 다시 마운트돼 포커스와 값을 잃는다 |
 | `value`·`defaultValue`·`onChange`·`name`·`placeholder`·`disabled`·`readOnly` | input 표준 | |

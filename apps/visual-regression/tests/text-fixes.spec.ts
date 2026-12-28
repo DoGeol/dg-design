@@ -31,8 +31,9 @@ for (const { story, name, affix } of [
     const control = (state: string) => page.getByRole("textbox", { name: `${name} ${state}${affix}`, exact: true });
     const box = (state: string) => (affix ? control(state).locator("..") : control(state));
 
+    const rest = await box("default").evaluate((el) => getComputedStyle(el).boxShadow);
     await control("default").hover();
-    await expect(box("default")).toHaveCSS("border-top-color", await color(page, "--dds-color-fg-neutral"));
+    await expect(box("default")).not.toHaveCSS("box-shadow", rest);
     await control("default").click();
     await expect(box("default")).toHaveCSS("border-top-color", ring);
 

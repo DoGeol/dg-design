@@ -15,7 +15,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_JSON = path.resolve(HERE, "../../storybook/storybook-static/index.json");
 
 /** 전환을 10배로 늘려 라운드트립 지연이 중단 검증을 흔들지 않게 한다(CSS 전환 한정). */
-export const SLOW_MOTION = ":root { --dds-duration-fast: 1500ms; }";
+export const SLOW_MOTION = ":root { --dds-duration-fast: 1500ms; --dds-duration-spring: 4200ms; }";
 
 /** 스토리가 없으면 스킵한다. 이름이 바뀌어 스킵되는 것은 stories.spec.ts의 스토리 id 검사가 실패로 잡는다. */
 export function hasStory(id: string): boolean {

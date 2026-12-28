@@ -6,19 +6,19 @@ import { strict as assert } from "node:assert";
 
 import { roleEntries, tailwindCss, tokensCss } from "./color-core.ts";
 import { createTheme } from "./create-theme.ts";
-import { palette, roles, semanticColors } from "./tokens.ts";
+import { palette, roles, semanticColors, shadow } from "./tokens.ts";
 
 // 빨강 경고는 2번에서 내용을 확인한다. hue 스윕(3번)이 콘솔을 채우지 않게 여기 모은다.
 const warnings: string[] = [];
 console.warn = (message: string) => void warnings.push(message);
 
-/** 블록 하나의 semantic 색 변수 → 값. palette·스케일은 뺀다. */
+/** 블록 하나의 모드별 변수(semantic 색·그림자) → 값. palette·스케일은 뺀다. */
 function semanticBlock(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(`${selector} {`);
   assert.ok(start >= 0, `${selector} 블록 없음`);
   const body = css.slice(start, css.indexOf("\n}", start));
   return new Map(
-    [...body.matchAll(/(--dds-color-(?!palette-)[\w-]+): ([^;]+);/g)].map((m) => [m[1]!, m[2]!]),
+    [...body.matchAll(/(--dds-(?:color-(?!palette-)|shadow-)[\w-]+): ([^;]+);/g)].map((m) => [m[1]!, m[2]!]),
   );
 }
 
@@ -30,7 +30,7 @@ function assertLightScope(css: string, label: string) {
   const root = semanticBlock(css, ":root");
   const light = semanticBlock(css, '[data-dds-theme="light"]');
   const dark = semanticBlock(css, '[data-dds-theme="dark"]');
-  assert.equal(root.size, Object.keys(semanticColors).length, `${label}: :root semantic 개수`);
+  assert.equal(root.size, Object.keys({ ...semanticColors, ...shadow }).length, `${label}: :root 모드별 변수 개수`);
   assert.deepEqual([...light.keys()].sort(), [...dark.keys()].sort(), `${label}: 라이트·다크 키 불일치`);
   assert.deepEqual(light, root, `${label}: 라이트 스코프 값이 :root와 다름`);
   // 네이티브 컨트롤도 같은 스코프를 따른다. :root가 먼저 나오므로 순서까지 고정된다.
@@ -59,7 +59,7 @@ assertLightScope(tokensCss(palette), "tokens.css");
   const bridge = tailwindCss();
   for (const line of [
     ...Object.keys(semanticColors).map((name) => `--color-${name}: var(--dds-color-${name});`),
-    "--shadow-overlay: var(--dds-shadow-overlay);",
+    ...Object.keys(shadow).map((name) => `--shadow-${name}: var(--dds-shadow-${name});`),
     "--font-weight-regular: var(--dds-font-weight-regular);",
     "--font-weight-bold: var(--dds-font-weight-bold);",
   ])
@@ -170,12 +170,24 @@ assertLightScope(tokensCss(palette), "tokens.css");
       [
         `--dds-size-touch-target: ${roles.size["touch-target"].mobile}`,
         `--dds-font-size-field: ${roles["font-size"].field.mobile}`,
+        `--dds-font-size-field-small: ${roles["font-size"]["field-small"].mobile}`,
+        `--dds-line-height-field-small: ${roles["line-height"]["field-small"].mobile}`,
         `--dds-font-size-field-xsmall: ${roles["font-size"]["field-xsmall"].mobile}`,
         `--dds-line-height-field-xsmall: ${roles["line-height"]["field-xsmall"].mobile}`,
       ],
       `${label}: pointer: coarse 블록 내용이 다름`,
     );
   }
+}
+
+// ── 5. 스프링: 못 읽는 브라우저용 감속 곡선이 :root에 있고, linear()는 @supports 안에만 있다.
+{
+  const css = tokensCss(palette);
+  const root = css.slice(css.indexOf(":root {"), css.indexOf("\n}"));
+  assert.ok(root.includes("--dds-easing-spring: cubic-bezier("), ":root에 스프링 대체 곡선이 없음");
+  assert.ok(!root.includes("linear("), ":root에 linear()가 새어 나옴");
+  const supports = css.indexOf("@supports (transition-timing-function: linear(0, 1)) {");
+  assert.ok(supports > 0 && css.indexOf("--dds-easing-spring: linear(") > supports, "@supports 스프링 블록 없음");
 }
 
 console.log("createTheme 셀프체크 통과");

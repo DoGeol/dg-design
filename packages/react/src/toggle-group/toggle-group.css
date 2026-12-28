@@ -55,7 +55,7 @@
     cursor: pointer;
     gap: var(--dds-dimension-x1_5);
     padding-inline: var(--dds-dimension-x3);
-    transition-property: background-color, color;
+    transition-property: background-color, box-shadow, color;
     transition-duration: var(--dds-duration-fast);
     transition-timing-function: var(--dds-easing-out);
   }
@@ -118,6 +118,7 @@
   /* 선택 상태 */
   .dds-toggle-group-item:is([data-state="on"], [aria-checked="true"], [aria-pressed="true"]) {
     background-color: var(--dds-color-bg-brand-weak);
+    box-shadow: var(--dds-shadow-inset);
     color: var(--dds-color-fg-brand);
   }
 
@@ -152,6 +153,7 @@
 
   .dds-toggle-group-item:is([data-state="on"], [aria-checked="true"], [aria-pressed="true"]):is(:disabled, [disabled], [data-disabled]) {
     background-color: var(--dds-color-bg-disabled);
+    box-shadow: none;
     color: var(--dds-color-fg-disabled);
   }
 

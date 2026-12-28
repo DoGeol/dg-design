@@ -58,7 +58,7 @@ for (const globals of ["", "density:mobile"]) {
       expect(bar.left).toBeCloseTo(view.left, 0);
       expect(bar.right).toBeCloseTo(view.right, 0);
       expect(bar.top).toBeCloseTo(view.top, 0);
-      expect(bar.bottom - bar.top).toBeCloseTo(6, 0);
+      expect(bar.bottom - bar.top).toBeCloseTo(8, 0);
       expect(await coveredByBar(wrapper)).toEqual([]);
     }
   });

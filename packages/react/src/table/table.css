@@ -46,9 +46,9 @@
 
   .dds-table__head {
     color: var(--dds-color-fg-neutral-weak);
-    font-size: var(--dds-font-size-t3);
-    line-height: var(--dds-line-height-t3);
-    font-weight: var(--dds-font-weight-bold);
+    font-size: var(--dds-font-size-t2);
+    line-height: var(--dds-line-height-t2);
+    font-weight: var(--dds-font-weight-medium);
   }
 
   .dds-table__cell {

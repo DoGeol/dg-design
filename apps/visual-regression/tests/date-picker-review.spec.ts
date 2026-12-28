@@ -250,7 +250,7 @@ test("닫힌 필드: 필수·읽기 전용·빈 값·Field 안을 구분해 보�
   await expect(received).toHaveCSS("color", await token(received, "--dds-color-fg-neutral"));
   for (const hover of [false, true]) {
     if (hover) await received.hover();
-    await expect(received).toHaveCSS("background-color", await token(received, "--dds-color-bg-neutral-weak"));
+    await expect(received).toHaveCSS("background-color", await token(received, "--dds-color-bg-layer-base"));
     await expect(received).toHaveCSS("border-top-color", await token(received, "--dds-color-stroke-neutral-weak"));
   }
   await expect(settle).toHaveAccessibleDescription("필수 정산일을 고르세요.");
@@ -275,7 +275,7 @@ test("패널의 글자 크기는 앱 body를 따라가지 않고 오류는 criti
   await trigger(page).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Time", { exact: true })).toHaveCSS("font-size", "14px");
-  await expect(dialog.getByText("Time", { exact: true })).toHaveCSS("font-weight", "700");
+  await expect(dialog.getByText("Time", { exact: true })).toHaveCSS("font-weight", "600");
   await expect(day(dialog, "2026-09-10")).toHaveCSS("font-size", "14px");
   await dialog.getByRole("textbox", { name: "Time", exact: true }).fill("99:99 AM");
   const alert = dialog.getByRole("alert");
@@ -291,7 +291,7 @@ test("오늘은 선택과 별개로 굵은 숫자와 점으로 보인다", async
     const { content, borderTopWidth } = getComputedStyle(element, "::after");
     return content === "none" ? null : borderTopWidth;
   });
-  await expect(day(dialog, "2026-09-16")).toHaveCSS("font-weight", "700");
+  await expect(day(dialog, "2026-09-16")).toHaveCSS("font-weight", "600");
   expect(await dot("2026-09-16")).toBe("2px");
   expect(await dot("2026-09-17")).toBeNull();
   await expect(day(dialog, "2026-09-17")).toHaveCSS("font-weight", "400");

@@ -539,8 +539,6 @@ describe("Select.Trigger variant=\"chip\"", () => {
   it("variant와 맞지 않는 size는 타입 에러다", () => {
     render(
       <Select.Root>
-        {/* @ts-expect-error field에는 small이 없다 */}
-        <Select.Trigger size="small" aria-label="a" />
         {/* @ts-expect-error chip에는 xsmall이 없다 */}
         <Select.Trigger variant="chip" size="xsmall" aria-label="b" />
       </Select.Root>,

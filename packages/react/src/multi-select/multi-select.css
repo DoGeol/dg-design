@@ -17,8 +17,23 @@
   }
 
   .dds-multi-select__trigger--search.dds-select__trigger--size_large {
-    --dds-multi-select-row: var(--dds-dimension-x13);
+    --dds-multi-select-row: var(--dds-size-cta-height);
+    --dds-multi-select-inset: var(--dds-dimension-x3_5);
+  }
+  [data-dds-density="mobile"] .dds-multi-select__trigger--search.dds-select__trigger--size_large {
     --dds-multi-select-inset: var(--dds-dimension-x4);
+  }
+
+  .dds-multi-select__trigger--search.dds-select__trigger--size_small {
+    --dds-multi-select-row: var(--dds-size-field-small-height);
+    --dds-multi-select-inset: var(--dds-space-field-small-inset);
+    height: auto;
+    padding-block: calc((var(--dds-size-field-small-height) - var(--dds-size-chip-height) - 2px) / 2);
+  }
+
+  /* 다크는 칸(raised)과 칩(neutral-weak)이 같은 색이라 칸 안에서는 한 단계 진한 면을 쓴다. */
+  .dds-multi-select__trigger--search .dds-chip:where(:not([data-disabled], :has(> .dds-chip__remove:disabled))) {
+    background-color: var(--dds-color-bg-neutral-weak-hover);
   }
 
   /* xsmall: 칩이 한 줄 높이에 들어가게 위아래 여백을 (줄 − 칩 − 테두리) ÷ 2로 둔다(데스크톱 1·모바일 11). */
@@ -32,7 +47,7 @@
   /* 입력류 focus 관습(select.css 트리거와 동일): 링 없이 테두리 2px 브랜드 */
   .dds-multi-select__trigger--search:has(.dds-multi-select__search:focus-visible) {
     border-color: var(--dds-color-stroke-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring), var(--dds-shadow-raised-hover);
   }
 
   /* 오류: aria-invalid는 안쪽 입력에 있다. 테두리·안쪽 그림자는 select.css 트리거와 같다. */
@@ -40,13 +55,14 @@
     border-color: var(--dds-color-stroke-critical);
   }
   .dds-multi-select__trigger--search:has(.dds-multi-select__search[aria-invalid="true"]:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical), var(--dds-shadow-raised-hover);
   }
 
   /* 바깥 fieldset이 끈 것은 안쪽 입력만 안다. 테두리는 select.css의 hover보다 구체적이라 여기서 함께 정한다. */
   .dds-multi-select__trigger--search:has(.dds-multi-select__search:disabled) {
     cursor: not-allowed;
     border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
     background-color: var(--dds-color-bg-disabled);
     color: var(--dds-color-fg-disabled);
   }
@@ -106,10 +122,10 @@
     color: var(--dds-color-fg-disabled);
   }
 
-  /* 체크 자리(16) + 간격(8) + 패딩(8)만큼 들여 위 옵션 라벨과 글자 시작선을 맞춘다 */
+  /* 체크 자리(18) + 간격(8) + 패딩(8)만큼 들여 위 옵션 라벨과 글자 시작선을 맞춘다 */
   .dds-multi-select__option--create {
     justify-content: space-between;
-    padding-inline-start: calc(var(--dds-dimension-x2) * 2 + var(--dds-dimension-x4));
+    padding-inline-start: calc(var(--dds-dimension-x2) * 2 + var(--dds-size-mark));
   }
 
   .dds-multi-select__option--create[aria-disabled="true"] {

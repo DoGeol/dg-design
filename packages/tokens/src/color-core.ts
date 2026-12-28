@@ -20,6 +20,7 @@ import {
   type RoleValue,
   semanticColors,
   shadow,
+  springs,
   zIndex,
 } from "./tokens.ts";
 
@@ -146,7 +147,8 @@ export function checkContrast(palette: Palette): string[] {
   const failures: string[] = [];
 
   for (const mode of MODES) {
-    for (const { fg, bg, backdrop: under = "bg-layer-default", min } of contrastChecks) {
+    for (const { fg, bg, backdrop: under = "bg-layer-default", min, mode: only } of contrastChecks) {
+      if (only && only !== mode) continue;
       const backdrop = parseRef(palette, semanticColors[under]![mode]).rgb;
       const pair = `${fg} on ${bg}${under === "bg-layer-default" ? "" : ` over ${under}`}`;
       const ratio = contrastRatio(
@@ -194,6 +196,9 @@ export function tokensCss(
     Object.entries(semanticColors).map(
       ([name, value]) => `--dds-color-${name}: ${cssColor(parseRef(palette, value[mode]))};`,
     );
+  // 그림자는 모드마다 값이 달라 색과 같은 블록에 둔다. `:root`에만 두면 중첩 스코프가 바깥 모드 값을 물려받는다.
+  const shadowVars = (mode: Mode) =>
+    Object.entries(shadow).map(([name, value]) => `--dds-shadow-${name}: ${value[mode]};`);
   const scale = (prefix: string, entries: Record<string, string>) =>
     Object.entries(entries).map(([name, value]) => `--dds-${prefix}-${name}: ${value};`);
   const roleVars = (density: "desktop" | "mobile") =>
@@ -213,15 +218,15 @@ export function tokensCss(
       // 네이티브 컨트롤·스크롤바·자동완성 배경도 테마를 따르게 한다.
       "color-scheme: light;",
       ...semanticVars("light"),
+      ...shadowVars("light"),
       "",
-      "/* dimension / radius / z / typography / shadow / motion — 모드 분기 없음 */",
+      "/* dimension / radius / z / typography / motion — 모드 분기 없음 */",
       ...scale("dimension", dimension),
       ...scale("radius", radius),
       ...scale("z", zIndex),
       ...scale("font-size", fontSize),
       ...scale("line-height", lineHeight),
       ...scale("font-weight", fontWeight),
-      ...scale("shadow", shadow),
       ...scale("duration", duration),
       ...scale("easing", easing),
       "",
@@ -229,12 +234,23 @@ export function tokensCss(
       ...roleVars("desktop"),
     ]),
     "",
+    // `linear()`를 모르는 브라우저는 :root의 감속 곡선을 그대로 쓴다. :root 뒤에 와야 이긴다.
+    `@supports (transition-timing-function: linear(0, 1)) {\n${block(
+      ":root",
+      Object.entries(springs).map(([name, value]) => `--dds-easing-${name}: ${value};`),
+    )
+      .split("\n")
+      .map((l) => `  ${l}`)
+      .join("\n")}\n}`,
+    "",
     // 밀도 없이 쓰는 터치 기기 폴백. 조작 영역과 입력 글자(16px 미만이면 iOS가 초점 때 화면을 확대한다)만 올린다 —
     // 다른 역할은 데스크톱 폼 높이를 바꾼다. xsmall 줄 높이 24는 높이 28 안에 들어간다.
     // :root와 특이도가 같아 이 블록이 뒤에 와야 이긴다. (docs/decisions/2026-11-01-touch-target-coarse.md)
     `@media (pointer: coarse) {\n${block(":root", [
       `--dds-size-touch-target: ${roles.size["touch-target"].mobile};`,
       `--dds-font-size-field: ${roles["font-size"].field.mobile};`,
+      `--dds-font-size-field-small: ${roles["font-size"]["field-small"].mobile};`,
+      `--dds-line-height-field-small: ${roles["line-height"]["field-small"].mobile};`,
       `--dds-font-size-field-xsmall: ${roles["font-size"]["field-xsmall"].mobile};`,
       `--dds-line-height-field-xsmall: ${roles["line-height"]["field-xsmall"].mobile};`,
     ])
@@ -243,9 +259,9 @@ export function tokensCss(
       .join("\n")}\n}`,
     "",
     // 중첩 스코프용. `:root`만으로는 다크 조상 아래의 라이트 영역이 다크 값을 상속한다.
-    block('[data-dds-theme="light"]', ["/* semantic (light) — 중첩 스코프 */", "color-scheme: light;", ...semanticVars("light")]),
+    block('[data-dds-theme="light"]', ["/* semantic (light) — 중첩 스코프 */", "color-scheme: light;", ...semanticVars("light"), ...shadowVars("light")]),
     "",
-    block('[data-dds-theme="dark"]', ["/* semantic (dark) */", "color-scheme: dark;", ...semanticVars("dark")]),
+    block('[data-dds-theme="dark"]', ["/* semantic (dark) */", "color-scheme: dark;", ...semanticVars("dark"), ...shadowVars("dark")]),
     "",
     // 루트(<html>) 지정 전제. 포털은 body에 붙어 하위 스코프를 벗어나므로 중첩을 지원하지 않는다.
     // 값이 desktop과 같은 역할은 넣지 않는다 — :root 값이 그대로 쓰인다.

@@ -38,10 +38,9 @@ test("작은 크기: 데스크톱은 작게, 모바일은 medium", async ({ page
     ["MultiSelect xsmall 칩", (c) => c.locator(".dds-multi-select__trigger--search .dds-chip"), 20, 32],
     ["Tabs small", (c) => c.getByRole("tab", { name: "개요 small" }), 32, 40],
     ["Pagination xsmall", (c) => c.getByRole("navigation", { name: "쪽 xsmall" }).getByRole("link").first(), 28, 44],
-    ["Pagination small", (c) => c.getByRole("navigation", { name: "쪽 small" }).getByRole("link").first(), 36, 44],
+    ["Pagination small", (c) => c.getByRole("navigation", { name: "쪽 small" }).getByRole("link").first(), 32, 44],
     ["DatePicker xsmall", (c) => c.getByRole("button", { name: /시작일/ }), 28, 56],
-    // large는 TextField large처럼 밀도와 무관하다.
-    ["DatePicker large", (c) => c.getByRole("button", { name: /종료일/ }), 52, 52],
+    ["DatePicker large", (c) => c.getByRole("button", { name: /종료일/ }), 48, 52],
   ];
   const { desktop, mobile } = columns(page);
   for (const [name, find, want, wantMobile] of cases) {
@@ -77,6 +76,6 @@ test("모바일: 탭·닫기 X는 보이는 상자 밖 44 반경 안을 눌러�
 test("FileInput 기본 Trigger 반경은 Button 역할 반경이다", async ({ page }) => {
   await page.goto(STORY);
   const { desktop, mobile } = columns(page);
-  expect(await style(desktop.getByRole("button", { name: "파일 선택" }), "border-radius")).toBe("6px");
+  expect(await style(desktop.getByRole("button", { name: "파일 선택" }), "border-radius")).toBe("10px");
   expect(await style(mobile.getByRole("button", { name: "파일 선택" }), "border-radius")).toBe("12px");
 });

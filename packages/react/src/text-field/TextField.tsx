@@ -11,6 +11,7 @@ const textField = cva("dds-text-field", {
   variants: {
     size: {
       xsmall: "dds-text-field--size_xsmall",
+      small: "dds-text-field--size_small",
       medium: "dds-text-field--size_medium",
       large: "dds-text-field--size_large",
     },

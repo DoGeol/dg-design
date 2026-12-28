@@ -9,14 +9,11 @@ import { createPortal } from "react-dom";
 
 import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
+import { springTiming } from "../internal/motion-tokens";
 import { createPanelParts } from "../internal/panel-parts";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
 import { SheetContext, useSheetContext, type SheetContextValue, type SheetSide } from "./sheet-context";
-
-/** 스냅백 길이·곡선. WAAPI는 CSS 변수를 못 읽어 토큰과 같은 값을 적는다(base / easing-out). */
-const SNAP_BACK_MS = 200;
-const EASING = "cubic-bezier(0, 0, 0.2, 1)";
 
 /** side마다 끌리는 축과 닫히는 쪽이 다르다 — 끌린 거리는 항상 닫히는 쪽이 양수다. */
 const DRAG_BY_SIDE = {
@@ -265,10 +262,7 @@ export const SheetHandle = React.forwardRef<HTMLDivElement, SheetHandleProps>(
 
         // reduce에서는 되돌아가는 것도 이동이라 즉시 제자리다.
         if (prefersReducedMotion() || !from) return;
-        node.animate([{ transform: from }, { transform: "none" }], {
-          duration: SNAP_BACK_MS,
-          easing: EASING,
-        });
+        node.animate([{ transform: from }, { transform: "none" }], springTiming(node, "glide"));
       },
     });
 

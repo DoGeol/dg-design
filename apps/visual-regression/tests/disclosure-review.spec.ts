@@ -109,15 +109,16 @@ test("중첩한 Accordion은 펼침 표시·크기·화살표 이동이 바깥�
   await expect(outer).toBeFocused();
 });
 
-for (const [story, selector] of [
-  ["accordion--functional-demo", ".dds-accordion__trigger"],
-  ["collapsible--functional-demo", ".dds-collapsible__trigger:not(.dds-button)"],
+for (const [story, selector, property, duration] of [
+  ["accordion--functional-demo", ".dds-accordion__trigger", "background-color", "0.15s"],
+  // 문구 트리거는 누르면 살짝 줄어든다.
+  ["collapsible--functional-demo", ".dds-collapsible__trigger:not(.dds-button)", "background-color, scale", "0.15s, 0.15s"],
 ] as const) {
   test(`${selector} 배경이 다른 조작 표면처럼 150ms로 바뀐다`, async ({ page }) => {
     const trigger = page.locator(selector).first();
     await open(page, story, trigger);
-    await expect(trigger).toHaveCSS("transition-property", "background-color");
-    await expect(trigger).toHaveCSS("transition-duration", "0.15s");
+    await expect(trigger).toHaveCSS("transition-property", property);
+    await expect(trigger).toHaveCSS("transition-duration", duration);
   });
 }
 

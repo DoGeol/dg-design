@@ -188,16 +188,16 @@ test.describe("ButtonGroup", () => {
         const s = getComputedStyle(el);
         return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius];
       });
-    expect(await radii(pair(page, "medium").first())).toEqual(["6px", "0px", "0px", "6px"]);
-    expect(await radii(pair(page, "medium").last())).toEqual(["0px", "6px", "6px", "0px"]);
-    expect(await radii(pair(page, "rtl").first())).toEqual(["0px", "6px", "6px", "0px"]);
-    expect(await radii(pair(page, "rtl").last())).toEqual(["6px", "0px", "0px", "6px"]);
+    expect(await radii(pair(page, "medium").first())).toEqual(["10px", "0px", "0px", "10px"]);
+    expect(await radii(pair(page, "medium").last())).toEqual(["0px", "10px", "10px", "0px"]);
+    expect(await radii(pair(page, "rtl").first())).toEqual(["0px", "10px", "10px", "0px"]);
+    expect(await radii(pair(page, "rtl").last())).toEqual(["10px", "0px", "0px", "10px"]);
     expect(await radii(pair(page, "세 개").nth(1))).toEqual(["0px", "0px", "0px", "0px"]);
   });
 
   test("높이는 단독과 같고, 라벨이 줄바꿈하면 두 버튼이 함께 자라며 부모를 넘지 않는다", async ({ page }) => {
     await open(page, "button--group-demo");
-    for (const [name, height] of [["xsmall", 28], ["small", 36], ["medium", 40], ["large", 52], ["늘리는 부모", 40]] as const) {
+    for (const [name, height] of [["xsmall", 28], ["small", 32], ["medium", 40], ["large", 48], ["늘리는 부모", 40]] as const) {
       for (const button of [pair(page, name).first(), pair(page, name).last()]) expect((await box(button)).height, name).toBe(height);
     }
     const [label, icon] = [await box(pair(page, "좁은 폭").first()), await box(pair(page, "좁은 폭").last())];

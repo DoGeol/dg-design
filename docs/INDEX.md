@@ -20,6 +20,7 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
+| [2026-12-27 새 디자인 적용](plans/2026-12-27-new-look.md) | 구현 완료(npm 배포 남음) | 회색 그림자 네 단계, 솟은 입력 칸, 크기 28·32·40·48, 스프링 움직임. 바꿀 순서와 앱에 주는 영향 |
 | [2026-10-09 flex 적용 구현](plans/2026-10-09-flex-adoption.md) · [인계](handoff/2026-10-09-flex-adoption.md) | 승인 · **P0~P7 전부 배포**(react 0.21.0 · tokens 0.10.0), 후속 xsmall·작은 크기·X hover react 0.22.0, xsmall 역할 토큰·조작 영역 react 0.23.0 · tokens 0.11.0, TextArea 높이·조절·작은 크기 확장 react 0.24.0 | P0 문서·가드 → P1 역할 토큰·밀도 → P2 외관 → P3 접근성·API → P4 새 종류 → P5 표시 방식 → P6 폼 확장 → P7 사용 가이드 스킬 |
 | [2026-10-06 다크 모드 부유 패널 경계](plans/2026-10-06-dark-overlay-boundary.md) | 완료 · 배포(react 0.17.3) | 다크에서 패널이 페이지에 묻히는 문제의 실측·원인, 테두리 1px 변경 범위와 검증 |
 | [2026-09-27 DatePicker 구현](plans/2026-09-27-datepicker.md) | npm 0.16.1 배포 · 실기기 QA 후속 | 값·DST 기술 게이트, 입력·달력·반응형 패널, 검증 순서와 작업 배정 |
@@ -65,6 +66,7 @@
 
 | 문서 | 상태 | 다루는 것 |
 |------|------|-----------|
+| [2026-12-28 새 디자인](decisions/2026-12-28-new-look.md) | 활성 | 높이 네 단계, 솟은 입력 칸, 크기 28·32·40·48, 스프링 움직임, 부품별로 바꾼 것, Safari 움직임 수정 |
 | [2026-12-25 간소화 스프레드시트 구현](decisions/2026-12-25-web-sheet-implementation.md) | 활성 | `packages/sheet` 구조를 고른 까닭, 쓰는 앱이 알아야 할 것, 확인하지 못한 것 |
 | [2026-12-23 전체 리뷰 수정](decisions/2026-12-23-review-fixes.md) | 활성 | `bg-layer-floating`·터치 입력 16px·`color-scheme`, Switch·Slider 트랙 경계, Button outline·loading `aria-disabled`, Pagination `asChild` |
 | [2026-11-08 이미지 편집 아이콘](decisions/2026-11-08-image-editor-icons.md) | 활성(0.31.0 배포) | 편집용 13종 추가(총 50종), 공통 IconBase 계약·changeset·소비 경계 |

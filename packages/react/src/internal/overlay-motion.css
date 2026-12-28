@@ -8,11 +8,12 @@
    * dialog content(중앙 정렬 transform 포함), sheet content(4방향).
    */
 
-  /* 트리거 근처에 뜨는 패널 공용 — popover·tooltip·hover-card·dropdown-menu·select. */
+  /* 트리거 근처에 뜨는 패널 공용 — popover·tooltip·hover-card·dropdown-menu·select.
+     커지는 기준점(transform-origin)은 use-overlay-position이 트리거 쪽으로 넣는다. */
   @keyframes dds-overlay-pop-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.92);
     }
     to {
       opacity: 1;

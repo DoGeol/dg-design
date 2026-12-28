@@ -1,5 +1,5 @@
 @layer dds {
-  /* 속성 행: 라벨 열 + 값 트리거. 테두리 없는 행이다 — 입력 경계(1px)는 텍스트를 쓰는 입력의 계약이고,
+  /* 속성 행: 라벨 열 + 값 트리거. 묶음이 카드 면이고 행에는 테두리가 없다 — 입력 경계(1px)는 텍스트를 쓰는 입력의 계약이고,
      여기 트리거는 선택창을 여는 버튼이라 라벨 열·caret·hover 표면·행 구분선이 조작 대상임을 보인다(P4 스펙).
      행 표면(hover·focus·오류)은 트리거의 ::before가 행 전체 폭으로 그리고, ::after가 행 전체를 누름 영역으로 덮는다. */
   .dds-property-field {
@@ -131,26 +131,22 @@
     color: var(--dds-color-fg-neutral-weak);
   }
 
+  .dds-property-field :is(.dds-select__trigger, .dds-property-field__trigger):disabled :is(.dds-select__caret, .dds-property-field__caret) {
+    color: var(--dds-color-fg-disabled);
+  }
+
+  /* 묶음은 카드 한 장이다. 행 사이 구분선은 안쪽 여백에서 시작한다. */
   .dds-property-field-group {
+    --dds-property-field-group-corner: calc(var(--dds-radius-setting-row) - 1px);
     display: flex;
     flex-direction: column;
-  }
-
-  /* 모바일(M026): 약한 중성 표면 하나에 56 행을 쌓는다. 라벨 왼쪽 본문색, 값 오른쪽 약한 글자.
-     행 사이 구분선은 안쪽 여백에서 시작한다. */
-  [data-dds-density="mobile"] .dds-property-field-group {
-    overflow: hidden;
+    border: 1px solid var(--dds-color-stroke-neutral-weak);
     border-radius: var(--dds-radius-setting-row);
-    background-color: var(--dds-color-bg-neutral-weak);
+    background-color: var(--dds-color-bg-layer-default);
+    box-shadow: var(--dds-shadow-card);
   }
 
-  [data-dds-density="mobile"] .dds-property-field {
-    /* 라벨이 먼저 자리를 갖되 값 열은 0이 되지 않는다. 40px는 값 열의 간격·화살표·끝 여백이고 나머지가 글자 자리다.
-       비율로 자르면 값 쪽이 비어도 라벨이 잘린다. */
-    grid-template-columns: minmax(0, max-content) minmax(calc(40px + 2.75rem), 1fr);
-  }
-
-  [data-dds-density="mobile"] .dds-property-field-group > .dds-property-field + .dds-property-field::before {
+  .dds-property-field-group > .dds-property-field + .dds-property-field::before {
     content: "";
     position: absolute;
     /* 행 표면(트리거 ::before, 같은 -1층)이 DOM 순서상 뒤라 hover·오류 경계가 구분선 위에 그려진다. */
@@ -158,6 +154,38 @@
     inset-block-start: 0;
     inset-inline: var(--dds-space-field-inset);
     border-block-start: 1px solid var(--dds-color-stroke-neutral-weak);
+  }
+
+  /* 행 표면은 네모로 붙이고, 카드 모서리에 닿는 첫 행과 끝 행만 카드를 따라 둥글린다. overflow로 자르면 초점 링이 모서리에서 끊긴다. */
+  .dds-property-field-group :is(.dds-select__trigger, .dds-property-field__trigger)::before,
+  .dds-property-field-group :is(.dds-select__trigger, .dds-property-field__trigger)::after {
+    border-radius: 0;
+  }
+  .dds-property-field-group > .dds-property-field:first-child :is(.dds-select__trigger, .dds-property-field__trigger)::before {
+    border-start-start-radius: var(--dds-property-field-group-corner);
+    border-start-end-radius: var(--dds-property-field-group-corner);
+  }
+  .dds-property-field-group
+    > .dds-property-field:last-child:not(:has(> :is(.dds-field__description, .dds-field__error-message)))
+    :is(.dds-select__trigger, .dds-property-field__trigger)::before {
+    border-end-start-radius: var(--dds-property-field-group-corner);
+    border-end-end-radius: var(--dds-property-field-group-corner);
+  }
+
+  /* 카드 안에서는 회색 띠가 행보다 튀어 글자만 흐리게 한다. */
+  .dds-property-field-group :is(.dds-select__trigger, .dds-property-field__trigger):is(:disabled, [disabled], [data-disabled])::before {
+    background-color: transparent;
+  }
+
+  .dds-property-field-group .dds-field__error-message {
+    padding-block-start: var(--dds-dimension-x1);
+  }
+
+  /* 모바일(M026): 라벨 왼쪽 본문색, 값 오른쪽 약한 글자. */
+  [data-dds-density="mobile"] .dds-property-field {
+    /* 라벨이 먼저 자리를 갖되 값 열은 0이 되지 않는다. 40px는 값 열의 간격·화살표·끝 여백이고 나머지가 글자 자리다.
+       비율로 자르면 값 쪽이 비어도 라벨이 잘린다. */
+    grid-template-columns: minmax(0, max-content) minmax(calc(40px + 2.75rem), 1fr);
   }
 
   [data-dds-density="mobile"] .dds-property-field > .dds-field__label {
@@ -171,11 +199,5 @@
 
   [data-dds-density="mobile"] .dds-property-field :is(.dds-select__trigger, .dds-property-field__trigger):is(:disabled, [disabled], [data-disabled]) {
     color: var(--dds-color-fg-disabled);
-  }
-
-  /* 묶음 표면 안 행은 표면 반경을 따라 hover가 모서리를 넘지 않게 한다(overflow hidden). */
-  [data-dds-density="mobile"] .dds-property-field-group :is(.dds-select__trigger, .dds-property-field__trigger)::before,
-  [data-dds-density="mobile"] .dds-property-field-group :is(.dds-select__trigger, .dds-property-field__trigger)::after {
-    border-radius: 0;
   }
 }
