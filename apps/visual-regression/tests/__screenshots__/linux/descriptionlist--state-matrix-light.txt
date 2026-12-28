@@ -1,0 +1,68 @@
+dds-description-list dds-description-list--layout_inline | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(25, 102, 35) | rgb(237, 249, 237) | none | rgb(25, 102, 35) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list dds-description-list--layout_stacked | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(25, 102, 35) | rgb(237, 249, 237) | none | rgb(25, 102, 35) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list dds-description-list--layout_inline | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(25, 102, 35) | rgb(237, 249, 237) | none | rgb(25, 102, 35) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list dds-description-list--layout_stacked | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_positive dds-badge--variant_weak dds-badge--size_medium | rgb(25, 102, 35) | rgb(237, 249, 237) | none | rgb(25, 102, 35) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-description-list__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-description-list__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
