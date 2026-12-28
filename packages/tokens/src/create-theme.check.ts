@@ -6,19 +6,19 @@ import { strict as assert } from "node:assert";
 
 import { roleEntries, tailwindCss, tokensCss } from "./color-core.ts";
 import { createTheme } from "./create-theme.ts";
-import { palette, roles, semanticColors, shadow } from "./tokens.ts";
+import { gradient, palette, roles, semanticColors, shadow } from "./tokens.ts";
 
 // 빨강 경고는 2번에서 내용을 확인한다. hue 스윕(3번)이 콘솔을 채우지 않게 여기 모은다.
 const warnings: string[] = [];
 console.warn = (message: string) => void warnings.push(message);
 
-/** 블록 하나의 모드별 변수(semantic 색·그림자) → 값. palette·스케일은 뺀다. */
+/** 블록 하나의 모드별 변수(semantic 색·그림자·광택) → 값. palette·스케일은 뺀다. */
 function semanticBlock(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(`${selector} {`);
   assert.ok(start >= 0, `${selector} 블록 없음`);
   const body = css.slice(start, css.indexOf("\n}", start));
   return new Map(
-    [...body.matchAll(/(--dds-(?:color-(?!palette-)|shadow-)[\w-]+): ([^;]+);/g)].map((m) => [m[1]!, m[2]!]),
+    [...body.matchAll(/(--dds-(?:color-(?!palette-)|shadow-|gradient-)[\w-]+): ([^;]+);/g)].map((m) => [m[1]!, m[2]!]),
   );
 }
 
@@ -30,7 +30,7 @@ function assertLightScope(css: string, label: string) {
   const root = semanticBlock(css, ":root");
   const light = semanticBlock(css, '[data-dds-theme="light"]');
   const dark = semanticBlock(css, '[data-dds-theme="dark"]');
-  assert.equal(root.size, Object.keys({ ...semanticColors, ...shadow }).length, `${label}: :root 모드별 변수 개수`);
+  assert.equal(root.size, [semanticColors, shadow, gradient].flatMap(Object.keys).length, `${label}: :root 모드별 변수 개수`);
   assert.deepEqual([...light.keys()].sort(), [...dark.keys()].sort(), `${label}: 라이트·다크 키 불일치`);
   assert.deepEqual(light, root, `${label}: 라이트 스코프 값이 :root와 다름`);
   // 네이티브 컨트롤도 같은 스코프를 따른다. :root가 먼저 나오므로 순서까지 고정된다.

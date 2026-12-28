@@ -59,6 +59,19 @@ describe("StatePanel", () => {
     expect((screen.getByTestId("root") as HTMLElement).style.minHeight).toBe("20rem");
   });
 
+  it("variant='plain'은 Root와 Loading에 붙고 DOM 속성으로 새지 않는다", () => {
+    const { container } = render(
+      <>
+        <StatePanel.Root variant="plain" />
+        <StatePanel.Loading variant="plain" label="불러오는 중" />
+        <StatePanel.Root />
+      </>,
+    );
+    const panels = [...container.querySelectorAll(".dds-state-panel")];
+    expect(panels.map((panel) => panel.classList.contains("dds-state-panel--variant_plain"))).toEqual([true, true, false]);
+    expect(panels.some((panel) => panel.hasAttribute("variant"))).toBe(false);
+  });
+
   it("Title에 asChild를 주면 슬롯 요소로 태그가 변경된다", () => {
     render(
       <StatePanel.Title asChild>

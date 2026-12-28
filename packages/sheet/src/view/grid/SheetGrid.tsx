@@ -43,6 +43,8 @@ export interface SheetGridProps {
   style?: CSSProperties;
   /** 표의 이름. */
   "aria-label"?: string;
+  /** 왼쪽 위 모서리 칸의 이름. 누르면 전체가 선택되는 칸이다. 화면에는 보이지 않고 화면 낭독기가 읽는다. */
+  cornerLabel?: string;
   /** 표 안의 키와 붙여넣기가 거절됐을 때. */
   onReject?: (failure: Fail<CommandErrorCode>) => void;
   ref?: Ref<SheetGridHandle>;
@@ -68,7 +70,7 @@ function useEditorState(editor: Editor) {
 
 // React 18의 함수 부품은 `ref`를 prop으로 받지 못한다.
 export const SheetGrid = forwardRef<SheetGridHandle, SheetGridProps>(function SheetGrid(
-  { editor, className, style, "aria-label": label, onReject },
+  { editor, className, style, "aria-label": label, cornerLabel, onReject },
   ref,
 ) {
   const gridId = useId();
@@ -142,7 +144,9 @@ export const SheetGrid = forwardRef<SheetGridHandle, SheetGridProps>(function Sh
           aria-multiselectable
         >
           <div role="row" aria-rowindex={1} className="sheet-head">
-            <div ref={corner} role="columnheader" aria-colindex={1} className="sheet-corner" />
+            <div ref={corner} role="columnheader" aria-colindex={1} className="sheet-corner">
+              {cornerLabel && <span>{cornerLabel}</span>}
+            </div>
             {drawnCols.map((col) => (
               <div
                 key={col}

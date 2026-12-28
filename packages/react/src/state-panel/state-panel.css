@@ -57,4 +57,27 @@
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
   }
+
+  .dds-state-panel--variant_plain {
+    align-items: flex-start;
+    text-align: start;
+    min-height: 0;
+    padding: var(--dds-dimension-x4) 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .dds-state-panel--variant_plain > .dds-state-panel__icon {
+    margin-bottom: var(--dds-dimension-x2);
+  }
+
+  .dds-state-panel--variant_plain > .dds-state-panel__title {
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  .dds-state-panel--variant_plain > .dds-state-panel__actions {
+    justify-content: flex-start;
+    margin-top: var(--dds-dimension-x3);
+  }
 }

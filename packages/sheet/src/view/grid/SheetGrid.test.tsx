@@ -52,6 +52,11 @@ it("표의 크기와 칸의 행·열 번호를 알린다", () => {
   expect([...grid.children].every((child) => child.getAttribute("role") === "row")).toBe(true);
 });
 
+it("cornerLabel이 모서리 칸의 이름이 된다", () => {
+  render(<SheetGrid editor={createEditor()} cornerLabel="전체 선택" />);
+  expect(screen.getByRole("columnheader", { name: "전체 선택" }).getAttribute("aria-colindex")).toBe("1");
+});
+
 it("병합은 왼쪽 위 칸 하나로 그린다", () => {
   render(<SheetGrid editor={createEditor(book({ "1,1": "합친 칸" }, [{ r1: 1, c1: 1, r2: 3, c2: 2 }]))} />);
   const merged = cellAt(1, 1)!;

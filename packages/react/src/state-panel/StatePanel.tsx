@@ -7,11 +7,13 @@ import * as React from "react";
 import { Spinner } from "../spinner/Spinner";
 
 export interface StatePanelRootProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** `plain`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다. 목록이나 표가 놓일 자리에 한두 줄로 쓴다. */
+  variant?: "default" | "plain";
   minHeight?: number | string;
 }
 
 export const StatePanelRoot = React.forwardRef<HTMLDivElement, StatePanelRootProps>(
-  ({ className, minHeight, style, children, ...props }, ref) => {
+  ({ className, variant = "default", minHeight, style, children, ...props }, ref) => {
     const computedStyle = React.useMemo(() => {
       if (minHeight === undefined) return style;
       const formattedMinHeight = typeof minHeight === "number" ? `${minHeight}px` : minHeight;
@@ -21,7 +23,7 @@ export const StatePanelRoot = React.forwardRef<HTMLDivElement, StatePanelRootPro
     return (
       <div
         ref={ref}
-        className={clsx("dds-state-panel", className)}
+        className={clsx("dds-state-panel", variant === "plain" && "dds-state-panel--variant_plain", className)}
         style={computedStyle}
         {...props}
       >

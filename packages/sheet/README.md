@@ -77,6 +77,7 @@ export function Spreadsheet() {
         ref={grid}
         editor={editor}
         aria-label="표"
+        cornerLabel="전체 선택"
         style={{ height: 480 }}
         onReject={({ code }) => setProblem(`할 수 없는 일입니다: ${code}`)}
       />
@@ -105,6 +106,13 @@ export function Spreadsheet() {
 | 서식 | `getFormat` `setFormat` |
 | 시트 | `getSheets` `getActiveSheet` `addSheet` `removeSheet` `renameSheet` `selectSheet` |
 | 주소 | `cellName` `rangeName` `columnName` `parseCell` `parseRange` |
+
+`setCell`은 숫자처럼 생긴 글자를 숫자로 바꾼다(`1,234` → 1234, `1e5` → 100000). 상품 코드처럼 적은 그대로 두려면 먼저 글자 형식을 준다. 이미 숫자인 칸은 형식을 줘도 값이 바뀌지 않는다.
+
+```ts
+setFormat(editor, { numberFormat: { kind: "text" } }, { r1: 0, c1: 0, r2: 99, c2: 0 });
+setCell(editor, { row: 0, col: 0 }, "1,234"); // "1,234"
+```
 
 `@dg-design/sheet/core`는 `SheetGrid`를 뺀 나머지다. React를 불러오지 않아 Node나 서버에서도 쓴다.
 

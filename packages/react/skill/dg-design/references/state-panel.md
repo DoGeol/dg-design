@@ -20,13 +20,13 @@
 
 | 부품 | 메모 |
 | --- | --- |
-| `StatePanel.Root` | `minHeight`(number면 px). `role` 기본값 없음 — 오류는 `role="alert"`, 나머지는 `role="status"`를 직접 지정 |
+| `StatePanel.Root` | `variant="plain"`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다(기본 `default`). `minHeight`(number면 px). `role` 기본값 없음 — 오류는 `role="alert"`, 나머지는 `role="status"`를 직접 지정 |
 | `StatePanel.Icon` | 아이콘 슬롯 |
 | `StatePanel.Title` | 기본 `h2`. 문서 구조에 맞으면 `asChild`로 다른 heading |
 | `StatePanel.Description` | 설명 |
-| `StatePanel.Actions` | 버튼 영역. 패널 배경이 neutral weak라 보조 행동은 `variant="outline"` |
+| `StatePanel.Actions` | 버튼 영역. 기본 패널은 배경이 neutral weak라 보조 행동은 `variant="outline"` |
 | `StatePanel.Footer` | 보조 링크 등 |
-| `StatePanel.Loading` | 프리셋. `label` 필수, Spinner + 문구. `role="status"`가 내장 |
+| `StatePanel.Loading` | 프리셋. `label` 필수, Spinner + 문구. `variant`도 Root와 같다. `role="status"`가 내장 |
 
 Root 밖에서도 부품이 에러 없이 렌더되지만 Root 안에서 쓴다.
 
@@ -70,6 +70,16 @@ export function LoadError({ onRetry = () => {} }: { onRetry?: () => void }) {
           다시 시도
         </Button>
       </StatePanel.Actions>
+    </StatePanel.Root>
+  );
+}
+
+/** 목록 자리에 한두 줄로 — 카드 대신 선으로 나누는 화면 */
+export function PlainEmpty() {
+  return (
+    <StatePanel.Root role="status" variant="plain">
+      <StatePanel.Title>조건에 맞는 회원이 없어요</StatePanel.Title>
+      <StatePanel.Description>검색어를 줄이거나 필터를 지워 보세요.</StatePanel.Description>
     </StatePanel.Root>
   );
 }

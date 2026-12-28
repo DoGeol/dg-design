@@ -113,6 +113,34 @@ export const shadow = {
     light: "0 6px 14px -4px rgb(17 22 27 / 0.1), 0 28px 56px -14px rgb(17 22 27 / 0.26)",
     dark: "0 2px 6px rgb(0 0 0 / 0.4), 0 30px 64px -14px rgb(0 0 0 / 0.8)",
   },
+  // ── 버튼의 결. 높이가 아니라 면의 모서리다. 앱이 납작한 버튼을 쓰려고 끌 수 있게 토큰으로 둔다.
+  // 다른 그림자와 쉼표로 이어 쓰므로 끄는 값은 `none`이 아니라 `0 0 transparent`다.
+  // solid는 두 모드 모두 바탕보다 짙거나 밝은 색 면이라 값이 같다. weak·outline은 라이트는 아래 변을 어둡게, 다크는 위 변을 밝게 한다.
+  "edge-solid": {
+    light: "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.16)",
+    dark: "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.16)",
+  },
+  "edge-weak": {
+    light: "inset 0 -1px 0 rgb(17 22 27 / 0.07), 0 1px 1px rgb(17 22 27 / 0.07)",
+    dark: "inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 1px rgb(0 0 0 / 0.3)",
+  },
+  "edge-outline": {
+    light: "inset 0 -1px 0 rgb(17 22 27 / 0.08)",
+    dark: "inset 0 1px 0 rgb(255 255 255 / 0.06)",
+  },
+} as const satisfies Record<string, { light: string; dark: string }>;
+
+/** 버튼 바탕에 얹는 광택. 끄는 값은 `none`이다. */
+export const gradient = {
+  // 흰 글자 4.5:1을 지키려고 글자가 시작되기 전에 거의 끝낸다. %로 적으면 두 줄 라벨의 첫 줄이 밝은 쪽에 걸린다.
+  solid: {
+    light: "linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 14px)",
+    dark: "linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 14px)",
+  },
+  outline: {
+    light: "linear-gradient(rgb(17 22 27 / 0), rgb(17 22 27 / 0.025))",
+    dark: "linear-gradient(rgb(255 255 255 / 0.03), rgb(255 255 255 / 0))",
+  },
 } as const satisfies Record<string, { light: string; dark: string }>;
 
 /**
@@ -190,6 +218,8 @@ export const roles = {
     "tab-panel-gap": { desktop: dimension.x6 },
     "list-inset": { desktop: dimension.x3, mobile: dimension.x4 },
     "list-leading-gap": { desktop: dimension.x2 },
+    // 올린 버튼이 뜨는 거리. 여백이 아니지만 길이라 여기 둔다. 끄는 값은 `0px`(단위가 있어야 calc가 읽는다).
+    "hover-lift": { desktop: "1px" },
   },
   size: {
     "field-height": { desktop: dimension.x10, mobile: dimension.x14 },

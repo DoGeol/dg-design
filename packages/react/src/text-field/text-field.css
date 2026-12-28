@@ -1,5 +1,5 @@
 @layer dds {
-  /* 솟은 칸: 짙은 변 하나(라이트 아래, 다크 위)가 3:1을 지키고 나머지 변은 옅다. 그림자는 손이 닿는 면이라는 표시다. */
+  /* 솟은 칸: 테두리는 네 변이 같은 색으로 3:1을 지킨다. 그림자는 손이 닿는 면이라는 표시다. */
   .dds-text-field {
     display: inline-flex;
     align-items: center;
@@ -8,8 +8,7 @@
     font-family: inherit;
     color: var(--dds-color-fg-neutral);
     background-color: var(--dds-color-bg-raised);
-    border: 1px solid;
-    border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom);
+    border: 1px solid var(--dds-color-stroke-field);
     box-shadow: var(--dds-shadow-raised);
     transition:
       border-color var(--dds-duration-fast) var(--dds-easing-out),
@@ -81,8 +80,7 @@
     text-transform: none;
     color: var(--dds-color-fg-neutral);
     background-color: var(--dds-color-bg-raised);
-    border: 1px solid;
-    border-color: var(--dds-color-stroke-field-top) var(--dds-color-stroke-raised) var(--dds-color-stroke-field-bottom);
+    border: 1px solid var(--dds-color-stroke-field);
     box-shadow: var(--dds-shadow-raised);
     transition:
       border-color var(--dds-duration-fast) var(--dds-easing-out),

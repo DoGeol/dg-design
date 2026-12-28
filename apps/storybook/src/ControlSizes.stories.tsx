@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Card, DatePicker, MultiSelect, RadioGroup, Select, TextArea, TextField } from "@dg-design/react";
+import { Button, Card, DatePicker, MultiSelect, RadioGroup, Select, TextArea, TextField, ToggleGroup } from "@dg-design/react";
 import { SettingsIcon } from "@dg-design/react/icon";
 
 import { Caption } from "./new-kinds-frame";
@@ -53,6 +53,10 @@ function Rows() {
           <RadioGroup.Item value="list">목록</RadioGroup.Item>
           <RadioGroup.Item value="grid">격자</RadioGroup.Item>
         </RadioGroup.Root>
+        <ToggleGroup.Root type="single" size={size} defaultValue="7" aria-label="기간">
+          <ToggleGroup.Item value="7">7일</ToggleGroup.Item>
+          <ToggleGroup.Item value="30">30일</ToggleGroup.Item>
+        </ToggleGroup.Root>
         <TextArea size={size} rows={1} aria-label="메모" placeholder="메모" style={{ width: 120 }} />
       </div>
     </div>

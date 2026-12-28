@@ -85,6 +85,18 @@ export const StateMatrix: Story = {
 
       {/* Loading Preset */}
       <StatePanel.Loading label="프로젝트 정보를 불러오는 중입니다..." />
+
+      {/* 면 없이 왼쪽에 맞춘 모양 */}
+      <StatePanel.Root variant="plain">
+        <StatePanel.Title>조건에 맞는 회원이 없습니다</StatePanel.Title>
+        <StatePanel.Description>검색어를 줄이거나 필터를 지워 보세요.</StatePanel.Description>
+        <StatePanel.Actions>
+          <Button variant="outline" intent="neutral" size="small">
+            필터 지우기
+          </Button>
+        </StatePanel.Actions>
+      </StatePanel.Root>
+      <StatePanel.Loading variant="plain" label="회원 목록을 불러오는 중입니다..." />
     </div>
   ),
 };

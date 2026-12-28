@@ -169,7 +169,8 @@ export interface BorderLine {
 }
 
 export interface NumberFormatInfo {
-  kind: "general" | "number" | "percent" | "date" | "other";
+  /** `text`는 글자 형식(`@`)이다. 이 칸에 친 것은 숫자처럼 생겨도 글자로 남는다. */
+  kind: "general" | "number" | "percent" | "date" | "text" | "other";
   decimals: number;
   comma: boolean;
   /** 형식 코드 원문. */
@@ -202,7 +203,8 @@ export type NumberFormatSpec =
   | { kind: "general" }
   | { kind: "number"; decimals: number; comma: boolean }
   | { kind: "percent"; decimals: number }
-  | { kind: "date" };
+  | { kind: "date" }
+  | { kind: "text" };
 
 export type FormatPatch = Partial<
   Pick<CellFormat, "bold" | "italic" | "underline" | "strike" | "color" | "fill" | "horizontal" | "vertical" | "wrap">

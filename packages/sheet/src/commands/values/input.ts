@@ -74,7 +74,7 @@ export function readInput(workbook: Workbook, s: number, text: string): NewCell 
   const { kind, code } = resolveFormat(workbook.styles, s).numberFormat;
   const asText = (): NewCell => ({ k: KIND.text, v: addString(workbook, text), s });
   // 글자 형식은 번호나 코드를 친 그대로 지키려고 거는 것이다. 숫자로 읽으면 2.50이 2.5가 된다.
-  if (code === "@") return asText();
+  if (kind === "text") return asText();
   // 회계 형식의 칸을 복사하면 숫자 앞뒤에 공백이 붙어 온다. 글자로 둘 때는 공백도 지킨다.
   const trimmed = text.trim();
   const number = parseNumber(trimmed);
