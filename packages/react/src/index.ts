@@ -436,7 +436,14 @@ export {
   type SheetCloseProps,
   type SheetHandleProps,
 } from "./sheet/Sheet";
-export { Skeleton, type SkeletonProps } from "./skeleton/Skeleton";
+export {
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  type SkeletonGroupProps,
+  type SkeletonProps,
+  type SkeletonTextProps,
+} from "./skeleton/Skeleton";
 export { Slider, type SliderProps } from "./slider/Slider";
 export {
   moveItem,

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "../../button/Button";
 import { Checkbox } from "../../checkbox/Checkbox";
 import { ChevronRightIcon } from "../../icon/chevron-right-icon";
+import { useSkeletonWave } from "../../internal/skeleton-loading";
 import { Skeleton } from "../../skeleton/Skeleton";
 import { alignClass, columnId, rowKeyOf, type DataColumn, type DataTableLabels, type RowKey } from "../model/data-table-model";
 import { ExpandedRow } from "./ExpandedRow";
@@ -16,6 +17,10 @@ type DataTableBodyProps<T> = {
   caption: string;
   labels: DataTableLabels;
   loading: boolean;
+  /** 보일 행이 없던 첫 요청이다. Skeleton을 0.2초 늦게 보인다. */
+  late: boolean;
+  /** 방금 Skeleton이 행으로 바뀌었다. */
+  revealing: boolean;
   emptyText: React.ReactNode;
   selectable: boolean;
   rowLabel: ((row: T) => string) | undefined;
@@ -51,6 +56,8 @@ export function DataTableBody<T>({
   caption,
   labels,
   loading,
+  late,
+  revealing,
   emptyText,
   selectable,
   rowLabel,
@@ -68,6 +75,8 @@ export function DataTableBody<T>({
   onToggleExpanded,
 }: DataTableBodyProps<T>): React.ReactElement {
   const expandedId = React.useId();
+  const bodyRef = React.useRef<HTMLTableSectionElement>(null);
+  useSkeletonWave(bodyRef, loading);
   const cells = (render: (column: DataColumn<T>) => React.ReactNode, rowAction: boolean) => {
     const list = columns.map((column) => (
       <td key={columnId(column)} className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))} style={pinStyle(column)} {...(rowAction && column.rowAction && { [ROW_ACTION]: "" })}>
@@ -80,7 +89,7 @@ export function DataTableBody<T>({
   if (loading) {
     const count = virtual ? Math.ceil(virtual.height / virtual.rowHeight) : SKELETON_ROWS;
     return (
-      <tbody className="dds-table__body">
+      <tbody ref={bodyRef} className="dds-table__body dds-data-table__waiting" data-late={late || undefined}>
         {Array.from({ length: count }, (_, index) => (
           <tr key={index} aria-hidden="true" className="dds-table__row dds-data-table__row dds-data-table__skeleton-row" style={virtual ? { height: virtual.rowHeight } : undefined}>
             {selectable ? <td className="dds-table__cell dds-data-table__pinned dds-data-table__select" style={{ left: 0 }} /> : null}
@@ -96,7 +105,7 @@ export function DataTableBody<T>({
   // tr에 role이나 tabIndex를 주면 표의 구조가 읽히지 않는다. 키보드는 칸 안의 링크나 버튼을 쓴다.
   const press = pressable ? { onClick: onRowClick, onAuxClick: onRowAuxClick, onMouseDown: onRowMouseDown } : undefined;
   return (
-    <tbody className="dds-table__body">
+    <tbody className="dds-table__body" data-revealing={revealing || undefined}>
       {virtual && range.first > 0 ? <tr aria-hidden="true" className="dds-data-table__spacer"><td colSpan={span} style={{ height: range.first * virtual.rowHeight }} /></tr> : null}
       {rows.slice(range.first, range.end).map((row, offset) => {
         const index = range.first + offset;

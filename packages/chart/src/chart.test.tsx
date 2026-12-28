@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -194,4 +194,51 @@ it("DOM 속성과 className을 바깥 요소에 넘긴다", () => {
   render(<BarChart label="주문" categories={["a"]} series={[{ name: "b", values: [1] }]} data-testid="box" className="mine" id="chart" />);
   expect(screen.getByTestId("box").className).toBe("dds-chart mine");
   expect(screen.getByTestId("box").id).toBe("chart");
+});
+
+describe("불러오는 중", () => {
+  const waiting = () => screen.queryByRole("img", { name: "매출, 불러오는 중입니다" });
+
+  it.each([
+    ["선", <LineChart label="매출" loading categories={DAYS} series={[]} />],
+    ["막대", <BarChart label="매출" loading categories={[]} series={[]} />],
+    ["눕힌 막대", <BarChart label="매출" loading orientation="horizontal" categories={DAYS} series={[{ name: "이번", values: [null, null, null] }]} />],
+    ["도넛", <DonutChart label="매출" valueName="원" loading items={[]} />],
+    ["깔때기", <FunnelChart label="매출" valueName="원" loading steps={[]} />],
+    ["히트맵", <Heatmap label="매출" valueName="원" loading rows={["월"]} columns={["1"]} values={[]} />],
+  ])("%s: 값이 없으면 빈 문구 대신 자리를 그린다", (_, chart) => {
+    const { container } = render(chart);
+    expect(waiting()).not.toBeNull();
+    expect(container.querySelectorAll(".dds-chart__place").length).toBeGreaterThan(0);
+    expect(screen.queryByText("보여 줄 값이 없습니다.")).toBeNull();
+  });
+
+  it("값이 있으면 차트를 그대로 둔다", () => {
+    const { container } = render(<LineChart label="매출" loading categories={DAYS} series={SERIES} />);
+    expect(container.querySelector(".dds-chart__place")).toBeNull();
+    expect(container.querySelector("svg")).not.toBeNull();
+  });
+
+  it("한 번 보인 자리는 적어도 0.4초 있고, 값이 오면 겹쳐서 사라진다", () => {
+    vi.useFakeTimers();
+    const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    const chart = (loading: boolean) => <LineChart label="매출" loading={loading} categories={DAYS} series={loading ? [] : SERIES} />;
+    const { container, rerender } = render(chart(true));
+    pass(250);
+    rerender(chart(false));
+    expect(waiting()).not.toBeNull();
+    pass(400);
+    expect(waiting()).toBeNull();
+    expect(container.querySelector("[data-leaving]")?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("svg")).not.toBeNull();
+    pass(250);
+    expect(container.querySelector("[data-leaving]")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("값 없이 끝나면 빈 문구를 보인다", () => {
+    const { rerender } = render(<LineChart label="매출" loading categories={DAYS} series={[]} />);
+    rerender(<LineChart label="매출" categories={DAYS} series={[]} />);
+    expect(screen.getByText("보여 줄 값이 없습니다.")).not.toBeNull();
+  });
 });

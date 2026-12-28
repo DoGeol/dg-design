@@ -6,6 +6,7 @@ import { colorOf, join, Legend, useChart, ValueTable } from "./frame";
 import { formatNumber, formatPercent } from "./math";
 import { Plot } from "./plot";
 import { useTween } from "./tween";
+import { donutPlaces, usePlaces } from "./waiting";
 import type { ChartBaseProps, ChartItem, ChartPalette } from "./types";
 
 export interface DonutChartProps extends ChartBaseProps {
@@ -23,7 +24,7 @@ const ROUND = 2 * Math.PI * RADIUS;
 
 /** 전체에서 차지하는 몫. */
 export const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
-  ({ label, view, messages, items, valueName, palette, format = formatNumber, className, ...props }, ref) => {
+  ({ label, view, messages, loading, items, valueName, palette, format = formatNumber, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const values = items.map((item) => Math.max(0, item.value));
     const total = values.reduce((sum, value) => sum + value, 0);
@@ -34,9 +35,13 @@ export const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
     const drawnTotal = drawn.reduce((sum, value) => sum + value, 0);
     const alone = drawn.filter((value) => value > 0).length === 1;
 
+    const { isWaiting, places } = usePlaces(Boolean(loading) && total === 0, text.loading(name), () => donutPlaces(items.length || 4));
+
+    if (isWaiting) return <div ref={ref} {...props} className={join("dds-chart", "dds-chart--donut", className)}>{places}</div>;
     if (total === 0 || asTable) {
       return (
         <div ref={ref} {...props} className={join("dds-chart", className)}>
+          {places}
           {total === 0 ? (
             <p className="dds-chart__empty">{text.empty}</p>
           ) : (
@@ -47,6 +52,7 @@ export const DonutChart = React.forwardRef<HTMLDivElement, DonutChartProps>(
     }
     return (
       <div ref={ref} {...props} className={join("dds-chart", "dds-chart--donut", className)}>
+        {places}
         <div className="dds-chart__donut">
         <Plot
           name={name}

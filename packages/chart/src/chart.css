@@ -18,6 +18,8 @@
     --dds-chart-heat-3: #009a94;
     --dds-chart-heat-4: #00635f;
     --dds-chart-empty: #eef1f3;
+    --dds-chart-place: var(--dds-skeleton-base, #e3e8ec);
+    --dds-chart-place-light: var(--dds-skeleton-light, #edf1f4);
   }
   [data-dds-theme="dark"] {
     --dds-chart-1: #00b2ac;
@@ -35,6 +37,8 @@
     --dds-chart-heat-3: #00a19b;
     --dds-chart-heat-4: #80ded7;
     --dds-chart-empty: #222d34;
+    --dds-chart-place: var(--dds-skeleton-base, #243037);
+    --dds-chart-place-light: var(--dds-skeleton-light, #485862);
   }
 
   /* DDS 토큰이 없는 앱에서는 뒤의 값을 쓴다. */
@@ -48,7 +52,7 @@
     --dds-chart-focus: var(--dds-color-stroke-focus-ring, #087c77);
   }
 
-  .dds-chart { color: var(--dds-chart-text); font-size: 13px; line-height: 1.5; }
+  .dds-chart { position: relative; color: var(--dds-chart-text); font-size: 13px; line-height: 1.5; }
   .dds-chart-frame { color: var(--dds-chart-text); container-type: inline-size; }
   .dds-chart-frame__head { display: flex; align-items: flex-start; gap: 8px; margin-block-end: 10px; }
   .dds-chart-frame__titles { flex: 1; min-width: 0; }
@@ -151,6 +155,39 @@
 
   .dds-chart__table tr[data-on] { background: var(--dds-chart-empty); }
 
+  /* 값을 기다리는 자리. 높이와 틈은 같은 차트의 것이고, 빛은 skeleton.css와 같다. */
+  [data-dds-skeleton="pulse"] { --_chart-sweep: none; --_chart-breath: dds-chart-breath 1.8s ease-in-out infinite; }
+  :is([data-dds-skeleton="wave"], [data-dds-skeleton="shimmer"]) { --_chart-sweep: initial; --_chart-breath: initial; --_chart-left: initial; --_chart-width: initial; }
+  [data-dds-skeleton="shimmer"] { --_chart-left: 0px; --_chart-width: 100%; }
+  .dds-chart__waiting { animation: dds-chart-fade 150ms 200ms ease-out backwards; }
+  .dds-chart__waiting[data-leaving] { position: absolute; inset-inline: 0; pointer-events: none; animation: dds-chart-leave 150ms ease-out forwards; }
+  .dds-chart__place { position: relative; display: block; overflow: hidden; border-radius: 4px; background: var(--dds-chart-place); animation: var(--_chart-breath, none); }
+  .dds-chart__place::after {
+    position: absolute;
+    inset-block: 0;
+    left: var(--_chart-left, calc(var(--_x, 0px) * -1));
+    width: var(--_chart-width, var(--_width, 100%));
+    content: "";
+    background: linear-gradient(100deg, transparent 30%, var(--dds-chart-place-light) 50%, transparent 70%);
+    transform: translateX(-75%);
+    animation: var(--_chart-sweep, dds-chart-light 1.7s cubic-bezier(0.4, 0, 0.6, 1) infinite);
+  }
+  .dds-chart__place-plot { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; box-sizing: border-box; padding-block: 8px 24px; direction: ltr; }
+  .dds-chart__place-ticks { display: flex; flex-direction: column; justify-content: space-between; }
+  .dds-chart__place-ticks > * { height: 8px; }
+  .dds-chart__place-values { display: flex; align-items: flex-end; justify-content: space-around; gap: 8px; margin-block: 4px; border-block-end: 1px solid var(--dds-chart-grid); }
+  .dds-chart__place[data-kind="bar"] { flex: 0 1 24px; border-radius: 4px 4px 0 0; }
+  .dds-chart__place[data-kind="area"] { flex: 1; height: 88%; border-radius: 0; clip-path: polygon(0 62%, 16% 44%, 32% 52%, 50% 20%, 66% 34%, 84% 8%, 100% 24%, 100% 100%, 0 100%); }
+  .dds-chart__place[data-kind="text"] { height: 10px; margin-block: 5px; }
+  .dds-chart__place-rows { display: grid; gap: 14px; }
+  .dds-chart__place[data-kind="row"] { border-radius: 0 4px 4px 0; }
+  .dds-chart__place-rows > [data-kind="funnel"] { display: grid; gap: 6px; }
+  .dds-chart__place[data-kind="ring"] { inline-size: 196px; max-inline-size: 100%; block-size: 196px; margin-inline: auto; border-radius: 50%; mask: radial-gradient(circle closest-side, transparent 71.5px, #000 72.5px); }
+  .dds-chart__place-legend { display: grid; gap: 6px; margin-block-start: 12px; }
+  .dds-chart__place-legend > .dds-chart__place { margin-block: 4.75px; }
+  .dds-chart__place-cells { display: grid; gap: 2px; padding-block-end: 52px; }
+  .dds-chart__place[data-kind="cells"] { height: 22px; border-radius: 0; mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 12 - 2px), transparent 0 calc(100% / 12)); }
+
   .dds-chart__empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--dds-chart-text-weak); }
   .dds-chart__sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* 폭이 달라도 선 굵기와 높이는 같다. */
@@ -173,6 +210,10 @@
     .dds-chart__inside :is(.dds-chart__line, .dds-chart__dot) { animation: none; }
     .dds-chart__arcs { transform-box: fill-box; transform-origin: center; animation: dds-chart-turn 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   }
+  @media (prefers-reduced-motion: reduce) { .dds-chart__place, .dds-chart__place::after { animation: none; } }
+  @keyframes dds-chart-light { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
+  @keyframes dds-chart-breath { 50% { opacity: 0.45; } }
+  @keyframes dds-chart-leave { to { opacity: 0; } }
   @keyframes dds-chart-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   @keyframes dds-chart-fade { from { opacity: 0; } }
   @keyframes dds-chart-up { from { transform: scaleY(0); } }
@@ -183,5 +224,6 @@
   @media (forced-colors: active) {
     .dds-chart__axis, .dds-chart__value, .dds-chart__total { fill: CanvasText; }
     .dds-chart__key, .dds-chart__funnel-track > span { forced-color-adjust: none; }
+    .dds-chart__place { box-sizing: border-box; border: 1px solid GrayText; }
   }
 }

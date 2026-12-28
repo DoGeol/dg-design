@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
@@ -126,6 +126,30 @@ describe("DataTable loading", () => {
     expect(screen.queryByText("가온")).toBeNull();
     rerender(table(props));
     expect(checkbox("사람 1 선택").checked).toBe(true);
+  });
+
+  it("보이던 행은 0.2초 동안 두고, 바뀐 Skeleton은 적어도 0.4초 있는다", () => {
+    vi.useFakeTimers();
+    const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    const { container, rerender } = render(table());
+    const places = () => container.querySelectorAll(".dds-skeleton").length;
+    rerender(table({ loading: "skeleton" }));
+    expect(cells()).toEqual(["다람", "가온"]);
+    expect(bar(container)).toBeNull();
+    pass(100);
+    rerender(table({ data: page2 }));
+    expect([places(), cells().length]).toEqual([0, page2.length]);
+
+    rerender(table({ data: page2, loading: "skeleton" }));
+    pass(210);
+    expect(places()).toBe(5);
+    rerender(table());
+    expect(places()).toBe(5);
+    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true");
+    pass(400);
+    expect(screen.getByRole("table").hasAttribute("aria-busy")).toBe(false);
+    expect(cells()).toEqual(["다람", "가온"]);
+    vi.useRealTimers();
   });
 
   it("필터 창에 입력하는 동안 응답이 오가도 입력칸과 포커스가 남는다", async () => {

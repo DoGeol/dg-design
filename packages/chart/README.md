@@ -71,6 +71,18 @@ export function Revenue() {
 
 모두 앱이 계산한 값을 받는다. 거르기, 합치기, 정렬은 하지 않는다.
 
+## 불러오는 중
+
+```tsx
+<LineChart loading={!sales} categories={DAYS} series={sales ? [{ name: "매출", values: sales }] : []} />
+```
+
+- 보일 값이 하나도 없으면 차트 모양으로 자리를 그린다. 값이 있으면 그대로 두고, 새 값이 오면 이어서 바뀐다.
+- 0.2초 안에 끝나면 자리를 보이지 않고, 한 번 보이면 적어도 0.4초는 있다.
+- `BarChart`를 눕혔거나 `FunnelChart`, `DonutChart`, `Heatmap`이면 항목 수를 알 때 `categories`, `steps`, `items`, `rows`를 먼저 준다. 자리의 높이가 차트와 같아진다.
+- 빛은 `@dg-design/react`의 Skeleton과 같다. `<html data-dds-skeleton="pulse">`처럼 바깥에 적으면 함께 바뀐다.
+- 자리의 이름은 "매출, 불러오는 중입니다"다. `messages`의 `loading`으로 바꾼다. 다 됐다고 따로 읽지는 않는다.
+
 ## 구간 고르기
 
 `LineChart`와 세운 `BarChart`에 `onRangeChange`를 주면 구간을 고를 수 있다. 차트는 고른 곳을 보이기만 하고, 합계나 표를 바꾸는 일은 앱이 한다.

@@ -54,13 +54,13 @@ test.describe("prefers-reduced-motion", () => {
     await expect(filled).toHaveCSS("transition-duration", "0s");
   });
 
-  test("Skeleton shimmer가 멈춘다", async ({ page }) => {
+  test("Skeleton의 빛이 멈춘다", async ({ page }) => {
     await page.goto(`/iframe.html?id=${SKELETON}&viewMode=story`);
     const skeleton = page.locator(".dds-skeleton").first();
     await expect(skeleton).toBeVisible();
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await expect.poll(() => animationName(skeleton, "::after")).toBe("dds-skeleton-shimmer");
+    await expect.poll(() => animationName(skeleton, "::after")).toBe("dds-skeleton-light");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(() => animationName(skeleton, "::after")).toBe("none");

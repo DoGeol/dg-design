@@ -5,6 +5,7 @@ import * as React from "react";
 import { join, useChart, ValueTable } from "./frame";
 import { formatNumber, formatPercent } from "./math";
 import { useTween } from "./tween";
+import { rowPlaces, usePlaces } from "./waiting";
 import type { ChartBaseProps, ChartItem } from "./types";
 
 export interface FunnelChartProps extends ChartBaseProps {
@@ -16,14 +17,16 @@ export interface FunnelChartProps extends ChartBaseProps {
 
 /** 단계마다 얼마나 남는지. 값이 늘 보여 값 풍선이 없다. */
 export const FunnelChart = React.forwardRef<HTMLDivElement, FunnelChartProps>(
-  ({ label, view, messages, steps, valueName, format = formatNumber, className, ...props }, ref) => {
+  ({ label, view, messages, loading, steps, valueName, format = formatNumber, className, ...props }, ref) => {
     const { name, asTable, text } = useChart({ label, view, messages });
     const drawn = useTween([steps.map((step) => step.value)], JSON.stringify([asTable, steps.map((step) => step.label)]))[0]!.map((value) => value ?? 0);
     const first = drawn[0] ?? 0;
     const kept = steps.map((step, index) => (index === 0 ? "" : text.ofPrevious(formatPercent(step.value, steps[index - 1]!.value))));
+    const { isWaiting, places } = usePlaces(Boolean(loading) && !steps.some((step) => step.value), text.loading(name), () => rowPlaces(steps.length || 4, 14, true));
     return (
       <div ref={ref} {...props} className={join("dds-chart", className)}>
-        {steps.length === 0 ? (
+        {places}
+        {isWaiting ? null : steps.length === 0 ? (
           <p className="dds-chart__empty">{text.empty}</p>
         ) : asTable ? (
           <ValueTable name={name} head={[valueName, text.share]} rows={steps.map((step, index) => [step.label, format(step.value), kept[index] || "–"])} />

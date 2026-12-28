@@ -160,59 +160,59 @@ dds-table__head | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 1
 dds-data-table__heading | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-data-table__heading-label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-table__head dds-data-table__pinned dds-data-table__open | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
-dds-table__body | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__body dds-data-table__waiting | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-table__row dds-data-table__row dds-data-table__skeleton-row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__row dds-data-table__row dds-data-table__skeleton-row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__row dds-data-table__row dds-data-table__skeleton-row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__row dds-data-table__row dds-data-table__skeleton-row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__row dds-data-table__row dds-data-table__skeleton-row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
-dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(227, 232, 236) 50%, rgba(0, 0, 0, 0) 100%) | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
+dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none

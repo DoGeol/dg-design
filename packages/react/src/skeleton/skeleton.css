@@ -1,23 +1,56 @@
 @layer dds {
+  /* 빛은 바탕보다 밝되, 화면이나 카드의 색과 같으면 지나는 순간 자리가 사라져 보인다. 라이트와 다크에서 두 색의 앞뒤가 달라 테마 스코프에 건다(radio-group.css와 같은 까닭). */
+  [data-dds-theme="light"] {
+    --dds-skeleton-base: var(--dds-color-bg-neutral-weak-hover);
+    --dds-skeleton-light: var(--dds-color-bg-neutral-weak);
+  }
+  [data-dds-theme="dark"] {
+    --dds-skeleton-base: var(--dds-color-bg-neutral-weak);
+    --dds-skeleton-light: var(--dds-color-bg-neutral-weak-pressed);
+  }
+
+  /* 가장 가까운 조상의 것을 따르도록 선택자 대신 물려받는 변수로 고른다. */
+  [data-dds-skeleton="pulse"] {
+    --_skeleton-sweep: none;
+    --_skeleton-breath: dds-skeleton-breath 1.8s ease-in-out infinite;
+  }
+  [data-dds-skeleton="wave"],
+  [data-dds-skeleton="shimmer"] {
+    --_skeleton-sweep: initial;
+    --_skeleton-breath: initial;
+    --_skeleton-left: initial;
+    --_skeleton-width: initial;
+  }
+  [data-dds-skeleton="shimmer"] {
+    --_skeleton-left: 0px;
+    --_skeleton-width: 100%;
+  }
+
   .dds-skeleton {
+    position: relative;
     display: inline-block;
     box-sizing: border-box;
     overflow: hidden;
-    background-color: var(--dds-color-bg-neutral-weak);
+    background-color: var(--dds-skeleton-base, var(--dds-color-bg-neutral-weak-hover));
+    animation: var(--_skeleton-breath, none);
   }
 
+  /* 묶음 안에서는 묶음의 폭과 자리를 받아 빛 한 줄기를 나눠 보인다. 받지 못하면 제 폭만큼 지나간다. */
   .dds-skeleton::after {
-    display: block;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--_skeleton-left, calc(var(--_x, 0px) * -1));
+    width: var(--_skeleton-width, var(--_width, 100%));
     content: "";
     background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--dds-color-bg-neutral-weak-hover) 50%,
-      transparent 100%
+      100deg,
+      transparent 30%,
+      var(--dds-skeleton-light, var(--dds-color-bg-neutral-weak)) 50%,
+      transparent 70%
     );
-    animation: dds-skeleton-shimmer var(--dds-duration-spin) var(--dds-easing-linear) infinite;
+    transform: translateX(-75%);
+    animation: var(--_skeleton-sweep, dds-skeleton-light 1.7s cubic-bezier(0.4, 0, 0.6, 1) infinite);
   }
 
   .dds-skeleton--radius_none {
@@ -37,16 +70,92 @@
     border-radius: var(--dds-radius-r-full);
   }
 
-  @keyframes dds-skeleton-shimmer {
+  .dds-skeleton-text {
+    display: block;
+  }
+
+  .dds-skeleton-text__line {
+    display: flex;
+    align-items: center;
+    height: 1lh;
+  }
+
+  .dds-skeleton-text__line > .dds-skeleton {
+    width: 100%;
+    height: 0.72em;
+    border-radius: 0.3em;
+  }
+
+  .dds-skeleton-text__line:last-child:not(:first-child) > .dds-skeleton {
+    width: 64%;
+  }
+
+  .dds-skeleton-group {
+    position: relative;
+  }
+
+  /* fixed인 까닭은 number-field.css에 있다. */
+  .dds-skeleton-group__sr-only {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .dds-skeleton-group__fallback {
+    animation: dds-skeleton-in var(--dds-duration-fast) var(--dds-easing-out) backwards;
+  }
+
+  /* 처음 불러올 때는 자리를 바로 그려 두고 늦게 보인다. 자바스크립트가 오기 전의 화면에서도 같다. */
+  .dds-skeleton-group__fallback[data-late] {
+    animation-delay: 200ms;
+  }
+
+  .dds-skeleton-group[data-phase="leaving"] > .dds-skeleton-group__fallback {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: dds-skeleton-out var(--dds-duration-fast) var(--dds-easing-out) forwards;
+  }
+
+  .dds-skeleton-group[data-phase="leaving"] > .dds-skeleton-group__content {
+    animation: dds-skeleton-in var(--dds-duration-base) var(--dds-easing-out);
+  }
+
+  @keyframes dds-skeleton-light {
     from {
-      transform: translateX(-100%);
+      transform: translateX(-75%);
     }
     to {
-      transform: translateX(100%);
+      transform: translateX(75%);
+    }
+  }
+
+  @keyframes dds-skeleton-breath {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes dds-skeleton-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dds-skeleton-out {
+    to {
+      opacity: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .dds-skeleton,
     .dds-skeleton::after {
       animation: none;
     }

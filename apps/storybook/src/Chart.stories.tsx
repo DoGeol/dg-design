@@ -135,3 +135,24 @@ export const StateMatrix: StoryObj<typeof meta> = {
     </div>
   ),
 };
+
+/** 값을 기다리는 자리. 버튼을 누르면 값이 온다. */
+export const Loading: StoryObj<typeof meta> = {
+  render: function Loading() {
+    const [loading, setLoading] = React.useState(true);
+    const none = <T,>(items: T[]) => (loading ? [] : items);
+    return (
+      <div style={{ display: "grid", gap: 24, padding: 24, maxWidth: 960 }}>
+        <button type="button" onClick={() => setLoading(!loading)}>{loading ? "값이 옴" : "다시 불러오기"}</button>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 32, alignItems: "start" }}>
+          <LineChart data-testid="line" label="매출" loading={loading} categories={DAYS} series={none(REVENUE.slice(0, 1))} />
+          <BarChart data-testid="bars" label="결제" loading={loading} categories={WEEKS} series={none(PAYMENTS.slice(0, 1))} />
+          <BarChart data-testid="rows" label="많이 팔린 상품" orientation="horizontal" loading={loading} categories={PRODUCTS} series={loading ? [{ name: "판매", values: [] }] : [{ name: "판매", values: [412, 365, 298, 176, 121] }]} />
+          <DonutChart data-testid="donut" label="등급" valueName="회원" loading={loading} items={none(TIERS)} />
+          <FunnelChart data-testid="funnel" label="등급별 회원" valueName="회원" loading={loading} steps={none(TIERS)} />
+          <Heatmap data-testid="heat" label="요일과 시간별 주문" valueName="주문" loading={loading} rows={WEEKDAYS} columns={HOURS} values={none(WEEKDAYS.map((_, row) => HOURS.map((_, hour) => (row * 7 + hour * 5) % 23)))} />
+        </div>
+      </div>
+    );
+  },
+};
