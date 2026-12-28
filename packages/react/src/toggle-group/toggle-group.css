@@ -52,6 +52,8 @@
     font-weight: var(--dds-font-weight-regular);
     white-space: nowrap;
     user-select: none;
+    /* 이어 눌러도 화면이 확대되지 않는다. */
+    touch-action: manipulation;
     cursor: pointer;
     gap: var(--dds-dimension-x1_5);
     padding-inline: var(--dds-dimension-x3);

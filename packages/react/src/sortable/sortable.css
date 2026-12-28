@@ -1,0 +1,76 @@
+@layer dds {
+  .dds-sortable {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dds-dimension-x2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dds-sortable__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x2);
+    min-width: 0;
+    border-radius: var(--dds-radius-r2);
+  }
+
+  /* 끄는 동안 비켜 서는 항목. 놓을 때는 속성이 먼저 빠져 이 전환이 끼어들지 않는다. */
+  .dds-sortable[data-sorting] > .dds-sortable__item:not([data-dragging]) {
+    transition: translate var(--dds-duration-base) var(--dds-easing-out);
+  }
+  .dds-sortable[data-sorting] {
+    user-select: none;
+  }
+
+  .dds-sortable__item[data-dragging] {
+    z-index: 1;
+    background-color: var(--dds-color-bg-layer-floating);
+    box-shadow: var(--dds-shadow-overlay);
+  }
+
+  .dds-sortable__handle {
+    flex: none;
+    cursor: grab;
+    /* 손잡이 위에서 시작한 손가락은 스크롤이 아니라 끌기다. */
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  .dds-sortable[data-sorting] .dds-sortable__handle {
+    cursor: grabbing;
+  }
+
+  .dds-sortable {
+    /* 모바일에서 44로 넓힌 누르는 영역이 옆 버튼과 겹치지 않는 간격. */
+    --_target-gap: max(0px, calc(var(--dds-size-touch-target) - var(--dds-dimension-x7)));
+  }
+  .dds-sortable__move {
+    display: inline-flex;
+    flex: none;
+    gap: var(--_target-gap);
+  }
+  .dds-sortable__handle + .dds-sortable__move {
+    margin-inline-start: max(0px, calc(var(--_target-gap) - var(--dds-dimension-x2)));
+  }
+
+  .dds-sortable__sr-only {
+    /* 기준 조상이 없다 — absolute면 스크롤 영역 밖 페이지 높이를 늘린다(CodeBlock 선례). */
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dds-sortable[data-sorting] > .dds-sortable__item:not([data-dragging]) {
+      transition: none;
+    }
+  }
+}

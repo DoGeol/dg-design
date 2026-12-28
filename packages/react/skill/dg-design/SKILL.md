@@ -109,6 +109,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Badge](references/badge.md) | `@dg-design/react/badge` | 항목의 상태·분류를 짧게 알려 주는 읽기 전용 라벨. |
 | [Breadcrumb](references/breadcrumb.md) | `@dg-design/react/breadcrumb` | 현재 페이지가 계층 어디에 있는지 보여 주고 상위로 이동시키는 경로 표시. |
 | [Button](references/button.md) | `@dg-design/react/button` | 누르면 바로 실행되는 행동 하나. 주 행동은 brand solid, 나머지는 neutral weak·outline·ghost. |
+| [Calendar · RangeCalendar](references/calendar.md) | `@dg-design/react/calendar` | 화면에 늘 펼쳐 두는 달력. 하루는 Calendar, 기간은 RangeCalendar. |
 | [Card](references/card.md) | `@dg-design/react/card` | 관련 내용을 테두리 있는 면으로 묶는 단순 컨테이너. 스타일만 있고 구조는 없다. |
 | [Checkbox](references/checkbox.md) | `@dg-design/react/checkbox` | 여러 항목 중 해당하는 것을 각각 켜고 끄는 체크박스. 부분 선택(indeterminate)을 지원한다. |
 | [Chip](references/chip.md) | `@dg-design/react/chip` | 사용자가 고른 값을 보여 주는 Chip(제거 가능)과 켜고 끄는 필터 FilterChip. |
@@ -118,6 +119,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [ContextMenu](references/context-menu.md) | `@dg-design/react/context-menu` | 영역을 우클릭하면 그 지점에 뜨는 행동 메뉴 — DropdownMenu와 같은 항목 구성. |
 | [DataTable](references/data-table.md) | `@dg-design/react/data-table` | 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·열 고정·가상 스크롤을 내장한다. |
 | [DatePicker](references/date-picker.md) | `@dg-design/react/date-picker` | 날짜(또는 날짜+시간) 하나를 입력·선택하는 필드. 기간은 DateRangePicker. |
+| [DescriptionList](references/description-list.md) | `@dg-design/react/description-list` | 이름과 값을 짝지어 늘어놓는 읽기 전용 목록. 주문·회원 상세의 "결제 수단: 카드" 같은 묶음. |
 | [Dialog](references/dialog.md) | `@dg-design/react/dialog` | 화면 위에 띄우는 모달 — 짧은 확인(기본)과 편집·검토 같은 작업형 패널(Toolbar·Body·Aside·Footer). |
 | [DropdownMenu](references/dropdown-menu.md) | `@dg-design/react/dropdown-menu` | 버튼을 눌러 여는 행동(명령) 목록 — 항목, 항목 아이콘, 체크, 라디오, 하위 메뉴, 단축키 표시. |
 | [Field](references/field.md) | `@dg-design/react/field` | 입력 컨트롤에 라벨·설명·오류 메시지를 묶어 id와 aria 연결을 자동으로 해 주는 래퍼. |
@@ -142,6 +144,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Sheet](references/sheet.md) | `@dg-design/react/sheet` | 화면 가장자리에서 슬라이드해 들어오는 모달 패널 — 옆 상세 패널(side view)과 모바일 하단 시트. |
 | [Skeleton](references/skeleton.md) | `@dg-design/react/skeleton` | 콘텐츠가 올 자리를 회색 블록으로 미리 잡아 두는 로딩 자리표시자. |
 | [Slider](references/slider.md) | `@dg-design/react/slider` | 범위 안의 숫자 하나를 드래그로 고르는 슬라이더. |
+| [Sortable](references/sortable.md) | `@dg-design/react/sortable` | 끌거나 버튼·키보드로 순서를 바꾸는 세로 목록. 외부 라이브러리 없음. |
 | [Spinner](references/spinner.md) | `@dg-design/react/spinner` | 끝나는 시점을 모르는 짧은 대기를 나타내는 회전 표시. |
 | [StatePanel](references/state-panel.md) | `@dg-design/react/state-panel` | 영역 전체가 비었거나 불러오는 중이거나 실패했을 때 그 자리에 채우는 상태 안내 패널. |
 | [Switch](references/switch.md) | `@dg-design/react/switch` | 누르는 즉시 적용되는 켜기/끄기 설정 스위치. |

@@ -1,0 +1,14 @@
+@layer dds {
+  /* 안쪽 달력은 DatePicker의 것이다(date-picker/calendar/calendar.css). 창이 정하던 폭과 글자 크기를 여기서 정한다. */
+  .dds-calendar {
+    --_day: max(var(--dds-size-touch-target), var(--dds-dimension-x8));
+    inline-size: calc(7 * var(--_day));
+    max-inline-size: 100%;
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  [dir="rtl"] .dds-calendar .dds-date-picker-calendar__nav svg {
+    transform: scaleX(-1);
+  }
+}

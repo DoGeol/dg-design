@@ -19,6 +19,9 @@
   /* 점은 배경이 아니라 테두리로 그려 고대비 모드에서도 남는다. */
   .dds-date-picker-calendar__day[data-today] { font-weight: var(--dds-font-weight-semibold); }
   .dds-date-picker-calendar__day[data-today]::after { content: ""; position: absolute; inset-block-end: var(--dds-dimension-x1); border: var(--dds-dimension-x0_5) solid; border-radius: 50%; }
+  /* 오늘 점은 숫자 아래다. 겹치지 않게 위쪽 끝에 둔다. */
+  .dds-date-picker-calendar__day[data-note]::before { content: ""; position: absolute; inset-block-start: var(--dds-dimension-x1); inset-inline-end: var(--dds-dimension-x1); border: calc(var(--dds-dimension-x1) * 0.625) solid var(--dds-color-fg-brand); border-radius: 50%; }
+  .dds-date-picker-calendar__day[data-note]:is([data-range-start], [data-range-end], [data-selected]:not([data-range] *))::before { border-color: currentColor; }
   .dds-date-picker-calendar__day[data-outside] { color: var(--dds-color-fg-neutral-weak); }
   .dds-date-picker-calendar__day[data-selected] { background: var(--dds-color-bg-brand-solid); color: var(--dds-color-fg-brand-contrast); }
   /* :where()로 명시도를 낮춘다 — 아래 고대비 규칙이 이겨야 한다. */

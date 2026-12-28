@@ -15,7 +15,13 @@ type CalendarAria = ReturnType<typeof useCalendar>;
 
 interface CalendarBaseProps {
   locale: string;
-  ariaLabel: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
+  /** 그려질 때 날짜 칸으로 포커스를 옮긴다. 창 안에서 열리는 DatePicker의 기본이다. */
+  autoFocus?: boolean;
+  /** 날짜에 점을 찍고 이름 뒤에 붙여 읽을 글. 없으면 undefined. */
+  getDayNote?: (date: CalendarDate) => string | undefined;
   visibleMonths?: 1 | 2;
   focusedValue?: CalendarDate | null;
   onFocusChange?: (date: CalendarDate) => void;
@@ -49,18 +55,23 @@ export interface DateRangePickerCalendarProps extends CalendarBaseProps {
 const separateDay = (label: string | undefined, day: string) =>
   label?.replace(new RegExp(`^(.*\\D|)${day}(?=\\p{L})`, "u"), `$1${day} `);
 
-function CalendarCell({ date, month, state }: { date: CalendarDate; month: number; state: CalendarState }) {
+type DayNote = CalendarBaseProps["getDayNote"];
+
+function CalendarCell({ date, month, state, getDayNote }: { date: CalendarDate; month: number; state: CalendarState; getDayNote: DayNote }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { cellProps, buttonProps, formattedDate, isSelected, isUnavailable, isDisabled,
     isFocused, isOutsideVisibleRange } = useCalendarCell({ date, isOutsideMonth: date.month !== month }, state, ref);
   const range = "highlightedRange" in state ? state.highlightedRange ?? state.value : null;
   const rangeStart = range && toCalendarDate(range.start).compare(date) === 0;
   const rangeEnd = range && toCalendarDate(range.end).compare(date) === 0;
+  // 이웃 달의 흐린 날은 누를 수도 읽을 수도 없다. 점만 찍으면 무엇인지 알 길이 없다.
+  const note = date.month === month ? getDayNote?.(date) : undefined;
+  const name = separateDay(buttonProps["aria-label"], formattedDate);
   return (
     <td {...cellProps} className="dds-date-picker-calendar__cell">
       <div
         {...buttonProps}
-        aria-label={separateDay(buttonProps["aria-label"], formattedDate)}
+        aria-label={note ? `${name}, ${note}` : name}
         ref={ref}
         data-date={date.toString()}
         data-selected={isSelected || undefined}
@@ -70,6 +81,7 @@ function CalendarCell({ date, month, state }: { date: CalendarDate; month: numbe
         data-disabled={isDisabled || undefined}
         // 두 달을 나란히 두면 이웃 달 끝에도 같은 날이 흐리게 나온다.
         data-today={(date.month === month && isToday(date, state.timeZone)) || undefined}
+        data-note={note ? "" : undefined}
         data-focused={isFocused || undefined}
         data-outside={isOutsideVisibleRange || date.month !== month || undefined}
         className="dds-date-picker-calendar__day"
@@ -80,7 +92,7 @@ function CalendarCell({ date, month, state }: { date: CalendarDate; month: numbe
   );
 }
 
-function MonthGrid({ state, index, locale, showTitle }: { state: CalendarState; index: number; locale: string; showTitle: boolean }) {
+function MonthGrid({ state, index, locale, showTitle, getDayNote }: { state: CalendarState; index: number; locale: string; showTitle: boolean; getDayNote: DayNote }) {
   const startDate = startOfMonth(state.visibleRange.start.add({ months: index }));
   const endDate = startDate.add({ months: 1 }).subtract({ days: 1 });
   const { gridProps, headerProps, weekDays, weeksInMonth } = useCalendarGrid(
@@ -108,7 +120,7 @@ function MonthGrid({ state, index, locale, showTitle }: { state: CalendarState; 
           {Array.from({ length: weeksInMonth }, (_, weekIndex) => (
             <tr key={weekIndex}>
               {state.getDatesInWeek(weekIndex, startDate).map((date, dayIndex) =>
-                date ? <CalendarCell key={date.toString()} date={date} month={startDate.month} state={state} />
+                date ? <CalendarCell key={date.toString()} date={date} month={startDate.month} state={state} getDayNote={getDayNote} />
                   : <td key={dayIndex} />)}
             </tr>
           ))}
@@ -118,7 +130,7 @@ function MonthGrid({ state, index, locale, showTitle }: { state: CalendarState; 
   );
 }
 
-function CalendarView({ state, aria, locale, visibleMonths = 1, messages }: {
+function CalendarView({ state, aria, locale, visibleMonths = 1, messages, autoFocus = true, getDayNote }: Pick<CalendarBaseProps, "autoFocus" | "getDayNote"> & {
   state: CalendarState;
   aria: CalendarAria;
   locale: string;
@@ -132,6 +144,7 @@ function CalendarView({ state, aria, locale, visibleMonths = 1, messages }: {
     state.visibleRange.start.add({ years: 1 }).compare(toCalendarDate(state.maxValue)) > 0);
   const rootRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
+    if (!autoFocus) return;
     queueMicrotask(() => {
       rootRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus();
       // focus()는 날짜 칸까지만 스크롤해 좁은 시트에서 월 제목이 반쯤 잘린다. jsdom에는 scrollIntoView가 없다.
@@ -158,11 +171,15 @@ function CalendarView({ state, aria, locale, visibleMonths = 1, messages }: {
       </div>
       <div className="dds-date-picker-calendar__months">
         {Array.from({ length: visibleMonths }, (_, index) =>
-          <MonthGrid key={index} state={state} index={index} locale={locale} showTitle={visibleMonths > 1} />)}
+          <MonthGrid key={index} state={state} index={index} locale={locale} showTitle={visibleMonths > 1} getDayNote={getDayNote} />)}
       </div>
     </div>
   );
 }
+
+const ariaNames = (props: CalendarBaseProps) => ({
+  "aria-label": props.ariaLabel, "aria-labelledby": props.ariaLabelledBy, "aria-describedby": props.ariaDescribedBy,
+});
 
 function SingleCalendar(props: DatePickerCalendarProps) {
   const { locale } = useLocale();
@@ -179,8 +196,8 @@ function SingleCalendar(props: DatePickerCalendarProps) {
   });
   // 오늘은 고르는 시간대의 오늘이다. 날짜만 넘기면 react-stately는 브라우저 시간대를 쓴다.
   const state = { ...calendarState, timeZone: props.timeZone ?? calendarState.timeZone };
-  const aria = useCalendar({ "aria-label": props.ariaLabel }, state);
-  return <CalendarView state={state} aria={aria} locale={locale} visibleMonths={visibleMonths} messages={props.messages} />;
+  const aria = useCalendar(ariaNames(props), state);
+  return <CalendarView state={state} aria={aria} locale={locale} visibleMonths={visibleMonths} messages={props.messages} autoFocus={props.autoFocus} getDayNote={props.getDayNote} />;
 }
 
 function RangeCalendar(props: DateRangePickerCalendarProps) {
@@ -226,8 +243,8 @@ function RangeCalendar(props: DateRangePickerCalendarProps) {
     else if (anchorDate.toString() !== anchorKey) onAnchorChange?.(toCalendarDate(anchorDate));
   }, [anchorDate, isDragging]);
   const ref = React.useRef<HTMLDivElement>(null);
-  const aria = useRangeCalendar({ "aria-label": props.ariaLabel }, state, ref);
-  return <div ref={ref}><CalendarView state={state} aria={aria} locale={locale} visibleMonths={visibleMonths} messages={props.messages} /></div>;
+  const aria = useRangeCalendar(ariaNames(props), state, ref);
+  return <div ref={ref}><CalendarView state={state} aria={aria} locale={locale} visibleMonths={visibleMonths} messages={props.messages} autoFocus={props.autoFocus} getDayNote={props.getDayNote} /></div>;
 }
 
 /** 저장소에 아이콘 모듈이 없다(Pagination 선례) — 이동 버튼 전용 셰브론을 로컬로 둔다. */

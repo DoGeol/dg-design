@@ -13,6 +13,7 @@
 ## 쓰지 말 때
 
 - 목록에서 고르는 값은 `Select`.
+- 달력을 화면에 늘 펼쳐 두거나 날마다 점을 찍으려면 `Calendar`·`RangeCalendar`.
 - 자체 `label`·`description`·`error`를 가지므로 `Field.Root`로 감싸지 않는다. 이미 감싼 화면이면 바깥 라벨·설명·오류가 닫힌 버튼에 이어지고 필수 별표는 바깥 라벨에만 붙는다.
 
 ## 핵심 API

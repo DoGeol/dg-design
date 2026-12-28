@@ -83,7 +83,6 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 새 디자인 실기기·Firefox | 실제 휴대폰에서 스프링이 끊기지 않는지, 어두운 화면에서 입력 칸 테두리가 보이는지, Firefox의 `linear()`와 Slider 홈을 보지 못했다. dg-studio의 `.dds-*` 덮어쓰기 17줄은 버전을 올릴 때 눈으로 본다 | 실기기 QA 때, dg-studio가 react 0.37.0으로 올릴 때 |
 | 신규 부품 스크린리더·실기기 | Select 검색의 활성 옵션 낭독과 검색 Sheet의 화면 키보드, 하위 메뉴 터치, Toast 갱신 낭독, `alertdialog`, `Field.Set` 설명 연결, `Kbd` 기호(⌘·⇧) 읽기, `UploadList` 예제의 진행률·개수 안내, `NumberField`의 고친 값·화살표 값 낭독과 휴대폰 숫자판의 점·빼기 키, iPhone에서 칸을 고친 채 저장을 바로 눌렀을 때 새 값이 저장되는지, `ColorField`의 Safari에서 `onValueCommit`이 불리는 횟수, iPhone·Android의 고르기 창, 네모 칸과 글자 칸의 이름·오류 낭독 | 실기기 QA 때 |
 | Command(명령 팔레트) | [설계 확정](specs/2026-12-24-command.md), 미구현. 쓰는 곳이 dg-studio 어드민 실험실 하나다 | 문서 사이트 ⌘K 검색처럼 쓰는 화면이 하나 더 생기면 |
-| Calendar(펼친 달력) | [설계 확정](specs/2026-12-24-calendar.md), 미구현. 쓰는 곳이 어드민 실험실 일정 화면 하나다 | 예약·일정 화면이 하나 더 생기면 |
 | dg-studio 숫자 칸·손잡이 교체 | 이미지 편집기와 주문 화면의 숫자 칸은 [`NumberField`](specs/2026-12-24-number-field.md), 두 편집기의 폭 조절은 [`ResizeHandle`](specs/2026-12-24-resize-handle-commit.md)로 바꿀 수 있다. 교체 예가 각 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |
 | dg-studio 색 칸 교체 | 이력서 강조색과 사진 글자색을 [`ColorField`](specs/2026-12-24-color-field.md)로 바꿀 수 있다. 정할 것 두 가지와 교체 예가 스펙에 있다 | npm에 올라간 뒤 바꾸기로 정하면 |
 

@@ -39,6 +39,8 @@ export default defineConfig({
         // 다시 내보내기만 하는 모듈은 preserveModules에서 빠지므로 하위 경로 진입점으로 직접 넣는다.
         path.resolve(root, "src/icon/Icon.ts"),
         path.resolve(root, "src/date-picker/DatePicker.ts"),
+        // 외부 패키지를 다시 내보내는 줄도 진입점이 아니면 빠진다.
+        path.resolve(root, "src/calendar/Calendar.tsx"),
       ],
       formats: ["es"],
     },

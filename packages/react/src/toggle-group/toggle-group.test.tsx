@@ -1,7 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { I18nProvider } from "react-aria";
 import { describe, expect, it, vi } from "vitest";
 
 import { ToggleGroup, ToggleGroupItem, ToggleGroupRoot } from "./ToggleGroup";
@@ -339,6 +338,36 @@ describe("ToggleGroup — 키보드 탐색 및 단축키", () => {
     expect(onValueChange).toHaveBeenCalledWith("b");
   });
 
+  it("브라우저가 초점을 주지 않아도(Safari) 누른 항목에서 화살표가 이어진다", async () => {
+    const user = userEvent.setup();
+    render(
+      <ToggleGroup.Root type="single" defaultValue="a" aria-label="보기">
+        <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+        <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+        <ToggleGroup.Item value="c">C</ToggleGroup.Item>
+      </ToggleGroup.Root>,
+    );
+    act(() => screen.getByRole("radio", { name: "B" }).click());
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "B" }));
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "C" }));
+  });
+
+  it("onClick에서 preventDefault하면 고르지 않고, 클릭은 부모까지 올라간다", async () => {
+    const user = userEvent.setup();
+    const [change, parent] = [vi.fn(), vi.fn()];
+    render(
+      <div onClick={parent}>
+        <ToggleGroup.Root type="multiple" onValueChange={change} aria-label="보기">
+          <ToggleGroup.Item value="a" onClick={(event) => event.preventDefault()}>A</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      </div>,
+    );
+    await user.click(screen.getByRole("button", { name: "A" }));
+    expect(change).not.toHaveBeenCalled();
+    expect(parent).toHaveBeenCalledTimes(1);
+  });
+
   it("Home / End 키로 첫 번째 및 마지막 활성 Item으로 초점을 이동한다", async () => {
     const user = userEvent.setup();
 
@@ -394,16 +423,16 @@ describe("ToggleGroup — 키보드 탐색 및 단축키", () => {
     expect(document.activeElement).toBe(v1);
   });
 
-  it("RTL 환경(I18nProvider ar-AE)에서는 가로 화살표 방향이 반전된다", async () => {
+  it("오른쪽에서 왼쪽으로 놓인 화면에서는 가로 화살표 방향이 반전된다", async () => {
     const user = userEvent.setup();
 
     render(
-      <I18nProvider locale="ar-AE">
+      <div dir="rtl" style={{ direction: "rtl" }}>
         <ToggleGroup.Root type="single" defaultValue="a" aria-label="RTL 테스트">
           <ToggleGroup.Item value="a">A</ToggleGroup.Item>
           <ToggleGroup.Item value="b">B</ToggleGroup.Item>
         </ToggleGroup.Root>
-      </I18nProvider>,
+      </div>,
     );
 
     const itemA = screen.getByRole("radio", { name: "A" });

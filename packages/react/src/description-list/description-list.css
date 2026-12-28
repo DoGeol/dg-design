@@ -1,0 +1,48 @@
+@layer dds {
+  .dds-description-list {
+    display: grid;
+    gap: var(--dds-dimension-x2) var(--dds-dimension-x4);
+    margin: 0;
+    color: var(--dds-color-fg-neutral);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  .dds-description-list--layout_inline {
+    /* 이름이 아무리 길어도 값에 절반 넘게 남긴다. */
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  }
+  .dds-description-list--layout_inline > .dds-description-list__item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+
+  .dds-description-list--layout_stacked {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    row-gap: var(--dds-dimension-x3);
+  }
+  .dds-description-list--layout_stacked .dds-description-list__label {
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+  }
+
+  .dds-description-list__item {
+    min-width: 0;
+  }
+
+  .dds-description-list__label {
+    color: var(--dds-color-fg-neutral-weak);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .dds-description-list__value {
+    min-width: 0;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    /* 이메일·주소처럼 띄어쓰기 없는 값도 칸을 밀지 않는다. */
+    overflow-wrap: anywhere;
+  }
+}

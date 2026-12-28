@@ -1,0 +1,225 @@
+import * as React from "react";
+import { flushSync } from "react-dom";
+
+import { springTiming } from "../internal/motion-tokens";
+import { useLatestRef } from "../internal/use-latest-ref";
+
+/**
+ * 순서의 단일 소스는 DOM이다(roving-focus와 같다). 앱이 항목을 감싸거나 조건부로 그려도 따로 등록할 것이 없다.
+ */
+const LIST = "[data-dds-sortable]";
+const ITEM = "[data-dds-sortable-item]";
+/** 이만큼 움직이기 전에는 끌기로 보지 않는다. */
+const THRESHOLD_PX = 4;
+/** 스크롤 영역의 끝에서 이만큼 안에 들어오면 저절로 스크롤한다. */
+const EDGE_PX = 48;
+const MAX_SCROLL_PX = 14;
+const FLIP = "dds-sortable-flip";
+
+/** 항목 안에 든 다른 Sortable의 항목은 뺀다. */
+export const itemsOf = (list: HTMLElement | null): HTMLElement[] =>
+  Array.from(list?.querySelectorAll<HTMLElement>(ITEM) ?? []).filter((item) => item.closest(LIST) === list);
+
+export const sameItems = (a: readonly Element[], b: readonly Element[]) =>
+  a.length === b.length && a.every((item, index) => item === b[index]);
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+function scrollerOf(element: HTMLElement): HTMLElement {
+  for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
+  }
+  return (document.scrollingElement ?? document.documentElement) as HTMLElement;
+}
+
+function autoScroll({ y, origin, item, lifted }: Drag) {
+  const { scroller, limit } = lifted!;
+  const page = scroller === document.scrollingElement;
+  const rect = scroller.getBoundingClientRect();
+  const top = page ? 0 : Math.max(0, rect.top);
+  const bottom = page ? window.innerHeight : Math.min(window.innerHeight, rect.bottom);
+  // 끝 가까이에서 집어 들기만 했거나 반대로 끄는 중이면 스크롤하지 않는다.
+  const over = y < origin ? Math.min(0, y - top - EDGE_PX) : Math.max(0, y - bottom + EDGE_PX);
+  if (over === 0) return;
+  // 목록의 끝에 닿아 다 보이면 더 갈 곳이 없다.
+  const box = item.getBoundingClientRect();
+  if (Math.sign(over) === limit && (over < 0 ? box.top >= top : box.bottom <= bottom)) return;
+  scroller.scrollBy({ top: clamp(over / EDGE_PX, -1, 1) * MAX_SCROLL_PX, behavior: "instant" });
+}
+
+interface Drag {
+  pointerId: number;
+  item: HTMLElement;
+  items: HTMLElement[];
+  index: number;
+  to: number;
+  /** 누른 자리와 지금 자리(화면 기준). */
+  origin: number;
+  y: number;
+  lifted?: {
+    scroller: HTMLElement;
+    /** 목록의 위쪽을 0으로 둔 자리. 스크롤해도 바뀌지 않는다. */
+    grab: number;
+    tops: number[];
+    bottoms: number[];
+    /** 목록의 처음(-1)이나 끝(1)에 닿았는지. */
+    limit: -1 | 0 | 1;
+    frame: number;
+    stopKeys: () => void;
+  };
+}
+
+export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove: (from: number, to: number) => void) {
+  const dragRef = React.useRef<Drag | null>(null);
+  const onMoveRef = useLatestRef(onMove);
+
+  /** 끌던 흔적을 지운다. 순서는 건드리지 않는다. */
+  const clear = React.useCallback(() => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag?.lifted) return;
+    cancelAnimationFrame(drag.lifted.frame);
+    drag.lifted.stopKeys();
+    listRef.current?.removeAttribute("data-sorting");
+    drag.item.removeAttribute("data-dragging");
+    for (const item of drag.items) item.style.translate = "";
+  }, [listRef]);
+
+  /** 지금 보이는 자리에서 새 자리로 미끄러뜨리며 `update`를 반영한다. 앱이 순서를 바꾸지 않으면 제자리로 돌아간다. */
+  const settle = React.useCallback(
+    (update: () => void) => {
+      const before = new Map(itemsOf(listRef.current).map((item) => [item, item.getBoundingClientRect().top]));
+      for (const item of before.keys())
+        for (const animation of item.getAnimations?.() ?? []) if (animation.id === FLIP) animation.cancel();
+      clear();
+      flushSync(update);
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      for (const item of itemsOf(listRef.current)) {
+        const top = before.get(item);
+        const delta = top === undefined ? 0 : top - item.getBoundingClientRect().top;
+        if (Math.abs(delta) < 0.5) continue;
+        item.animate?.([{ translate: `0 ${delta}px` }, { translate: "0 0" }], { ...springTiming(item, "spring"), id: FLIP });
+      }
+    },
+    [listRef, clear],
+  );
+
+  /** 옮겨졌으면 true. */
+  const move = React.useCallback(
+    (item: HTMLElement, from: number, to: number): boolean => {
+      settle(() => {
+        if (from !== to) onMoveRef.current(from, to);
+      });
+      return from !== to && itemsOf(listRef.current).indexOf(item) === to;
+    },
+    [settle, onMoveRef, listRef],
+  );
+
+  const place = (drag: Drag) => {
+    const { lifted, items, index } = drag;
+    const list = listRef.current;
+    if (!lifted || !list) return;
+    const { tops, bottoms, grab } = lifted;
+    const last = items.length - 1;
+    // 목록 밖으로는 나가지 않는다. 어디에 놓일지가 늘 목록 안에 보인다.
+    const [min, max] = [tops[0]! - tops[index]!, bottoms[last]! - bottoms[index]!];
+    const delta = clamp(drag.y - list.getBoundingClientRect().top - grab, min, max);
+    lifted.limit = delta === min ? -1 : delta === max ? 1 : 0;
+    const center = (at: number) => (tops[at]! + bottoms[at]!) / 2;
+    let to = index;
+    while (to < last && bottoms[index]! + delta > center(to + 1)) to++;
+    while (to > 0 && tops[index]! + delta < center(to - 1)) to--;
+    drag.item.style.translate = `0 ${delta}px`;
+    if (to === drag.to) return;
+    drag.to = to;
+    // 자리 하나의 크기 — 높이가 서로 달라도 간격까지 맞는다.
+    const step = index < last ? tops[index + 1]! - tops[index]! : bottoms[index]! - bottoms[index - 1]!;
+    items.forEach((item, at) => {
+      if (at === index) return;
+      item.style.translate = at > index && at <= to ? `0 ${-step}px` : at < index && at >= to ? `0 ${step}px` : "";
+    });
+  };
+
+  const lift = (drag: Drag, onEscape: () => void) => {
+    const list = listRef.current!;
+    const listTop = list.getBoundingClientRect().top;
+    const rects = drag.items.map((item) => item.getBoundingClientRect());
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // 창 안의 목록이면 창까지 닫히지 않게 먼저 받는다.
+      event.preventDefault();
+      event.stopPropagation();
+      onEscape();
+    };
+    window.addEventListener("keydown", onKey, true);
+    drag.lifted = {
+      scroller: scrollerOf(list),
+      grab: drag.origin - listTop,
+      tops: rects.map((rect) => rect.top - listTop),
+      bottoms: rects.map((rect) => rect.bottom - listTop),
+      limit: 0,
+      frame: 0,
+      stopKeys: () => window.removeEventListener("keydown", onKey, true),
+    };
+    list.setAttribute("data-sorting", "");
+    drag.item.setAttribute("data-dragging", "");
+    // 포인터가 멈춰 있어도 스크롤은 이어져야 한다.
+    const tick = () => {
+      if (dragRef.current !== drag || !drag.lifted) return;
+      place(drag);
+      autoScroll(drag);
+      drag.lifted.frame = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+
+  /** 손잡이에 다는 포인터 처리. `onMoved`는 순서가 실제로 바뀌었을 때만 부른다. */
+  const handlers = (disabled: boolean, onMoved: (to: number, total: number) => void) => {
+    const finish = (commit: boolean) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      if (!drag.lifted) return clear();
+      if (move(drag.item, drag.index, commit ? drag.to : drag.index)) onMoved(drag.to, drag.items.length);
+    };
+    return {
+      onPointerDown(event: React.PointerEvent<HTMLElement>) {
+        const item = event.currentTarget.closest<HTMLElement>(ITEM);
+        const items = itemsOf(listRef.current);
+        const index = item ? items.indexOf(item) : -1;
+        if (disabled || event.button !== 0 || dragRef.current || !item || index < 0 || items.length < 2) return;
+        // 손잡이가 작아 문턱을 넘기 전에 포인터가 밖으로 나간다 — 누르는 즉시 잡는다.
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        dragRef.current = { pointerId: event.pointerId, item, items, index, to: index, origin: event.clientY, y: event.clientY };
+      },
+      onPointerMove(event: React.PointerEvent<HTMLElement>) {
+        const drag = dragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        if (event.buttons === 0) return finish(false);
+        drag.y = event.clientY;
+        if (!drag.lifted && Math.abs(drag.y - drag.origin) >= THRESHOLD_PX) lift(drag, () => finish(false));
+      },
+      onPointerUp(event: React.PointerEvent<HTMLElement>) {
+        const drag = dragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        // 마지막 프레임보다 늦게 온 자리까지 반영하고 놓는다.
+        drag.y = event.clientY;
+        place(drag);
+        finish(true);
+      },
+      onPointerCancel: () => finish(false),
+      onLostPointerCapture: () => finish(false),
+    };
+  };
+
+  const dragging = React.useCallback(() => dragRef.current !== null, []);
+  /** 끄는 동안 항목이 늘거나 빠지면 재어 둔 자리가 틀린다. 놓지 않고 그만둔다. */
+  const checkItems = React.useCallback(
+    (items: readonly HTMLElement[]) => {
+      if (dragRef.current && !sameItems(dragRef.current.items, items)) clear();
+    },
+    [clear],
+  );
+  React.useEffect(() => clear, [clear]);
+
+  return { handlers, move, dragging, checkItems };
+}
