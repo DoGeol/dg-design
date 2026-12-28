@@ -18,7 +18,8 @@
     text-decoration: none;
     transition:
       border-color var(--dds-duration-fast) var(--dds-easing-out),
-      box-shadow var(--dds-duration-fast) var(--dds-easing-out);
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out),
+      scale var(--dds-duration-fast) var(--dds-easing-out);
   }
   .dds-card:is(a[href]) {
     display: block;
@@ -27,6 +28,12 @@
     .dds-card:is(a[href], button):not(:is(:disabled, [disabled], [data-disabled])):hover {
       border-color: var(--dds-color-stroke-raised);
       box-shadow: var(--dds-shadow-raised-hover);
+    }
+  }
+  /* 버튼처럼 눌린다. 면이 넓어 같은 비율이면 크게 움직여 보이므로 1%만 줄인다. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dds-card:is(a[href], button):not(:is(:disabled, [disabled], [data-disabled])):active {
+      scale: 0.99;
     }
   }
   .dds-card:is(a[href], button):focus-visible {

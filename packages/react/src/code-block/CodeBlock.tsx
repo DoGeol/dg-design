@@ -7,6 +7,7 @@ import { AlertCircleIcon } from "../icon/alert-circle-icon";
 import { CheckIcon } from "../icon/check-icon";
 import { CopyIcon } from "../icon/copy-icon";
 import { devWarn } from "../internal/dev-warning";
+import { IconSwap } from "../internal/icon-swap";
 
 export type CopyStatus = "idle" | "pending" | "copied" | "error";
 
@@ -118,13 +119,15 @@ const InternalCopyButton = React.forwardRef<
           data-status={status}
         >
           <span className="dds-copy-button__icon" aria-hidden="true">
-            {status === "copied" ? (
-              <CheckIcon size={16} />
-            ) : status === "error" ? (
-              <AlertCircleIcon size={16} />
-            ) : (
-              <CopyIcon size={16} />
-            )}
+            <IconSwap name={status === "pending" ? "idle" : status}>
+              {status === "copied" ? (
+                <CheckIcon size={16} />
+              ) : status === "error" ? (
+                <AlertCircleIcon size={16} />
+              ) : (
+                <CopyIcon size={16} />
+              )}
+            </IconSwap>
           </span>
           <span className="dds-copy-button__text">
             {children ?? resultLabel ?? "복사"}

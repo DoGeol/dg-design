@@ -4,6 +4,8 @@ import * as React from "react";
 export interface TooltipContextValue {
   /** 논리 상태. 퇴장 애니메이션 중에는 false지만 아직 마운트돼 있다. */
   open: boolean;
+  /** 이웃과 자리를 바꾸는 중이라 움직이지 않는다. */
+  instant: boolean;
   /** 실제 마운트 여부(퇴장 애니메이션 포함). */
   present: boolean;
   /** portal 컨테이너. 마운트 전에는 null. */

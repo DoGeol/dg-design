@@ -11,6 +11,7 @@ import { InfoIcon } from "../icon/info-icon";
 import { PositiveIcon } from "../icon/positive-icon";
 import { WarningIcon } from "../icon/warning-icon";
 import { registerNotificationLayer } from "../internal/dialog-stack";
+import { IconSwap } from "../internal/icon-swap";
 import { prefersReducedMotion, springTiming } from "../internal/motion-tokens";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
@@ -418,6 +419,7 @@ function ToastItem({ entry, depth, behind, unfolded, onExpand, onTap, closeLabel
 
   if (!present) return null;
 
+  const icon = entry.loading ? <Spinner /> : entry.icon === undefined ? STATUS_ICON[entry.intent ?? "neutral"] : entry.icon;
   return (
     <ToastView
       ref={ref as React.RefObject<HTMLDivElement | null>}
@@ -445,7 +447,7 @@ function ToastItem({ entry, depth, behind, unfolded, onExpand, onTap, closeLabel
         handlers.onPointerDown(event);
       }}
       intent={entry.intent}
-      icon={entry.loading ? <Spinner /> : entry.icon}
+      icon={icon && <IconSwap name={entry.loading ? "loading" : (entry.intent ?? "neutral")}>{icon}</IconSwap>}
       title={entry.title}
       description={entry.description}
       action={

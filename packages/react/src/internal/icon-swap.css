@@ -1,0 +1,50 @@
+@layer dds {
+  [data-dds-icon-swap] {
+    display: inline-grid;
+  }
+  [data-dds-icon-swap] > span {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+  }
+  [data-dds-icon-swap] > [data-entering] {
+    animation:
+      dds-icon-fade-in var(--dds-duration-fast) var(--dds-easing-out),
+      dds-icon-grow var(--dds-duration-spring) var(--dds-easing-spring);
+  }
+  [data-dds-icon-swap] > [data-leaving] {
+    animation:
+      dds-icon-fade-out var(--dds-duration-fast) var(--dds-easing-out) forwards,
+      dds-icon-shrink var(--dds-duration-fast) var(--dds-easing-out) forwards;
+  }
+
+  @keyframes dds-icon-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dds-icon-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dds-icon-grow {
+    from {
+      scale: 0.5;
+    }
+  }
+  @keyframes dds-icon-shrink {
+    to {
+      scale: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-dds-icon-swap] > [data-entering] {
+      animation: dds-icon-fade-in var(--dds-duration-fast) var(--dds-easing-out);
+    }
+    [data-dds-icon-swap] > [data-leaving] {
+      animation: dds-icon-fade-out var(--dds-duration-fast) var(--dds-easing-out) forwards;
+    }
+  }
+}

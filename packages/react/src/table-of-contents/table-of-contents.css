@@ -192,6 +192,26 @@
     font-weight: var(--dds-font-weight-semibold);
   }
 
+  /* 표시선 하나가 항목 사이를 옮겨 다닌다. 상자는 활성 링크와 같은 사각형이고 칠하는 것은 왼쪽 2px뿐이다.
+     자리를 재기 전(서버 렌더)에는 링크가 스스로 그린다. */
+  .dds-table-of-contents__track {
+    position: relative;
+  }
+  .dds-table-of-contents__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .dds-table-of-contents__track[data-indicator] .dds-table-of-contents__link::before {
+    content: none;
+  }
+
+  .dds-table-of-contents__indicator::before,
   .dds-table-of-contents__link[aria-current="location"]::before {
     content: "";
     position: absolute;

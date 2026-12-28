@@ -41,13 +41,15 @@ export function TooltipProvider({ children, skipDelayDuration = DEFAULT_SKIP_DEL
   // 열려 있는 툴팁 수. 떠나는 툴팁의 closeDelay가 뒤늦게 끝나도 다른 툴팁이 아직
   // 열려 있으면 유예를 시작하면 안 된다 — 그러면 열린 채로 스킵이 풀린다.
   const openCount = React.useRef(0);
+  const drawn = React.useRef(new Set<() => void>());
 
   React.useEffect(() => () => clearTimeout(graceTimer.current), []);
 
   const value = React.useMemo<TooltipGroupContextValue>(
     () => ({
       isSkipped: () => skippedRef.current,
-      onOpen: () => {
+      onOpen: (handOver) => {
+        for (const other of drawn.current) if (other !== handOver) other();
         clearTimeout(graceTimer.current);
         openCount.current += 1;
         skippedRef.current = true;
@@ -59,6 +61,10 @@ export function TooltipProvider({ children, skipDelayDuration = DEFAULT_SKIP_DEL
         graceTimer.current = setTimeout(() => {
           skippedRef.current = false;
         }, skipDelayDuration);
+      },
+      register: (handOver) => {
+        drawn.current.add(handOver);
+        return () => drawn.current.delete(handOver);
       },
     }),
     [skipDelayDuration],
@@ -108,8 +114,9 @@ export function TooltipRoot({
   useOverlayPosition(triggerNode, contentNode, isOpen, placement, false, arrowNode);
 
   const group = useTooltipGroup();
-  const { scheduleOpen, scheduleClose, cancelClose, closeImmediate } = useTooltipSchedule(
+  const { scheduleOpen, scheduleClose, cancelClose, closeImmediate, instant } = useTooltipSchedule(
     isOpen,
+    present,
     setOpen,
     openDelay,
     closeDelay,
@@ -144,6 +151,7 @@ export function TooltipRoot({
   const value = React.useMemo<TooltipContextValue>(
     () => ({
       open: isOpen,
+      instant,
       present,
       container,
       contentRef,
@@ -161,6 +169,7 @@ export function TooltipRoot({
     }),
     [
       isOpen,
+      instant,
       present,
       container,
       contentRef,
@@ -249,6 +258,7 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
         id={context.contentId}
         role="tooltip"
         data-state={context.open ? "open" : "closed"}
+        data-instant={context.instant ? "" : undefined}
         className={clsx("dds-tooltip__content", className)}
         // 포인터를 툴팁 위로 옮겨 읽는 동안 유지한다(WCAG 1.4.13).
         onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
