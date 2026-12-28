@@ -97,6 +97,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [여러 조건으로 거르기](references/guides/filter-list.md) | 표 위에 라벨 있는 필터를 여러 칸 두는 흐름 — 상태·기간·금액, 걸린 조건 보이기, 초기화, 빈 결과, 모바일에서 묶기. |
 | [목록에서 상세 열기](references/guides/open-detail.md) | 표의 한 행을 옆 패널로 여는 흐름 — 행 누르기, 상세 불러오기와 실패, 확인 창 겹치기, 닫은 뒤 포커스. |
 | [폼 저장하기](references/guides/save-form.md) | 저장 버튼이 있는 폼의 흐름 — 틀린 칸 알리기, 저장 중 고친 글자, 실패, 성공 뒤 이동, 저장하지 않고 나가기. |
+| [서버에서 목록 받기](references/guides/server-list.md) | 서버가 정렬·필터·쪽 나누기를 하는 표 — 요청 늦추기와 취소, 쪽 이동, 불러오는 중, 실패와 다시 시도. |
 <!-- guides:end -->
 
 ## 컴포넌트
@@ -119,7 +120,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [ColorField](references/color-field.md) | `@dg-design/react/color-field` | `#2b7fff` 같은 색 하나를 받는 입력. 색 코드를 치거나 앞의 네모 칸을 눌러 브라우저의 색 고르기 창에서 고른다. |
 | [Command](references/command.md) | `@dg-design/react/command` | ⌘K로 열어 화면을 옮기거나 명령을 실행하는 검색 창(명령 팔레트). |
 | [ContextMenu](references/context-menu.md) | `@dg-design/react/context-menu` | 영역을 우클릭하면 그 지점에 뜨는 행동 메뉴 — DropdownMenu와 같은 항목 구성. |
-| [DataTable](references/data-table.md) | `@dg-design/react/data-table` | 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·행 열기·머리글과 열 고정·가상 스크롤을 내장한다. |
+| [DataTable](references/data-table.md) | `@dg-design/react/data-table` | 데이터 배열과 열 정의로 그리는 표. 정렬·필터·행 선택·행 열기와 펼치기·머리글과 열 고정·열 폭 조절·가상 스크롤을 내장한다. |
 | [DatePicker](references/date-picker.md) | `@dg-design/react/date-picker` | 날짜(또는 날짜+시간) 하나를 입력·선택하는 필드. 기간은 DateRangePicker. |
 | [DescriptionList](references/description-list.md) | `@dg-design/react/description-list` | 이름과 값을 짝지어 늘어놓는 읽기 전용 목록. 주문·회원 상세의 "결제 수단: 카드" 같은 묶음. |
 | [Dialog](references/dialog.md) | `@dg-design/react/dialog` | 화면 위에 띄우는 모달 — 짧은 확인(기본)과 편집·검토 같은 작업형 패널(Toolbar·Body·Aside·Footer). |

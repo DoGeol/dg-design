@@ -3,14 +3,28 @@ import * as React from "react";
 
 import { Checkbox } from "../../checkbox/Checkbox";
 import { alignClass, columnId, type DataColumn, type DataTableFilters, type DataTableLabels, type DataTableSort } from "../model/data-table-model";
+import { ColumnResizer } from "./ColumnResizer";
 import { DataTableColumnFilter } from "./DataTableColumnFilter";
+
+/** `resizable`일 때 머리글 경계가 부르는 함수. */
+export type ColumnResize = {
+  onResize: (id: string, width: number, header: HTMLTableRowElement) => void;
+  onResizeCommit: (id: string, width: number, header: HTMLTableRowElement) => void;
+  onResizeEnd: () => void;
+  onResizeReset: (id: string) => void;
+};
 
 type DataTableHeaderProps<T> = {
   columns: readonly DataColumn<T>[];
   caption: string;
   labels: DataTableLabels;
   selectable: boolean;
+  /** 펼치기 칸의 위치. 칸이 없으면 undefined. */
+  expandStyle: React.CSSProperties | undefined;
   openable: boolean;
+  /** 남는 폭을 받는 빈 칸을 넣을 자리. 없으면 undefined. */
+  fillAt: number | undefined;
+  resize: ColumnResize | undefined;
   rowCount: number;
   allSelected: boolean;
   someSelected: boolean;
@@ -30,7 +44,10 @@ export function DataTableHeader<T>({
   caption,
   labels,
   selectable,
+  expandStyle,
   openable,
+  fillAt,
+  resize,
   rowCount,
   allSelected,
   someSelected,
@@ -43,6 +60,51 @@ export function DataTableHeader<T>({
   onFilter,
   onToggleAll,
 }: DataTableHeaderProps<T>): React.ReactElement {
+  const heads = columns.map((column) => {
+    const id = columnId(column);
+    const direction = sort?.id === id ? sort.direction : undefined;
+    return (
+      <th
+        key={id}
+        scope="col"
+        // 경계의 이름이 머리글 이름에 섞이면 칸마다 "이름 열 폭"까지 읽힌다.
+        aria-label={resize ? column.header : undefined}
+        className={clsx("dds-table__head", column.pin && "dds-data-table__pinned", alignClass(column))}
+        style={pinStyle(column)}
+        aria-sort={column.sortable ? (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none") : undefined}
+      >
+        <div className="dds-data-table__heading">
+          {column.sortable ? (
+            <button type="button" className="dds-data-table__sort" aria-label={labels.sort(column.header)} onClick={() => onSort(id)}>
+              <span className="dds-data-table__heading-label">{column.header}</span><SortIcon direction={direction} />
+            </button>
+          ) : <span className="dds-data-table__heading-label">{column.header}</span>}
+          {column.filter ? (
+            <DataTableColumnFilter
+              header={column.header}
+              filter={column.filter}
+              value={filters[id] ?? ""}
+              labels={labels}
+              result={filterResult}
+              onChange={(value) => onFilter(id, value)}
+            />
+          ) : null}
+        </div>
+        {resize ? (
+          <ColumnResizer
+            label={labels.resizeColumn(column.header)}
+            width={column.width}
+            side={column.pin === "right" ? "start" : "end"}
+            onResize={(width, header) => resize.onResize(id, width, header)}
+            onCommit={(width, header) => resize.onResizeCommit(id, width, header)}
+            onEnd={resize.onResizeEnd}
+            onReset={() => resize.onResizeReset(id)}
+          />
+        ) : null}
+      </th>
+    );
+  });
+  if (fillAt !== undefined) heads.splice(fillAt, 0, <td key=":fill" aria-hidden="true" className="dds-table__head dds-data-table__fill" />);
   return (
     <thead className="dds-table__header">
       <tr className="dds-table__row" aria-rowindex={virtual ? 1 : undefined}>
@@ -58,37 +120,8 @@ export function DataTableHeader<T>({
             />
           </th>
         ) : null}
-        {columns.map((column) => {
-          const id = columnId(column);
-          const direction = sort?.id === id ? sort.direction : undefined;
-          return (
-            <th
-              key={id}
-              scope="col"
-              className={clsx("dds-table__head", column.pin && "dds-data-table__pinned", alignClass(column))}
-              style={pinStyle(column)}
-              aria-sort={column.sortable ? (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none") : undefined}
-            >
-              <div className="dds-data-table__heading">
-                {column.sortable ? (
-                  <button type="button" className="dds-data-table__sort" aria-label={labels.sort(column.header)} onClick={() => onSort(id)}>
-                    <span className="dds-data-table__heading-label">{column.header}</span><SortIcon direction={direction} />
-                  </button>
-                ) : <span className="dds-data-table__heading-label">{column.header}</span>}
-                {column.filter ? (
-                  <DataTableColumnFilter
-                    header={column.header}
-                    filter={column.filter}
-                    value={filters[id] ?? ""}
-                    labels={labels}
-                    result={filterResult}
-                    onChange={(value) => onFilter(id, value)}
-                  />
-                ) : null}
-              </div>
-            </th>
-          );
-        })}
+        {expandStyle ? <td className="dds-table__head dds-data-table__pinned dds-data-table__expand" style={expandStyle} /> : null}
+        {heads}
         {/* 이름 없는 th는 화면 낭독기에 빈 머리글로 읽힌다. 버튼마다 이름이 있어 머리글이 필요 없다. */}
         {openable ? <td className="dds-table__head dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} /> : null}
       </tr>

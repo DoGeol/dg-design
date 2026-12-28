@@ -3,6 +3,8 @@ import type * as React from "react";
 export type DataTableSort = { id: string; direction: "asc" | "desc" } | null;
 export type DataTableFilters = Record<string, string>;
 export type DataTableSelection = readonly React.Key[];
+/** 열 id마다 바꾼 폭(px). */
+export type DataTableColumnWidths = Readonly<Record<string, number>>;
 /** 표가 스스로 만드는 글자와 스크린리더 이름. */
 export type DataTableLabels = {
   /** 정렬 버튼 이름 */
@@ -22,6 +24,10 @@ export type DataTableLabels = {
   selectRow: (caption: string, key: React.Key) => string;
   /** `onRowOpen`의 행 버튼 이름. `rowLabel`이 없으면 rowKey가 온다 */
   openRow: (row: string) => string;
+  /** `renderExpanded`의 화살표 버튼 이름. `rowLabel`이 없으면 rowKey가 온다 */
+  expandRow: (row: string) => string;
+  /** `resizable`의 머리글 경계 이름 */
+  resizeColumn: (header: string) => string;
   /** 스크롤 영역 이름 */
   scroll: (caption: string) => string;
 };

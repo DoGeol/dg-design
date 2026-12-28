@@ -10,6 +10,7 @@ import { Progress } from "../../progress/Progress";
 import {
   columnId,
   type DataColumn,
+  type DataTableColumnWidths,
   type DataTableFilters,
   type DataTableLabels,
   type DataTableSelection,
@@ -20,6 +21,7 @@ import { columnsFromChildren, type ColumnComponent } from "./columns";
 import { DataTableBody } from "./DataTableBody";
 import { DataTableHeader } from "./DataTableHeader";
 import { revealFocus } from "./reveal-focus";
+import { useColumnWidths } from "./use-column-widths";
 import { useDataTableState } from "./use-data-table-state";
 import { useVirtualViewport } from "./use-virtual-viewport";
 
@@ -35,7 +37,7 @@ type DataTableBaseProps<T> = {
   flush?: boolean;
   /** 행을 누르면 부른다. 창을 여는 화면용이다. 주소가 있으면 대신 링크를 넣은 열에 `rowAction`을 준다. */
   onRowOpen?: (row: T) => void;
-  /** 체크박스와 열기 버튼의 이름에 쓰는 행 이름. 없으면 `rowKey`다. */
+  /** 체크박스와 열기·펼치기 버튼의 이름에 쓰는 행 이름. 없으면 `rowKey`다. */
   rowLabel?: (row: T) => string;
   selectable?: boolean;
   /** `data`가 이미 정렬·필터된 현재 페이지다. 받은 순서대로 그리고, 정렬·필터 버튼은 상태와 콜백만 바꾼다. */
@@ -63,7 +65,27 @@ type DataTableBaseProps<T> = {
   selectedKeys?: DataTableSelection;
   defaultSelectedKeys?: DataTableSelection;
   onSelectedKeysChange?: (keys: DataTableSelection) => void;
+  /** 머리글 경계를 끌거나 화살표로 열 폭을 바꾼다. 터치 기기에는 경계가 없다. */
+  resizable?: boolean;
+  /** 바꾼 폭. 여기에 없는 열은 처음 폭이다. */
+  columnWidths?: DataTableColumnWidths;
+  defaultColumnWidths?: DataTableColumnWidths;
+  /** 끌기는 놓을 때 한 번 부른다. */
+  onColumnWidthsChange?: (widths: DataTableColumnWidths) => void;
+  /** 펼친 행의 `rowKey` 목록. */
+  expandedKeys?: readonly React.Key[];
+  defaultExpandedKeys?: readonly React.Key[];
+  onExpandedKeysChange?: (keys: readonly React.Key[]) => void;
 };
+
+/** 가상 스크롤은 행 높이가 모두 같아야 해서 펼칠 수 없다. */
+type DataTableExpand<T> =
+  | { renderExpanded?: undefined }
+  | {
+      virtual?: false;
+      /** 행 아래에 펼칠 내용. `null`이면 그 행은 펼칠 수 없다. */
+      renderExpanded?: (row: T) => React.ReactNode;
+    };
 
 /** 머리글을 붙이는 방법은 하나만 고른다. 셋 다 표나 페이지 가운데 무엇이 스크롤하는지를 정한다. */
 type DataTableScroll =
@@ -84,7 +106,7 @@ type DataTableScroll =
       stickyHeader?: boolean;
     };
 
-export type DataTableProps<T> = DataTableBaseProps<T> & DataTableScroll &
+export type DataTableProps<T> = DataTableBaseProps<T> & DataTableScroll & DataTableExpand<T> &
   (
     | { columns: readonly DataColumn<T>[]; children?: never }
     | { columns?: never; children: (api: { Column: ColumnComponent<T> }) => React.ReactNode }
@@ -112,6 +134,8 @@ const DEFAULT_LABELS: DataTableLabels = {
   selectAll: (caption) => `${caption} 필터 결과 전체 선택`,
   selectRow: (caption, key) => `${caption} ${String(key)} 선택`,
   openRow: (row) => `${row} 열기`,
+  expandRow: (row) => `${row} 펼치기`,
+  resizeColumn: (header) => `${header} 열 폭`,
   scroll: (caption) => `${caption} 스크롤`,
 };
 
@@ -121,12 +145,12 @@ function resolveLabels(labels: Partial<DataTableLabels> = {}, manual: boolean): 
   return { ...defaults, ...Object.fromEntries(Object.entries(labels).filter(([, value]) => value !== undefined)) };
 }
 
-/** 체크박스와 열기 버튼 칸의 폭. */
+/** 체크박스·펼치기·열기 버튼 칸의 폭. */
 const EDGE_WIDTH = 44;
 
-function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolean, openable: boolean) {
+function createPinStyle<T>(columns: readonly DataColumn<T>[], leftEdge: number, rightEdge: number) {
   const leftOffsets = new Map<string, number>();
-  let left = selectable ? EDGE_WIDTH : 0;
+  let left = leftEdge;
   for (const column of columns) {
     if (column.pin === "left") {
       leftOffsets.set(columnId(column), left);
@@ -134,7 +158,7 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
     }
   }
   const rightOffsets = new Map<string, number>();
-  let right = openable ? EDGE_WIDTH : 0;
+  let right = rightEdge;
   for (const column of [...columns].reverse()) {
     if (column.pin === "right") {
       rightOffsets.set(columnId(column), right);
@@ -152,7 +176,7 @@ function createPinStyle<T>(columns: readonly DataColumn<T>[], selectable: boolea
 const DEFAULT_COLUMN_WIDTH = 120;
 
 export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
-  const { rowKey, caption, onRowOpen, rowLabel, maxHeight, stickyHeader, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
+  const { rowKey, caption, onRowOpen, rowLabel, maxHeight, stickyHeader, resizable = false, selectable = false, virtual = false, manual = false, loading = false, emptyText = "표시할 데이터가 없습니다." } = props;
   const labels = resolveLabels(props.labels, manual);
   const skeleton = loading === "skeleton" || (loading && props.data.length === 0);
   const columns = React.useMemo(
@@ -174,27 +198,72 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     if (actionCount > 1) devWarn("DataTable: `rowAction` 열은 하나만 둘 수 있습니다. 행을 누르면 첫 열만 눌립니다.");
     if (actionCount > 0 && openable) devWarn("DataTable: `onRowOpen`과 `rowAction`을 함께 쓰면 `rowAction`만 눌립니다. 하나만 주세요.");
   }, [actionCount, openable]);
-  const edgeWidth = (selectable ? EDGE_WIDTH : 0) + (openable ? EDGE_WIDTH : 0);
-  const pinnedWidth = orderedColumns.reduce((sum, column) => (column.pin ? sum + column.width : sum), edgeWidth);
+  const blocked = virtual !== false && props.renderExpanded !== undefined;
+  React.useEffect(() => {
+    if (blocked) devWarn("DataTable: `virtual` 표는 행 높이가 모두 같아야 해서 `renderExpanded`를 쓸 수 없습니다.");
+  }, [blocked]);
+  const renderExpanded = blocked ? undefined : props.renderExpanded;
+  const { sized, ...resize } = useColumnWidths(props, orderedColumns);
+  const expandLeft = selectable ? EDGE_WIDTH : 0;
+  const leftEdge = expandLeft + (renderExpanded ? EDGE_WIDTH : 0);
+  const rightEdge = openable ? EDGE_WIDTH : 0;
+  const edgeWidth = leftEdge + rightEdge;
+  const pinnedWidth = sized.reduce((sum, column) => (column.pin ? sum + column.width : sum), edgeWidth);
   // 고정 열 옆에 열 하나도 못 보일 만큼 좁으면 고정을 푼다 — 고정 열이 가운데 열을 덮어 볼 방법이 없어진다.
   const viewport = useVirtualViewport(virtual, state.rows, orderedColumns, {
     data: props.data, rowKey, loading: skeleton, sort: state.sort, filters: state.filters,
   }, pinnedWidth + DEFAULT_COLUMN_WIDTH);
   const isVirtual = virtual !== false;
-  const span = orderedColumns.length + (selectable ? 1 : 0) + (openable ? 1 : 0);
-  const pinStyle = React.useMemo(
-    () => createPinStyle(orderedColumns, selectable, openable),
-    [orderedColumns, selectable, openable],
-  );
+  // 폭이 모두 정해지면 표가 더 넓을 때 남는 폭을 빈 칸이 받는다. 안 그러면 모든 열이 나눠 가져 한 열만 바꿀 수 없다.
+  const firstRight = sized.findIndex((column) => column.pin === "right");
+  const fillAt = resizable && sized.every((column) => column.width) ? (firstRight < 0 ? sized.length : firstRight) : undefined;
+  const span = sized.length + edgeWidth / EDGE_WIDTH + (fillAt === undefined ? 0 : 1);
+  // 고정하지 않은 열의 폭만 바뀌면 같은 함수를 돌려준다. 끄는 동안 본문을 다시 그리지 않는다.
+  const pinnedWidths = sized.map((column) => (column.pin ? column.width : 0)).join();
+  const pinStyle = React.useMemo(() => createPinStyle(sized, leftEdge, rightEdge), [orderedColumns, pinnedWidths, leftEdge, rightEdge]);
+  const expandStyle = React.useMemo(() => (renderExpanded ? { left: expandLeft } : undefined), [renderExpanded !== undefined, expandLeft]);
   // 지킬 width가 하나도 없으면 CSS의 max-content로 두어 열이 내용을 따른다. 가상 스크롤은 보이는
   // 행이 바뀔 때마다 열이 흔들리므로 항상 합계로 고정한다.
-  const width = virtual || orderedColumns.some((column) => column.width)
-    ? orderedColumns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), edgeWidth)
+  const width = virtual || sized.some((column) => column.width)
+    ? sized.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), edgeWidth)
     : undefined;
   const filterable = orderedColumns.some((column) => column.filter);
   const count = manual ? props.totalCount : state.rows.length;
   const filterResult = loading || count === undefined ? null : labels.filterResult(count);
+  const { first, end } = viewport.range;
+  // props는 부모가 그릴 때만 새것이다. 표가 스스로 다시 그리는 끌기에서는 행이 많아도 본문을 그대로 둔다.
+  const body = React.useMemo(
+    () => (
+      <DataTableBody
+        rows={state.rows}
+        columns={orderedColumns}
+        rowKey={rowKey}
+        caption={caption}
+        labels={labels}
+        loading={skeleton}
+        emptyText={emptyText}
+        selectable={selectable}
+        rowLabel={rowLabel}
+        onRowOpen={onRowOpen}
+        renderExpanded={renderExpanded}
+        expandedSet={state.expandedSet}
+        expandStyle={expandStyle}
+        fillAt={fillAt}
+        selectedSet={state.selectedSet}
+        virtual={virtual}
+        range={{ first, end }}
+        span={span}
+        pinStyle={pinStyle}
+        onToggleRow={state.onToggleRow}
+        onToggleExpanded={state.onToggleExpanded}
+      />
+    ),
+    [props, state.rows, state.expandedSet, state.selectedSet, first, end, span, fillAt, pinStyle, expandStyle],
+  );
   const filtered = orderedColumns.some((column) => column.filter && state.filters[columnId(column)]);
+
+  const cols = sized.map((column) => <col key={columnId(column)} style={column.width ? { width: column.width } : undefined} />);
+  if (fillAt !== undefined) cols.splice(fillAt, 0, <col key=":fill" />);
 
   return (
     <div
@@ -213,7 +282,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
       {loading && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
-        className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}${props.flush ? " dds-table--flush" : ""}`}
+        className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}${props.flush ? " dds-table--flush" : ""}${resizable ? " dds-data-table--resizable" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
         aria-busy={loading ? true : undefined}
         aria-rowcount={virtual ? skeleton ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
@@ -221,15 +290,19 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
         <caption className={props.hideCaption ? "dds-data-table__sr-only" : "dds-table__caption"}>{caption}</caption>
         <colgroup>
           {selectable ? <col style={{ width: EDGE_WIDTH }} /> : null}
-          {orderedColumns.map((column) => <col key={columnId(column)} style={column.width ? { width: column.width } : undefined} />)}
+          {expandStyle ? <col style={{ width: EDGE_WIDTH }} /> : null}
+          {cols}
           {openable ? <col style={{ width: EDGE_WIDTH }} /> : null}
         </colgroup>
         <DataTableHeader
-          columns={orderedColumns}
+          columns={sized}
           caption={caption}
           labels={labels}
           selectable={selectable}
+          expandStyle={expandStyle}
           openable={openable}
+          fillAt={fillAt}
+          resize={resizable ? resize : undefined}
           rowCount={state.rows.length}
           allSelected={state.allSelected}
           someSelected={state.someSelected}
@@ -242,24 +315,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           onFilter={state.onFilter}
           onToggleAll={state.onToggleAll}
         />
-        <DataTableBody
-          rows={state.rows}
-          columns={orderedColumns}
-          rowKey={rowKey}
-          caption={caption}
-          labels={labels}
-          loading={skeleton}
-          emptyText={emptyText}
-          selectable={selectable}
-          rowLabel={rowLabel}
-          onRowOpen={onRowOpen}
-          selectedSet={state.selectedSet}
-          virtual={virtual}
-          range={viewport.range}
-          span={span}
-          pinStyle={pinStyle}
-          onToggleRow={state.onToggleRow}
-        />
+        {body}
       </table>
     </div>
   );

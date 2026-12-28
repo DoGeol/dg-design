@@ -13,7 +13,7 @@ const page1: Person[] = [{ id: 3, name: "다람" }, { id: 1, name: "가온" }];
 const page2: Person[] = [{ id: 4, name: "나래" }, { id: 2, name: "하늘" }];
 const columns: DataColumn<Person>[] = [{ field: "name", header: "이름", sortable: true, filter: "text" }];
 
-type Props = Partial<Omit<DataTableProps<Person>, "columns" | "children" | "maxHeight" | "stickyHeader">> & { columns?: readonly DataColumn<Person>[] };
+type Props = Partial<Omit<DataTableProps<Person>, "columns" | "children" | "maxHeight" | "stickyHeader" | "renderExpanded">> & { columns?: readonly DataColumn<Person>[] };
 const table = (props: Props = {}) => <DataTable manual data={page1} rowKey="id" caption="사람" columns={columns} {...props} />;
 
 const cells = () => screen.getAllByRole("cell").map((cell) => cell.textContent);

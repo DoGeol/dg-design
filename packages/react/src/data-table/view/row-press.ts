@@ -3,8 +3,8 @@ import type * as React from "react";
 /** 행의 아무 곳이나 눌러 대신 누를 것이 든 칸. `rowAction` 열이나 표가 그린 "열기" 칸이다. */
 export const ROW_ACTION = "data-row-action";
 
-/** 스스로 눌리는 것. 체크박스 칸은 빗맞힌 누름이 행을 열지 않게 칸째 뺀다. */
-const OWN_PRESS = "a, button, input, select, textarea, label, summary, [tabindex], [contenteditable], .dds-data-table__select";
+/** 스스로 눌리는 것. 체크박스 칸과 펼치기 칸은 빗맞힌 누름이 행을 열지 않게 칸째 뺀다. */
+const OWN_PRESS = "a, button, input, select, textarea, label, summary, [tabindex], [contenteditable], .dds-data-table__select, .dds-data-table__expand";
 
 /** 이 누름이 대신 누를 링크나 버튼. 행이 열리면 안 되는 누름이면 undefined. */
 function actionFor({ currentTarget: row, target }: React.MouseEvent<HTMLTableRowElement>): HTMLElement | undefined {

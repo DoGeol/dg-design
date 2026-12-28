@@ -3,6 +3,7 @@ export {
   processRows,
   rowKeyOf,
   type DataColumn,
+  type DataTableColumnWidths,
   type DataTableFilter,
   type DataTableFilters,
   type DataTableLabels,
