@@ -23,6 +23,19 @@ export {
 } from "./accordion/Accordion";
 export { Alert, type AlertProps } from "./alert/Alert";
 export {
+  AppShell,
+  AppShellHeader,
+  AppShellMain,
+  AppShellNav,
+  AppShellNavGroup,
+  AppShellNavItem,
+  AppShellRoot,
+  type AppShellMessages,
+  type AppShellNavGroupProps,
+  type AppShellNavItemProps,
+  type AppShellRootProps,
+} from "./app-shell/AppShell";
+export {
   Avatar,
   AvatarRoot,
   AvatarImage,

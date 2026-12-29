@@ -33,6 +33,10 @@
       "types": "./dist/alert/Alert.d.ts",
       "default": "./dist/alert/Alert.js"
     },
+    "./app-shell": {
+      "types": "./dist/app-shell/AppShell.d.ts",
+      "default": "./dist/app-shell/AppShell.js"
+    },
     "./avatar": {
       "types": "./dist/avatar/Avatar.d.ts",
       "default": "./dist/avatar/Avatar.js"
