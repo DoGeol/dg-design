@@ -5,7 +5,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { DatePickerCalendar, DateRangePickerCalendar } from "../date-picker/calendar/Calendar";
-import { isValidTimeZone, type CalendarMessages } from "../date-picker/model";
+import { DEFAULT_LOCALE, isValidTimeZone, type CalendarMessages } from "../date-picker/model";
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { devWarn } from "../internal/dev-warning";
 
@@ -25,7 +25,7 @@ interface CalendarCommonProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   getDayNote?: (date: CalendarDate) => string | undefined;
   /** 값과 달 이동은 남기고 고르기만 막는다. */
   readOnly?: boolean;
-  /** BCP 47. 기본은 DatePicker와 같은 `en-US`다. */
+  /** BCP 47. 기본은 DatePicker와 같은 `ko-KR`이다. */
   locale?: string;
   /** "오늘"을 정한다. 서버 렌더링을 하면 적는다. 없으면 브라우저 시간대다. */
   timeZone?: string;
@@ -55,7 +55,7 @@ const never = () => () => {};
 
 /** 두 달력이 함께 쓰는 틀. 안쪽 달력은 DatePicker의 것이다. */
 function useCalendarFrame(
-  { locale = "en-US", timeZone, readOnly, className, minValue, maxValue, isDateUnavailable, getDayNote, messages, id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rest }: CalendarCommonProps,
+  { locale = DEFAULT_LOCALE, timeZone, readOnly, className, minValue, maxValue, isDateUnavailable, getDayNote, messages, id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rest }: CalendarCommonProps,
   dates: readonly (CalendarDate | null | undefined)[],
 ) {
   const field = useFieldControl({ id, "aria-describedby": ariaDescribedBy });

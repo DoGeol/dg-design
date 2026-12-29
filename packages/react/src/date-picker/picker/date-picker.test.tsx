@@ -11,7 +11,7 @@ describe("DatePicker", () => {
   it("commits a single calendar date immediately and returns focus", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="date" label="Appointment" defaultValue={new CalendarDate(2026, 9, 1)} onValueChange={onValueChange} />);
+    render(<DatePicker locale="en-US" kind="date" label="Appointment" defaultValue={new CalendarDate(2026, 9, 1)} onValueChange={onValueChange} />);
     const trigger = screen.getByRole("button", { name: /Appointment/ });
     await user.click(trigger);
     expect(screen.getByRole("dialog")).toBeTruthy();
@@ -23,7 +23,7 @@ describe("DatePicker", () => {
 
   it("창 안 날짜 입력은 바깥 Field의 라벨을 가져가지 않고 required는 따른다", async () => {
     const user = userEvent.setup();
-    render(<Field.Root required><Field.Label>마감</Field.Label><DatePicker kind="date" label="Appointment" defaultValue={null} /></Field.Root>);
+    render(<Field.Root required><Field.Label>마감</Field.Label><DatePicker locale="en-US" kind="date" label="Appointment" defaultValue={null} /></Field.Root>);
     const label = screen.getByText<HTMLLabelElement>("마감");
     const before = label.htmlFor;
     await user.click(screen.getByRole("button", { name: /Appointment/ }));
@@ -32,17 +32,17 @@ describe("DatePicker", () => {
   });
 
   it("size puts a size class on the trigger only when it is not medium", () => {
-    const { rerender } = render(<DatePicker kind="date" label="Date" defaultValue={null} />);
+    const { rerender } = render(<DatePicker locale="en-US" kind="date" label="Date" defaultValue={null} />);
     const trigger = () => screen.getByRole("button", { name: /Date/ });
     expect(trigger().className).not.toMatch(/dds-date-picker__trigger--size_/);
-    rerender(<DatePicker kind="date" label="Date" defaultValue={null} size="xsmall" />);
+    rerender(<DatePicker locale="en-US" kind="date" label="Date" defaultValue={null} size="xsmall" />);
     expect(trigger().className).toContain("dds-date-picker__trigger--size_xsmall");
   });
 
   it("requires Apply for a range and Cancel preserves the committed value", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DateRangePicker kind="date" label="Trip" defaultValue={null} onValueChange={onValueChange} />);
+    render(<DateRangePicker locale="en-US" kind="date" label="Trip" defaultValue={null} onValueChange={onValueChange} />);
     const trigger = screen.getByRole("button", { name: /Trip/ });
     await user.click(trigger);
     const start = screen.getByRole("textbox", { name: "Start" });
@@ -63,7 +63,7 @@ describe("DatePicker", () => {
   it("commits direct single-date entry only once on Enter", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="date" label="Date" defaultValue={null} onValueChange={onValueChange} />);
+    render(<DatePicker locale="en-US" kind="date" label="Date" defaultValue={null} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Date/ }));
     await user.type(screen.getByRole("textbox", { name: "Date" }), "09/27/2026{Enter}");
     expect(onValueChange).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe("DatePicker", () => {
   it("lets a user move from a valid date draft to a different calendar day", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="date" label="Date" defaultValue={new CalendarDate(2026, 9, 1)} onValueChange={onValueChange} />);
+    render(<DatePicker locale="en-US" kind="date" label="Date" defaultValue={new CalendarDate(2026, 9, 1)} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Date/ }));
     const input = screen.getByRole("textbox", { name: "Date" });
     await user.clear(input);
@@ -87,7 +87,7 @@ describe("DatePicker", () => {
   it("commits valid direct entry when focus leaves the picker", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="date" label="Date" defaultValue={null} onValueChange={onValueChange} />);
+    render(<DatePicker locale="en-US" kind="date" label="Date" defaultValue={null} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Date/ }));
     await user.type(screen.getByRole("textbox", { name: "Date" }), "09/27/2026");
     await user.click(document.body);
@@ -126,7 +126,7 @@ describe("DatePicker", () => {
   it("시간 칸을 고친 뒤 달력을 눌러도 고른 날짜가 입력칸과 확정값에 남는다", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="local-date-time" label="Appointment" defaultValue={new CalendarDateTime(2026, 9, 27, 9, 30)} onValueChange={onValueChange} />);
+    render(<DatePicker locale="en-US" kind="local-date-time" label="Appointment" defaultValue={new CalendarDateTime(2026, 9, 27, 9, 30)} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Appointment/ }));
     const time = screen.getByRole("textbox", { name: "Time" });
     await user.clear(time);
@@ -141,7 +141,7 @@ describe("DatePicker", () => {
 
   it("값이 빈 날짜·시간 피커에서 달력을 누르면 입력칸이 채워진다", async () => {
     const user = userEvent.setup();
-    render(<DatePicker kind="local-date-time" label="Appointment" defaultValue={null} />);
+    render(<DatePicker locale="en-US" kind="local-date-time" label="Appointment" defaultValue={null} />);
     await user.click(screen.getByRole("button", { name: /Appointment/ }));
     const date = screen.getAllByRole<HTMLInputElement>("textbox")[0]!;
     await user.click(date);
@@ -152,7 +152,7 @@ describe("DatePicker", () => {
   it("부모가 Escape 닫기를 거부하면 이어지는 바깥 클릭은 친 날짜를 확정한다", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<><DatePicker kind="date" open label="Appointment" defaultValue={new CalendarDate(2026, 9, 27)} onValueChange={onValueChange} /><button type="button">바깥</button></>);
+    render(<><DatePicker locale="en-US" kind="date" open label="Appointment" defaultValue={new CalendarDate(2026, 9, 27)} onValueChange={onValueChange} /><button type="button">바깥</button></>);
     const date = screen.getByRole("textbox");
     await user.clear(date);
     await user.type(date, "09/10/2026");
@@ -179,7 +179,7 @@ describe("DatePicker", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     const valid = { start: new CalendarDate(2026, 9, 27), end: new CalendarDate(2026, 9, 30) };
-    render(<DateRangePicker kind="date" label="Trip" defaultValue={null} onValueChange={onValueChange}
+    render(<DateRangePicker locale="en-US" kind="date" label="Trip" defaultValue={null} onValueChange={onValueChange}
       minValue={new CalendarDate(2026, 9, 25)} presets={[
         { id: "trip", label: "Trip preset", getValue: () => valid },
         { id: "old", label: "Old preset", getValue: () => ({ start: new CalendarDate(2026, 9, 1), end: new CalendarDate(2026, 9, 2) }) },
@@ -196,7 +196,7 @@ describe("DatePicker", () => {
 
   it("renders zoned values and uses a mobile Sheet with Apply for local time", async () => {
     const zoned = parseZonedDateTime("2026-11-01T01:30:00-05:00[America/New_York]");
-    const { unmount } = render(<DatePicker kind="zoned-date-time" timeZone="America/New_York"
+    const { unmount } = render(<DatePicker locale="en-US" kind="zoned-date-time" timeZone="America/New_York"
       label="Meeting" defaultValue={zoned} />);
     expect(screen.getByRole("button", { name: /Meeting/ }).textContent).toContain("America/New_York");
     unmount();
@@ -204,7 +204,7 @@ describe("DatePicker", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="local-date-time" label="Time" defaultValue={new CalendarDateTime(2026, 9, 27, 10, 0)}
+    render(<DatePicker locale="en-US" kind="local-date-time" label="Time" defaultValue={new CalendarDateTime(2026, 9, 27, 10, 0)}
       onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Time/ }));
     expect(screen.getByRole("dialog").getAttribute("aria-modal")).toBe("true");
@@ -239,7 +239,7 @@ describe("DatePicker", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     const value = { start: new CalendarDate(2026, 9, 27), end: new CalendarDate(2026, 9, 30) };
-    const { unmount } = render(<DateRangePicker kind="date" label="Trip" defaultValue={value} onValueChange={onValueChange} />);
+    const { unmount } = render(<DateRangePicker locale="en-US" kind="date" label="Trip" defaultValue={value} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Trip/ }));
     await user.click(screen.getByRole("button", { name: "Clear" }));
     await user.click(screen.getByRole("button", { name: "Apply" }));
@@ -247,7 +247,7 @@ describe("DatePicker", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     unmount();
 
-    render(<DateRangePicker kind="date" label="Trip" required defaultValue={value} onValueChange={onValueChange} />);
+    render(<DateRangePicker locale="en-US" kind="date" label="Trip" required defaultValue={value} onValueChange={onValueChange} />);
     onValueChange.mockClear();
     await user.click(screen.getByRole("button", { name: /Trip/ }));
     await user.click(screen.getByRole("button", { name: "Clear" }));
@@ -258,7 +258,7 @@ describe("DatePicker", () => {
 
   it("opens with an invalid time zone without crashing", async () => {
     const user = userEvent.setup();
-    render(<DatePicker kind="zoned-date-time" timeZone="Asia/Seol" label="Zoned" defaultValue={null} />);
+    render(<DatePicker locale="en-US" kind="zoned-date-time" timeZone="Asia/Seol" label="Zoned" defaultValue={null} />);
     await user.click(screen.getByRole("button", { name: /Zoned/ }));
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
@@ -268,10 +268,10 @@ describe("DatePicker", () => {
     const onValueChange = vi.fn();
     const first = new CalendarDate(2026, 9, 27);
     const second = new CalendarDate(2026, 10, 2);
-    const { rerender } = render(<DatePicker kind="date" label="Controlled" value={first} onValueChange={onValueChange} />);
+    const { rerender } = render(<DatePicker locale="en-US" kind="date" label="Controlled" value={first} onValueChange={onValueChange} />);
     await user.click(screen.getByRole("button", { name: /Controlled/ }));
     expect((screen.getByRole("textbox", { name: "Controlled" }) as HTMLInputElement).value).toContain("09/27/2026");
-    rerender(<DatePicker kind="date" label="Controlled" value={second} onValueChange={onValueChange} />);
+    rerender(<DatePicker locale="en-US" kind="date" label="Controlled" value={second} onValueChange={onValueChange} />);
     expect((screen.getByRole("textbox", { name: "Controlled" }) as HTMLInputElement).value).toContain("10/02/2026");
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -279,7 +279,7 @@ describe("DatePicker", () => {
   it("opens from defaultOpen with the committed draft restored and reports changes", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
-    render(<DatePicker kind="date" label="Open" defaultOpen defaultValue={new CalendarDate(2026, 9, 27)} onOpenChange={onOpenChange} />);
+    render(<DatePicker locale="en-US" kind="date" label="Open" defaultOpen defaultValue={new CalendarDate(2026, 9, 27)} onOpenChange={onOpenChange} />);
     expect((screen.getByRole("textbox", { name: "Open" }) as HTMLInputElement).value).toContain("09/27/2026");
     await user.click(document.querySelector('[data-date="2026-09-20"]')!);
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -290,7 +290,7 @@ describe("DatePicker", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     const value = new CalendarDate(2026, 9, 27);
-    const ui = (open: boolean) => <DatePicker kind="date" label="Ctl" value={value} open={open} onOpenChange={onOpenChange} />;
+    const ui = (open: boolean) => <DatePicker locale="en-US" kind="date" label="Ctl" value={value} open={open} onOpenChange={onOpenChange} />;
     const { rerender } = render(ui(false));
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(screen.getByRole("button", { name: /Ctl/ }));

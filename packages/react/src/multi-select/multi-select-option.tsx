@@ -2,7 +2,13 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { CheckIcon } from "../icon/check-icon";
-import { optionLabel, type OptionLabelProps, OPTION_ROLE, VALUE_ATTR } from "../internal/select-core";
+import {
+  optionLabel,
+  type OptionLabelProps,
+  OPTION_ROLE,
+  useIsomorphicLayoutEffect,
+  VALUE_ATTR,
+} from "../internal/select-core";
 import { useMultiSelectContext } from "./multi-select-context";
 
 export interface MultiSelectOptionProps
@@ -16,7 +22,7 @@ export const MultiSelectOption = React.forwardRef<HTMLButtonElement, MultiSelect
     const context = useMultiSelectContext("MultiSelect.Option");
     const { registerOption, search } = context;
     const disabled = (props as { disabled?: boolean }).disabled === true;
-    React.useEffect(
+    useIsomorphicLayoutEffect(
       () => registerOption({ value, ...optionLabel({ label, textValue, children }), disabled }),
       [registerOption, value, label, textValue, children, disabled],
     );

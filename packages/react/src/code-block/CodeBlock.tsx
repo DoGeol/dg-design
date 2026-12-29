@@ -112,7 +112,9 @@ const InternalCopyButton = React.forwardRef<
           ref={ref}
           type="button"
           className={clsx("dds-copy-button", className)}
-          disabled={disabled || status === "pending"}
+          disabled={disabled}
+          // 네이티브 disabled를 쓰면 누른 버튼이 포커스를 잃는다.
+          aria-disabled={status === "pending" || rest["aria-disabled"]}
           aria-label={resolvedAriaLabel}
           aria-describedby={feedbackId}
           onClick={handleCopy}

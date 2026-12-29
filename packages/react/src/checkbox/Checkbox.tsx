@@ -76,6 +76,8 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     const [pointerMotion, setPointerMotion] = React.useState(false);
     const labelClickRef = React.useRef(false);
     const handleClick = (event: React.MouseEvent<HTMLInputElement>) => {
+      // 누르면 브라우저가 부분 선택을 끈다. 앱이 값을 쥐고 있으면 표시도 앱이 준 대로 둔다.
+      if (props.checked !== undefined) event.currentTarget.indeterminate = indeterminate;
       onClick?.(event);
       const pointer = event.detail > 0 || labelClickRef.current;
       labelClickRef.current = false;

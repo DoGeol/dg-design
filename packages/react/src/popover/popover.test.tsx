@@ -381,3 +381,25 @@ describe("Popover arrow", () => {
     await waitFor(() => expect(screen.getByTestId("arrow").getAttribute("data-side")).toBe("right"));
   });
 });
+
+describe("Popover 이름", () => {
+  it("이름을 주지 않으면 트리거의 이름으로 읽고, 주면 그것을 쓴다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Popover.Root>
+          <Popover.Trigger>필터</Popover.Trigger>
+          <Popover.Content>내용</Popover.Content>
+        </Popover.Root>
+        <Popover.Root>
+          <Popover.Trigger>정렬</Popover.Trigger>
+          <Popover.Content aria-label="정렬 방법">내용</Popover.Content>
+        </Popover.Root>
+      </>,
+    );
+    await user.click(screen.getByText("필터"));
+    expect(screen.getByRole("group", { name: "필터" })).toBeTruthy();
+    await user.click(screen.getByText("정렬"));
+    expect(screen.getByRole("group", { name: "정렬 방법" })).toBeTruthy();
+  });
+});

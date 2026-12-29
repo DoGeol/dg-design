@@ -36,7 +36,7 @@
 | `kind` | `date` · `local-date-time` · `zoned-date-time` (필수) | 값 타입이 정해진다. `zoned-date-time`은 `timeZone` 필수 |
 | `value`·`defaultValue`·`onValueChange` | `@internationalized/date` 객체 또는 `null` | `CalendarDate` 등. controlled/uncontrolled 중 하나만 |
 | `open`·`defaultOpen`·`onOpenChange` | boolean, `(open: boolean) => void` | 창의 열림. `open`을 주면 앱이 `onOpenChange`를 받아 바꿔야 열리고 닫힌다. 휴대폰의 뒤로 가기로 창만 닫을 때 쓴다 |
-| `label`·`description`·`locale`·`name` | | `name`을 주면 폼 제출에 실린다 |
+| `label`·`description`·`locale`·`name` | `locale`은 기본 `ko-KR` | `name`을 주면 폼 제출에 실린다 |
 | `id` | | 닫힌 버튼에 붙는다. 밖에 둔 `<label htmlFor>`와 앵커가 닿는다 |
 | `size` | `xsmall` · `small` · `medium`(기본) · `large` | 트리거만. 높이는 TextField의 같은 이름 크기와 같다(28·32·40·48, 모바일 밀도에서 앞의 둘은 `medium`) |
 | `hourCycle` | `12` · `24` | 시간 입력과 표시. 넘기지 않으면 `locale`을 따른다 |

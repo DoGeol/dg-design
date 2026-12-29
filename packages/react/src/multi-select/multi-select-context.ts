@@ -22,6 +22,8 @@ export interface MultiSelectContextValue extends Overlay {
   /** 값에 보일 라벨. 지금 목록에 없으면 마지막으로 본 라벨, 그것도 없으면 값 문자열이다. */
   labelOf: (value: string) => React.ReactNode;
   registerOption: (entry: OptionEntry) => () => void;
+  /** 고른 값의 이름을 몰라 닫힌 채로 옵션을 그려 봐야 한다. */
+  probing: boolean;
   typeahead: Typeahead;
   /** 목록을 하단 Sheet로 띄우는지(presentation). */
   sheet: boolean;

@@ -54,7 +54,7 @@ describe("달력이 입력을 따라간다", () => {
   });
 
   it("제어 값이 바뀌면 그 달을 보인다", () => {
-    const ui = (value: CalendarDate) => <DatePicker kind="date" label="Date" open value={value} />;
+    const ui = (value: CalendarDate) => <DatePicker locale="en-US" kind="date" label="Date" open value={value} />;
     const { rerender } = render(ui(new CalendarDate(2026, 9, 27)));
     rerender(ui(new CalendarDate(2024, 2, 29)));
     expect(selected()).toEqual(["2024-02-29"]);
@@ -108,7 +108,7 @@ describe("달력은 날짜만 바꾼다", () => {
   it("서머타임으로 없는 시각이 되어도 고른 날짜를 잃지 않는다", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<DatePicker kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
+    render(<DatePicker locale="en-US" kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
       defaultValue={parseZonedDateTime("2026-03-05T02:30:00-05:00[America/New_York]")} />);
     await user.click(day("2026-03-08"));
     expect(box("Date").value).toBe("03/08/2026");
@@ -178,7 +178,7 @@ describe("오류 문구", () => {
 
   it("값이 바뀌면 거부된 이유를 지운다", async () => {
     const user = userEvent.setup();
-    const ui = (value: CalendarDate) => <DatePicker kind="date" label="Date" value={value} maxValue={new CalendarDate(2026, 10, 20)} />;
+    const ui = (value: CalendarDate) => <DatePicker locale="en-US" kind="date" label="Date" value={value} maxValue={new CalendarDate(2026, 10, 20)} />;
     const { rerender } = render(ui(new CalendarDate(2026, 9, 15)));
     await user.click(trigger());
     await user.clear(box("Date"));
@@ -190,7 +190,7 @@ describe("오류 문구", () => {
   });
 
   it("앱 오류를 닫힌 필드에 잇고 서버 렌더에도 넣는다", () => {
-    const ui = <DatePicker kind="date" id="due" label="마감" defaultValue={null} error="마감일을 고르세요." />;
+    const ui = <DatePicker locale="en-US" kind="date" id="due" label="마감" defaultValue={null} error="마감일을 고르세요." />;
     const server = document.createElement("div");
     server.innerHTML = renderToString(ui);
     const button = server.querySelector("button")!;
@@ -251,9 +251,9 @@ describe("폼", () => {
   it("disabled면 제출하지 않고 readOnly면 제출한다", () => {
     const date = new CalendarDate(2026, 9, 27);
     render(<form>
-      <DatePicker kind="date" label="A" name="a" disabled defaultValue={date} />
-      <DateRangePicker kind="date" label="B" startName="b1" endName="b2" disabled defaultValue={{ start: date, end: date }} />
-      <DatePicker kind="date" label="C" name="c" readOnly defaultValue={date} />
+      <DatePicker locale="en-US" kind="date" label="A" name="a" disabled defaultValue={date} />
+      <DateRangePicker locale="en-US" kind="date" label="B" startName="b1" endName="b2" disabled defaultValue={{ start: date, end: date }} />
+      <DatePicker locale="en-US" kind="date" label="C" name="c" readOnly defaultValue={date} />
     </form>);
     expect([...new FormData(document.querySelector("form")!)]).toEqual([["c", "2026-09-27"]]);
   });
@@ -262,8 +262,8 @@ describe("폼", () => {
     const user = userEvent.setup();
     const onControlled = vi.fn();
     render(<form>
-      <DatePicker kind="date" label="A" name="a" defaultValue={new CalendarDate(2026, 9, 27)} />
-      <DatePicker kind="date" label="B" name="b" value={new CalendarDate(2026, 9, 1)} onValueChange={onControlled} />
+      <DatePicker locale="en-US" kind="date" label="A" name="a" defaultValue={new CalendarDate(2026, 9, 27)} />
+      <DatePicker locale="en-US" kind="date" label="B" name="b" value={new CalendarDate(2026, 9, 1)} onValueChange={onControlled} />
       <button type="reset">초기화</button>
     </form>);
     await user.click(trigger());
@@ -352,7 +352,7 @@ describe("닫기와 확정", () => {
 it("서머타임 중복 시각은 한 묶음으로 이름과 함께 묻는다", async () => {
   const user = userEvent.setup();
   const onValueChange = vi.fn();
-  render(<DatePicker kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
+  render(<DatePicker locale="en-US" kind="zoned-date-time" timeZone="America/New_York" label="Call" defaultOpen onValueChange={onValueChange}
     defaultValue={parseZonedDateTime("2026-10-31T01:30:00-04:00[America/New_York]")} />);
   await user.clear(box("Date"));
   await user.type(box("Date"), "11/01/2026");
@@ -369,7 +369,7 @@ describe("원문과 초안이 함께 움직인다", () => {
   it("깨진 글자는 같은 값의 프리셋을 골라도 지워진다", async () => {
     const user = userEvent.setup();
     const value = { start: new CalendarDate(2026, 3, 1), end: new CalendarDate(2026, 3, 9) };
-    render(<DateRangePicker kind="date" label="Trip" defaultOpen defaultValue={value}
+    render(<DateRangePicker locale="en-US" kind="date" label="Trip" defaultOpen defaultValue={value}
       presets={[{ id: "same", label: "Same", getValue: () => value }]} />);
     await user.type(box("Start"), "9");
     expect(press("Apply").disabled).toBe(true);
@@ -382,7 +382,7 @@ describe("원문과 초안이 함께 움직인다", () => {
   it("화면 폭이 바뀌어 팝오버와 시트가 갈려도 치던 글자가 남는다", async () => {
     const setMobile = stubMedia(false);
     const user = userEvent.setup();
-    render(<DateRangePicker kind="date" label="Trip" defaultOpen defaultValue={{ start: new CalendarDate(2026, 3, 14), end: new CalendarDate(2026, 3, 20) }} />);
+    render(<DateRangePicker locale="en-US" kind="date" label="Trip" defaultOpen defaultValue={{ start: new CalendarDate(2026, 3, 14), end: new CalendarDate(2026, 3, 20) }} />);
     await user.type(box("Start"), "{Backspace}{Backspace}");
     setMobile(true);
     expect(screen.getByRole("dialog").getAttribute("aria-modal")).toBe("true");

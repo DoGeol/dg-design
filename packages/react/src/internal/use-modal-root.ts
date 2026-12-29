@@ -111,7 +111,7 @@ export function useModalRoot({
   // 닫히는 중에 또 누르면 우리가 이미 스택에서 빠져 있어 닫힘을 다시 알리지도 않는다.
   const coveredRef = React.useRef(false);
   const onOverlayPointerDown = React.useCallback(() => {
-    coveredRef.current = getDialogStack().at(-1)?.container !== container;
+    coveredRef.current = getDialogStack().filter((entry) => !entry.passive).at(-1)?.container !== container;
   }, [container]);
   const closesOnPress = React.useCallback(
     () =>

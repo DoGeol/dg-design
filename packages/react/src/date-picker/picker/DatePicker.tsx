@@ -10,7 +10,7 @@ import { Popover } from "../../popover/Popover";
 import { Sheet } from "../../sheet/Sheet";
 import { DatePickerCalendar, DateRangePickerCalendar } from "../calendar";
 import { DatePickerField } from "../field";
-import { getDatePickerMessages, isKorean, serializeDatePickerValue } from "../model";
+import { DEFAULT_LOCALE, getDatePickerMessages, isKorean, serializeDatePickerValue } from "../model";
 import type { DatePickerPreset, DatePickerProps, DateRangePickerProps } from "../model";
 import { errorText, formatValue, offsetLabel } from "./error-text";
 import { isRange, usePickerState, type PickerProps, type Selection } from "./use-picker-state";
@@ -53,7 +53,7 @@ function PanelFooter({ children }: { children: React.ReactNode }) {
 }
 
 function Picker({ props, range }: { props: PickerProps; range: boolean }) {
-  const locale = props.locale ?? "en-US";
+  const locale = props.locale ?? DEFAULT_LOCALE;
   const ko = isKorean(locale);
   const text = getDatePickerMessages(locale, props.messages);
   const mobile = useMobile();

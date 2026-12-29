@@ -4,6 +4,9 @@ import { flushSync } from "react-dom";
 
 import { focusItem, getItems, moveFocus } from "./roving-focus";
 
+/** 옵션 이름은 그리기 전에 알아야 트리거가 비었다가 채워지지 않는다. */
+export const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
 /**
  * 옵션 목록 오버레이(Select·MultiSelect)가 값 타입과 무관하게 공유하는 부분.
  * 값이 하나냐 배열이냐로 갈리는 것(setValue·트리거 라벨·닫힌 상태 typeahead)은
@@ -82,9 +85,8 @@ function isLazy(type: unknown): boolean {
  * 닫힌 상태 typeahead도 목록을 알아야 한다.
  *
  * 한계: 옵션을 사용자 컴포넌트로 감싸면(`<MyOption/>`이 내부에서 Select.Option을 렌더)
- * 여기서 보이지 않는다. 그 구멍은 Option의 마운트 등록(registerOption)이 메우지만,
- * 등록은 한 번 열린 뒤부터 유효하므로 닫힌 상태의 초기 라벨·typeahead까지 원하면
- * 옵션을 Content 아래에 직접 두는 편이 낫다.
+ * 여기서 보이지 않는다. 그 구멍은 Option의 마운트 등록(registerOption)이 메운다. 고른 값의 이름을
+ * 모르면 Content가 닫힌 채로 옵션을 한 번 그려(OptionProbe) 등록시킨다.
  */
 export function collectOptions(
   children: React.ReactNode,
@@ -269,6 +271,8 @@ export function useOptionRegistry(
   registerOption: (entry: OptionEntry) => () => void;
   /** 마지막으로 본 라벨. 서버 검색처럼 옵션이 목록에서 빠진 뒤에도 고른 값의 이름을 보일 때 쓴다. */
   labelOf: (value: string) => React.ReactNode;
+  /** 이름을 모르는 값이 있는지. `""`는 옵션 없이도 "안 고름"으로 쓰므로 목록을 아예 모를 때만 센다. */
+  hasUnknown: (values: readonly string[]) => boolean;
 } {
   const scanned = React.useMemo(() => collectOptions(children, optionType), [children, optionType]);
   const [registered, setRegistered] = React.useState<ReadonlyMap<string, OptionEntry>>(new Map());
@@ -311,6 +315,8 @@ export function useOptionRegistry(
   }, [scanned, registered]);
 
   const labelOf = React.useCallback((value: string) => labelsRef.current.get(value), []);
+  const hasUnknown = (values: readonly string[]) =>
+    values.some((value) => !labelsRef.current.has(value) && (value !== "" || options.length === 0));
 
-  return { options, registerOption, labelOf };
+  return { options, registerOption, labelOf, hasUnknown };
 }

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { Button } from "../button/Button";
 import { mergeRefs } from "../internal/merge-refs";
+import { OptionProbe } from "../internal/option-probe";
 import { closeOnTab, handleOpenKeyDown } from "../internal/select-core";
 import { keepSearchFocus, SelectSearchInput, SelectSearchStatus } from "../internal/select-search";
 import { SelectSheet } from "../internal/select-sheet";
@@ -38,7 +39,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
     );
     const setRef = React.useMemo(() => mergeRefs(ref, panelRef), [ref, panelRef]);
     const emptyId = React.useId();
-    if (!context.present || !context.container) return null;
+    if (!context.present || !context.container) return context.probing ? <OptionProbe>{children}</OptionProbe> : null;
 
     // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
     const triggerId = context.triggerNode?.id || context.triggerId;

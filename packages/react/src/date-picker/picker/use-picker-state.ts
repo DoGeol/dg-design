@@ -5,6 +5,7 @@ import { useFormReset } from "../../internal/select-form";
 import { useControllableState } from "../../internal/use-controllable-state";
 import { useInputDraft, type InputDraft, type InputError, type InputPart } from "../field";
 import {
+  DEFAULT_LOCALE,
   getDatePickerState, isValidTimeZone, serializeDatePickerValue, validateDatePickerPreset,
   validateDatePickerRange, validateDatePickerValue,
 } from "../model";
@@ -47,7 +48,7 @@ export function usePickerState(props: PickerProps, range: boolean) {
     timeZone: props.kind === "zoned-date-time" ? props.timeZone : undefined,
   };
   const inputOptions = {
-    kind: props.kind, locale: props.locale ?? "en-US", hourCycle: props.hourCycle, timeZone: constraints.timeZone,
+    kind: props.kind, locale: props.locale ?? DEFAULT_LOCALE, hourCycle: props.hourCycle, timeZone: constraints.timeZone,
   };
   // 잘못된 timeZone은 today()가 RangeError로 트리를 깨뜨린다 — 오류 보고는 검증(invalid-time-zone)에 맡긴다.
   const timeZone = isValidTimeZone(constraints.timeZone) ? constraints.timeZone : getLocalTimeZone();

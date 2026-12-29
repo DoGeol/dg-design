@@ -85,7 +85,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
-    if (iconOnly && !props["aria-label"] && !props["aria-labelledby"]) {
+    // asChild면 이름을 자식에 바로 적는 일이 흔하다.
+    const named = asChild && React.isValidElement<typeof props>(children) ? { ...children.props, ...props } : props;
+    if (iconOnly && !named["aria-label"] && !named["aria-labelledby"]) {
       devWarn("Button: `iconOnly`는 접근 이름이 필요합니다. `aria-label`(또는 `aria-labelledby`)을 주세요.");
     }
 

@@ -278,3 +278,23 @@ describe("Checkbox ref", () => {
     expect(ref).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Checkbox 부분 선택", () => {
+  it("앱이 값을 쥐고 있으면 눌러도 앱이 준 표시로 남는다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Checkbox indeterminate checked={false} onChange={() => {}}>전체</Checkbox>);
+    const box = screen.getByRole<HTMLInputElement>("checkbox");
+    await user.click(box);
+    expect(box.indeterminate).toBe(true);
+    rerender(<Checkbox indeterminate={false} checked onChange={() => {}}>전체</Checkbox>);
+    expect(box.indeterminate).toBe(false);
+  });
+
+  it("앱이 값을 쥐지 않으면 브라우저가 하던 대로 풀린다", async () => {
+    const user = userEvent.setup();
+    render(<Checkbox indeterminate>전체</Checkbox>);
+    const box = screen.getByRole<HTMLInputElement>("checkbox");
+    await user.click(box);
+    expect([box.indeterminate, box.checked]).toEqual([false, true]);
+  });
+});

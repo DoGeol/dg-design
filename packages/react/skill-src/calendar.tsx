@@ -20,7 +20,7 @@
  * | `value` | `CalendarDate \| null` (필수) | 앱이 갖는다. 밖에서 다른 날로 바꾸면 그 달을 보인다 |
  * | `value`(`RangeCalendar`) | `{ start, end } \| null` | `end`가 `null`이면 끝나는 날을 고르는 중이다 |
  * | `onValueChange` | `(value) => void` (필수) | 기간은 첫 날에 `{ start, end: null }`, 두 번째에 둘 다 채워 부른다. 거꾸로 골라도 순서를 맞춘다 |
- * | `locale` | 기본 `en-US` | 한국어 화면이면 `ko-KR`. 한 주의 첫 요일도 이것이 정한다 |
+ * | `locale` | 기본 `ko-KR` | 한 주의 첫 요일도 이것이 정한다. 문구는 한국어와 영어가 있다 |
  * | `timeZone` | `Asia/Seoul` 등 | "오늘"을 정한다. **서버 렌더링을 하면 적는다.** 없으면 서버와 첫 화면은 UTC의 오늘이다 |
  * | `minValue`·`maxValue` | `CalendarDate` | 밖은 흐리고 포커스가 가지 않는다 |
  * | `isDateUnavailable` | `(date) => boolean` | 취소선. 포커스는 가지만 고를 수 없고, 기간은 이 날을 넘어갈 수 없다 |

@@ -2,6 +2,8 @@
   .dds-table__wrapper {
     width: 100%;
     overflow-x: auto;
+    /* 창(Dialog·Sheet·Popover)의 anywhere를 물려받으면 칸이 한 글자 폭까지 눌려 가로 스크롤이 생기지 않는다. */
+    overflow-wrap: normal;
   }
 
   .dds-table__wrapper:focus-visible {
