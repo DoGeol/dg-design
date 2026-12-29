@@ -107,6 +107,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | --- | --- | --- |
 | [Accordion](references/accordion.md) | `@dg-design/react/accordion` | 제목 줄을 눌러 본문을 펼치는 항목 묶음. 기본은 한 번에 하나, `multiple`이면 여러 개. |
 | [Alert](references/alert.md) | `@dg-design/react/alert` | 화면 안에 계속 남아 있는 인라인 메시지 박스. intent로 의미를 나눈다. |
+| [AppShell](references/app-shell.md) | `@dg-design/react/app-shell` | 앱의 틀. 상단바, 메뉴, 본문의 자리와 "본문으로 바로 가기"를 맡고, 좁은 화면에서 메뉴를 서랍이나 아래 탭으로 바꾼다. |
 | [Avatar](references/avatar.md) | `@dg-design/react/avatar` | 사람·프로젝트를 나타내는 원형 이미지. 이미지가 없거나 실패하면 Fallback이 대신 보인다. |
 | [Badge](references/badge.md) | `@dg-design/react/badge` | 항목의 상태·분류를 짧게 알려 주는 읽기 전용 라벨. |
 | [Breadcrumb](references/breadcrumb.md) | `@dg-design/react/breadcrumb` | 현재 페이지가 계층 어디에 있는지 보여 주고 상위로 이동시키는 경로 표시. |

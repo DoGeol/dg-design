@@ -1,0 +1,249 @@
+@layer dds {
+  /* 상단바와 아래 탭이 붙어 있어, 그대로 두면 포커스나 #주소로 찾아간 곳이 그 뒤에 가린다. 앱은 :root에서 두 변수를 바꾼다. */
+  html:has(.dds-app-shell__header) {
+    scroll-padding-block-start: calc(var(--dds-app-shell-header-height, 3.5rem) + env(safe-area-inset-top, 0px) + var(--dds-dimension-x2));
+  }
+
+  .dds-app-shell {
+    --_header: calc(var(--dds-app-shell-header-height, 3.5rem) + env(safe-area-inset-top, 0px));
+    display: grid;
+    grid-template: var(--_header) minmax(0, 1fr) / var(--dds-app-shell-nav-width, 15rem) minmax(0, 1fr);
+    min-height: 100dvh;
+    background-color: var(--dds-color-bg-layer-base);
+    color: var(--dds-color-fg-neutral);
+  }
+  .dds-app-shell--menu_icon {
+    grid-template-columns: var(--dds-app-shell-nav-width, 5.5rem) minmax(0, 1fr);
+  }
+  .dds-app-shell:not(:has(> .dds-app-shell__header)) {
+    --_header: 0px;
+  }
+  .dds-app-shell:not(:has(> .dds-app-shell__nav)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dds-app-shell__skip {
+    position: fixed;
+    top: calc(var(--dds-dimension-x2) + env(safe-area-inset-top, 0px));
+    left: var(--dds-dimension-x2);
+    z-index: 11;
+    padding: var(--dds-dimension-x2) var(--dds-dimension-x3);
+    border-radius: var(--dds-radius-r2);
+    background-color: var(--dds-color-bg-layer-floating);
+    box-shadow: var(--dds-shadow-overlay);
+    color: var(--dds-color-fg-brand);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+  .dds-app-shell__skip:not(:focus) {
+    translate: 0 -200%;
+    /* 넓게 번지는 그림자는 화면 위에서도 비친다. */
+    box-shadow: none;
+  }
+  .dds-app-shell__skip:focus-visible {
+    outline: 2px solid var(--dds-color-stroke-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .dds-app-shell__header {
+    /* sticky는 자기 격자 칸을 벗어나지 못한다. 첫 줄에만 두면 스크롤할 때 함께 올라가므로 끝까지 걸치고 위에 붙인다. */
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x3);
+    min-width: 0;
+    height: var(--_header);
+    padding: env(safe-area-inset-top, 0px) var(--dds-dimension-x5) 0;
+    border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
+    background-color: var(--dds-color-bg-layer-default);
+  }
+  .dds-app-shell__menu-button {
+    display: none;
+  }
+
+  .dds-app-shell__nav {
+    grid-area: 2 / 1;
+    position: sticky;
+    top: var(--_header);
+    z-index: 9;
+    align-self: start;
+    box-sizing: border-box;
+    height: calc(100dvh - var(--_header));
+    padding: var(--dds-dimension-x3);
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--dds-color-stroke-neutral-weak);
+    background-color: var(--dds-color-bg-layer-default);
+  }
+  .dds-app-shell__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dds-dimension-x4);
+  }
+  .dds-app-shell__nav-label {
+    display: block;
+    padding: var(--dds-dimension-x1) var(--dds-dimension-x2_5);
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+    font-weight: var(--dds-font-weight-semibold);
+  }
+  .dds-app-shell__nav-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dds-app-shell__nav-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x2_5);
+    min-height: max(2.375rem, var(--dds-size-touch-target));
+    padding: var(--dds-dimension-x1) var(--dds-dimension-x2_5);
+    border-radius: var(--dds-radius-r2);
+    color: var(--dds-color-fg-neutral);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+    text-decoration: none;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    transition: background-color var(--dds-duration-fast) var(--dds-easing-out);
+  }
+  .dds-app-shell__nav-item > svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  @media (hover: hover) {
+    .dds-app-shell__nav-item:hover {
+      background-color: var(--dds-color-bg-transparent-hover);
+    }
+  }
+  .dds-app-shell__nav-item:active {
+    background-color: var(--dds-color-bg-transparent-pressed);
+  }
+  .dds-app-shell__nav-item[aria-current="page"] {
+    background-color: var(--dds-color-bg-brand-weak);
+    color: var(--dds-color-fg-brand);
+    font-weight: var(--dds-font-weight-semibold);
+  }
+  .dds-app-shell__nav-item:focus-visible {
+    outline: 2px solid var(--dds-color-stroke-focus-ring);
+    /* 메뉴는 넘치는 것을 자른다. 바깥 링은 양 끝이 잘린다. */
+    outline-offset: -2px;
+  }
+
+  .dds-app-shell--menu_icon > .dds-app-shell__nav {
+    padding-inline: var(--dds-dimension-x2);
+  }
+  .dds-app-shell--menu_icon .dds-app-shell__nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--dds-dimension-x0_5);
+    min-height: 3.625rem;
+    padding-inline: var(--dds-dimension-x0_5);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+    text-align: center;
+  }
+
+  .dds-app-shell__main {
+    grid-area: 2 / -2 / auto / -1;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--dds-dimension-x8) var(--dds-dimension-x6) var(--dds-dimension-x12);
+    /* 붙어 있는 표 머리글이 상단바 뒤로 들어가지 않게 한다. */
+    --dds-data-table-sticky-top: var(--_header);
+  }
+  /* 바로 가기가 포커스를 옮겨 준 자리다. 조작하는 것이 아니라 링을 그리지 않는다. */
+  .dds-app-shell__main:focus-visible {
+    outline: none;
+  }
+
+  .dds-sheet__content.dds-app-shell__drawer {
+    width: min(17.5rem, calc(100% - var(--dds-dimension-x8)));
+  }
+  .dds-app-shell__drawer .dds-app-shell__nav-item {
+    min-height: 2.75rem;
+  }
+
+  /* AppShell.tsx의 NARROW와 같은 값이어야 한다. */
+  @media (max-width: 40rem) {
+    html:has(.dds-app-shell--menu_icon) {
+      scroll-padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px) + var(--dds-dimension-x2));
+    }
+
+    .dds-app-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dds-app-shell--menu_icon:has(> .dds-app-shell__nav) {
+      --_tabs: calc(4rem + env(safe-area-inset-bottom, 0px));
+      grid-template-rows: var(--_header) minmax(0, 1fr) var(--_tabs);
+    }
+    .dds-app-shell__header {
+      gap: var(--dds-dimension-x2);
+      padding-inline: var(--dds-dimension-x4);
+    }
+    .dds-app-shell__main {
+      padding: var(--dds-dimension-x5) var(--dds-dimension-x4) var(--dds-dimension-x8);
+    }
+
+    .dds-app-shell--menu_list > .dds-app-shell__nav {
+      display: none;
+    }
+    .dds-app-shell:has(> .dds-app-shell__nav) .dds-app-shell__menu-button {
+      display: inline-flex;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-inline-start: calc(var(--dds-dimension-x3) * -1);
+    }
+
+    .dds-app-shell--menu_icon > .dds-app-shell__nav {
+      grid-area: 1 / 1 / -1 / -1;
+      top: auto;
+      bottom: 0;
+      align-self: end;
+      display: flex;
+      height: auto;
+      min-height: var(--_tabs);
+      padding: var(--dds-dimension-x1_5) var(--dds-dimension-x2) calc(var(--dds-dimension-x1_5) + env(safe-area-inset-bottom, 0px));
+      border: 0;
+      border-top: 1px solid var(--dds-color-stroke-neutral-weak);
+    }
+    .dds-app-shell--menu_icon :is(.dds-app-shell__groups, .dds-app-shell__nav-group, .dds-app-shell__nav-list) {
+      display: contents;
+    }
+    .dds-app-shell--menu_icon .dds-app-shell__nav-list > li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .dds-app-shell--menu_icon .dds-app-shell__nav-label {
+      display: none;
+    }
+    .dds-app-shell--menu_icon .dds-app-shell__nav-item {
+      min-height: 3.125rem;
+    }
+    .dds-app-shell--menu_icon .dds-app-shell__nav-item[aria-current="page"] {
+      background-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .dds-app-shell__nav-item[aria-current="page"] {
+      border: var(--dds-dimension-x0_5) solid Highlight;
+    }
+  }
+
+  @media print {
+    .dds-app-shell {
+      display: block;
+    }
+    .dds-app-shell > :is(.dds-app-shell__skip, .dds-app-shell__header, .dds-app-shell__nav) {
+      display: none;
+    }
+  }
+}

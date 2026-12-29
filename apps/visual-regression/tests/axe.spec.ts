@@ -21,6 +21,24 @@ async function violations(page: Page, selector: string) {
   }, selector);
 }
 
+for (const [story, width] of [["list", 1000], ["list", 390], ["icons", 390]] as const)
+  test(`AppShell ${story} ${width}px가 axe를 통과한다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`/iframe.html?id=appshell--${story}&viewMode=story`);
+    await expect(page.getByRole("main")).toBeVisible();
+    expect(await violations(page, "#storybook-root")).toEqual([]);
+    const button = page.getByRole("button", { name: "메뉴 열기" });
+    if (!(await button.isVisible())) return;
+    await button.click();
+    expect(await violations(page, '[role="dialog"]')).toEqual([]);
+  });
+
+test("Sortable 보드가 axe를 통과한다", async ({ page }) => {
+  await page.goto("/iframe.html?id=sortable--board&viewMode=story");
+  await expect(page.getByRole("list", { name: "할 일" })).toBeVisible();
+  expect(await violations(page, "#storybook-root")).toEqual([]);
+});
+
 for (const [name, story, trigger] of [
   ["DatePicker 한 달", "datepicker--functional-demo", /방문 날짜/],
   ["DateRangePicker 두 달", "daterangepicker--functional-demo", /여행 기간/],
