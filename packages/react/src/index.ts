@@ -447,14 +447,20 @@ export {
 export { Slider, type SliderProps } from "./slider/Slider";
 export {
   moveItem,
+  moveBetween,
   Sortable,
+  SortableGroup,
   SortableHandle,
   SortableItem,
   SortableMoveButtons,
   SortableRoot,
+  useSortableMoves,
+  type SortableGroupProps,
   type SortableHandleProps,
   type SortableItemProps,
   type SortableMessages,
+  type SortableMove,
+  type SortablePosition,
   type SortableRootProps,
 } from "./sortable/Sortable";
 export { Spinner, type SpinnerProps } from "./spinner/Spinner";
