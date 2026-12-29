@@ -86,6 +86,16 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   ),
 };
 
+/** 모바일 밀도에서는 위에 뜬다. 기능 테스트(app-gaps.spec.ts)가 이 스토리와 버튼 문구를 쓴다. */
+export const PlacementDemo: StoryObj<typeof meta> = {
+  name: "Placement demo",
+  render: () => (
+    <Toast.Provider placement="auto">
+      <FunctionalDemoContent />
+    </Toast.Provider>
+  ),
+};
+
 function ActionDemoContent() {
   const toast = useToast();
   const [undone, setUndone] = React.useState(0);

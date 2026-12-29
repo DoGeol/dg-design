@@ -461,3 +461,28 @@ describe("Toast action", () => {
     expect(document.querySelector(".dds-toast__action")).toBeNull();
   });
 });
+
+describe("Toast placement", () => {
+  const root = document.documentElement;
+  const viewport = () => document.querySelector(".dds-toast__viewport")!;
+  afterEach(() => root.removeAttribute("data-dds-density"));
+
+  it("auto는 모바일 밀도에서만 위에 뜨고, 밀도를 따라 바뀐다", async () => {
+    render(<Toast.Provider placement="auto">{null}</Toast.Provider>);
+    expect(viewport().hasAttribute("data-top")).toBe(false);
+    await act(async () => {
+      root.dataset.ddsDensity = "mobile";
+    });
+    expect(viewport().hasAttribute("data-top")).toBe(true);
+  });
+
+  it("기본은 모바일 밀도에서도 아래고, top은 늘 위다", () => {
+    root.dataset.ddsDensity = "mobile";
+    const { unmount } = render(<Toast.Provider>{null}</Toast.Provider>);
+    expect(viewport().hasAttribute("data-top")).toBe(false);
+    unmount();
+    root.removeAttribute("data-dds-density");
+    render(<Toast.Provider placement="top">{null}</Toast.Provider>);
+    expect(viewport().hasAttribute("data-top")).toBe(true);
+  });
+});

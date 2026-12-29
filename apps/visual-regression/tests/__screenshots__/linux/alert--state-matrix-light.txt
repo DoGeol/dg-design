@@ -11,6 +11,14 @@ dds-alert__body | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | 
 dds-alert__title | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-alert__description | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-alert__close | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-alert dds-alert--intent_brand dds-alert--variant_plain | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-alert__icon | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-icon dds-icon--size_20 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-alert__body | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-alert__title | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert dds-alert--intent_neutral | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
 dds-alert__icon | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_20 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -24,6 +32,14 @@ dds-alert__body | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | 
 dds-alert__title | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert__close | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert dds-alert--intent_neutral dds-alert--variant_plain | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__icon | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-icon dds-icon--size_20 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__body | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__title | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert dds-alert--intent_critical | rgb(155, 28, 34) | rgb(255, 237, 235) | none | rgb(155, 28, 34) | none
 dds-alert__icon | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
@@ -37,6 +53,14 @@ dds-alert__body | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) 
 dds-alert__title | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-alert__description | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-alert__close | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-alert dds-alert--intent_critical dds-alert--variant_plain | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-alert__icon | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-alert__body | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-alert__title | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert dds-alert--intent_positive | rgb(25, 102, 35) | rgb(237, 249, 237) | none | rgb(25, 102, 35) | none
 dds-alert__icon | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
 dds-icon dds-icon--size_20 | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
@@ -50,6 +74,14 @@ dds-alert__body | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) 
 dds-alert__title | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
 dds-alert__description | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
 dds-alert__close | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-alert dds-alert--intent_positive dds-alert--variant_plain | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-alert__icon | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-icon dds-icon--size_20 | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-alert__body | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-alert__title | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(25, 102, 35) | rgba(0, 0, 0, 0) | none | rgb(25, 102, 35) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert dds-alert--intent_warning | rgb(106, 81, 21) | rgb(252, 244, 229) | none | rgb(106, 81, 21) | none
 dds-alert__icon | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
 dds-icon dds-icon--size_20 | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
@@ -63,6 +95,14 @@ dds-alert__body | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) 
 dds-alert__title | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
 dds-alert__description | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
 dds-alert__close | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-alert dds-alert--intent_warning dds-alert--variant_plain | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-alert__icon | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-icon dds-icon--size_20 | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-alert__body | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-alert__title | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(106, 81, 21) | rgba(0, 0, 0, 0) | none | rgb(106, 81, 21) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-alert dds-alert--intent_informative | rgb(23, 88, 145) | rgb(233, 243, 255) | none | rgb(23, 88, 145) | none
 dds-alert__icon | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
 dds-icon dds-icon--size_20 | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
@@ -76,3 +116,11 @@ dds-alert__body | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) 
 dds-alert__title | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
 dds-alert__description | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
 dds-alert__close | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-alert dds-alert--intent_informative dds-alert--variant_plain | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-alert__icon | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-icon dds-icon--size_20 | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-alert__body | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-alert__title | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-alert__description | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-alert__actions | rgb(23, 88, 145) | rgba(0, 0, 0, 0) | none | rgb(23, 88, 145) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none

@@ -2,7 +2,11 @@ import * as React from "react";
 
 import type { ModalRoot } from "../internal/use-modal-root";
 
-export type DialogContextValue = ModalRoot;
+export interface DialogContextValue extends ModalRoot {
+  /** 화면 아래에 붙는 Sheet로 그린다. */
+  sheet?: boolean;
+  closeOnOverlayClick?: boolean | undefined;
+}
 
 export const DialogContext = React.createContext<DialogContextValue | undefined>(undefined);
 

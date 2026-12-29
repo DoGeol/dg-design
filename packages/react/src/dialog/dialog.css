@@ -98,6 +98,10 @@
     justify-content: flex-end;
     gap: var(--dds-dimension-x2);
   }
+  /* 아래 창에서는 엄지로 누르기 쉽게 폭을 나눠 채운다. */
+  .dds-sheet__content > .dds-dialog__actions > * {
+    flex: 1;
+  }
 
   @keyframes dds-dialog-content-in {
     from {

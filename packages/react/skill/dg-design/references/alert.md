@@ -22,6 +22,7 @@
 | prop | 값 | 메모 |
 | --- | --- | --- |
 | `intent` | `neutral`(기본) · `brand` · `critical` · `positive` · `warning` · `informative` | `critical`만 `role="alert"`, 나머지는 `role="status"` |
+| `variant` | `default`(기본) · `plain` | `plain`은 면 없이 왼쪽 선만 긋는다. 표와 목록이 많아 색 면이 내용보다 먼저 보이는 화면에 쓴다 |
 | `title` | ReactNode | 굵은 제목 |
 | `description` | ReactNode | 본문. 오류 목록(`<ul>`) 같은 블록도 넣을 수 있다 |
 | `actions` | ReactNode | 본문 아래 가로 배치(주로 Button) |

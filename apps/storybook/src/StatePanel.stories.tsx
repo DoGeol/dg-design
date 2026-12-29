@@ -97,6 +97,28 @@ export const StateMatrix: Story = {
         </StatePanel.Actions>
       </StatePanel.Root>
       <StatePanel.Loading variant="plain" label="회원 목록을 불러오는 중입니다..." />
+
+      {/* 목록의 한 행 높이. 좁은 카드에서는 버튼이 아래로 내려간다. */}
+      {[undefined, 260].map((width) => (
+        <div key={width ?? "wide"} style={{ width }}>
+          <StatePanel.Root variant="inline">
+            <StatePanel.Title>문의를 불러오지 못했습니다</StatePanel.Title>
+            <StatePanel.Description>잠시 뒤 다시 시도해 주세요.</StatePanel.Description>
+            <StatePanel.Actions>
+              <Button variant="outline" intent="neutral" size="small">
+                다시 시도
+              </Button>
+            </StatePanel.Actions>
+          </StatePanel.Root>
+          <StatePanel.Root variant="inline">
+            <StatePanel.Icon>
+              <InfoIcon size={20} />
+            </StatePanel.Icon>
+            <StatePanel.Title>새 문의가 없습니다</StatePanel.Title>
+          </StatePanel.Root>
+          <StatePanel.Loading variant="inline" label="문의를 불러오는 중입니다..." />
+        </div>
+      ))}
     </div>
   ),
 };

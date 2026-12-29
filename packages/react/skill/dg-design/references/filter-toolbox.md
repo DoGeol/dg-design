@@ -19,7 +19,7 @@
 
 | 부품 | 메모 |
 | --- | --- |
-| `FilterToolbox.Root` | `role="group"`. `aria-label` 또는 `aria-labelledby` 필수 |
+| `FilterToolbox.Root` | `role="group"`. `aria-label` 또는 `aria-labelledby` 필수. `flush`는 끝에 둔 ghost 버튼의 글자를 묶음 끝에 맞춘다. `flush`를 준 표 위에 쓴다 |
 | `FilterToolbox.Chips` | 칩 영역(줄바꿈) |
 | `FilterToolbox.Count` | 결과 수. `role="status"`라 바뀔 때 읽힌다 |
 | `FilterToolbox.Actions` | 오른쪽 행동(초기화 등) |

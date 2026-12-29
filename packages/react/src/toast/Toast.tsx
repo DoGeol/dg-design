@@ -16,6 +16,7 @@ import { prefersReducedMotion, springTiming } from "../internal/motion-tokens";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { usePresence } from "../internal/use-presence";
 import { useReorderFlip } from "../internal/use-reorder-flip";
+import { useMobileDensity } from "../internal/use-sheet-presentation";
 import { Spinner } from "../spinner/Spinner";
 
 const toastItem = cva("dds-toast", {
@@ -144,10 +145,15 @@ export interface ToastProviderProps {
    * 건너뛰므로 그동안은 이보다 많이 보일 수 있다.
    */
   max?: number;
+  /**
+   * 뜨는 자리. `top`은 위쪽 가운데, `auto`는 루트의 모바일 밀도에서만 `top`이다. 휴대폰에서는 토스트가 폭을 거의
+   * 다 차지해 아래에 고정한 버튼을 가린다. 기본은 `bottom-end`(오른쪽 아래)다.
+   */
+  placement?: "bottom-end" | "top" | "auto";
   children?: React.ReactNode;
 }
 
-export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, children }: ToastProviderProps) {
+export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, placement = "bottom-end", children }: ToastProviderProps) {
   const [entries, setEntries] = React.useState<ToastEntry[]>([]);
   const [viewport, setViewport] = React.useState<HTMLElement | null>(null);
   /** 사용자가 붙잡고 있는(hover·포커스·끌기) 토스트. 개수 초과로 밀어내지 않는다. */
@@ -170,6 +176,12 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, childr
       setViewport(null);
     };
   }, []);
+
+  const mobile = useMobileDensity(placement === "auto");
+  const top = placement === "top" || mobile;
+  React.useEffect(() => {
+    viewport?.toggleAttribute("data-top", top);
+  }, [viewport, top]);
 
   /** 펼쳐 달라는(마우스·포커스) 토스트들. */
   const expandingRef = React.useRef(new Set<number>());

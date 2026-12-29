@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getDialogStack, registerNotificationLayer } from "../internal/dialog-stack";
 import { Dialog, DialogActions } from "./Dialog";
@@ -357,5 +357,63 @@ describe("Dialog presence", () => {
       </Dialog.Root>,
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("Dialog presentation", () => {
+  const root = document.documentElement;
+  afterEach(() => root.removeAttribute("data-dds-density"));
+  const view = (props: Partial<React.ComponentProps<typeof Dialog.Root>> = {}, role?: "alertdialog") => (
+    <Dialog.Root presentation="auto" {...props}>
+      <Dialog.Trigger>열기</Dialog.Trigger>
+      <Dialog.Overlay />
+      <Dialog.Content {...(role && { role })}>
+        <Dialog.Title>연락처</Dialog.Title>
+        <input aria-label="번호" />
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+  const handle = () => document.querySelector(".dds-sheet__handle");
+
+  it("모바일 밀도에서만 아래 창이고, 이름은 그대로 이어진다", async () => {
+    const user = userEvent.setup();
+    root.dataset.ddsDensity = "mobile";
+    render(view());
+    await user.click(screen.getByText("열기"));
+    const dialog = screen.getByRole("dialog", { name: "연락처" });
+    expect(dialog.dataset.side).toBe("bottom");
+    expect(handle()).toBeTruthy();
+    await user.keyboard("{Escape}");
+    act(() => root.removeAttribute("data-dds-density"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByText("열기"));
+    expect(screen.getByRole("dialog").className).toContain("dds-dialog__content");
+  });
+
+  it("처음부터 열려 있어도 모바일이면 아래 창이다", () => {
+    root.dataset.ddsDensity = "mobile";
+    render(view({ defaultOpen: true }));
+    expect(screen.getByRole("dialog").dataset.side).toBe("bottom");
+  });
+
+  it("열려 있는 동안 밀도가 바뀌어도 모양과 적던 내용이 남는다", async () => {
+    const user = userEvent.setup();
+    render(view());
+    await user.click(screen.getByText("열기"));
+    await user.type(screen.getByLabelText("번호"), "010");
+    await act(async () => {
+      root.dataset.ddsDensity = "mobile";
+    });
+    expect(screen.getByRole("dialog").dataset.side).toBeUndefined();
+    expect(screen.getByLabelText<HTMLInputElement>("번호").value).toBe("010");
+  });
+
+  it("바깥을 눌러 닫히지 않는 창은 손잡이가 없다", () => {
+    const { unmount } = render(view({ defaultOpen: true, presentation: "sheet" }, "alertdialog"));
+    expect(screen.getByRole("alertdialog").dataset.side).toBe("bottom");
+    expect(handle()).toBeNull();
+    unmount();
+    render(view({ defaultOpen: true, presentation: "sheet", closeOnOverlayClick: false }));
+    expect(handle()).toBeNull();
   });
 });

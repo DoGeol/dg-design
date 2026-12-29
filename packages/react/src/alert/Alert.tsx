@@ -20,9 +20,14 @@ const alert = cva("dds-alert", {
       warning: "dds-alert--intent_warning",
       informative: "dds-alert--intent_informative",
     },
+    variant: {
+      default: "",
+      plain: "dds-alert--variant_plain",
+    },
   },
   defaultVariants: {
     intent: "neutral",
+    variant: "default",
   },
 });
 
@@ -90,6 +95,8 @@ const hasContent = (node: React.ReactNode) => node != null && typeof node !== "b
 export interface AlertProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children" | "role"> {
   intent?: AlertIntent;
+  /** `plain`은 면을 칠하지 않고 왼쪽 선만 긋는다. 표와 목록이 많아 색 면이 내용보다 먼저 보이는 화면에 쓴다. */
+  variant?: "default" | "plain";
   /** 제목. 굵게 렌더된다. */
   title?: React.ReactNode;
   /** 본문. 생략 가능. */
@@ -107,6 +114,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     {
       className,
       intent = "neutral",
+      variant,
       title,
       description,
       actions,
@@ -119,7 +127,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     return (
       <div
         ref={ref}
-        className={clsx(alert({ intent }), className)}
+        className={clsx(alert({ intent, variant }), className)}
         {...props}
         role={ALERT_ROLE[intent]}
       >
