@@ -158,6 +158,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Tabs](references/tabs.md) | `@dg-design/react/tabs` | 같은 화면 안에서 관련 패널을 전환하는 탭. 포커스가 닿으면 곧바로 활성화된다. |
 | [TextArea](references/text-area.md) | `@dg-design/react/text-area` | 여러 줄 텍스트 입력. 자동 높이 조절(autoResize)과 글자 수 표시(showCount)를 지원한다. |
 | [TextField](references/text-field.md) | `@dg-design/react/text-field` | 한 줄 텍스트 입력. 이메일·비밀번호·검색 등 type과 앞뒤 장식(prefix·suffix)을 지원한다. |
+| [TimeField](references/time-field.md) | `@dg-design/react/time-field` | 시각을 치거나 목록에서 고르는 칸. 끝 시각에는 걸리는 시간이 함께 보인다. |
 | [Toast](references/toast.md) | `@dg-design/react/toast` | 행동 결과를 잠깐 알리는 알림 — Provider 하나와 `useToast()` 훅. |
 | [ToggleGroup](references/toggle-group.md) | `@dg-design/react/toggle-group` | 편집 화면이나 도구 모음에서 보기 옵션을 하나 또는 여러 개 고르는 토글 묶음. |
 | [Tooltip](references/tooltip.md) | `@dg-design/react/tooltip` | 아이콘 버튼 같은 요소에 붙는 짧은 라벨 — 비인터랙티브 텍스트만. |
