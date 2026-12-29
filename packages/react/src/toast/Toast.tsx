@@ -191,15 +191,24 @@ export function ToastProvider({ closeLabel = "닫기", max = DEFAULT_MAX, placem
   const [tapped, setTapped] = React.useState(false);
 
   const setExpandedBy = React.useCallback((id: number, on: boolean) => {
-    if (on) expandingRef.current.add(id);
-    else expandingRef.current.delete(id);
-    clearTimeout(collapseTimerRef.current);
-    if (on) setExpanding(true);
-    else if (expandingRef.current.size === 0) {
+    const ids = expandingRef.current;
+    if (on) {
+      ids.add(id);
+      clearTimeout(collapseTimerRef.current);
+      setExpanding(true);
+    } else if (ids.delete(id) && ids.size === 0) {
+      clearTimeout(collapseTimerRef.current);
       collapseTimerRef.current = setTimeout(() => setExpanding(false), COLLAPSE_DELAY_MS);
     }
   }, []);
-  React.useEffect(() => () => clearTimeout(collapseTimerRef.current), []);
+  // 사라질 때는 여기가 토스트들의 정리보다 먼저 돈다. 비워 두어야 뒤이은 정리가 타이머를 새로 걸지 않는다.
+  React.useEffect(() => {
+    const ids = expandingRef.current;
+    return () => {
+      clearTimeout(collapseTimerRef.current);
+      ids.clear();
+    };
+  }, []);
 
   // 버튼이 있거나 실패를 알리는 토스트는 가리지 않는다. 퇴장 중인 것도 세어, 앞의 것이 닫히는 동안 뒤의 것이 튀지 않게 한다.
   const stackable = entries.length > 1 && !entries.some((e) => e.action || e.intent === "critical");

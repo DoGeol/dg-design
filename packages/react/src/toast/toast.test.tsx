@@ -453,6 +453,17 @@ describe("Toast action", () => {
     expect(screen.queryByText("옮겼다")).toBeNull();
   });
 
+  it("펼쳐 둔 채 Provider가 사라지면 접는 타이머를 남기지 않는다", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderWithProvider(<Trigger options={{ title: "저장했다" }} />);
+    await user.click(screen.getByRole("button", { name: "띄우기" }));
+    await user.hover(screen.getByText("저장했다"));
+    const timers = vi.spyOn(globalThis, "setTimeout");
+    unmount();
+    expect(timers.mock.calls.filter(([, delay]) => delay === 100)).toEqual([]);
+    timers.mockRestore();
+  });
+
   it("action이 없으면 행동 버튼을 그리지 않는다", async () => {
     const user = userEvent.setup();
     renderWithProvider(<Trigger options={{ title: "저장했다" }} />);
