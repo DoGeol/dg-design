@@ -19,7 +19,7 @@
   }
 
   /* 끄는 동안 비켜 서는 항목. 놓을 때는 속성이 먼저 빠져 이 전환이 끼어들지 않는다. */
-  .dds-sortable[data-sorting] > .dds-sortable__item:not([data-dragging]) {
+  .dds-sortable[data-sorting]:not(.dds-sortable--grouped) > .dds-sortable__item:not([data-dragging]) {
     transition: translate var(--dds-duration-base) var(--dds-easing-out);
   }
   .dds-sortable[data-sorting] {
@@ -30,6 +30,33 @@
     z-index: 1;
     background-color: var(--dds-color-bg-layer-floating);
     box-shadow: var(--dds-shadow-overlay);
+  }
+
+  /* 목록 사이로 끄는 카드. 넘치는 것을 자르는 칸 밖으로도 나가야 해서 화면에 띄운다. 카드 모양은 앱이 정하므로 그보다 앞서게 한다. */
+  .dds-sortable--grouped:not([data-disabled]) > .dds-sortable__item {
+    cursor: grab;
+    user-select: none;
+  }
+  .dds-sortable__item[data-flying] {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    z-index: var(--dds-z-overlay);
+    box-sizing: border-box !important;
+    width: var(--_w) !important;
+    height: var(--_h) !important;
+    margin: 0 !important;
+    translate: var(--_x) var(--_y);
+    background-color: var(--dds-color-bg-layer-floating) !important;
+    box-shadow: var(--dds-shadow-overlay) !important;
+    pointer-events: none;
+    cursor: grabbing;
+  }
+  /* 놓일 자리. */
+  .dds-sortable__slot {
+    box-sizing: border-box;
+    flex: none;
+    border: 1px dashed var(--dds-color-fg-brand);
+    border-radius: var(--dds-radius-r2);
   }
 
   .dds-sortable__handle {
@@ -69,7 +96,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dds-sortable[data-sorting] > .dds-sortable__item:not([data-dragging]) {
+    .dds-sortable[data-sorting]:not(.dds-sortable--grouped) > .dds-sortable__item:not([data-dragging]) {
       transition: none;
     }
   }

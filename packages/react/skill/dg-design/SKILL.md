@@ -148,7 +148,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Sheet](references/sheet.md) | `@dg-design/react/sheet` | 화면 가장자리에서 슬라이드해 들어오는 모달 패널 — 옆 상세 패널(side view)과 모바일 하단 시트. |
 | [Skeleton](references/skeleton.md) | `@dg-design/react/skeleton` | 콘텐츠가 올 자리를 같은 모양으로 미리 잡아 두는 로딩 자리표시자. 글자에 맞춘 줄, 금방 끝나면 보이지 않는 묶음까지. |
 | [Slider](references/slider.md) | `@dg-design/react/slider` | 범위 안의 숫자 하나를 드래그로 고르는 슬라이더. |
-| [Sortable](references/sortable.md) | `@dg-design/react/sortable` | 끌거나 버튼·키보드로 순서를 바꾸는 세로 목록. 외부 라이브러리 없음. |
+| [Sortable](references/sortable.md) | `@dg-design/react/sortable` | 끌거나 버튼·키보드로 순서를 바꾸는 세로 목록. 목록 사이로도 옮긴다(칸반 보드). 외부 라이브러리 없음. |
 | [Spinner](references/spinner.md) | `@dg-design/react/spinner` | 끝나는 시점을 모르는 짧은 대기를 나타내는 회전 표시. |
 | [StatePanel](references/state-panel.md) | `@dg-design/react/state-panel` | 영역 전체가 비었거나 불러오는 중이거나 실패했을 때 그 자리에 채우는 상태 안내 패널. |
 | [Switch](references/switch.md) | `@dg-design/react/switch` | 누르는 즉시 적용되는 켜기/끄기 설정 스위치. |

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -222,7 +222,8 @@ describe("TextArea showCount", () => {
     await user.type(textarea, "cd");
     expect(countOf()).toBe("4");
     await user.click(screen.getByRole("button", { name: "초기화" }));
-    expect(countOf()).toBe("2");
+    // 값은 reset 이벤트가 끝난 다음에 읽는다. 바쁜 컴퓨터에서는 click보다 늦다.
+    await waitFor(() => expect(countOf()).toBe("2"));
   });
 
   it("variant 클래스는 showCount wrapper가 아니라 textarea에 붙고 Field 연결은 그대로다", () => {
