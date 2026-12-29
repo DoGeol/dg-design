@@ -31,6 +31,10 @@
     margin-inline-start: auto;
   }
 
+  .dds-filter-toolbox--flush > .dds-filter-toolbox__actions > .dds-button--variant_ghost:last-child {
+    margin-inline-end: calc(-1 * var(--dds-button-inset));
+  }
+
   /* 모바일: 결과 수·초기화는 칩 다음 줄. 칩 줄 간격 12는 칩 조작 영역 44(위아래 6씩)가 겹치지 않는 간격이다. */
   [data-dds-density="mobile"] .dds-filter-toolbox__chips {
     flex-basis: 100%;

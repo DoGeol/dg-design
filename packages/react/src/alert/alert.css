@@ -123,9 +123,25 @@
     inset: calc((100% - var(--dds-size-touch-target)) / 2);
   }
 
-  /* intent: local variables only, no variant layer — Alert has a single visual
-     treatment (bg-{intent}-weak + fg-{intent}), unlike Badge's solid/weak/outline.
-     Badge의 2층 구조에서 variant 층이 1개로 줄어든 형태. */
+  .dds-alert--variant_plain {
+    padding: var(--dds-dimension-x1) 0 var(--dds-dimension-x1) var(--dds-dimension-x3_5);
+    border-inline-start: var(--dds-dimension-x0_5) solid currentcolor;
+    border-radius: 0;
+    background-color: transparent;
+  }
+  /* 면이 없으면 본문은 둘레의 글과 같은 색으로 읽힌다. 뜻은 선과 아이콘, 제목이 나른다. */
+  .dds-alert--variant_plain .dds-alert__description {
+    color: var(--dds-color-fg-neutral);
+  }
+  .dds-alert--variant_plain .dds-alert__actions {
+    margin-top: 0;
+  }
+  /* ghost 버튼은 안쪽 여백만큼 당겨 글자를 본문과 같은 세로줄에 맞춘다. */
+  .dds-alert--variant_plain .dds-alert__actions > .dds-button--variant_ghost:first-child {
+    margin-inline-start: calc(-1 * var(--dds-button-inset));
+  }
+
+  /* intent는 지역 변수만 정한다. */
   .dds-alert--intent_brand {
     --dds-alert-bg: var(--dds-color-bg-brand-weak);
     --dds-alert-fg: var(--dds-color-fg-brand);

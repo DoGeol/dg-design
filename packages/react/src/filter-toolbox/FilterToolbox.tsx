@@ -6,7 +6,10 @@ type DivProps = React.HTMLAttributes<HTMLDivElement>;
 
 /** 묶음 이름은 필수다 — 칩만 늘어선 group은 무엇을 거르는지 읽히지 않는다. */
 export type FilterToolboxRootProps = Omit<DivProps, "role" | "aria-label" | "aria-labelledby"> &
-  ({ "aria-label": string; "aria-labelledby"?: undefined } | { "aria-labelledby": string; "aria-label"?: undefined });
+  ({ "aria-label": string; "aria-labelledby"?: undefined } | { "aria-labelledby": string; "aria-label"?: undefined }) & {
+    /** 끝에 둔 ghost 버튼의 글자를 묶음의 끝에 맞춘다. `flush`를 준 표 위에서 표의 끝과 같은 세로줄이 된다. */
+    flush?: boolean;
+  };
 
 /**
  * 필터 도구 묶음의 껍데기 — 적용 조건(칩)·결과 수·초기화를 한 줄에 둔다.
@@ -14,8 +17,13 @@ export type FilterToolboxRootProps = Omit<DivProps, "role" | "aria-label" | "ari
  * 추가한 필터만 제거 버튼이 있는 Chip을 쓴다.
  */
 export const FilterToolboxRoot = React.forwardRef<HTMLDivElement, FilterToolboxRootProps>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} role="group" className={clsx("dds-filter-toolbox", className)} {...props} />
+  ({ className, flush, ...props }, ref) => (
+    <div
+      ref={ref}
+      role="group"
+      className={clsx("dds-filter-toolbox", flush && "dds-filter-toolbox--flush", className)}
+      {...props}
+    />
   ),
 );
 FilterToolboxRoot.displayName = "FilterToolbox.Root";

@@ -7,8 +7,11 @@ import * as React from "react";
 import { Spinner } from "../spinner/Spinner";
 
 export interface StatePanelRootProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** `plain`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다. 목록이나 표가 놓일 자리에 한두 줄로 쓴다. */
-  variant?: "default" | "plain";
+  /**
+   * `plain`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다. 목록이나 표가 놓일 자리에 한두 줄로 쓴다.
+   * `inline`은 `plain`에서 버튼을 글의 오른쪽에 두어 목록의 한 행 높이로 줄인다. 카드 안의 짧은 목록에 쓴다.
+   */
+  variant?: "default" | "plain" | "inline";
   minHeight?: number | string;
 }
 
@@ -23,7 +26,7 @@ export const StatePanelRoot = React.forwardRef<HTMLDivElement, StatePanelRootPro
     return (
       <div
         ref={ref}
-        className={clsx("dds-state-panel", variant === "plain" && "dds-state-panel--variant_plain", className)}
+        className={clsx("dds-state-panel", variant !== "default" && "dds-state-panel--variant_plain", variant === "inline" && "dds-state-panel--variant_inline", className)}
         style={computedStyle}
         {...props}
       >

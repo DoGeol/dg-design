@@ -23,13 +23,20 @@
 
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
-| `Dialog.Root` | `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick` | 기본은 uncontrolled. `closeOnOverlayClick` 기본값은 `true`, `alertdialog`면 `false` |
+| `Dialog.Root` | `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick`·`presentation` | 기본은 uncontrolled. `closeOnOverlayClick` 기본값은 `true`, `alertdialog`면 `false` |
 | `Dialog.Trigger` · `Dialog.Close` | `asChild` | 자식(Button)에 동작만 얹는다 |
 | `Dialog.Overlay` | — | 뒤 배경. Content와 함께 둔다 |
 | `Dialog.Content` | `role`(`dialog` · `alertdialog`), `size`: `default`(확인형) · `large`(작업형) · `full` | 열리면 안쪽 `autoFocus` 요소가, 없으면 Content가 포커스를 받는다 |
 | `Dialog.Title` · `Dialog.Description` | — | 있으면 `aria-labelledby`·`aria-describedby`가 자동 연결(`id`를 직접 줘도 된다) |
 | `Dialog.Actions` | — | 짧은 확인의 버튼 줄. 배치를 바꾸지 않는다. 작업형이면 `Footer`를 쓴다 |
 | `Dialog.Toolbar` · `Body` · `Aside` · `Footer` | — | Content 직속. 하나라도 쓰면 작업형 배치, Body만 스크롤. Toolbar 없이 Title·Description을 바로 둬도 된다 |
+
+## 휴대폰에서 아래 창으로
+
+- `Dialog.Root`에 `presentation="auto"`를 주면 루트가 `data-dds-density="mobile"`일 때 화면 아래에서 올라오는 창이 된다. 창을 두 벌 만들지 않는다. 앱이 폭으로 정하면 `"sheet"`나 `"dialog"`를 직접 준다.
+- 열려 있는 동안에는 바뀌지 않는다. 휴대폰을 돌려도 적던 내용이 남고, 다음에 열 때 반영한다.
+- 아래 창에서는 `size="full"`만 화면 전체고 나머지는 내용 높이다. `Dialog.Actions`의 버튼은 폭을 나눠 채운다.
+- 끌어서 닫는 손잡이는 저절로 붙는다. 바깥을 눌러 닫히지 않는 창(`alertdialog`, `closeOnOverlayClick={false}`)에는 붙지 않는다.
 
 ## 열기와 포커스
 

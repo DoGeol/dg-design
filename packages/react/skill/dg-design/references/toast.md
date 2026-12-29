@@ -10,8 +10,8 @@
 - 되돌리기 같은 짧은 행동 하나는 `action`으로 붙인다.
 - 업로드처럼 오래 걸리는 일은 `loading`으로 띄우고 끝나면 같은 토스트를 `update`로 바꾼다.
 - 앱 루트에 `Toast.Provider`를 한 번만 둔다(viewport는 Provider가 만든다).
-- 화면 오른쪽 아래에 뜨고 위치를 바꾸는 prop은 없다. 그 자리에 고정한 버튼은 데스크톱에서도 닫힐 때까지 가린다. 휴대폰에서는 폭을 거의 다 차지해 아래에 고정한 버튼을 모두 가린다.
-  그러니 선택 막대 같은 것은 화면 아래가 아니라 위(표 앞)에 둔다. 아래에 둘 수밖에 없으면 결과를 Toast 대신 화면 안에 보인다.
+- 휴대폰에서도 쓰는 앱이면 Provider에 `placement="auto"`를 준다. 기본 자리는 오른쪽 아래인데, 휴대폰에서는 폭을 거의 다 차지해 아래에 고정한 버튼을 모두 가린다.
+- 데스크톱에서는 오른쪽 아래에 고정한 버튼을 닫힐 때까지 가린다. 선택 막대 같은 것은 화면 아래가 아니라 위(표 앞)에 둔다.
 
 ## 쓰지 말 때
 
@@ -24,7 +24,7 @@
 
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
-| `Toast.Provider` | `closeLabel`·`max` | `closeLabel` 기본 "닫기", `max` 기본 3 — 넘치면 오래된 것부터 밀려난다(포인터·포커스가 있는 토스트는 건너뛴다) |
+| `Toast.Provider` | `closeLabel`·`max`·`placement` | `placement`는 `bottom-end`(기본) · `top`(위쪽 가운데) · `auto`(루트가 `data-dds-density="mobile"`일 때만 `top`). `closeLabel` 기본 "닫기", `max` 기본 3 — 넘치면 오래된 것부터 밀려난다(포인터·포커스가 있는 토스트는 건너뛴다) |
 | `useToast()` | 반환: `(options) => ToastHandle` | Provider 밖에서 부르면 에러 |
 | `ToastHandle` | `update(options)`·`close()` | `update`는 앞 옵션과 합치지 않고 통째로 바꾸고 5초를 다시 센다. 이미 닫힌 뒤의 결과는 새 토스트로 뜨고 `loading: true` 갱신은 무시된다 |
 | options | `title`(필수)·`description`·`intent`·`icon`·`loading`·`action: { label, onClick }` | `intent`: `neutral`(기본)·`brand`·`positive`·`warning`·`informative`·`critical`. `icon`은 생략하면 상태 4종(`positive`·`warning`·`informative`·`critical`)의 아이콘이고 `null`로 끈다. `loading`은 아이콘 자리에 `Spinner`를 보이고 자동으로 닫지 않는다 |

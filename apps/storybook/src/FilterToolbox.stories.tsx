@@ -20,17 +20,19 @@ function Toolbox({
   initialStatus = "published",
   initialMine = true,
   initialTags = ["접근성"],
+  flush,
 }: {
   initialStatus?: string;
   initialMine?: boolean;
   initialTags?: string[];
+  flush?: boolean;
 }) {
   const [status, setStatus] = React.useState(initialStatus);
   const [mine, setMine] = React.useState(initialMine);
   const [tags, setTags] = React.useState(initialTags);
   const isDefault = status === "all" && !mine && tags.length === 0;
   return (
-    <FilterToolbox.Root aria-label="글 필터">
+    <FilterToolbox.Root aria-label="글 필터" flush={flush}>
       <FilterToolbox.Chips>
         <Select.Root value={status} onValueChange={setStatus}>
           <Select.Trigger variant="chip" active={status !== "all"} aria-label="상태">
@@ -113,7 +115,7 @@ export const LabeledFieldsDemo: StoryObj<typeof meta> = {
   ),
 };
 
-/** VR 기준: 고정 필터(칩 Select 켜짐)·필터 칩·제거 칩·결과 수·초기화, 그리고 모두 기본값인 상태를 두 밀도로. */
+/** VR 기준: 고정 필터(칩 Select 켜짐)·필터 칩·제거 칩·결과 수·초기화, 모두 기본값인 상태, 끝 글자를 맞춘 flush를 두 밀도로. */
 export const StateMatrix: StoryObj<typeof meta> = {
   name: "State matrix",
   render: () => (
@@ -122,6 +124,7 @@ export const StateMatrix: StoryObj<typeof meta> = {
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <Toolbox />
           <Toolbox initialStatus="all" initialMine={false} initialTags={[]} />
+          <Toolbox flush />
         </div>
       )}
     </DensityColumns>

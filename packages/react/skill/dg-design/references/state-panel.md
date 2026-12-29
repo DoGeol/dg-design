@@ -20,7 +20,7 @@
 
 | 부품 | 메모 |
 | --- | --- |
-| `StatePanel.Root` | `variant="plain"`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다(기본 `default`). `minHeight`(number면 px). `role` 기본값 없음 — 오류는 `role="alert"`, 나머지는 `role="status"`를 직접 지정 |
+| `StatePanel.Root` | `variant="plain"`은 회색 면과 최소 높이 없이 왼쪽에 맞춘다(기본 `default`). `variant="inline"`은 거기서 버튼을 글 오른쪽에 두어 목록의 한 행 높이로 줄인다. 카드 안의 짧은 목록에 쓰고, 폭이 내용에 따라 정해지는 상자(inline-flex 등) 안에는 두지 않는다. `minHeight`(number면 px). `role` 기본값 없음 — 오류는 `role="alert"`, 나머지는 `role="status"`를 직접 지정 |
 | `StatePanel.Icon` | 아이콘 슬롯 |
 | `StatePanel.Title` | 기본 `h2`. 문서 구조에 맞으면 `asChild`로 다른 heading |
 | `StatePanel.Description` | 설명 |

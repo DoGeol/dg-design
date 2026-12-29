@@ -13,6 +13,14 @@
     width: min(24rem, calc(100vw - var(--dds-dimension-x8)));
     pointer-events: none;
   }
+  /* 화면의 끝 쪽이 늘 최근 것이다. 그리는 순서는 그대로 두어야 겹쳤을 때 최근 것이 앞에 온다. */
+  .dds-toast__viewport[data-top] {
+    inset: max(var(--dds-dimension-x4), env(safe-area-inset-top)) 0 auto;
+    flex-direction: column-reverse;
+    margin-inline: auto;
+    --_enter: translateY(calc(-1 * var(--dds-dimension-x6))) scale(0.96);
+    --_exit: translateY(calc(-1 * var(--dds-dimension-x4)));
+  }
 
   .dds-toast {
     pointer-events: auto;
@@ -49,6 +57,14 @@
     bottom: calc(var(--_depth) * var(--dds-dimension-x2_5));
     inset-inline: calc(var(--_depth) * 2.5%);
     overflow: hidden;
+  }
+  .dds-toast__viewport[data-top] > .dds-toast[data-stack="leaving"] {
+    top: 0;
+    bottom: auto;
+  }
+  .dds-toast__viewport[data-top] > .dds-toast[data-stack="covered"] {
+    top: calc(var(--_depth) * var(--dds-dimension-x2_5));
+    bottom: calc(-1 * var(--_depth) * var(--dds-dimension-x2_5));
   }
   /* 읽을 수 없으니 Tab으로도 닿지 않게 숨긴다. */
   .dds-toast[data-stack="covered"] > * {
@@ -200,7 +216,7 @@
   @keyframes dds-toast-in {
     from {
       opacity: 0;
-      transform: translateX(var(--dds-dimension-x6)) scale(0.96);
+      transform: var(--_enter, translateX(var(--dds-dimension-x6)) scale(0.96));
     }
     to {
       opacity: 1;
@@ -210,11 +226,11 @@
   @keyframes dds-toast-out {
     from {
       opacity: 1;
-      transform: translateX(0);
+      transform: none;
     }
     to {
       opacity: 0;
-      transform: translateX(var(--dds-dimension-x4));
+      transform: var(--_exit, translateX(var(--dds-dimension-x4)));
     }
   }
 

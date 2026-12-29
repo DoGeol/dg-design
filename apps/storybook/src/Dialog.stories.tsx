@@ -62,6 +62,38 @@ export const FunctionalDemo: StoryObj<typeof meta> = {
   ),
 };
 
+/** 모바일 밀도에서는 아래 창이 된다. 기능 테스트(app-gaps.spec.ts)가 이 스토리와 문구를 쓴다. */
+export const PresentationDemo: StoryObj<typeof meta> = {
+  name: "Presentation demo",
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Dialog.Root presentation="auto">
+        <Dialog.Trigger asChild>
+          <Button>연락처 바꾸기</Button>
+        </Dialog.Trigger>
+        <Dialog.Overlay />
+        <Dialog.Content>
+          <Dialog.Title>연락처 바꾸기</Dialog.Title>
+          <Field.Root>
+            <Field.Label>휴대폰 번호</Field.Label>
+            <TextField type="tel" />
+          </Field.Root>
+          <Dialog.Actions>
+            <Dialog.Close asChild>
+              <Button variant="weak" intent="neutral">
+                취소
+              </Button>
+            </Dialog.Close>
+            <Dialog.Close asChild>
+              <Button>저장</Button>
+            </Dialog.Close>
+          </Dialog.Actions>
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
+  ),
+};
+
 /** 중첩 2단. 기능 테스트가 `dialog--nested-demo`로 ESC 최상단 라우팅을 검증한다. */
 export const NestedDemo: StoryObj<typeof meta> = {
   name: "Nested demo",
@@ -205,6 +237,28 @@ export const StateMatrixStory: StoryObj<typeof meta> = {
           <Dialog.Description>
             해지하면 다음 결제일부터 요금이 청구되지 않습니다.
           </Dialog.Description>
+          <Dialog.Actions>
+            <Button variant="weak" intent="neutral">
+              취소
+            </Button>
+            <Button>해지하기</Button>
+          </Dialog.Actions>
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
+  ),
+};
+
+/** 같은 Dialog를 아래 창으로 띄운 모양. */
+export const SheetStateMatrix: StoryObj<typeof meta> = {
+  name: "Sheet state matrix",
+  render: () => (
+    <div style={{ minHeight: "100vh" }}>
+      <Dialog.Root open presentation="sheet">
+        <Dialog.Overlay />
+        <Dialog.Content>
+          <Dialog.Title>구독을 해지할까요?</Dialog.Title>
+          <Dialog.Description>해지하면 다음 결제일부터 요금이 청구되지 않습니다.</Dialog.Description>
           <Dialog.Actions>
             <Button variant="weak" intent="neutral">
               취소

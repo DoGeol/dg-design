@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Alert } from "@dg-design/react";
+import { Alert, Button } from "@dg-design/react";
 
 const INTENTS = ["brand", "neutral", "critical", "positive", "warning", "informative"] as const;
 
@@ -47,6 +47,13 @@ export const StateMatrix: Story = {
             title={`${intent} 알림`}
             description="닫기 버튼 있음"
             onClose={() => {}}
+          />
+          <Alert
+            intent={intent}
+            variant="plain"
+            title={`${intent} 알림`}
+            description="면 없이 왼쪽 선만"
+            actions={<Button size="small" variant="ghost" intent="neutral">자세히</Button>}
           />
         </div>
       ))}
