@@ -23,6 +23,8 @@ export interface SelectContextValue extends Overlay {
   labelOf: (value: string) => React.ReactNode;
   /** Option이 마운트 시 자기 라벨을 등록한다 — 사용자 컴포넌트로 감싸 스캔에 안 잡혀도 트리거 라벨이 맞도록. */
   registerOption: (entry: OptionEntry) => () => void;
+  /** 고른 값의 이름을 몰라 닫힌 채로 옵션을 그려 봐야 한다. */
+  probing: boolean;
   typeahead: Typeahead;
   /** 목록을 하단 Sheet로 띄우는지(presentation). */
   sheet: boolean;

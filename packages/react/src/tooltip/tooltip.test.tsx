@@ -7,6 +7,7 @@ import { DropdownMenu } from "../dropdown-menu/DropdownMenu";
 import { Field } from "../field/Field";
 import { TextField } from "../text-field/TextField";
 import { Tooltip } from "./Tooltip";
+import { Dialog } from "../dialog/Dialog";
 
 function Basic(props: Partial<React.ComponentProps<typeof Tooltip.Root>> = {}) {
   return (
@@ -334,7 +335,7 @@ describe("Tooltip 트리거", () => {
     expect(document.getElementById(describedBy as string)).toBe(tooltip());
   });
 
-  it("ESC로 즉시 닫힌다(스택 미등록 — 자체 리스너)", async () => {
+  it("ESC로 즉시 닫힌다", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<Basic openDelay={0} />);
@@ -505,5 +506,65 @@ describe("Tooltip onOpenChange", () => {
       trigger().blur();
     });
     expect(tooltip()).toBeNull();
+  });
+});
+
+describe("Tooltip과 Escape", () => {
+  const view = (tooltip: React.ReactNode) => (
+    <Dialog.Root defaultOpen>
+      <Dialog.Overlay data-testid="overlay" />
+      <Dialog.Content>
+        <Dialog.Title>주문</Dialog.Title>
+        {tooltip}
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+
+  it("창 안의 툴팁은 Escape로 자기만 닫고, 한 번 더 눌러야 창이 닫힌다", async () => {
+    const user = userEvent.setup();
+    render(
+      view(
+        <Tooltip.Root openDelay={0}>
+          <Tooltip.Trigger>도움</Tooltip.Trigger>
+          <Tooltip.Content>설명</Tooltip.Content>
+        </Tooltip.Root>,
+      ),
+    );
+    await user.hover(screen.getByText("도움"));
+    expect(await screen.findByRole("tooltip")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("툴팁이 떠 있어도 창 바깥을 한 번 누르면 창이 닫힌다", async () => {
+    const user = userEvent.setup();
+    render(
+      view(
+        <Tooltip.Root defaultOpen>
+          <Tooltip.Trigger>도움</Tooltip.Trigger>
+          <Tooltip.Content>설명</Tooltip.Content>
+        </Tooltip.Root>,
+      ),
+    );
+    expect(screen.getByRole("tooltip")).toBeTruthy();
+    await user.click(screen.getByTestId("overlay"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("앱이 연 채로 고정한 툴팁은 Escape를 가로채지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      view(
+        <Tooltip.Root open>
+          <Tooltip.Trigger>도움</Tooltip.Trigger>
+          <Tooltip.Content>설명</Tooltip.Content>
+        </Tooltip.Root>,
+      ),
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

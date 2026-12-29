@@ -423,3 +423,47 @@ describe("Select 비어 있음을 고르는 옵션", () => {
     expect(trigger().textContent).toBe("담당자 없음");
   });
 });
+
+describe("Select 감싼 옵션", () => {
+  const Row = ({ code, name }: { code: string; name: string }) => <Select.Option value={code}>{name}</Select.Option>;
+  const view = (value: string | undefined, rows = [["kr", "대한민국"], ["jp", "일본"]]) => (
+    <Select.Root value={value} onValueChange={() => {}}>
+      <Select.Trigger placeholder="고르기" />
+      <Select.Content>
+        {rows.map(([code, name]) => <Row key={code} code={code!} name={name!} />)}
+      </Select.Content>
+    </Select.Root>
+  );
+
+  it("열지 않아도 고른 값의 이름이 보이고, 옵션은 문서에 붙지 않는다", () => {
+    const { rerender } = render(view("kr"));
+    expect(trigger().textContent).toBe("대한민국");
+    expect(document.querySelector('[role="option"]')).toBeNull();
+    rerender(view("jp"));
+    expect(trigger().textContent).toBe("일본");
+  });
+
+  it("옵션이 나중에 와도 이름이 채워진다", () => {
+    const { rerender } = render(view("kr", []));
+    rerender(view("kr"));
+    expect(trigger().textContent).toBe("대한민국");
+  });
+
+  it("고르지 않았으면 옵션을 미리 그리지 않는다", () => {
+    const drawn = vi.fn();
+    const Spy = () => {
+      drawn();
+      return <Select.Option value="kr">대한민국</Select.Option>;
+    };
+    render(
+      <Select.Root>
+        <Select.Trigger placeholder="고르기" />
+        <Select.Content>
+          <Spy />
+        </Select.Content>
+      </Select.Root>,
+    );
+    expect(trigger().textContent).toBe("고르기");
+    expect(drawn).not.toHaveBeenCalled();
+  });
+});

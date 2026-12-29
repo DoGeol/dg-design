@@ -344,3 +344,19 @@ describe("CopyButton 이름과 콜백", () => {
     }
   });
 });
+
+it("복사하는 동안에도 포커스를 지키려고 네이티브 disabled를 쓰지 않는다", async () => {
+  const user = userEvent.setup();
+  let finish!: () => void;
+  const write = vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockImplementation(() => new Promise<void>((resolve) => (finish = resolve)));
+  render(<CopyButton text="pnpm add" />);
+  const copy = screen.getByRole<HTMLButtonElement>("button");
+  await user.click(copy);
+  expect([copy.disabled, copy.getAttribute("aria-disabled")]).toEqual([false, "true"]);
+  await user.click(copy);
+  expect(write).toHaveBeenCalledTimes(1);
+  await act(async () => finish());
+  expect(copy.hasAttribute("aria-disabled")).toBe(false);
+});

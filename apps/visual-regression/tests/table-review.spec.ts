@@ -276,3 +276,13 @@ test("Table의 한글 칸은 좁아도 글자마다 끊기지 않고, hover 배�
     expect(await background(row)).toBe(rest);
   }
 });
+
+test("창 안의 표는 칸을 한 글자 폭까지 누르지 않고 가로로 스크롤한다", async ({ page }) => {
+  await page.goto("/iframe.html?id=table--functional-demo&viewMode=story");
+  const wrapper = page.locator(".dds-table__wrapper").first();
+  // Dialog·Sheet·Popover의 본문과 같은 줄바꿈 규칙을 물려준다.
+  await page.locator("#storybook-root").evaluate((root) => {
+    root.style.cssText = "width: 200px; word-break: keep-all; overflow-wrap: anywhere";
+  });
+  expect(await wrapper.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+});

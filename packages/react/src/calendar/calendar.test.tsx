@@ -192,3 +192,8 @@ describe("서버 렌더링", () => {
     expect([today, named]).toEqual([["2026-12-24"], ["2026-12-24"]]);
   });
 });
+
+it("언어를 주지 않으면 한국어다", () => {
+  render(<Calendar aria-label="날짜" value={null} onValueChange={() => {}} />);
+  expect(screen.getAllByRole("columnheader", { hidden: true }).map((cell) => cell.textContent).join("")).toContain("일월화수목금토");
+});

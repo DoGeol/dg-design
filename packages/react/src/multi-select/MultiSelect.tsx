@@ -131,6 +131,7 @@ export function MultiSelectRoot({
     options: registered,
     registerOption,
     labelOf: lastLabelOf,
+    hasUnknown,
   } = useOptionRegistry(children, MultiSelectOption);
 
   // 비동기 onCreate가 resolve될 때 그 사이 고른 값을 덮어쓰지 않게 최신 선택을 읽는다.
@@ -233,6 +234,7 @@ export function MultiSelectRoot({
       options.find((option) => option.value === item)?.label ?? lastLabelOf(item) ?? item,
     [options, lastLabelOf],
   );
+  const probing = hasUnknown(selectedValues.filter((item) => !createdOptions.some((entry) => entry.value === item)));
 
   const context = React.useMemo<MultiSelectContextValue>(
     () => ({
@@ -248,6 +250,7 @@ export function MultiSelectRoot({
       options,
       labelOf,
       registerOption,
+      probing,
       typeahead,
       sheet,
       labelledBy: fieldCtx?.labelId,
@@ -266,6 +269,7 @@ export function MultiSelectRoot({
       options,
       labelOf,
       registerOption,
+      probing,
       typeahead,
     ],
   );

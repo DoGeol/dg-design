@@ -22,6 +22,7 @@ import {
   useTypeahead,
   VALUE_ATTR,
   type OptionEntry,
+  useIsomorphicLayoutEffect,
 } from "../internal/select-core";
 import { useControllableState } from "../internal/use-controllable-state";
 import { SelectFormValue, useFormReset } from "../internal/select-form";
@@ -118,7 +119,8 @@ export function SelectRoot(props: SelectRootProps) {
     [selectedValue, setSelectedValue],
   );
 
-  const { options, registerOption, labelOf } = useOptionRegistry(children, SelectOption);
+  const { options, registerOption, labelOf, hasUnknown } = useOptionRegistry(children, SelectOption);
+  const probing = selectedValue !== undefined && hasUnknown([selectedValue]);
 
   const overlay = useOverlay({
     open,
@@ -173,6 +175,7 @@ export function SelectRoot(props: SelectRootProps) {
       options,
       labelOf,
       registerOption,
+      probing,
       typeahead,
       sheet,
       search: activeSearch,
@@ -192,6 +195,7 @@ export function SelectRoot(props: SelectRootProps) {
       options,
       labelOf,
       registerOption,
+      probing,
       typeahead,
     ],
   );
@@ -347,7 +351,7 @@ export const SelectOption = React.forwardRef<HTMLButtonElement, SelectOptionProp
     const selected = context.value === value;
     const { registerOption, search } = context;
     const disabled = (props as { disabled?: boolean }).disabled === true;
-    React.useEffect(
+    useIsomorphicLayoutEffect(
       () => registerOption({ value, ...optionLabel({ label, textValue, children }), disabled }),
       [registerOption, value, label, textValue, children, disabled],
     );

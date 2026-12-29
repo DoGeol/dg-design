@@ -14,18 +14,6 @@
 | 스프레드시트 실제 프로그램·기기 QA | [스펙](specs/2026-12-24-web-sheet.md) 합격 조건 중 다섯 · [구현 기록](decisions/2026-12-25-web-sheet-implementation.md) | 자동 시험은 통과. 실제 Excel에서 열기와 복사·붙여넣기, 한글 입력기, iPhone·Android, 스크린리더는 미검증. |
 | Table v2 스크린리더 QA | [릴리스 0.16.0](https://github.com/DoGeol/dg-design/releases/tag/%40dg-design/react%400.16.0) · [QA](qa/2026-09-25-table-v2.md) | npm 배포·Linux 시각 기준 완료. 실제 스크린리더 청취는 미검증. |
 
-### 시안 A에서 드러난 공백 (2026-10-02)
-
-시안 A(`apps/storybook/src/mockups/`)를 실제 컴포넌트로 그리면서 소비 측 우회가 필요했던 17건은 `feat/component-gaps`에서 전부 처리했다(근거는 `.changeset/component-gaps.md`). 남긴 것:
-
-| 항목 | 상태 | 착수 조건 |
-| --- | --- | --- |
-| MultiSelect·Select 래퍼 옵션 | 옵션을 사용자 컴포넌트로 감싸면 첫 열기 전 트리거에 값 문자열(`internal/select-core.ts` 한계). StateMatrix 스토리만 직접 배치로 고침 | 래퍼 옵션 사용처가 생기면 registry 개선 |
-
-### flex 비교 화면에서 드러난 문제 (2026-10-09)
-
-DataTable 선택+hover 색 갈림, 숫자 열 머리글 정렬 불가, Toast 옵션 action 없음, Collapsible·Accordion 높이가 넓어져도 안 줄어듦 등 13건. 목록과 재현 위치는 [A·B 공통 관점 보완 §13](reports/flex-adoption-review/gaps.md#13-비교-화면을-만들며-드러난-현재-dds-문제). 착수 조건: flex 적용 스펙 승인 시 함께, 또는 해당 컴포넌트를 손볼 때.
-
 ### dg-studio 모션·아이콘 반영 뒤 남긴 것 (2026-10-28)
 
 근거: [조작 모션·오버레이 퇴장·아이콘 확장 결정](decisions/2026-10-28-interaction-motion-and-icons.md).
@@ -51,7 +39,6 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
 | DataTable 선택 칸 이름 | `"{caption} {rowKey} 선택"` — rowKey가 내부 id면 그대로 읽힌다 | 행 이름 열 지정 API가 필요해지면 |
-| DatePicker 기본 locale | `en-US` | 소비자 기본값 요구가 생기면 |
 
 ### 전체 코드 점검 뒤 남긴 것 (2026-11-07)
 
@@ -59,12 +46,9 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
-| Tooltip Escape | Dialog·Sheet·Popover 안 Tooltip에서 Escape를 누르면 아래 오버레이까지 닫힌다. "스택 미등록" 결정을 유지한다 | 사용처에서 문제가 보고되면 HoverCard처럼 스택에 등록 |
 | DatePicker 입력 | 연도 `0000`이 `0001`로 정규화된다 | DatePicker를 손볼 때 |
 | DataTable 말줄임 글 | 잘린 글의 전체 내용은 마우스 툴팁으로만 볼 수 있다. 키보드와 터치로는 볼 수 없다 | 셀 상세 보기 요구가 생기면 |
-| Popover 접근 이름 | Content `role="group"`에 이름이 없다(`aria-labelledby` 미연결) | Popover를 손볼 때 |
 | Toast 낭독 | 미리 채워진 `role="status"`가 마운트되면 일부 스크린리더가 읽지 않는다 | 스크린리더 QA 때 |
-| 작은 동작 | Checkbox: 클릭 후 indeterminate가 복구되지 않음. CodeBlock: pending 중 native disabled로 포커스를 잃음. Button: `asChild`+`iconOnly` 경고 오탐. | 해당 컴포넌트를 손볼 때 |
 | tokens·빌드·CI | 테스트 `.d.ts`가 npm에 포함된다. VR 기준이 없으면 CI에서도 스킵된다. VR workers를 100%로 올렸다([#80](https://github.com/DoGeol/dg-design/pull/80), 실측 1회) — 모션 테스트가 흔들리면 `75%`로 낮춘다 | 배포·CI를 손볼 때 |
 
 ### 전체 리뷰 수정 뒤 남긴 것 (2026-12-23)
@@ -74,7 +58,6 @@ P7에서 42개 컴포넌트 예제와 설명을 소스와 대조하다 나온 �
 | 항목 | 상태 | 착수 조건 |
 | --- | --- | --- |
 | 화면 키보드와 Sheet·Dialog | iOS Safari·Android Chrome에서 `sheet--long-form-demo`와 `dialog--titled-form-demo`의 입력에 초점을 준 뒤 저장 버튼과 입력 칸이 키보드 위에 보이는지, 키보드를 내리면 패널이 돌아오는지 미확인 | 실기기 QA 때. 가려지면 `visualViewport` 처리를 정한다 |
-| Dialog·Popover·Sheet 안의 표 | 본문이 `overflow-wrap: anywhere`라 칸이 한 글자 폭까지 눌리고 가로 스크롤이 생기지 않는다 | Table을 손볼 때. 칸에 `overflow-wrap: normal` |
 | Accordion.SuffixIcon 기본 아이콘 | 아이콘 내용은 소비자가 준다는 결정을 유지했다 | 기본 화살표를 두기로 정하면 |
 | 가로로 든 휴대폰의 좌우 노치 | Sheet·Dialog full에 `safe-area-inset-left`·`right`가 없다 | 가로 화면 지원 요구가 생기면 |
 | 전체 화면·네이티브 `<dialog>` 안의 Toast | viewport를 마운트 때 `body`에 한 번 만들어 그 안에서 띄운 토스트가 가려진다. 다른 오버레이는 고쳤다 | 사용처가 생기면. 띄우는 순간 붙일 곳을 정한다 |

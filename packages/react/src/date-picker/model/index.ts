@@ -1,5 +1,5 @@
 export type * from "./types";
-export { getDatePickerMessages, isKorean } from "./messages";
+export { DEFAULT_LOCALE, getDatePickerMessages, isKorean } from "./messages";
 export {
   getDatePickerState, getZonedCandidates, isValidTimeZone, parseDatePickerInput,
   parseGregorianDate, parseGregorianMinuteDateTime, resolveZonedDraft,

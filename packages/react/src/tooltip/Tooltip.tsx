@@ -7,6 +7,7 @@ import clsx from "clsx";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { pushDialog } from "../internal/dialog-stack";
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useNodeRef } from "../internal/use-node-ref";
@@ -123,17 +124,13 @@ export function TooltipRoot({
     group,
   );
 
-  // 다이얼로그 스택에 등록하지 않는다 — 툴팁은 ESC 라우팅 대상이 아니라 열려 있을 때만
-  // 붙는 자체 리스너로 처리한다(스펙 명시).
+  // HoverCard처럼 비모달로 스택에 올린다. 따로 들으면 같은 Escape로 아래의 Dialog까지 닫혀 적던 내용을 잃는다.
+  // 앱이 연 채로 고정한 툴팁은 닫히지 않으므로, 올리면 Escape를 영영 가로챈다.
+  const pinned = open !== undefined && !onOpenChange;
   React.useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      // 한글 조합을 취소하는 Escape는 툴팁을 닫으려는 것이 아니다.
-      if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) closeImmediate();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, closeImmediate]);
+    if (!isOpen || !container || pinned) return;
+    return pushDialog({ container, onEscape: closeImmediate, modal: false, passive: true });
+  }, [isOpen, container, pinned, closeImmediate]);
 
   // 비활성이 된 버튼에는 blur도 mouseleave도 오지 않을 수 있어(Safari에서 탭한 경우) 툴팁이 남는다.
   // 열리기 전에 비활성이 되면 대기 중인 열기도 취소해야 해서 닫혀 있을 때도 지켜본다.

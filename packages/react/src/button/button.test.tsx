@@ -381,3 +381,16 @@ describe("Button asChild", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
+
+it("asChild의 자식에 이름을 주면 iconOnly 경고가 나오지 않는다", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(
+    <Button asChild iconOnly>
+      <a href="#home" aria-label="홈">
+        <svg />
+      </a>
+    </Button>,
+  );
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
+});

@@ -21,6 +21,9 @@ const EN: DatePickerMessages = {
   offset: "Choose a time zone offset", startOffset: "Choose start time zone offset", endOffset: "Choose end time zone offset",
 };
 
+/** 다른 부품의 기본 문구와 같은 언어다. */
+export const DEFAULT_LOCALE = "ko-KR";
+
 export function isKorean(locale: string) {
   return locale.toLowerCase().startsWith("ko");
 }

@@ -5,7 +5,7 @@
 # dg-design
 
 Dogeol Design System. daangn/seed-design 참고.
-**react 0.40.0 · tokens 0.16.0 · sheet 0.2.0 · chart 0.1.0 배포.** npm org `dg-design`, 리모트 `github.com/DoGeol/dg-design`.
+배포된 버전은 각 `package.json`과 npm을 본다. npm org `dg-design`, 리모트 `github.com/DoGeol/dg-design`.
 
 ## 절대 규칙
 

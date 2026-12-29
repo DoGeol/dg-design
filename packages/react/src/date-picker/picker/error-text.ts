@@ -1,13 +1,13 @@
 import { ZonedDateTime } from "@internationalized/date";
 
 import { formatOffset, timeInputPlaceholder, type InputError } from "../field";
-import { isKorean } from "../model";
+import { DEFAULT_LOCALE, isKorean } from "../model";
 import type { DatePickerErrorCode, DatePickerKind, DatePickerValue } from "../model";
 import type { PickerProps } from "./use-picker-state";
 
 export function formatValue(value: DatePickerValue, props: PickerProps, kind: DatePickerKind = props.kind) {
   const { timeZone } = props;
-  const locale = props.locale ?? "en-US";
+  const locale = props.locale ?? DEFAULT_LOCALE;
   try {
     if (kind === "zoned-date-time" && (!(value instanceof ZonedDateTime) || value.timeZone !== timeZone)) {
       return value.toString();
@@ -26,13 +26,13 @@ export function formatValue(value: DatePickerValue, props: PickerProps, kind: Da
 }
 
 /** 같은 벽시계 시각이 두 번 오는 날의 선택지. 오프셋만으로는 무엇인지 몰라 서머타임·표준시 이름을 붙인다. */
-export function offsetLabel(value: ZonedDateTime, locale = "en-US") {
+export function offsetLabel(value: ZonedDateTime, locale = DEFAULT_LOCALE) {
   const name = new Intl.DateTimeFormat(locale, { timeZone: value.timeZone, timeZoneName: "long" })
     .formatToParts(value.toDate()).find((part) => part.type === "timeZoneName")?.value;
   return `${formatOffset(value.offset)}${name ? ` (${name})` : ""}`;
 }
 
-function incompleteText({ part, endpoint, missingPeriod }: InputError, { locale = "en-US", hourCycle }: PickerProps): [string, string] {
+function incompleteText({ part, endpoint, missingPeriod }: InputError, { locale = DEFAULT_LOCALE, hourCycle }: PickerProps): [string, string] {
   if (part === "time") {
     const example = timeInputPlaceholder({ locale, hourCycle });
     if (missingPeriod) return [`오전·오후를 입력하세요. 예: ${example}`, `Add AM or PM, for example ${example}.`];
@@ -49,7 +49,7 @@ export function errorText(error: InputError | null, props: PickerProps): string 
   if (!error) return null;
   const custom = props.errorMessages?.[error.code];
   if (custom) return custom;
-  const locale = props.locale ?? "en-US";
+  const locale = props.locale ?? DEFAULT_LOCALE;
   const ko = isKorean(locale);
   if (error.unreadable) {
     const example = timeInputPlaceholder({ locale, hourCycle: props.hourCycle });

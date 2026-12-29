@@ -713,3 +713,18 @@ describe("Tab", () => {
     expect(document.activeElement).toBe(searchbox());
   });
 });
+
+it("감싼 옵션도 열지 않고 고른 값의 이름이 보인다", () => {
+  const Row = ({ code, name }: { code: string; name: string }) => (
+    <MultiSelect.Option value={code}>{name}</MultiSelect.Option>
+  );
+  render(
+    <MultiSelect.Root defaultValue={["apple"]}>
+      <MultiSelect.Trigger />
+      <MultiSelect.Content>
+        <Row code="apple" name="사과" />
+      </MultiSelect.Content>
+    </MultiSelect.Root>,
+  );
+  expect(screen.getByRole("combobox").textContent).toBe("사과");
+});

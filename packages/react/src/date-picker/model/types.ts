@@ -99,6 +99,7 @@ export interface DatePickerCommonProps {
   description?: ReactNode;
   /** 앱 검증 오류. 닫힌 필드에 critical 테두리와 문구를 그리고 트리거의 `aria-describedby`로 잇는다. */
   error?: ReactNode;
+  /** BCP 47. 기본은 `ko-KR`이다. */
   locale?: string;
   /** 시간 입력과 표시를 12·24시간제로 고정한다. 넘기지 않으면 locale을 따른다. */
   hourCycle?: 12 | 24;

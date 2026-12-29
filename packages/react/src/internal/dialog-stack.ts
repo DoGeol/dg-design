@@ -21,6 +21,8 @@ export interface DialogStackEntry {
   onEscape: () => void;
   /** 배경 inert·스크롤 잠금을 만드는지. 비모달은 ESC 라우팅에만 참여한다. */
   modal: boolean;
+  /** 스스로 사라지는 것(Tooltip). 위에 떠 있어도 아래 모달의 바깥 누름을 가로채지 않는다. */
+  passive?: boolean;
 }
 
 const stack: DialogStackEntry[] = [];

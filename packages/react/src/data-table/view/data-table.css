@@ -1,6 +1,8 @@
 @layer dds {
   .dds-data-table__wrapper {
     overflow: auto;
+    /* 창(Dialog·Sheet·Popover)의 anywhere를 물려받으면 칸이 한 글자 폭까지 눌려 가로 스크롤이 생기지 않는다. */
+    overflow-wrap: normal;
     /* 고정 머리글·고정 열의 z-index를 표 안에 가둔다. */
     isolation: isolate;
   }

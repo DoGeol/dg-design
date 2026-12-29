@@ -134,6 +134,8 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
           ref={setRef}
           id={`${context.triggerId}-content`}
           role="group"
+          // aria-labelledby가 aria-label을 이기므로 앱이 이름을 주면 비켜난다.
+          aria-labelledby={props["aria-label"] ? undefined : context.triggerNode?.id}
           tabIndex={-1}
           data-state={context.open ? "open" : "closed"}
           className={clsx("dds-popover__content", className)}
