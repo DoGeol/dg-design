@@ -1,0 +1,12 @@
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(199, 39, 45) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(244, 246, 247) | none | rgb(227, 232, 236) | none
+dds-text-field dds-text-field--size_medium | rgb(127, 143, 153) | rgb(231, 237, 241) | none | rgb(227, 232, 236) | none
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(199, 39, 45) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-text-field dds-text-field--size_medium | rgb(27, 40, 49) | rgb(244, 246, 247) | none | rgb(227, 232, 236) | none
+dds-text-field dds-text-field--size_medium | rgb(127, 143, 153) | rgb(231, 237, 241) | none | rgb(227, 232, 236) | none

@@ -237,6 +237,10 @@
       "types": "./dist/text-field/TextField.d.ts",
       "default": "./dist/text-field/TextField.js"
     },
+    "./time-field": {
+      "types": "./dist/time-field/TimeField.d.ts",
+      "default": "./dist/time-field/TimeField.js"
+    },
     "./toast": {
       "types": "./dist/toast/Toast.d.ts",
       "default": "./dist/toast/Toast.js"

@@ -27,7 +27,7 @@ interface CommitDraftOptions {
   onOtherKey?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
-/** 치는 글자를 따로 들고 있다가 칸을 떠나거나, Enter를 누르거나, 칸 밖을 누를 때 확정하는 한 줄 입력(NumberField·ColorField)의 공용 배선. */
+/** 치는 글자를 따로 들고 있다가 칸을 떠나거나, Enter를 누르거나, 칸 밖을 누를 때 확정하는 한 줄 입력(NumberField·ColorField·TimeField)의 공용 배선. */
 export function useCommitDraft(
   props: Omit<TextFieldProps, "value" | "defaultValue">,
   ref: React.ForwardedRef<HTMLInputElement>,
@@ -111,6 +111,8 @@ export function useCommitDraft(
       const target = event.target as Element;
       // 칸에서 글자를 끌어 고르다 밖에서 손을 떼면 click은 칸을 품은 요소로 온다. 아무것도 누르지 않은 것이다.
       if (target.contains(input)) return;
+      // 칸이 띄운 목록을 누른 것은 고르는 것이다. 여기서 친 글자를 확정하면 값이 두 번 바뀐다.
+      if (document.getElementById(input.getAttribute("aria-controls") ?? "")?.contains(target)) return;
       // 라벨과 칸 안의 단위·빈 자리를 누른 것은 칸을 떠난 것이 아니다.
       const pressed = target.closest?.("a, button, input, label, .dds-text-field__wrapper");
       if (pressed?.contains(input) || (pressed as HTMLLabelElement | null | undefined)?.control === input) return;

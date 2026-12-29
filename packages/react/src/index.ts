@@ -537,6 +537,7 @@ export {
 } from "./tabs/Tabs";
 export { TextArea, type TextAreaProps } from "./text-area/TextArea";
 export { TextField, type TextFieldProps } from "./text-field/TextField";
+export { TimeField, type TimeFieldMessages, type TimeFieldProps } from "./time-field/TimeField";
 export {
   Toast,
   ToastProvider,
