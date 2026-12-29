@@ -62,7 +62,8 @@
     border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
     background-color: var(--dds-color-bg-layer-default);
   }
-  .dds-app-shell__menu-button {
+  /* button.css가 뒤에 실려도 지지 않게 한 단계 높인다. */
+  .dds-app-shell .dds-app-shell__menu-button {
     display: none;
   }
 

@@ -99,6 +99,7 @@
   }
 
   .dds-property-field :is(.dds-select__trigger, .dds-property-field__trigger):is(:disabled, [disabled], [data-disabled]) {
+    background-color: transparent;
     color: var(--dds-color-fg-disabled);
     cursor: not-allowed;
   }

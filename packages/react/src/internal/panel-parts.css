@@ -13,6 +13,11 @@
     overflow: hidden;
   }
 
+  /* sheet.css의 손잡이 여백과 명시도가 같아, Dialog를 먼저 불러 sheet.css가 뒤에 실리면 진다. */
+  .dds-sheet--side_top:has(> .dds-sheet__handle):has(> :is(.dds-panel__toolbar, .dds-panel__body, .dds-panel__aside, .dds-panel__footer)) {
+    padding: 0;
+  }
+
   .dds-dialog__content {
     --dds-panel-inset: var(--dds-space-panel-inset);
   }
