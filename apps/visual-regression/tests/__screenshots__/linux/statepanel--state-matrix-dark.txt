@@ -26,3 +26,29 @@ dds-state-panel dds-state-panel--variant_plain | rgb(237, 241, 244) | rgba(0, 0,
 dds-state-panel__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-spinner dds-spinner--size_medium | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(165, 179, 190)) | rgb(165, 179, 190) | none
 dds-state-panel__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel__actions | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-button dds-button--intent_neutral dds-button--variant_outline dds-button--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)) | rgb(237, 241, 244) | rgba(255, 255, 255, 0.14) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-icon dds-icon--size_20 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-spinner dds-spinner--size_medium | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(165, 179, 190)) | rgb(165, 179, 190) | none
+dds-state-panel__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel__actions | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-button dds-button--intent_neutral dds-button--variant_outline dds-button--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)) | rgb(237, 241, 244) | rgba(255, 255, 255, 0.14) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 2px 4px 0px
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-icon dds-icon--size_20 | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-state-panel__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel dds-state-panel--variant_plain dds-state-panel--variant_inline | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-state-panel__icon | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-spinner dds-spinner--size_medium | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(165, 179, 190)) | rgb(165, 179, 190) | none
+dds-state-panel__description | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
