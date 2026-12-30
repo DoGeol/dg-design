@@ -121,6 +121,10 @@
       "types": "./dist/filter-toolbox/FilterToolbox.d.ts",
       "default": "./dist/filter-toolbox/FilterToolbox.js"
     },
+    "./heading": {
+      "types": "./dist/heading/Heading.d.ts",
+      "default": "./dist/heading/Heading.js"
+    },
     "./hover-card": {
       "types": "./dist/hover-card/HoverCard.d.ts",
       "default": "./dist/hover-card/HoverCard.js"
@@ -236,6 +240,10 @@
     "./text-field": {
       "types": "./dist/text-field/TextField.d.ts",
       "default": "./dist/text-field/TextField.js"
+    },
+    "./text-link": {
+      "types": "./dist/text-link/TextLink.d.ts",
+      "default": "./dist/text-link/TextLink.js"
     },
     "./time-field": {
       "types": "./dist/time-field/TimeField.d.ts",

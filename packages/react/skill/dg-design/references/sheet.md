@@ -22,7 +22,8 @@
 | --- | --- | --- |
 | `Sheet.Root` | `side`: `right`(기본) · `left` · `top` · `bottom` | 이 외 `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick`은 Dialog와 같다 |
 | `Sheet.Content` | `size`: `default` · `fit` · `tall` · `full` | 상하 Sheet의 높이만 바꾼다(좌우는 무시). size를 바꿔도 상태가 남는다 |
-| `Sheet.Trigger` · `Sheet.Close` | `asChild` | |
+| `Sheet.Trigger` | `asChild` | |
+| `Sheet.Close` | `asChild` | 내용 없이 `<Sheet.Close />`로 두면 X 단추(이름 "닫기")다. `Toolbar` 끝이나 제목 옆에 둔다. 이름은 `aria-label`로 바꾼다. 내용이나 `asChild`를 주면 닫는 동작만 얹는다 |
 | `Sheet.Title` · `Sheet.Description` | — | aria 자동 연결 |
 | `Sheet.Overlay` | — | 뒤 배경. Content와 형제로 Root 안에 둔다 |
 | `Sheet.Handle` | — | 끌어서 닫는 손잡이. Content 맨 앞(상단 Sheet는 맨 뒤)에 둔다. 작업형 부품과 함께 쓰면 스크롤해도 제자리에 남는다. 장식이라 `aria-hidden` |
@@ -71,16 +72,12 @@ export function DetailPanel() {
       <SheetContent>
         <SheetToolbar>
           <SheetTitle>프로젝트 상세</SheetTitle>
+          <SheetClose />
         </SheetToolbar>
         <SheetBody>
           <p>이름, 담당자, 최근 활동 같은 상세 내용.</p>
         </SheetBody>
         <SheetFooter>
-          <SheetClose asChild>
-            <Button intent="neutral" variant="weak">
-              닫기
-            </Button>
-          </SheetClose>
           <Button>수정</Button>
         </SheetFooter>
       </SheetContent>

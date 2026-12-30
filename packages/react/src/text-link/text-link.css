@@ -1,0 +1,73 @@
+@layer dds {
+  /* asChild로 button이 와도 링크처럼 보이게 브라우저 기본 모양을 지운다. */
+  .dds-text-link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--dds-radius-r1);
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    transition: color var(--dds-duration-fast) var(--dds-easing-out);
+  }
+  .dds-text-link[hidden] {
+    display: none;
+  }
+
+  .dds-text-link--intent_brand {
+    color: var(--dds-color-fg-brand);
+  }
+  .dds-text-link--intent_neutral {
+    color: var(--dds-color-fg-neutral-weak);
+  }
+
+  .dds-text-link--variant_inline {
+    text-decoration-line: underline;
+  }
+
+  .dds-text-link--variant_standalone {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dds-dimension-x0_5);
+    font-size: var(--dds-font-size-t4);
+    font-weight: var(--dds-font-weight-medium);
+    line-height: var(--dds-line-height-t4);
+  }
+  /* 보이는 크기는 그대로, 누르는 영역만 24(터치 44)로 넓힌다. 글 속 링크는 이웃 줄을 덮어 넓히지 않는다. */
+  .dds-text-link--variant_standalone::before {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+    inset-inline: 0;
+  }
+
+  @media (hover: hover) {
+    .dds-text-link--variant_inline:hover {
+      text-decoration-thickness: 2px;
+    }
+    .dds-text-link--variant_standalone:hover {
+      text-decoration-line: underline;
+    }
+    .dds-text-link--intent_neutral:hover {
+      color: var(--dds-color-fg-neutral);
+    }
+  }
+
+  .dds-text-link:focus-visible {
+    outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
+    outline-offset: var(--dds-dimension-x0_5);
+  }
+
+  .dds-text-link__arrow {
+    flex: none;
+  }
+  [dir="rtl"] .dds-text-link__arrow {
+    transform: scaleX(-1);
+  }
+}

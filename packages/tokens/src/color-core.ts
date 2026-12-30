@@ -281,7 +281,7 @@ export function tokensCss(
  *
  * 역할 토큰은 space·size를 `--spacing-*`(`gap-field-gap`, `h-field-height`), radius를
  * `--radius-*`(`rounded-field`), 글자를 `--text-*`(`text-body`)로 잇는다. line-height 역할은
- * 같은 id의 `--text-*--line-height`로 붙는다. `text-field`는 짝 역할이 없어 글자 크기만 바꾼다.
+ * 같은 id의 `--text-*--line-height`로 붙고, letter-spacing은 `--tracking-*`(`tracking-title`)다. `text-field`는 짝 역할이 없어 글자 크기만 바꾼다.
  *
  * radius의 `r-full`도 뺐다 — `rounded-r-full`은 Tailwind 자체 문법에서 "우측만
  * full"(방향 접두 `r-` + 크기 `full`)로 먼저 해석돼 우리 키와 클래스명이 충돌한다
@@ -328,6 +328,7 @@ export const tailwindCss = () =>
           size: "spacing",
           radius: "radius",
           "font-size": "text",
+          "letter-spacing": "tracking",
           stroke: "stroke-width",
         }[group];
         const target = ns ? `--${ns}-${id}` : `--text-${id}--line-height`;

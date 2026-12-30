@@ -61,6 +61,30 @@ describe("Dialog 상태", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("Close: 내용이 없으면 X 단추(이름 닫기)를 그리고, 있으면 모양을 정하지 않는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content aria-label="확인">
+          <Dialog.Close className="mine" />
+          <Dialog.Close aria-label="창 닫기" />
+          <Dialog.Close className="own">취소</Dialog.Close>
+          <Dialog.Close asChild>
+            <a href="#next">다음</a>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    const close = screen.getByRole("button", { name: "닫기" });
+    expect(close.className).toBe("dds-panel__close mine");
+    expect(close.querySelector("svg")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "창 닫기" }).className).toBe("dds-panel__close");
+    expect(screen.getByRole("button", { name: "취소" }).className).toBe("own");
+    expect(screen.getByRole("link", { name: "다음" }).className).toBe("");
+    await user.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("controlled: open prop이 진실이고 onOpenChange만 통지한다", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

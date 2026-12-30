@@ -5,7 +5,6 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { Button } from "../button/Button";
-import { CloseIcon } from "../icon/close-icon";
 import { MenuIcon } from "../icon/menu-icon";
 import { devWarn } from "../internal/dev-warning";
 import { SheetBody, SheetClose, SheetContent, SheetOverlay, SheetRoot, SheetTitle, SheetToolbar, SheetTrigger } from "../sheet/Sheet";
@@ -137,11 +136,7 @@ export const AppShellNav = React.forwardRef<HTMLElement, React.HTMLAttributes<HT
             <SheetContent className="dds-app-shell__drawer">
               <SheetToolbar>
                 <SheetTitle>{label}</SheetTitle>
-                <SheetClose asChild>
-                  <Button type="button" intent="neutral" variant="ghost" iconOnly aria-label={messages.closeMenu}>
-                    <CloseIcon size={20} />
-                  </Button>
-                </SheetClose>
+                <SheetClose aria-label={messages.closeMenu} />
               </SheetToolbar>
               <SheetBody>
                 <nav aria-label={label} className="dds-app-shell__groups" onClick={closeOnMove}>

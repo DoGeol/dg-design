@@ -255,6 +255,7 @@ export {
   FilterToolboxActions,
   type FilterToolboxRootProps,
 } from "./filter-toolbox/FilterToolbox";
+export { Heading, type HeadingProps } from "./heading/Heading";
 export {
   HoverCard,
   HoverCardRoot,
@@ -537,6 +538,7 @@ export {
 } from "./tabs/Tabs";
 export { TextArea, type TextAreaProps } from "./text-area/TextArea";
 export { TextField, type TextFieldProps } from "./text-field/TextField";
+export { TextLink, type TextLinkProps } from "./text-link/TextLink";
 export { TimeField, type TimeFieldMessages, type TimeFieldProps } from "./time-field/TimeField";
 export {
   Toast,

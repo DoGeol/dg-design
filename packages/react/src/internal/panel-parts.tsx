@@ -1,6 +1,9 @@
 import "./panel-parts.css";
+import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
+
+import { CloseIcon } from "../icon/close-icon";
 
 /** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
 const RING = 4;
@@ -77,4 +80,35 @@ export function createPanelParts(owner: string) {
   Footer.displayName = `${owner}.Footer`;
 
   return { Toolbar, Body, Aside, Footer };
+}
+
+export interface PanelCloseProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** 자식 요소에 닫는 동작만 얹는다(예: DDS Button). */
+  asChild?: boolean;
+}
+
+/** 내용을 주지 않으면 X 하나인 단추(이름 "닫기")를 그린다. 내용이나 asChild를 주면 동작만 얹고 모양은 앱이 정한다. */
+export function createPanelClose(name: string, usePanel: (component: string) => { setOpen: (open: boolean) => void }) {
+  const Close = React.forwardRef<HTMLButtonElement, PanelCloseProps>(({ asChild, className, children, onClick, ...props }, ref) => {
+    const { setOpen } = usePanel(name);
+    const isIcon = !asChild && children == null;
+    const Comp = asChild ? Slot : "button";
+    return (
+      <Comp
+        ref={ref}
+        type={asChild ? undefined : "button"}
+        className={isIcon ? clsx("dds-panel__close", className) : className}
+        aria-label={isIcon && !props["aria-labelledby"] ? "닫기" : undefined}
+        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) setOpen(false);
+        }}
+        {...props}
+      >
+        {isIcon ? <CloseIcon size={16} /> : children}
+      </Comp>
+    );
+  });
+  Close.displayName = name;
+  return Close;
 }

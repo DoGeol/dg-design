@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar, Button, Field, List, Select, Sheet, TextField } from "@dg-design/react";
 
-import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
+import { StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
 
 // Dialog와 같은 이유로 component를 지정하지 않는다 — barrel엔 Sheet 객체 하나뿐이라
 // 개별 compound의 컴포넌트 타입에 이름을 붙일 수 없다(TS4023). 모든 스토리가 render를 쓴다.
@@ -110,7 +110,7 @@ export const WorkBottomStateMatrix: StoryObj<typeof meta> = {
         <Sheet.Content size="fit">
           <Sheet.Toolbar>
             <Sheet.Title>상태 바꾸기</Sheet.Title>
-            <CloseButton kind="sheet" />
+            <Sheet.Close />
           </Sheet.Toolbar>
           <Sheet.Body>
             <WorkBody />
@@ -133,7 +133,7 @@ export const WorkSideStateMatrix: StoryObj<typeof meta> = {
           <Sheet.Toolbar>
             <Sheet.Title>공개 범위 바꾸기</Sheet.Title>
             <StatusBadge />
-            <CloseButton kind="sheet" />
+            <Sheet.Close />
           </Sheet.Toolbar>
           <Sheet.Body>
             <WorkBody />
@@ -163,7 +163,7 @@ export const HandleWorkDemo: StoryObj<typeof meta> = {
             <Sheet.Handle data-testid="sheet-handle" />
             <Sheet.Toolbar>
               <Sheet.Title>상태 바꾸기</Sheet.Title>
-              <CloseButton kind="sheet" />
+              <Sheet.Close />
             </Sheet.Toolbar>
             <Sheet.Body>바꿀 상태를 고르고 저장하세요.</Sheet.Body>
             <WorkFooter Footer={Sheet.Footer} />
@@ -187,7 +187,7 @@ export const MemberListDemo: StoryObj<typeof meta> = {
         <Sheet.Content>
           <Sheet.Toolbar>
             <Sheet.Title>멤버</Sheet.Title>
-            <CloseButton kind="sheet" />
+            <Sheet.Close />
           </Sheet.Toolbar>
           <Sheet.Body>
             <List.Root>
@@ -229,7 +229,7 @@ export const LongFormDemo: StoryObj<typeof meta> = {
           <Sheet.Content size="tall">
             <Sheet.Toolbar>
               <Sheet.Title>배송지 입력</Sheet.Title>
-              <CloseButton kind="sheet" />
+              <Sheet.Close />
             </Sheet.Toolbar>
             <Sheet.Body>
               {Array.from({ length: 14 }, (_, i) => (

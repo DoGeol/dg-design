@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
 import { springTiming } from "../internal/motion-tokens";
-import { createPanelParts } from "../internal/panel-parts";
+import { createPanelClose, createPanelParts, type PanelCloseProps } from "../internal/panel-parts";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
 import { SheetContext, useSheetContext, type SheetContextValue, type SheetSide } from "./sheet-context";
@@ -198,28 +198,9 @@ export const SheetDescription = React.forwardRef<HTMLParagraphElement, SheetDesc
 );
 SheetDescription.displayName = "Sheet.Description";
 
-export interface SheetCloseProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  asChild?: boolean;
-}
+export type SheetCloseProps = PanelCloseProps;
 
-export const SheetClose = React.forwardRef<HTMLButtonElement, SheetCloseProps>(
-  ({ asChild, onClick, ...props }, ref) => {
-    const context = useSheetContext("Sheet.Close");
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        ref={ref}
-        type={asChild ? undefined : "button"}
-        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-          onClick?.(event);
-          if (!event.defaultPrevented) context.setOpen(false);
-        }}
-        {...props}
-      />
-    );
-  },
-);
-SheetClose.displayName = "Sheet.Close";
+export const SheetClose = createPanelClose("Sheet.Close", useSheetContext);
 
 export interface SheetHandleProps extends React.HTMLAttributes<HTMLDivElement> {}
 

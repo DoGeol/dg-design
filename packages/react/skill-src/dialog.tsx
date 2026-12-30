@@ -22,7 +22,8 @@
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
  * | `Dialog.Root` | `open`·`defaultOpen`·`onOpenChange`·`initialFocusRef`·`closeOnEscape`·`closeOnOverlayClick`·`presentation` | 기본은 uncontrolled. `closeOnOverlayClick` 기본값은 `true`, `alertdialog`면 `false` |
- * | `Dialog.Trigger` · `Dialog.Close` | `asChild` | 자식(Button)에 동작만 얹는다 |
+ * | `Dialog.Trigger` | `asChild` | 자식(Button)에 동작만 얹는다 |
+ * | `Dialog.Close` | `asChild` | 내용 없이 `<Dialog.Close />`로 두면 X 단추(이름 "닫기")다. `Toolbar` 끝이나 제목 옆에 둔다. 이름은 `aria-label`로 바꾼다. 내용이나 `asChild`를 주면 닫는 동작만 얹는다 |
  * | `Dialog.Overlay` | — | 뒤 배경. Content와 함께 둔다 |
  * | `Dialog.Content` | `role`(`dialog` · `alertdialog`), `size`: `default`(확인형) · `large`(작업형) · `full` | 열리면 안쪽 `autoFocus` 요소가, 없으면 Content가 포커스를 받는다 |
  * | `Dialog.Title` · `Dialog.Description` | — | 있으면 `aria-labelledby`·`aria-describedby`가 자동 연결(`id`를 직접 줘도 된다) |
@@ -128,6 +129,7 @@ export function WorkPanel() {
           <Button intent="neutral" variant="ghost" size="small" onClick={() => setFull((v) => !v)}>
             {full ? "줄이기" : "전체 화면"}
           </Button>
+          <DialogClose />
         </DialogToolbar>
         <DialogBody>
           <p>검토할 내용이 여기에 길게 이어집니다.</p>
@@ -136,11 +138,6 @@ export function WorkPanel() {
           <p>활동 기록·참고 자료</p>
         </DialogAside>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button intent="neutral" variant="weak">
-              닫기
-            </Button>
-          </DialogClose>
           <Button>승인</Button>
         </DialogFooter>
       </DialogContent>

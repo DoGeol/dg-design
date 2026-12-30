@@ -129,6 +129,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Field](references/field.md) | `@dg-design/react/field` | 입력 컨트롤에 라벨·설명·오류 메시지를 묶어 id와 aria 연결을 자동으로 해 주는 래퍼. |
 | [FileInput](references/file-input.md) | `@dg-design/react/file-input` | 파일 선택·드래그 앤 드롭 입력. 형식·크기·개수 검증을 하고 통과분과 거부분을 함께 알려 준다. |
 | [FilterToolbox](references/filter-toolbox.md) | `@dg-design/react/filter-toolbox` | 적용된 필터 칩·결과 수·초기화를 한 줄에 놓는 필터 묶음의 껍데기. |
+| [Heading](references/heading.md) | `@dg-design/react/heading` | 페이지·묶음·카드의 제목 줄 — 제목, 건수, 설명과 오른쪽 행동. |
 | [HoverCard](references/hover-card.md) | `@dg-design/react/hover-card` | 링크 위에 마우스를 올리면 뜨는 미리보기 카드 — 마우스 사용자를 위한 보조 정보. |
 | [Icon](references/icon.md) | `@dg-design/react/icon` | 24 grid 기반 자체 SVG 아이콘 소수 세트 (50종). |
 | [Kbd](references/kbd.md) | `@dg-design/react/kbd` | 눌러야 할 키나 단축키를 글자로 보여 주는 표시. |
@@ -158,6 +159,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Tabs](references/tabs.md) | `@dg-design/react/tabs` | 같은 화면 안에서 관련 패널을 전환하는 탭. 포커스가 닿으면 곧바로 활성화된다. |
 | [TextArea](references/text-area.md) | `@dg-design/react/text-area` | 여러 줄 텍스트 입력. 자동 높이 조절(autoResize)과 글자 수 표시(showCount)를 지원한다. |
 | [TextField](references/text-field.md) | `@dg-design/react/text-field` | 한 줄 텍스트 입력. 이메일·비밀번호·검색 등 type과 앞뒤 장식(prefix·suffix)을 지원한다. |
+| [TextLink](references/text-link.md) | `@dg-design/react/text-link` | 글자로 된 링크 — 글 속의 링크와 "모두 보기"·되돌아가기처럼 홀로 선 링크. |
 | [TimeField](references/time-field.md) | `@dg-design/react/time-field` | 시각을 치거나 목록에서 고르는 칸. 끝 시각에는 걸리는 시간이 함께 보인다. |
 | [Toast](references/toast.md) | `@dg-design/react/toast` | 행동 결과를 잠깐 알리는 알림 — Provider 하나와 `useToast()` 훅. |
 | [ToggleGroup](references/toggle-group.md) | `@dg-design/react/toggle-group` | 편집 화면이나 도구 모음에서 보기 옵션을 하나 또는 여러 개 고르는 토글 묶음. |
