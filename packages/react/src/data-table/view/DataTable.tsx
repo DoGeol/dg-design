@@ -36,6 +36,8 @@ type DataTableBaseProps<T> = {
   hideCaption?: boolean;
   /** 첫 칸과 마지막 칸의 바깥쪽 여백을 없애 글자를 표 밖의 제목과 맞춘다. */
   flush?: boolean;
+  /** 표를 카드처럼 테두리와 둥근 모서리로 감싼다. 회색 바탕에 바로 놓는 표에 쓴다. */
+  framed?: boolean;
   /** 행을 누르면 부른다. 창을 여는 화면용이다. 주소가 있으면 대신 링크를 넣은 열에 `rowAction`을 준다. */
   onRowOpen?: (row: T) => void;
   /** 체크박스와 열기·펼치기 버튼의 이름에 쓰는 행 이름. 없으면 `rowKey`다. */
@@ -276,7 +278,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
   return (
     <div
       ref={viewport.scrollRef}
-      className="dds-table__wrapper dds-data-table__wrapper"
+      className={`dds-table__wrapper dds-data-table__wrapper${props.framed ? " dds-table__wrapper--framed" : ""}`}
       data-sticky-header={stickyHeader ? "" : undefined}
       style={virtual ? { height: virtual.height } : maxHeight === undefined ? undefined : { maxHeight }}
       role={virtual || viewport.scrollable ? "region" : undefined}

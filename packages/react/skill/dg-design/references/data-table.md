@@ -77,6 +77,7 @@
 | `caption` | string | 필수. 표 이름 |
 | `hideCaption` | boolean | 바로 위에 같은 제목이 있을 때 이름을 화면에서만 감춘다. 스크린리더에는 그대로 읽힌다 |
 | `flush` | boolean | 첫 칸과 마지막 칸의 바깥 여백을 없애 글자를 화면 제목과 맞춘다. 바탕이 표의 면(`bg-layer-default`)과 같은 곳에서 쓴다. 회색 바탕에서는 글자가 면 끝에 붙어 보인다 |
+| `framed` | boolean | 표를 카드처럼 테두리와 둥근 모서리로 감싼다. 회색 바탕에 바로 놓는 표에 쓴다. `Card` 안에 넣는 표는 `framed` 대신 `flush`를 준다 |
 | `columns` | `DataColumn<T>[]` | 또는 `children` render prop의 `Column` (둘 중 하나만) |
 | `maxHeight` · `stickyHeader` | `number \| string` · boolean | 위 "머리글을 붙이는 세 가지" |
 | `onRowOpen` | `(row) => void` | 행을 누르면 부른다. 위 "행 열기" |

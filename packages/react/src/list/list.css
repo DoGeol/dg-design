@@ -9,6 +9,12 @@
     display: none;
   }
 
+  /* 여백을 0으로 만들면 누르는 행의 hover 면이 글자에 붙는다. 여백은 두고 목록을 바깥으로 넓힌다. */
+  .dds-list--flush,
+  .dds-list-section:has(> .dds-list--flush) > .dds-list-section-header {
+    margin-inline: calc(var(--dds-space-list-inset) * -1);
+  }
+
   /* 행은 투명 표면이다(카드 아님). leading·본문·trailing 세 열, 본문은 제목과 메타 두 줄. */
   .dds-list__item {
     position: relative;

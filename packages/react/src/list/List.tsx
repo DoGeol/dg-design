@@ -13,6 +13,8 @@ export type { ListSectionProps, ListSectionHeaderProps } from "./list-section";
 export interface ListRootProps extends React.HTMLAttributes<HTMLUListElement> {
   /** "auto"면 항목이 늘고 줄 때 나머지가 새 자리로 옮겨 간다. 기본값은 "none". 치는 동안 바뀌는 검색 결과에는 쓰지 않는다. */
   motion?: "auto" | "none";
+  /** 행의 안쪽 여백만큼 목록을 바깥으로 넓혀 글자를 Card나 화면 제목과 맞춘다. */
+  flush?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ export interface ListRootProps extends React.HTMLAttributes<HTMLUListElement> {
  * `list-style: none`이면 Safari가 목록 의미를 지워서 role을 다시 단다.
  */
 export const ListRoot = React.forwardRef<HTMLUListElement, ListRootProps>(
-  ({ className, id, motion = "none", ...props }, ref) => {
+  ({ className, id, motion = "none", flush, ...props }, ref) => {
     const section = useListSection();
     const setCustomContentId = section?.setCustomContentId;
     React.useEffect(() => {
@@ -38,7 +40,7 @@ export const ListRoot = React.forwardRef<HTMLUListElement, ListRootProps>(
         id={id ?? section?.contentId}
         aria-labelledby={props["aria-label"] ? undefined : section?.headingId}
         hidden={section ? !section.open : undefined}
-        className={clsx("dds-list", className)}
+        className={clsx("dds-list", flush && "dds-list--flush", className)}
         {...props}
       />
     );

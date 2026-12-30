@@ -14,7 +14,7 @@
 - 떠 있는 패널 — `Dialog`·`Popover`.
 - 메시지 박스 — `Alert`.
 - 영역이 비었거나 오류인 상태 — `StatePanel`.
-- 행 형태 목록 — `List`.
+- 행 형태 목록 — `List`. 제목이 있는 카드 안에 목록이나 표를 넣을 때는 `List.Root`·`Table.Root`·`DataTable`에 `flush`를 줘 글자를 제목과 맞춘다.
 
 ## 핵심 API
 
