@@ -58,4 +58,11 @@
       animation-name: dds-overlay-fade-out;
     }
   }
+
+  /* 고대비 모드는 배경과 그림자를 지워 아래 글자와 섞인다. */
+  @media (forced-colors: active) {
+    .dds-tooltip__content {
+      outline: 1px solid;
+    }
+  }
 }

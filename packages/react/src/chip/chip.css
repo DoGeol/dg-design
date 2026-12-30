@@ -202,4 +202,14 @@
     inset-block: calc((var(--dds-chip-height) - var(--dds-size-touch-target)) / 2);
     inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
+
+  /* 고대비 모드는 배경과 그림자로 그린 경계와 켜짐을 지운다. */
+  @media (forced-colors: active) {
+    .dds-chip {
+      border: 1px solid;
+    }
+    .dds-chip--filter[aria-pressed="true"]:enabled {
+      border: var(--dds-dimension-x0_5) solid Highlight;
+    }
+  }
 }

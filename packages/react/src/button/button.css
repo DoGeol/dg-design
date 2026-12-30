@@ -269,7 +269,7 @@
 
   /* size: height, radius, typography (spec-defined) + horizontal padding (NOT in spec —
      chosen proportional to size, see build report) */
-  /* 높이는 입력 칸·칸 고르기와 같은 28·32·40·48이다. 모바일은 누르기 어려워지지 않게 small 36·large 52를 그대로 둔다. */
+  /* 높이는 입력 칸·칸 고르기와 같은 28·32·40·48이다. 모바일은 small 36·medium 44·large 52다. */
   /* xsmall(28)은 표 행·툴바·본문 안 작은 행동용. 반경은 밀도와 무관하게 8 — 모바일 역할 반경 12면 28 높이에서 알약이 된다. */
   /* 높이는 height로 고정하고 줄바꿈·글자 확대로 내용이 넘칠 때만 자란다 — 높이를 비우면 flex·grid의 stretch에 늘어난다. */
   :is(.dds-button--size_xsmall, .dds-button--size_small, .dds-button--size_medium, .dds-button--size_large) {
@@ -311,6 +311,9 @@
   [data-dds-density="mobile"] .dds-button--size_small {
     --dds-button-height: var(--dds-dimension-x9);
     border-radius: var(--dds-radius-button);
+  }
+  [data-dds-density="mobile"] .dds-button--size_medium {
+    --dds-button-height: var(--dds-size-touch-target);
   }
   [data-dds-density="mobile"] .dds-button--size_large {
     font-size: var(--dds-font-size-t6);

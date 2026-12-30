@@ -169,21 +169,15 @@
     color: var(--dds-color-fg-disabled);
   }
 
-  /* 모바일 밀도: small 32px -> medium 40px, 터치 영역 44px 확장 */
-  [data-dds-density="mobile"] .dds-toggle-group-item--size_small {
-    height: var(--dds-dimension-x10);
-    min-height: var(--dds-dimension-x10);
+  /* 모바일 밀도: small·medium 모두 같은 이름의 버튼·입력과 나란한 44 */
+  [data-dds-density="mobile"] :is(.dds-toggle-group-item--size_small, .dds-toggle-group-item--size_medium) {
+    height: var(--dds-size-touch-target);
+    min-height: var(--dds-size-touch-target);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
   }
 
-  /* 보이는 40 위아래로 2씩 나온 44 조작 영역이 스크롤 영역에 잘리지 않게 안쪽을 넓히고 같은 만큼 되당긴다. */
-  [data-dds-density="mobile"] .dds-toggle-group--orientation_horizontal:not(.dds-toggle-group--wrap) {
-    padding-block: var(--dds-dimension-x0_5);
-    margin-block: calc(var(--dds-dimension-x0_5) * -1);
-  }
-
-  /* xsmall은 모바일에서도 28이라 조작 영역이 위아래로 8씩 나온다. */
+  /* xsmall은 모바일에서도 28이라 조작 영역이 위아래로 8씩 나온다. 스크롤 영역에 잘리지 않게 안쪽을 넓히고 같은 만큼 되당긴다. */
   [data-dds-density="mobile"] .dds-toggle-group--orientation_horizontal.dds-toggle-group--size_xsmall:not(.dds-toggle-group--wrap) {
     padding-block: var(--dds-dimension-x2);
     margin-block: calc(var(--dds-dimension-x2) * -1);
@@ -192,7 +186,7 @@
   [data-dds-density="mobile"] .dds-toggle-group-item::before {
     content: "";
     position: absolute;
-    inset-block: calc((100% - var(--dds-size-touch-target)) / 2);
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
     inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
 }

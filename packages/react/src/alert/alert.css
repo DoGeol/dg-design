@@ -171,4 +171,11 @@
     --dds-alert-bg: var(--dds-color-bg-informative-weak);
     --dds-alert-fg: var(--dds-color-fg-informative);
   }
+
+  /* 고대비 모드는 배경을 지워 안내의 범위가 보이지 않는다. */
+  @media (forced-colors: active) {
+    .dds-alert:not(.dds-alert--variant_plain) {
+      border: 1px solid;
+    }
+  }
 }

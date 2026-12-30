@@ -143,3 +143,23 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test("고대비 모드: 구분선, 켜진 칩, 입력 포커스가 보인다", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const style = (selector: string, prop: "backgroundColor" | "borderTopWidth" | "outlineStyle") =>
+    page.locator(selector).first().evaluate((el, name) => getComputedStyle(el)[name], prop);
+
+  await page.goto("/iframe.html?id=separator--state-matrix&viewMode=story");
+  const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await style(".dds-separator", "backgroundColor")).not.toBe(canvas);
+
+  await page.goto("/iframe.html?id=filtertoolbox--state-matrix&viewMode=story");
+  expect(await style(".dds-chip--filter[aria-pressed='true']", "borderTopWidth")).toBe("2px");
+  expect(await style(".dds-chip--filter[aria-pressed='false']", "borderTopWidth")).toBe("1px");
+  expect(await style(".dds-select__trigger--variant_chip[data-active]", "borderTopWidth")).toBe("2px");
+  expect(await style(".dds-select__trigger--variant_chip:not([data-active])", "borderTopWidth")).toBe("1px");
+
+  await page.goto("/iframe.html?id=textfield--state-matrix-story&viewMode=story");
+  await page.getByRole("textbox").first().focus();
+  expect(await style(".dds-text-field:focus-visible", "outlineStyle")).toBe("solid");
+});

@@ -407,4 +407,18 @@
       transition: none;
     }
   }
+
+  /* 고대비 모드는 배경과 그림자를 지운다 — 입력은 포커스가, 칩은 경계와 켜짐이 사라진다. */
+  @media (forced-colors: active) {
+    .dds-select__trigger:not(.dds-select__trigger--variant_chip):focus-visible,
+    :is(.dds-select__search, .dds-multi-select__search--content):focus-visible {
+      outline: var(--dds-dimension-x0_5) solid Highlight;
+    }
+    .dds-select__trigger--variant_chip {
+      border: 1px solid;
+    }
+    .dds-select__trigger--variant_chip[data-active]:enabled {
+      border: var(--dds-dimension-x0_5) solid Highlight;
+    }
+  }
 }

@@ -116,4 +116,12 @@
     text-overflow: ellipsis;
     line-height: calc(var(--dds-badge-height) - 2 * var(--dds-badge-border));
   }
+
+  /* 고대비 모드는 배경을 지워 옆 글자와 이어져 보인다. */
+  @media (forced-colors: active) {
+    .dds-badge {
+      --dds-badge-border: 1px;
+      border: 1px solid;
+    }
+  }
 }
