@@ -250,8 +250,8 @@ test("ToggleGroup 가로: 포커스 링이 스크롤 영역 안에 다 보이고
     return count;
   });
   expect(reach).toBeGreaterThanOrEqual(44);
-  // 넓힌 만큼 되당겨 배치 높이는 보이는 40 그대로고, 세로 스크롤은 생기지 않는다.
-  expect((await box(group.locator(".."))).height - (await box(group.locator("../p"))).height - 8).toBe(40);
+  // 배치 높이는 보이는 44 그대로고, 세로 스크롤은 생기지 않는다.
+  expect((await box(group.locator(".."))).height - (await box(group.locator("../p"))).height - 8).toBe(44);
   expect(await group.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
 });
 

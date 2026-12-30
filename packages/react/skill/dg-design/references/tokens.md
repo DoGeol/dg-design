@@ -27,9 +27,9 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 | `--dds-space-list-inset` | List 행 좌우 | 12px (16px) |
 | `--dds-space-list-leading-gap` | List 행의 앞 아이콘과 글자 사이 | 8px |
 | `--dds-space-hover-lift` | 올린 버튼이 뜨는 거리. 끄는 값은 `0px` | 1px |
-| `--dds-size-field-height` | 입력 높이 | 40px (56px) |
-| `--dds-size-field-xsmall-height` | `xsmall` 입력 높이 | 28px (56px) |
-| `--dds-size-field-small-height` | `small` 입력 높이 | 32px (56px) |
+| `--dds-size-field-height` | 입력 높이 | 40px (44px) |
+| `--dds-size-field-xsmall-height` | `xsmall` 입력 높이 | 28px (44px) |
+| `--dds-size-field-small-height` | `small` 입력 높이 | 32px (44px) |
 | `--dds-size-cta-height` | 큰 버튼과 `large` 입력 높이 | 48px (52px) |
 | `--dds-size-option-height` | Select 옵션 높이 | 36px (48px) |
 | `--dds-size-menu-item-height` | 메뉴 항목 높이 | 36px (48px) |
@@ -63,9 +63,9 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 
 | 이름 | 어디에 쓰나 | 기본값(모바일 값) |
 | --- | --- | --- |
-| `--dds-radius-field` | 입력 | 10px (14px) |
-| `--dds-radius-field-small` | `small` 입력 | 8px (14px) |
-| `--dds-radius-field-xsmall` | `xsmall` 입력 | 8px (14px) |
+| `--dds-radius-field` | 입력 | 10px (12px) |
+| `--dds-radius-field-small` | `small` 입력 | 8px (12px) |
+| `--dds-radius-field-xsmall` | `xsmall` 입력 | 8px (12px) |
 | `--dds-radius-button` | 버튼 | 10px (12px) |
 | `--dds-radius-chip` | Chip | 9999px |
 | `--dds-radius-select-panel` | Select 목록 패널 | 16px |

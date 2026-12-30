@@ -19,13 +19,17 @@ test("데스크톱: 같은 크기 이름의 조작 부품은 높이가 모두 �
   }
 });
 
-test("모바일 밀도: 입력은 56을 지키고 버튼은 줄지 않는다", async ({ page }) => {
+test("모바일 밀도: medium 입력과 조작 부품은 44, large 입력과 버튼은 52로 나란하다", async ({ page }) => {
   await page.goto("/iframe.html?id=control-sizes--state-matrix&viewMode=story");
   const mobile = page.locator('[data-dds-density="mobile"]').first();
   const height = (size: string, selector: string) =>
     mobile.locator(`[data-size="${size}"]`).locator(selector).first().evaluate((el) => el.getBoundingClientRect().height);
-  for (const size of ["xsmall", "small", "medium"]) expect(await height(size, ".dds-text-field"), size).toBe(56);
-  for (const [size, want] of [["xsmall", 28], ["small", 36], ["medium", 40], ["large", 52]] as const)
+  for (const [size, want] of [["xsmall", 44], ["small", 44], ["medium", 44], ["large", 52]] as const)
+    for (const input of [".dds-text-field", ".dds-select__trigger", ".dds-date-picker__trigger"])
+      expect(await height(size, input), `${size} ${input}`).toBe(want);
+  for (const control of [".dds-radio-group--variant_segmented", ".dds-toggle-group-item", ".dds-text-area"])
+    expect(await height("medium", control), control).toBe(44);
+  for (const [size, want] of [["xsmall", 28], ["small", 36], ["medium", 44], ["large", 52]] as const)
     expect(await height(size, ".dds-button--variant_solid"), size).toBe(want);
   // 옆으로 넘치면 스크롤하는 묶음이라, 28 위아래로 나온 44 조작 영역이 잘리지 않아야 한다.
   const item = mobile.locator('[data-size="xsmall"] .dds-toggle-group-item').first();

@@ -62,9 +62,9 @@ test.describe("Button 배치", () => {
     expect([fixed.width, fixed.height]).toEqual([80, 40]);
   });
 
-  test("모바일 밀도의 조작 영역은 small·medium도 44이고 보이는 크기는 그대로다", async ({ page }) => {
+  test("모바일 밀도의 조작 영역은 xsmall·small도 44이고 보이는 크기는 그대로다", async ({ page }) => {
     await open(page, "button--all-combinations", "density:mobile");
-    for (const [size, height] of [["xsmall", 28], ["small", 36], ["medium", 40], ["large", 52]] as const) {
+    for (const [size, height] of [["xsmall", 28], ["small", 36], ["medium", 44], ["large", 52]] as const) {
       const button = page.locator(`.dds-button--size_${size}`).first();
       expect((await box(button)).height, size).toBe(height);
       const hits = await button.evaluate((el) => {

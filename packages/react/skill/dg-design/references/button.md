@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | `intent` | `brand`(기본) · `neutral` · `critical` | 의미 |
 | `variant` | `solid`(기본) · `weak` · `outline` · `ghost` | 강조 단계. `outline`은 배경 없이 테두리만 그린다 |
-| `size` | `xsmall` · `small` · `medium`(기본) · `large` | 높이 28·32·40·48. 입력·칸 고르기와 이름이 같으면 높이도 같다. 모바일 밀도에서는 `small`이 36, `large`가 52다. `xsmall`은 표 행·툴바·본문 안의 작은 행동, `large`는 모바일 주 행동 |
+| `size` | `xsmall` · `small` · `medium`(기본) · `large` | 높이 28·32·40·48. 입력·칸 고르기와 이름이 같으면 높이도 같다. 모바일 밀도에서는 `small` 36, `medium` 44, `large` 52이고 입력은 `small`도 44다. `xsmall`은 표 행·툴바·본문 안의 작은 행동, `large`는 모바일 주 행동 |
 | `iconOnly` | boolean | 정사각. `aria-label` 필수 |
 | `loading` | boolean | 스피너 + `aria-disabled` + `aria-busy`. 누르기와 폼 제출을 막고, 포커스와 폭은 그대로 |
 | `asChild` | boolean | 자식 요소(링크 등)에 Button 모양을 입힌다. `loading`과 함께 못 씀. `disabled`면 링크 이동도 막는다 |

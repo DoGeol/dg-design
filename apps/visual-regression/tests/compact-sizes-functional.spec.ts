@@ -39,7 +39,7 @@ test("작은 크기: 데스크톱은 작게, 모바일은 medium", async ({ page
     ["Tabs small", (c) => c.getByRole("tab", { name: "개요 small" }), 32, 40],
     ["Pagination xsmall", (c) => c.getByRole("navigation", { name: "쪽 xsmall" }).getByRole("link").first(), 28, 44],
     ["Pagination small", (c) => c.getByRole("navigation", { name: "쪽 small" }).getByRole("link").first(), 32, 44],
-    ["DatePicker xsmall", (c) => c.getByRole("button", { name: /시작일/ }), 28, 56],
+    ["DatePicker xsmall", (c) => c.getByRole("button", { name: /시작일/ }), 28, 44],
     ["DatePicker large", (c) => c.getByRole("button", { name: /종료일/ }), 48, 52],
   ];
   const { desktop, mobile } = columns(page);

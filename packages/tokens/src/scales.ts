@@ -222,9 +222,10 @@ export const roles = {
     "hover-lift": { desktop: "1px" },
   },
   size: {
-    "field-height": { desktop: dimension.x10, mobile: dimension.x14 },
-    "field-xsmall-height": { desktop: dimension.x7, mobile: dimension.x14 },
-    "field-small-height": { desktop: dimension.x8, mobile: dimension.x14 },
+    // 모바일 44는 누르기에 권하는 가장 작은 크기다. 더 키우면 한 화면에 보이는 칸이 준다(2026-12-30 사용자 결정, 전에는 56).
+    "field-height": { desktop: dimension.x10, mobile: "44px" },
+    "field-xsmall-height": { desktop: dimension.x7, mobile: "44px" },
+    "field-small-height": { desktop: dimension.x8, mobile: "44px" },
     // 큰 버튼과 큰 입력이 함께 읽는다.
     "cta-height": { desktop: dimension.x12, mobile: dimension.x13 },
     "option-height": { desktop: dimension.x9, mobile: dimension.x12 },
@@ -238,15 +239,16 @@ export const roles = {
     "list-row-2": { desktop: dimension.x14, mobile: dimension.x16 },
     // 속성 행(PropertyField)이 먼저 읽는다 — 입력(40)보다 높은 설정 행 리듬이다.
     "setting-row-height": { desktop: dimension.x12, mobile: dimension.x14 },
-    // 44는 4px 스케일에 없다 — 표 행과 모바일 조작 영역에만 쓰여 스텝을 늘리지 않는다.
+    // 44는 4px 스케일에 없다 — 표 행과 모바일 조작 부품에만 쓰여 스텝을 늘리지 않는다.
     "table-row": { desktop: "44px" },
     // 데스크톱 24는 WCAG 2.5.8 최소, 모바일 44는 터치 행 최소.
     "touch-target": { desktop: dimension.x6, mobile: "44px" },
   },
   radius: {
-    field: { desktop: radius.r2_5, mobile: radius.r3_5 },
-    "field-small": { desktop: radius.r2, mobile: radius.r3_5 },
-    "field-xsmall": { desktop: radius.r2, mobile: radius.r3_5 },
+    // 모바일은 나란히 놓는 버튼·`large` 입력과 같은 12다.
+    field: { desktop: radius.r2_5, mobile: radius.r3 },
+    "field-small": { desktop: radius.r2, mobile: radius.r3 },
+    "field-xsmall": { desktop: radius.r2, mobile: radius.r3 },
     button: { desktop: radius.r2_5, mobile: radius.r3 },
     // 패널 안 행은 패널 반경 − 패널 여백으로 동심을 맞춘다(16 − 8 = 8, 14 − 6 = 8).
     "select-panel": { desktop: radius.r4 },
@@ -256,7 +258,7 @@ export const roles = {
     chip: { desktop: radius["r-full"] },
     // Sheet는 화면 가장자리에 붙는 면이라 모서리가 없다(2026-10-09 사용자 결정).
     sheet: { desktop: "0" },
-    // 모바일 속성 묶음 표면. 모바일 입력 반경(14)과 같은 톤.
+    // 모바일 속성 묶음 표면.
     "setting-row": { desktop: radius.r3_5 },
   },
   "font-size": {

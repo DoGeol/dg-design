@@ -11,7 +11,11 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: var(--dds-dimension-x1_5);
-    padding-block: var(--dds-dimension-x1_5);
+    /* 모바일 칩(32)은 6씩 두면 한 줄 높이 44를 넘어, 첫 칩을 고를 때 칸이 자란다. */
+    padding-block: min(
+      var(--dds-dimension-x1_5),
+      calc((var(--dds-multi-select-row) - var(--dds-size-chip-height) - 2px) / 2)
+    );
     padding-inline-end: calc(var(--dds-multi-select-inset) + var(--dds-dimension-x4) + var(--dds-dimension-x1_5));
     cursor: text;
   }
@@ -138,5 +142,12 @@
     color: var(--dds-color-fg-critical);
     font-size: var(--dds-font-size-t2);
     line-height: var(--dds-line-height-t2);
+  }
+
+  /* 고대비 모드는 안쪽 그림자를 지워 1px 테두리 색만 남는다. */
+  @media (forced-colors: active) {
+    .dds-multi-select__trigger--search:has(.dds-multi-select__search:focus-visible) {
+      outline: var(--dds-dimension-x0_5) solid Highlight;
+    }
   }
 }

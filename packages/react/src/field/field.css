@@ -1,5 +1,7 @@
 @layer dds {
   .dds-field {
+    /* grid·flex 칸의 기본 최소 폭은 내용 폭이라, 두 칸 폼에서 입력이 줄지 않고 칸을 밀어낸다. */
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--dds-dimension-x1_5);

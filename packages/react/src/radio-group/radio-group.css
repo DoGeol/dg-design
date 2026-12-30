@@ -230,6 +230,10 @@
     min-height: var(--dds-dimension-x12);
   }
 
+  [data-dds-density="mobile"] .dds-radio-group--variant_segmented.dds-radio-group--size_medium {
+    min-height: var(--dds-size-touch-target);
+  }
+
   /* 선택 배경 하나가 항목 사이를 옮겨 다닌다. 좌표·크기는 JS가 최종값으로 직접 넣고
      이동만 transform으로 하므로 매 프레임 레이아웃이 다시 돌지 않는다. 색·그림자·반경은
      기존 선택 항목 배경과 같은 값이라 정착 그림이 바뀌지 않는다. */

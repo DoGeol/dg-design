@@ -118,19 +118,19 @@ Popover·Select·MultiSelect·DropdownMenu·ContextMenu·Tooltip·HoverCard와 D
 | `--dds-space-field-xsmall-inset` · `field-small-inset` | 8 · 10 | 16 · 16 |
 | `--dds-space-select-panel-inset` · `menu-inset` · `tab-inset` · `tab-panel-gap` | 8 · 6 · 12 · 24 | 같음 |
 | `--dds-space-list-inset` · `list-leading-gap` | 12 · 8 | 16 · 8 |
-| `--dds-size-field-height` · `cta-height` | 40 · 48 | 56 · 52 |
-| `--dds-size-field-xsmall-height` · `field-small-height` | 28 · 32 | 56 · 56 |
+| `--dds-size-field-height` · `cta-height` | 40 · 48 | 44 · 52 |
+| `--dds-size-field-xsmall-height` · `field-small-height` | 28 · 32 | 44 · 44 |
 | `--dds-size-option-height` · `menu-item-height` · `chip-height` · `filter-chip-height` | 36 · 36 · 24 · 28 | 48 · 48 · 32 · 32 |
 | `--dds-size-list-row-1` · `list-row-2` · `setting-row-height` | 48 · 56 · 48 | 56 · 64 · 56 |
 | `--dds-size-touch-target` | 24 | 44 |
 | `--dds-size-mark` · `tab-height` · `table-row` | 18 · 40 · 44 | 같음 |
-| `--dds-radius-field` · `button` | 10 · 10 | 14 · 12 |
-| `--dds-radius-field-xsmall` / `--dds-font-size-field-xsmall` / `--dds-line-height-field-xsmall` | 8 / 12 / 16 | 14 / 16 / 24 |
-| `--dds-radius-field-small` / `--dds-font-size-field-small` / `--dds-line-height-field-small` | 8 / 13 / 18 | 14 / 16 / 24 |
+| `--dds-radius-field` · `button` | 10 · 10 | 12 · 12 |
+| `--dds-radius-field-xsmall` / `--dds-font-size-field-xsmall` / `--dds-line-height-field-xsmall` | 8 / 12 / 16 | 12 / 16 / 24 |
+| `--dds-radius-field-small` / `--dds-font-size-field-small` / `--dds-line-height-field-small` | 8 / 13 / 18 | 12 / 16 / 24 |
 | `--dds-radius-select-panel` · `option` · `menu` · `menu-item` · `chip` · `sheet` · `setting-row` | 16 · 8 · 14 · 8 · 9999 · 0 · 14 | 같음 |
 | `--dds-font-size-field` · `body` / `--dds-line-height-body` | 14 · 14 / 19 | 16 · 16 / 24 |
 
-값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표이고, 반경과 작은 크기는 [새 디자인](decisions/2026-12-28-new-look.md)에서 바꿨다. `page-inset`·`field-gap`·`group-gap`·`cta-height`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 화면 폭 35rem 이하에서는 밀도와 상관없이 20px를 넘지 않는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
+값은 px 환산이다(글자는 rem으로 방출). 출처는 [flex 적용 방향](decisions/2026-10-09-flex-adoption-direction.md) 치수표이고, 반경과 작은 크기는 [새 디자인](decisions/2026-12-28-new-look.md)에서, 모바일 입력은 [화면 검토](decisions/2026-12-30-screen-review.md)에서 바꿨다. `page-inset`·`field-gap`·`group-gap`·`table-row`는 앱 레이아웃용이다(컴포넌트가 읽지 않는다). `panel-inset`은 Dialog 작업형 부품(Toolbar·Body·Footer)이 읽는다. 화면 폭 35rem 이하에서는 밀도와 상관없이 20px를 넘지 않는다. 나머지는 컴포넌트가 읽는다(`--dds-font-size-body`는 List와 TableOfContents의 글자다) — 밀도를 바꾸면 입력·버튼·옵션·메뉴·Sheet·목록·속성 행·조작 영역이 함께 바뀐다.
 
 - **루트에만 붙인다.** 테마와 달리 하위 요소 중첩을 지원하지 않는다 — Dialog·Popover 같은 포털은 `body`에 붙어 하위 스코프를 벗어나므로, 화면 일부만 모바일로 두면 그 안에서 연 오버레이가 데스크톱 값으로 열린다.
 - **속성이 없어도 터치 기기(`pointer: coarse`)에서는 여섯 값이 모바일 값이 된다**: `--dds-size-touch-target`(44), `--dds-font-size-field`·`field-small`·`field-xsmall`(16), `--dds-line-height-field-small`·`field-xsmall`(24). iOS는 16px 미만 입력에 초점이 가면 화면을 확대하기 때문이다. 입력 높이는 데스크톱 값 그대로다.
