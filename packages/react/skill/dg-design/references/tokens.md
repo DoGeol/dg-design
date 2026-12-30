@@ -55,6 +55,13 @@ CSS에서 쓸 수 있는 토큰의 전부다. 맞는 역할 토큰을 먼저 쓰
 | `--dds-line-height-field-xsmall` | `xsmall` 입력 줄 높이 | 1rem (1.5rem) |
 | `--dds-font-size-field-small` | `small` 입력 글자 | 0.8125rem (1rem) |
 | `--dds-line-height-field-small` | `small` 입력 줄 높이 | 1.125rem (1.5rem) |
+| `--dds-font-size-title-page` | 페이지 제목. 굵기는 `bold`. 부품은 `Heading` | 1.5rem (1.375rem) |
+| `--dds-line-height-title-page` | 페이지 제목 줄 높이 | 2rem (1.875rem) |
+| `--dds-font-size-title-section` | 묶음 제목. 굵기는 `semibold` | 1.125rem |
+| `--dds-line-height-title-section` | 묶음 제목 줄 높이 | 1.5rem |
+| `--dds-font-size-title-card` | 카드 제목. 굵기는 `semibold` | 1rem |
+| `--dds-line-height-title-card` | 카드 제목 줄 높이 | 1.375rem |
+| `--dds-letter-spacing-title` | 18px 이상 제목과 큰 숫자의 글자 사이 | -0.02em |
 | `--dds-font-size-*` | 그 밖의 글자 크기 | t1 0.6875rem, t2 0.75rem, t3 0.8125rem, t4 0.875rem, t5 1rem, t6 1.125rem, t7 1.25rem, t8 1.375rem, t9 1.5rem, t10 1.625rem |
 | `--dds-line-height-*` | 같은 번호 글자 크기의 줄 높이 | t1 0.9375rem, t2 1rem, t3 1.125rem, t4 1.1875rem, t5 1.375rem, t6 1.5rem, t7 1.6875rem, t8 1.875rem, t9 2rem, t10 2.1875rem |
 | `--dds-font-weight-*` | 글자 굵기. 버튼·라벨은 `semibold`, 배지·표 머리글은 `medium` | regular 400, medium 500, semibold 600, bold 700 |

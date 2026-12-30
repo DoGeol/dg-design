@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | `asChild` | boolean | 자식 요소(`a`, `button`, `article` 등)에 Card 모양을 입힌다 |
 
-그 외는 `div` 속성이 그대로 전달된다. 기본 안쪽 여백이 있다. Header·Body 같은 하위 부품은 없다 — 안쪽 레이아웃은 직접 만든다. `a[href]`·`button`으로 렌더하면 hover·포커스 스타일이 자동으로 붙고, `button`이 `disabled`면 흐린 배경과 글자색이 된다(안쪽 요소에 직접 준 색은 그대로다).
+그 외는 `div` 속성이 그대로 전달된다. 기본 안쪽 여백이 있다. Header·Body 같은 하위 부품은 없다 — 제목은 `Heading size="card"`, 나머지 레이아웃은 직접 만든다. `a[href]`·`button`으로 렌더하면 hover·포커스 스타일이 자동으로 붙고, `button`이 `disabled`면 흐린 배경과 글자색이 된다(안쪽 요소에 직접 준 색은 그대로다).
 
 ## 접근성
 
@@ -35,13 +35,13 @@
 ```tsx
 import { Button } from "@dg-design/react/button";
 import { Card } from "@dg-design/react/card";
+import { Heading } from "@dg-design/react/heading";
 
 /** 기본 카드 — 제목, 설명, 행동 */
 export function Basic() {
   return (
     <Card style={{ display: "flex", flexDirection: "column", gap: "var(--dds-dimension-x2)" }}>
-      <h3 style={{ margin: 0 }}>프로젝트 A</h3>
-      <p style={{ margin: 0 }}>마지막 수정 3일 전</p>
+      <Heading size="card" title="프로젝트 A" description="마지막 수정 3일 전" />
       <div>
         <Button size="small" intent="neutral" variant="weak">
           열기
@@ -65,7 +65,7 @@ export function AsArticle() {
   return (
     <Card asChild>
       <article>
-        <h3 style={{ margin: 0 }}>릴리스 노트</h3>
+        <Heading size="card" title="릴리스 노트" />
         <p>이번 주 변경 사항을 정리했습니다.</p>
       </article>
     </Card>

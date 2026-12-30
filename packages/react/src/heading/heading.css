@@ -1,0 +1,69 @@
+@layer dds {
+  .dds-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dds-dimension-x2) var(--dds-dimension-x3);
+    min-width: 0;
+    color: var(--dds-color-fg-neutral);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .dds-heading[hidden] {
+    display: none;
+  }
+
+  /* 글이 길어도 10rem만 지키면 행동과 한 줄에 선다. 제목 길이로 줄을 바꾸면 설명이 긴 화면마다 행동이 내려간다. */
+  .dds-heading__text {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  .dds-heading__title {
+    margin: 0;
+    font-size: var(--dds-font-size-title-section);
+    font-weight: var(--dds-font-weight-semibold);
+    line-height: var(--dds-line-height-title-section);
+    letter-spacing: var(--dds-letter-spacing-title);
+  }
+  .dds-heading--size_page > .dds-heading__text > .dds-heading__title {
+    font-size: var(--dds-font-size-title-page);
+    font-weight: var(--dds-font-weight-bold);
+    line-height: var(--dds-line-height-title-page);
+  }
+  .dds-heading--size_card > .dds-heading__text > .dds-heading__title {
+    font-size: var(--dds-font-size-title-card);
+    line-height: var(--dds-line-height-title-card);
+    letter-spacing: normal;
+  }
+
+  .dds-heading__count {
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    font-weight: var(--dds-font-weight-regular);
+    letter-spacing: normal;
+  }
+  .dds-heading--size_page > .dds-heading__text > .dds-heading__title > .dds-heading__count {
+    font-size: var(--dds-font-size-t5);
+  }
+
+  .dds-heading__description {
+    margin: 0;
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+  }
+  .dds-heading--size_page > .dds-heading__text > .dds-heading__description {
+    margin-block-start: var(--dds-dimension-x0_5);
+    font-size: var(--dds-font-size-t4);
+    line-height: var(--dds-line-height-t4);
+  }
+
+  .dds-heading__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dds-dimension-x2);
+    min-width: 0;
+  }
+}

@@ -17,7 +17,7 @@ import {
 } from "@dg-design/react";
 import * as React from "react";
 
-import { CloseButton, StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
+import { StatusBadge, WorkAside, WorkBody, WorkFooter } from "./work-panel-demo";
 
 // component를 지정하지 않는다 — Dialog.Root의 컴포넌트 타입은 barrel에 노출돼 있지 않아
 // (barrel엔 Dialog 객체 하나만) 선언 파일에서 이름을 붙일 수 없다. 모든 스토리가 render를 쓴다.
@@ -285,7 +285,7 @@ export const WorkStateMatrix: StoryObj<typeof meta> = {
           <Dialog.Toolbar>
             <Dialog.Title>공개 범위 바꾸기</Dialog.Title>
             <StatusBadge />
-            <CloseButton kind="dialog" />
+            <Dialog.Close />
           </Dialog.Toolbar>
           <Dialog.Body>
             <WorkBody />
@@ -294,6 +294,41 @@ export const WorkStateMatrix: StoryObj<typeof meta> = {
             <WorkAside />
           </Dialog.Aside>
           <WorkFooter Footer={Dialog.Footer} />
+        </Dialog.Content>
+      </Dialog.Root>
+    </div>
+  ),
+};
+
+/** Toolbar 없이 Content에 바로 둔 닫기 단추. 제목 첫 줄의 끝에 서고 긴 제목을 덮지 않아야 한다. */
+export const CloseDemo: StoryObj<typeof meta> = {
+  name: "Close demo",
+  render: () => (
+    <div style={{ display: "flex", gap: 8, padding: 24 }}>
+      {(["dialog", "sheet"] as const).map((presentation) => (
+        <Dialog.Root key={presentation} presentation={presentation}>
+          <Dialog.Trigger asChild>
+            <Button>{presentation === "dialog" ? "가운데 창" : "아래 창"}</Button>
+          </Dialog.Trigger>
+          <Dialog.Overlay />
+          <Dialog.Content>
+            <Dialog.Title>구독 요금제가 다음 달부터 이렇게 바뀝니다. 지금 요금제를 그대로 두면 내년부터 새 값으로 냅니다</Dialog.Title>
+            <Dialog.Close />
+            <Dialog.Description>바꾸지 않으려면 이 창을 닫으십시오.</Dialog.Description>
+          </Dialog.Content>
+        </Dialog.Root>
+      ))}
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button>제목만 있는 작업형</Button>
+        </Dialog.Trigger>
+        <Dialog.Overlay />
+        <Dialog.Content size="large">
+          <Dialog.Title>공개 범위 바꾸기</Dialog.Title>
+          <Dialog.Close />
+          <Dialog.Body>
+            <WorkBody />
+          </Dialog.Body>
         </Dialog.Content>
       </Dialog.Root>
     </div>
@@ -313,7 +348,7 @@ export const LongChecklistDemo: StoryObj<typeof meta> = {
         <Dialog.Content>
           <Dialog.Toolbar>
             <Dialog.Title>권한 고르기</Dialog.Title>
-            <CloseButton kind="dialog" />
+            <Dialog.Close />
           </Dialog.Toolbar>
           <Dialog.Body>
             {Array.from({ length: 40 }, (_, i) => (

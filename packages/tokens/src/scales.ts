@@ -266,6 +266,9 @@ export const roles = {
     "field-small": { desktop: fontSize.t3, mobile: fontSize.t5 },
     "field-xsmall": { desktop: fontSize.t2, mobile: fontSize.t5 },
     body: { desktop: fontSize.t4, mobile: fontSize.t5 },
+    "title-page": { desktop: fontSize.t9, mobile: fontSize.t8 },
+    "title-section": { desktop: fontSize.t6 },
+    "title-card": { desktop: fontSize.t5 },
   },
   "line-height": {
     // 모바일 16/24는 t 인덱스 짝(t5 = 16/22)을 벗어난다 — 역할이 짝을 정한다.
@@ -273,6 +276,13 @@ export const roles = {
     // 모바일은 TextArea 본문 줄(24)에 맞춘다. 높이가 고정된 TextField·Select는 줄 높이와 상관없이 가운데다.
     "field-small": { desktop: lineHeight.t3, mobile: lineHeight.t6 },
     "field-xsmall": { desktop: lineHeight.t2, mobile: lineHeight.t6 },
+    "title-page": { desktop: lineHeight.t9, mobile: lineHeight.t8 },
+    "title-section": { desktop: lineHeight.t6 },
+    "title-card": { desktop: lineHeight.t5 },
+  },
+  "letter-spacing": {
+    // 글자가 커질수록 사이가 벌어져 보인다. 18px부터 쓰고 16px 아래에는 쓰지 않는다.
+    title: { desktop: "-0.02em" },
   },
   stroke: {
     "icon-width": { desktop: "2" },

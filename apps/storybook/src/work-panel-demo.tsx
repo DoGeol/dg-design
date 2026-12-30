@@ -1,7 +1,5 @@
-import { Badge, Button, Dialog, Field, Sheet, TextArea } from "@dg-design/react";
+import { Badge, Button, Field, TextArea } from "@dg-design/react";
 import type * as React from "react";
-
-import { CloseIcon } from "./mockups/c-overlay/icons";
 
 /** 작업형 패널 스토리가 같이 쓰는 내용 — 판단 자료가 길어 Body가 스크롤된다. */
 export function WorkBody() {
@@ -33,17 +31,6 @@ export function WorkAside() {
         <li>PDF를 다시 만듦</li>
       </ol>
     </>
-  );
-}
-
-export function CloseButton({ kind }: { kind: "dialog" | "sheet" }) {
-  const Close = kind === "dialog" ? Dialog.Close : Sheet.Close;
-  return (
-    <Close asChild>
-      <Button size="small" intent="neutral" variant="ghost" iconOnly aria-label="닫기">
-        <CloseIcon size={16} />
-      </Button>
-    </Close>
   );
 }
 

@@ -35,7 +35,6 @@ import { Alert } from "@dg-design/react/alert";
 import { Button } from "@dg-design/react/button";
 import { DataTable } from "@dg-design/react/data-table";
 import { Dialog } from "@dg-design/react/dialog";
-import { CloseIcon } from "@dg-design/react/icon";
 import { Sheet } from "@dg-design/react/sheet";
 import * as React from "react";
 
@@ -246,11 +245,7 @@ export function OpenDetail({ loadOrder = requestOrder, refundOrder = requestRefu
         <Sheet.Content ref={panelRef}>
           <Sheet.Toolbar>
             <Sheet.Title>주문 {openId}</Sheet.Title>
-            <Sheet.Close asChild>
-              <Button intent="neutral" variant="ghost" size="small" iconOnly aria-label="닫기">
-                <CloseIcon size={16} />
-              </Button>
-            </Sheet.Close>
+            <Sheet.Close />
           </Sheet.Toolbar>
           <Sheet.Body>
             <OrderDetail

@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 
 import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
-import { createPanelParts } from "../internal/panel-parts";
+import { createPanelClose, createPanelParts, type PanelCloseProps } from "../internal/panel-parts";
 import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
 import { useSheetPresentation } from "../internal/use-sheet-presentation";
 import { SheetContent, SheetHandle } from "../sheet/Sheet";
@@ -201,28 +201,9 @@ export const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDe
 );
 DialogDescription.displayName = "Dialog.Description";
 
-export interface DialogCloseProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  asChild?: boolean;
-}
+export type DialogCloseProps = PanelCloseProps;
 
-export const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
-  ({ asChild, onClick, ...props }, ref) => {
-    const context = useDialogContext("Dialog.Close");
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        ref={ref}
-        type={asChild ? undefined : "button"}
-        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-          onClick?.(event);
-          if (!event.defaultPrevented) context.setOpen(false);
-        }}
-        {...props}
-      />
-    );
-  },
-);
-DialogClose.displayName = "Dialog.Close";
+export const DialogClose = createPanelClose("Dialog.Close", useDialogContext);
 
 export interface DialogActionsProps extends React.HTMLAttributes<HTMLDivElement> {}
 
