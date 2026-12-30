@@ -478,6 +478,7 @@ export {
   type SortableRootProps,
 } from "./sortable/Sortable";
 export { Spinner, type SpinnerProps } from "./spinner/Spinner";
+export { Stat, type StatMessages, type StatProps } from "./stat/Stat";
 export {
   StatePanel,
   StatePanelRoot,

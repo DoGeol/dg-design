@@ -33,6 +33,14 @@ for (const [story, width] of [["list", 1000], ["list", 390], ["icons", 390]] as 
     expect(await violations(page, '[role="dialog"]')).toEqual([]);
   });
 
+for (const width of [1100, 390])
+  test(`두 줄 목록이 되는 표가 ${width}px에서 axe를 통과한다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/iframe.html?id=datatable-rows--list-demo&viewMode=story");
+    await page.locator("#storybook-root .dds-data-table__select label").nth(1).click();
+    expect(await violations(page, "#storybook-root")).toEqual([]);
+  });
+
 test("TimeField의 연 목록이 axe를 통과한다", async ({ page }) => {
   await page.goto("/iframe.html?id=timefield--functional-demo&viewMode=story");
   await page.getByRole("combobox", { name: "끝" }).click();

@@ -2,10 +2,10 @@ import * as React from "react";
 
 import { Collapsible } from "../../collapsible/Collapsible";
 
-type ExpandedRowProps = { id: string; open: boolean; span: number; children: React.ReactNode };
+type ExpandedRowProps = { id: string; open: boolean; span: number; list: boolean; children: React.ReactNode };
 
 /** 펼친 내용. 닫힌 행의 내용은 그리지 않고, 접히는 동안만 남긴다. 처음부터 펼친 행은 움직이지 않는다. */
-export function ExpandedRow({ id, open, span, children }: ExpandedRowProps): React.ReactElement | null {
+export function ExpandedRow({ id, open, span, list, children }: ExpandedRowProps): React.ReactElement | null {
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [present, setPresent] = React.useState(open);
   const [shown, setShown] = React.useState(open);
@@ -38,8 +38,8 @@ export function ExpandedRow({ id, open, span, children }: ExpandedRowProps): Rea
 
   if (!present) return null;
   return (
-    <tr id={id} className="dds-data-table__expanded">
-      <td colSpan={span}>
+    <tr id={id} role={list ? "row" : undefined} className="dds-data-table__expanded">
+      <td role={list ? "cell" : undefined} colSpan={span}>
         <Collapsible.Root open={shown} className="dds-data-table__expanded-root">
           <Collapsible.Content ref={contentRef} className="dds-data-table__expanded-view">
             <div className="dds-data-table__expanded-content">{children}</div>

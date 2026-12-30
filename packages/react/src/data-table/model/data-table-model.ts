@@ -17,8 +17,16 @@ export type DataTableLabels = {
   filterResult: (count: number) => string;
   /** 필터 창의 지우기 버튼 */
   filterClear: string;
-  /** 필터 Sheet의 닫기 버튼 */
+  /** 필터·정렬 Sheet의 닫기 버튼 */
   filterDone: string;
+  /** 좁은 목록의 정렬 버튼. 정렬하지 않은 동안의 글자이자 창의 이름이다 */
+  sortList: string;
+  /** 좁은 목록의 정렬 창에서 고르는 항목. 고르면 버튼 글자가 된다("금액 내림차순") */
+  sortOption: (header: string, direction: "asc" | "desc") => string;
+  /** 좁은 목록의 정렬 창에서 정렬을 푸는 항목 */
+  sortNone: string;
+  /** 좁은 목록의 전체 선택 옆에 보이는 고른 건수 */
+  selected: (count: number) => string;
   selectAll: (caption: string) => string;
   /** 행 체크박스 이름. `rowLabel`을 주면 key 자리에 그 이름이 온다 */
   selectRow: (caption: string, key: React.Key) => string;
@@ -49,6 +57,13 @@ type ColumnBase = {
   align?: "start" | "center" | "end";
   /** 행의 아무 곳이나 누르면 이 칸의 첫 링크나 버튼을 누른다. 표에 하나만 둔다. */
   rowAction?: boolean;
+  /**
+   * 표가 좁을 때(576px 미만) 행이 두 줄 목록이 되면 이 열이 놓일 자리. 표에 하나라도 있으면 목록이 되고, 자리가 없는 열은 목록에서 빠진다.
+   * - `title`: 첫 줄. 하나만 둔다.
+   * - `meta`: 둘째 줄. 열 순서대로 가운뎃점으로 잇는다.
+   * - `end`: 오른쪽 끝. 둘이면 위아래로 놓인다.
+   */
+  list?: "title" | "meta" | "end";
 } & ColumnWidth;
 
 type FieldColumn<T> = ColumnBase & {
@@ -81,6 +96,14 @@ export function columnId<T>(column: DataColumn<T>): string {
   if (column.field !== undefined) return column.field;
   if (column.id !== undefined) return column.id;
   throw new Error("DataTable column requires a field or id");
+}
+
+/** 목록에서 놓일 자리마다 붙일 속성. `list`를 준 열이 없으면 undefined. */
+export function listSlots<T>(columns: readonly DataColumn<T>[]): ((column: DataColumn<T>) => { "data-list"?: string; at?: number }) | undefined {
+  if (!columns.some((column) => column.list)) return undefined;
+  const counts = { title: 0, meta: 0, end: 0 };
+  const slots = new Map(columns.flatMap((column) => (column.list ? [[columnId(column), { "data-list": column.list, at: ++counts[column.list] }] as const] : [])));
+  return (column) => slots.get(columnId(column)) ?? {};
 }
 
 export function rowKeyOf<T>(row: T, rowKey: RowKey<T>): React.Key {

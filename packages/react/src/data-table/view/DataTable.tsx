@@ -2,6 +2,7 @@
 
 import "../../table/table.css";
 import "./data-table.css";
+import "./data-table-list.css";
 
 import * as React from "react";
 
@@ -136,6 +137,10 @@ const DEFAULT_LABELS: DataTableLabels = {
   filterResult: (count) => `필터 결과 ${count}건`,
   filterClear: "지우기",
   filterDone: "완료",
+  sortList: "정렬",
+  sortOption: (header, direction) => `${header} ${direction === "asc" ? "오름차순" : "내림차순"}`,
+  sortNone: "기본 순서",
+  selected: (count) => `${count}건 선택`,
   selectAll: (caption) => `${caption} 필터 결과 전체 선택`,
   selectRow: (caption, key) => `${caption} ${String(key)} 선택`,
   openRow: (row) => `${row} 열기`,
@@ -211,6 +216,13 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
     if (blocked) devWarn("DataTable: `virtual` 표는 행 높이가 모두 같아야 해서 `renderExpanded`를 쓸 수 없습니다.");
   }, [blocked]);
   const renderExpanded = blocked ? undefined : props.renderExpanded;
+  const titles = columns.filter((column) => column.list === "title").length;
+  const listed = columns.some((column) => column.list);
+  const list = listed && virtual === false;
+  React.useEffect(() => {
+    if (listed && !list) devWarn("DataTable: `virtual` 표는 행 높이가 모두 같아야 해서 좁아도 목록이 되지 않습니다.");
+    if (list && titles !== 1) devWarn("DataTable: 열의 `list`에는 `title`이 하나 있어야 합니다.");
+  }, [listed, list, titles]);
   const { sized, ...resize } = useColumnWidths(props, orderedColumns);
   const expandLeft = selectable ? EDGE_WIDTH : 0;
   const leftEdge = expandLeft + (renderExpanded ? EDGE_WIDTH : 0);
@@ -278,7 +290,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
   return (
     <div
       ref={viewport.scrollRef}
-      className={`dds-table__wrapper dds-data-table__wrapper${props.framed ? " dds-table__wrapper--framed" : ""}`}
+      className={`dds-table__wrapper dds-data-table__wrapper${props.framed ? " dds-table__wrapper--framed" : ""}${list ? " dds-data-table__wrapper--list" : ""}`}
       data-sticky-header={stickyHeader ? "" : undefined}
       style={virtual ? { height: virtual.height } : maxHeight === undefined ? undefined : { maxHeight }}
       role={virtual || viewport.scrollable ? "region" : undefined}
@@ -292,6 +304,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
       {loading === true && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
+        role={list ? "table" : undefined}
         className={`dds-table dds-data-table${virtual ? " dds-data-table--virtual" : ""}${props.flush ? " dds-table--flush" : ""}${resizable ? " dds-data-table--resizable" : ""}`}
         style={{ width, ...(virtual ? { "--dds-data-row-height": `${virtual.rowHeight}px` } : {}) } as React.CSSProperties}
         aria-busy={loading || skeleton ? true : undefined}
@@ -314,6 +327,8 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           fillAt={fillAt}
           resize={resizable ? resize : undefined}
           rowCount={state.rows.length}
+          list={list}
+          selectedCount={state.selectedCount}
           allSelected={state.allSelected}
           someSelected={state.someSelected}
           sort={state.sort}
@@ -322,6 +337,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
           virtual={isVirtual}
           pinStyle={pinStyle}
           onSort={state.onSort}
+          onSortChange={state.onSortChange}
           onFilter={state.onFilter}
           onToggleAll={state.onToggleAll}
         />

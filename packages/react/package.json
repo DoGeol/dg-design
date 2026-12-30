@@ -213,6 +213,10 @@
       "types": "./dist/spinner/Spinner.d.ts",
       "default": "./dist/spinner/Spinner.js"
     },
+    "./stat": {
+      "types": "./dist/stat/Stat.d.ts",
+      "default": "./dist/stat/Stat.js"
+    },
     "./state-panel": {
       "types": "./dist/state-panel/StatePanel.d.ts",
       "default": "./dist/state-panel/StatePanel.js"

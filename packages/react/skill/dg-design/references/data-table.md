@@ -46,6 +46,22 @@
 - 펼친 행은 `rowKey`를 따라 정렬과 쪽 이동 뒤에도 남는다. 한 번에 하나만 펼치려면 `expandedKeys`를 들고 새로 펼친 것만 남긴다(아래 `ExpandOne` 예제).
 - 내용은 펼칠 때 처음 그린다. 서버에서 받아야 하면 그 안의 컴포넌트가 불러오고 `Skeleton`을 보인다. `virtual`과는 함께 쓰지 못한다(타입 오류).
 
+## 좁은 화면
+
+열에 `list`를 주면 표의 폭이 576px보다 좁을 때 행이 두 줄 목록이 된다(아래 `NarrowList` 예제). 화면이 아니라 표의 폭을 재므로 넓은 화면의 옆 패널 안에서도 바뀐다.
+
+| `list` | 자리 |
+| --- | --- |
+| `"title"` | 첫 줄. 하나만 둔다. 사람이 행을 알아보는 값이다(번호보다 이름) |
+| `"meta"` | 둘째 줄. 열 순서대로 가운뎃점으로 이어지고 넘치면 말줄임한다. 두세 개가 알맞고 여섯까지 받는다 |
+| `"end"` | 오른쪽 끝. 하나나 둘(위아래). 금액과 상태처럼 훑어보며 견주는 값이다 |
+| 없음 | 목록에서 빠진다. 상세에서 보인다 |
+
+- 고르기·행 열기·펼치기는 그대로 되고, 폭이 바뀌어도 고른 행과 펼친 행이 남는다. 머리글이 있던 자리에는 전체 선택과 고른 건수, 필터, 정렬 버튼이 선다.
+- 정렬 버튼은 `sortable` 열마다 오름차순과 내림차순을 보인다. `labels.sortOption`으로 "최신순"처럼 바꾼다.
+- CSS로만 바뀌어 서버에서 그린 첫 화면부터 목록이다. 화면 폭을 재서 표와 카드 목록을 바꿔 그리지 않는다.
+- `virtual` 표는 좁아도 표로 남는다. 폭을 내용에 맞추는 상자(`width: max-content`, `inline-flex`) 안에서는 폭이 0이 되니 부모에 폭을 준다.
+
 ## 열 폭 바꾸기
 
 - 글 길이가 제각각인 열이 많은 넓은 표에 `resizable`을 준다. 열마다 Tab이 한 번 늘어나니 열이 서너 개뿐인 표에는 주지 않는다. 터치 기기에는 경계가 없다.
@@ -92,12 +108,12 @@
 | `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
 | `emptyText` | ReactNode | 필터에 맞는 행이 없을 때의 문구. 자료가 처음부터 없으면 표 대신 `StatePanel`을 쓴다 |
 | `locale` | string | 정렬·필터 비교 언어(`"ko"`). 생략하면 실행 환경의 언어다 |
-| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`openRow`·`expandRow`·`resizeColumn`·`scroll` |
+| `labels` | `Partial<DataTableLabels>` | 고정 문구 교체: `sort`·`filter`·`filterAll`·`filterResult`·`filterClear`·`filterDone`·`selectAll`·`selectRow`·`openRow`·`expandRow`·`resizeColumn`·`scroll`·`selected`·`sortList`·`sortOption`·`sortNone` |
 | `virtual` | `{ height, rowHeight, overscan? }` | 가상 스크롤. 고정 높이 |
 
-`DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수) · `rowAction`(이 칸의 링크를 행 전체에서 누른다).
+`DataColumn`: `header`(필수) · `field`(데이터 키) 또는 `id` + `cell`(계산 열) · `cell?` · `sortable`(true 또는 비교 함수) · `filter`(`"text"` 또는 `{ options }`) · `align`(`start`·`center`·`end`, 숫자 열은 `end`) · `width` · `pin`(`left`·`right`, `width` 필수) · `rowAction`(이 칸의 링크를 행 전체에서 누른다) · `list`(위 "좁은 화면").
 보일 열을 고르게 하려면 `columns`를 걸러 넘긴다(아래 `VisibleColumns` 예제).
-좁은 화면에서는 꼭 볼 열 두세 개를 앞에 둔다. 나머지는 상세로 보내거나 `List`로 바꾼다.
+행을 누르는 목록은 좁은 화면에서 두 줄 목록으로 바꾼다(위 "좁은 화면"). 열을 서로 견줘야 하는 표는 가로로 스크롤하게 두고, 꼭 볼 열 두세 개를 앞에 둔다.
 `filter`를 준 열은 머리글에 깔때기 버튼이 생긴다. `"text"`는 입력칸, `{ options }`는 `전체`를 포함한 라디오이고 고르거나 입력하는 즉시 반영된다. 데스크톱은 Popover, 모바일 밀도(`data-dds-density="mobile"`)는 하단 Sheet다.
 `sortable`과 `filter`를 함께 준 열은 `width`를 130px 이상으로 둔다. 터치 화면에서 세 글자 머리글까지 보이는 폭이고, 더 길면 한 글자에 12px씩 더한다. 모자라면 머리글이 말줄임되고(터치로는 전체를 볼 수 없다), 120px보다 좁으면 필터 버튼이 라벨 아래 줄로 내려가 머리글이 높아진다.
 열에 `width`를 하나도 안 주면 열이 내용만큼 넓어진다(가상 스크롤 제외). 하나라도 주면 표 폭이 고정돼 넘치는 글은 말줄임하고, `width`가 없는 열은 남는 폭을 똑같이 나눠 갖는다(최소 120px) — 글이 긴 열에는 `width`를 준다. 모든 열에 `width`가 있고 표가 합계보다 넓으면 비율대로 늘어난다(`resizable`이면 늘지 않고 끝에 빈 칸이 생긴다).
@@ -458,5 +474,36 @@ export function PinnedColumn() {
     { field: "tasks", header: "작업 수", width: 120, align: "end" },
   ];
   return <DataTable data={projects} rowKey="id" caption="고정 열 예시" columns={pinned} />;
+}
+
+type Order = { no: string; customer: string; items: string; total: number; status: string };
+
+const orders: Order[] = [
+  { no: "A-1041", customer: "김하나", items: "전기 주전자 외 1개", total: 73000, status: "배송 중" },
+  { no: "A-1040", customer: "이둘", items: "두꺼운 양말 묶음", total: 18000, status: "결제 완료" },
+];
+
+const orderColumns: DataColumn<Order>[] = [
+  { field: "no", header: "주문 번호", width: 120, list: "meta" },
+  { field: "customer", header: "주문자", sortable: true, width: 140, list: "title" },
+  { field: "items", header: "상품", width: 240, list: "meta" },
+  { field: "total", header: "금액", sortable: true, align: "end", width: 130, list: "end", cell: (order) => `${order.total.toLocaleString("ko")}원` },
+  { field: "status", header: "상태", width: 130, list: "end", cell: (order) => <Badge>{order.status}</Badge> },
+];
+
+/** 좁으면 두 줄 목록이 되는 표 */
+export function NarrowList({ onOpen }: { onOpen: (order: Order) => void }) {
+  return (
+    <DataTable
+      data={orders}
+      rowKey="no"
+      caption="주문"
+      framed
+      selectable
+      onRowOpen={onOpen}
+      columns={orderColumns}
+      labels={{ sortOption: (header, direction) => (header === "금액" ? (direction === "asc" ? "적은 금액순" : "큰 금액순") : `${header} ${direction === "asc" ? "가나다순" : "거꾸로"}`) }}
+    />
+  );
 }
 ```

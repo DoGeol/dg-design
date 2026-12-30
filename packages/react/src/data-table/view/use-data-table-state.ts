@@ -122,6 +122,8 @@ export function useDataTableState<T>(props: DataTableProps<T>, columns: readonly
     expandedSet,
     allSelected,
     someSelected,
+    selectedCount,
+    onSortChange: setSort,
     onSort: (id: string) => setSort(nextSort(sort, id)),
     onFilter: setFilter,
     onToggleRow: (key: React.Key) => setSelectedKeys(toggled(selectedSet, key)),
