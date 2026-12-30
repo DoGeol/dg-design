@@ -216,3 +216,65 @@ dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rg
 dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton | rgb(27, 40, 49) | rgb(227, 232, 236) | none | rgb(27, 40, 49) | none
 dds-skeleton dds-skeleton--radius_small dds-data-table__skeleton::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, rgb(237, 241, 244) 50%, rgba(0, 0, 0, 0) 70%) | rgb(27, 40, 49) | none
 dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-table__wrapper dds-data-table__wrapper dds-table__wrapper--framed | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.05) 0px 1px 2px 0px, rgba(17, 22, 27, 0.07) 0px 4px 10px -3px
+dds-table dds-data-table | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | none
+dds-data-table__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__header | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-table__head dds-data-table__pinned dds-data-table__select | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
+dds-checkbox dds-checkbox--size_medium | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-checkbox__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-checkbox__box | rgb(255, 255, 255) | rgb(8, 124, 119) | none | rgb(8, 124, 119) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-checkbox__box::before | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-table__head | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
+dds-data-table__heading | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__sort | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__sort::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__heading-label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__sort-icon | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-table__head dds-data-table--align_end | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
+dds-data-table__heading | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__heading-label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-table__head | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
+dds-data-table__heading | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-data-table__heading-label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-table__head dds-data-table__pinned dds-data-table__open | rgb(85, 102, 113) | rgb(255, 255, 255) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgb(227, 232, 236) | none
+dds-table__body | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__row dds-data-table__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-table__cell dds-data-table__pinned dds-data-table__select | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-checkbox dds-checkbox--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-checkbox__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-checkbox__box | rgb(255, 255, 255) | rgb(255, 255, 255) | none | rgb(127, 143, 153) | rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-checkbox__box::before | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__cell | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_medium | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
+dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgb(227, 232, 236) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-table__row dds-data-table__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__cell dds-data-table__pinned dds-data-table__select | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
+dds-checkbox dds-checkbox--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-checkbox__input | rgb(0, 0, 0) | rgba(0, 0, 0, 0) | none | rgb(0, 0, 0) | none
+dds-checkbox__box | rgb(255, 255, 255) | rgb(8, 124, 119) | none | rgb(8, 124, 119) | rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
+dds-checkbox__box::before | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__check-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-icon dds-icon--size_16 dds-checkbox__dash-icon | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | none | rgb(255, 255, 255) | none
+dds-table__cell | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__cell dds-data-table--align_end | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-table__cell | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
+dds-data-table__cell-content | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_medium | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49) | none
+dds-table__cell dds-data-table__pinned dds-data-table__open | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
+dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-icon dds-icon--size_16 | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
