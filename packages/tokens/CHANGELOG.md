@@ -1,5 +1,22 @@
 # @dg-design/tokens
 
+## 0.17.0
+
+### Minor Changes
+
+- 0238765: 화면마다 손으로 만들던 제목 줄, 글자 링크, 창의 닫기 단추를 더했다.
+  
+  - `Heading` — 페이지(24, 모바일 22)·묶음(18)·카드(16) 제목 줄. 건수, 설명, 오른쪽 행동을 받고 좁으면 행동이 아래로 내려간다.
+  - `TextLink` — 글 속 링크(늘 밑줄)와 홀로 선 링크. `arrow="back"`·`"forward"`로 되돌아가기와 "모두 보기"를 그린다.
+  - 내용 없는 `<Dialog.Close />`·`<Sheet.Close />`가 X 단추(이름 "닫기")를 그린다. `Toolbar` 끝이나 제목 옆에 둔다. 내용이나 `asChild`를 준 곳은 그대로다.
+  - 토큰: `--dds-font-size-title-page`·`-section`·`-card`와 같은 이름의 `line-height`, `--dds-letter-spacing-title`(Tailwind `tracking-title`).
+  - `AppShell`의 메뉴를 닫는 단추도 같은 모양이 됐다.
+- 4b8d2af: 모바일 밀도의 크기를 맞추고, 두 칸 폼과 고대비 모드를 고쳤다.
+  
+  - **모바일 밀도에서 입력이 56px에서 44px로 줄고 버튼은 40px에서 44px로 커진다.** `xsmall`·`small`·`medium` 입력(TextField·TextArea·Select·MultiSelect·DatePicker·NumberField·TimeField·ColorField)과 `medium` 크기의 Button·ToggleGroup·칸 고르기가 44이고, `large`는 모두 52다. 입력 모서리는 14에서 12가 됐다. 한 줄에 놓으려고 `--dds-size-field-height`를 덮어쓴 곳이 있으면 지운다.
+  - `Field`를 `1fr 1fr` 격자에 두면 입력이 줄지 않고 칸을 밀어내던 것을 고쳤다.
+  - 고대비 모드(`forced-colors`)에서 구분선이 사라지고, 켜진 필터와 꺼진 필터가 똑같아 보이고, Alert·Badge·Chip·Tooltip의 경계와 입력 포커스가 보이지 않던 것을 고쳤다.
+
 ## 0.16.0
 
 ### Minor Changes

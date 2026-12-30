@@ -1,5 +1,33 @@
 # @dg-design/react
 
+## 0.44.0
+
+### Minor Changes
+
+- 8cd5f92: 다른 부품과 나란히 둘 때 어색하던 곳을 다듬었다.
+  
+  - `Table.Root`와 `DataTable`에 `framed`를 더했다. 표를 카드처럼 테두리와 둥근 모서리로 감싼다. 회색 바탕에 바로 놓는 표에 쓴다.
+  - `List.Root`에 `flush`를 더했다. `Card` 안에 넣은 목록의 글자가 카드 제목과 같은 줄에서 시작한다. `marginInline`으로 직접 당기던 곳을 바꾼다.
+  - **ToggleGroup의 꺼진 항목이 필터 칩처럼 솟은 면을 갖는다.** 체크 자리를 좌우로 나눠 비워 글자가 가운데에 온다. 항목 사이 간격은 4에서 6이 됐다.
+  - 옆으로 넘치는 표는 더 있는 쪽 끝이 흐려진다. 고정 열이 있는 쪽은 흐리지 않는다. 스크롤에 묶인 애니메이션이라 시간이 지나도 끝나지 않는다. 화면 시험에서 `document.getAnimations()`가 모두 끝나기를 기다린다면 `timeline instanceof DocumentTimeline`인 것만 기다린다.
+- 0238765: 화면마다 손으로 만들던 제목 줄, 글자 링크, 창의 닫기 단추를 더했다.
+  
+  - `Heading` — 페이지(24, 모바일 22)·묶음(18)·카드(16) 제목 줄. 건수, 설명, 오른쪽 행동을 받고 좁으면 행동이 아래로 내려간다.
+  - `TextLink` — 글 속 링크(늘 밑줄)와 홀로 선 링크. `arrow="back"`·`"forward"`로 되돌아가기와 "모두 보기"를 그린다.
+  - 내용 없는 `<Dialog.Close />`·`<Sheet.Close />`가 X 단추(이름 "닫기")를 그린다. `Toolbar` 끝이나 제목 옆에 둔다. 내용이나 `asChild`를 준 곳은 그대로다.
+  - 토큰: `--dds-font-size-title-page`·`-section`·`-card`와 같은 이름의 `line-height`, `--dds-letter-spacing-title`(Tailwind `tracking-title`).
+  - `AppShell`의 메뉴를 닫는 단추도 같은 모양이 됐다.
+- 4b8d2af: 모바일 밀도의 크기를 맞추고, 두 칸 폼과 고대비 모드를 고쳤다.
+  
+  - **모바일 밀도에서 입력이 56px에서 44px로 줄고 버튼은 40px에서 44px로 커진다.** `xsmall`·`small`·`medium` 입력(TextField·TextArea·Select·MultiSelect·DatePicker·NumberField·TimeField·ColorField)과 `medium` 크기의 Button·ToggleGroup·칸 고르기가 44이고, `large`는 모두 52다. 입력 모서리는 14에서 12가 됐다. 한 줄에 놓으려고 `--dds-size-field-height`를 덮어쓴 곳이 있으면 지운다.
+  - `Field`를 `1fr 1fr` 격자에 두면 입력이 줄지 않고 칸을 밀어내던 것을 고쳤다.
+  - 고대비 모드(`forced-colors`)에서 구분선이 사라지고, 켜진 필터와 꺼진 필터가 똑같아 보이고, Alert·Badge·Chip·Tooltip의 경계와 입력 포커스가 보이지 않던 것을 고쳤다.
+- 436d48a: 지표 부품과, 좁은 화면에서 목록이 되는 표를 더했다.
+  
+  - `Stat` — 지표의 이름, 큰 값, 앞 기간과의 차이(화살표와 색 글자), 추세선 자리. 차이의 색은 방향이 아니라 앱이 주는 `intent`가 정한다.
+  - `DataTable` 열의 `list`(`"title"`·`"meta"`·`"end"`) — 표의 폭이 576px보다 좁으면 행이 두 줄 목록이 된다. 고르기·열기·펼치기·필터·정렬이 그대로 되고, 정렬은 머리글 대신 버튼 하나로 고른다. CSS로만 바뀌어 서버에서 그린 첫 화면부터 목록이다. `list`를 주지 않은 표는 그대로다.
+  - `labels`에 `selected`·`sortList`·`sortOption`·`sortNone`이 생겼다. `DataTableLabels`를 모두 채운 객체를 만들어 쓰던 곳은 네 개를 더해야 한다.
+
 ## 0.43.1
 
 ### Patch Changes
