@@ -36,7 +36,7 @@ dds-toggle-group-item dds-toggle-group-item--size_xsmall | rgb(27, 97, 94) | rgb
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_xsmall | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_xsmall | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -78,7 +78,7 @@ dds-toggle-group-item dds-toggle-group-item--size_small | rgb(27, 97, 94) | rgb(
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_small | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -120,7 +120,7 @@ dds-toggle-group-item dds-toggle-group-item--size_medium | rgb(27, 97, 94) | rgb
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -162,7 +162,7 @@ dds-toggle-group-item dds-toggle-group-item--size_large | rgb(27, 97, 94) | rgb(
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_large | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_large | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__label | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -212,7 +212,7 @@ dds-toggle-group-item dds-toggle-group-item--size_xsmall::before | rgb(27, 97, 9
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_xsmall | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_xsmall | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item dds-toggle-group-item--size_xsmall::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -262,7 +262,7 @@ dds-toggle-group-item dds-toggle-group-item--size_small::before | rgb(27, 97, 94
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_small | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item dds-toggle-group-item--size_small::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -312,7 +312,7 @@ dds-toggle-group-item dds-toggle-group-item--size_medium::before | rgb(27, 97, 9
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_medium | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_medium | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item dds-toggle-group-item--size_medium::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -362,7 +362,7 @@ dds-toggle-group-item dds-toggle-group-item--size_large::before | rgb(27, 97, 94
 dds-toggle-group-item__mark | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-icon dds-icon--size_16 | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
 dds-toggle-group-item__label | rgb(27, 97, 94) | rgba(0, 0, 0, 0) | none | rgb(27, 97, 94) | none
-dds-toggle-group-item dds-toggle-group-item--size_large | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-toggle-group-item dds-toggle-group-item--size_large | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | rgba(12, 18, 23, 0.17) 0px 0px 0px 1px inset, rgba(17, 22, 27, 0.1) 0px 1px 2px 0px, rgba(17, 22, 27, 0.12) 0px 3px 6px -3px
 dds-toggle-group-item dds-toggle-group-item--size_large::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-toggle-group-item__mark | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none

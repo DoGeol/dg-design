@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, Badge, Button, DropdownMenu, List, Select } from "@dg-design/react";
+import { Avatar, Badge, Button, Card, DropdownMenu, List, Select } from "@dg-design/react";
 
 import { MoreIcon } from "./mockups/c-overlay/icons";
 import { Caption, DensityColumns } from "./new-kinds-frame";
@@ -199,6 +199,20 @@ function Rows() {
           </List.Item>
         </List.Root>
       </List.Section>
+      <Caption>Card 안에서 제목과 맞춘 목록(flush)</Caption>
+      <Card>
+        <strong>구성원</strong>
+        <List.Root flush aria-label="구성원">
+          <List.Item>
+            <List.Action href="#hana">김하나</List.Action>
+            <List.Meta>소유자</List.Meta>
+          </List.Item>
+          <List.Item>
+            <List.Action href="#dul">이둘</List.Action>
+            <List.Meta>편집할 수 있음</List.Meta>
+          </List.Item>
+        </List.Root>
+      </Card>
     </>
   );
 }

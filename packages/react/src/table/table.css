@@ -77,4 +77,90 @@
   .dds-table--flush > * > tr > :is(:first-child, :last-child) :focus-visible {
     outline-offset: calc(-1 * var(--dds-dimension-x0_5));
   }
+
+  /* 틀: 회색 바탕에 바로 놓은 표가 옆의 Card와 같은 면이 된다. */
+  .dds-table__wrapper--framed {
+    box-sizing: border-box;
+    border: 1px solid var(--dds-color-stroke-neutral-weak);
+    border-radius: var(--dds-radius-r4);
+    background-color: var(--dds-color-bg-layer-default);
+    box-shadow: var(--dds-shadow-card);
+  }
+  /* 마지막 줄의 선은 틀의 아래 변과 겹친다. DataTable은 선을 칸이 그린다. */
+  .dds-table__wrapper--framed > .dds-table > :last-child > .dds-table__row:last-child,
+  .dds-table__wrapper--framed > .dds-table > :last-child > .dds-table__row:last-child > .dds-table__cell {
+    border-bottom: 0;
+  }
+  .dds-table__wrapper--framed > .dds-table > .dds-table__caption {
+    padding: var(--dds-dimension-x3) var(--dds-dimension-x4);
+  }
+
+  /* 옆으로 더 있는 쪽 끝을 흐린다. 스크롤하지 않는 표는 시간축이 없어 아무 일도 하지 않고, 지원하지 않는 브라우저는
+     흐리지 않을 뿐이다. 마스크 두 장(왼쪽·오른쪽)을 안쪽보다 양옆 100px씩 넓게 깔아 테두리·그림자·스크롤 막대는
+     흐리지 않고, 그쪽 끝에 닿으면 흐린 띠를 상자 밖으로 48px 밀어낸다. 상태에 따라 바뀌는 값은 keyframes의 var()로
+     주지 않는다 — 브라우저가 따라 바꾸지 않아 그림이 옛 값에 머문다. */
+  @supports (animation-timeline: scroll(self inline)) {
+    .dds-table__wrapper {
+      --_fade-left: linear-gradient(to right, #000 100px, rgb(0 0 0 / 0.2) 100px, #000 148px);
+      --_fade-right: linear-gradient(to left, #000 100px, rgb(0 0 0 / 0.2) 100px, #000 148px);
+      mask-origin: padding-box;
+      mask-clip: no-clip;
+      mask-composite: intersect;
+      mask-size: calc(100% + 200px) 100%;
+      animation: dds-table-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+    /* 오른쪽 끝에서 시작해 왼쪽으로 간다. :dir()는 번들러가 언어 목록으로 바꿔 쓰지 못한다. */
+    [dir="rtl"] .dds-table__wrapper {
+      animation-direction: reverse;
+    }
+  }
+  @keyframes dds-table-fade {
+    0%,
+    100% {
+      mask-image: var(--_fade-left), var(--_fade-right);
+    }
+    0% {
+      mask-position: -148px 0, -100px 0;
+    }
+    10%,
+    90% {
+      mask-position: -100px 0, -100px 0;
+    }
+    100% {
+      mask-position: -100px 0, -52px 0;
+    }
+  }
+  @keyframes dds-table-fade-left {
+    0%,
+    100% {
+      mask-image: var(--_fade-left);
+    }
+    0% {
+      mask-position: -148px 0;
+    }
+    10%,
+    100% {
+      mask-position: -100px 0;
+    }
+  }
+  @keyframes dds-table-fade-right {
+    0%,
+    100% {
+      mask-image: var(--_fade-right);
+    }
+    0%,
+    90% {
+      mask-position: -100px 0;
+    }
+    100% {
+      mask-position: -52px 0;
+    }
+  }
+  /* 고대비 모드에서는 글자를 흐리지 않는다. */
+  @media (forced-colors: active) {
+    .dds-table__wrapper {
+      animation: none;
+    }
+  }
 }

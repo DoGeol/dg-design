@@ -12,6 +12,10 @@
   .dds-data-table__wrapper[data-sticky-header][data-fits] {
     overflow: visible;
   }
+  /* 틀의 둥근 모서리 밖으로 칸의 배경이 나오지 않게 자른다. clip은 스크롤 상자가 아니라 머리글이 그대로 페이지에 붙는다. */
+  .dds-table__wrapper--framed.dds-data-table__wrapper[data-sticky-header][data-fits] {
+    overflow: clip;
+  }
   /* 스크롤을 푼 상자는 flex·grid 안에서 표보다 좁아지지 못해, 넘친 것을 알 수 없다. */
   .dds-data-table__wrapper[data-sticky-header] {
     min-width: 0;
@@ -83,6 +87,18 @@
   }
   .dds-data-table__wrapper[data-scrolled-right] :not(.dds-data-table__pinned) + .dds-data-table__pinned {
     box-shadow: -1px 0 var(--dds-color-stroke-neutral-weak);
+  }
+  /* 고정 열은 제자리에 있는 칸이라 그쪽 끝은 흐리지 않는다(table.css). 위 경계가 더 있다는 것을 알린다. */
+  .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:first-child) {
+    animation-name: dds-table-fade-right;
+  }
+  .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:last-child) {
+    animation-name: dds-table-fade-left;
+  }
+  .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:first-child):has(
+      > table > thead > tr > .dds-data-table__pinned:last-child
+    ) {
+    animation-name: none;
   }
 
   /* 고정 열은 불투명 배경이 필요해 hover도 불투명 bg-neutral-weak다. 나머지 칸(반투명 hover)과 톤이 갈리지 않게
@@ -347,6 +363,9 @@
     padding: var(--dds-dimension-x4);
     font-size: var(--dds-font-size-t4);
     line-height: var(--dds-line-height-t4);
+  }
+  .dds-table__wrapper--framed tbody > tr:last-child .dds-data-table__expanded-content {
+    border-bottom: 0;
   }
 
   .dds-data-table .dds-data-table__fill {

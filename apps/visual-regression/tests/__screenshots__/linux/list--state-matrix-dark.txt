@@ -51,6 +51,17 @@ dds-list-section-header__count | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | 
 dds-list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-list__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
+dds-list dds-list--flush | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action::after | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__meta | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__item::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) rgb(237, 241, 244) rgb(237, 241, 244) | none
+dds-list__title dds-list__action | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action::after | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__meta | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-list__item | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
 dds-list__leading | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -110,3 +121,14 @@ dds-list-section-header__count | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | 
 dds-list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-list__title | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
+dds-list dds-list--flush | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action::after | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__meta | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-list__item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__item::before | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(48, 63, 73) rgb(237, 241, 244) rgb(237, 241, 244) | none
+dds-list__title dds-list__action | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__title dds-list__action::after | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-list__meta | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none

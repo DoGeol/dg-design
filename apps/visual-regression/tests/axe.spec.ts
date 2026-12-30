@@ -8,10 +8,10 @@ const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 /** WCAG와 권고 규칙(best-practice)에 걸린 것을 `규칙 선택자`로 준다. */
 async function violations(page: Page, selector: string) {
   await page.addScriptTag({ path: AXE });
-  // 색이 바뀌거나 옅게 나타나는 도중에 재면 대비가 낮게 나온다. 끝없이 도는 Spinner는 빼고 기다린다.
+  // 색이 바뀌거나 옅게 나타나는 도중에 재면 대비가 낮게 나온다. 끝없이 도는 Spinner와 스크롤에 묶인 표의 흐림은 끝나지 않으므로 빼고 기다린다.
   await page.evaluate(() =>
     Promise.allSettled(
-      document.getAnimations().filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity).map(({ finished }) => finished),
+      document.getAnimations().filter(({ effect, timeline }) => timeline instanceof DocumentTimeline && effect?.getComputedTiming().endTime !== Infinity).map(({ finished }) => finished),
     ),
   );
   return page.evaluate(async (root) => {

@@ -20,7 +20,7 @@
 
 | 부품 | 주요 prop | 메모 |
 | --- | --- | --- |
-| `List.Root` | `ul` 속성 · `motion`(`none` 기본 · `auto`) | `role="list"`. 이름은 `aria-label`, Section 안이면 헤더 제목이 자동 연결. 행을 하나씩 지우고 더하는 목록이면 `motion="auto"`. 치는 동안 바뀌는 검색 결과에는 쓰지 않는다 |
+| `List.Root` | `ul` 속성 · `motion`(`none` 기본 · `auto`) · `flush` | `role="list"`. 이름은 `aria-label`, Section 안이면 헤더 제목이 자동 연결. 행을 하나씩 지우고 더하는 목록이면 `motion="auto"`. 치는 동안 바뀌는 검색 결과에는 쓰지 않는다 |
 | `List.Item` | `current` | 지금 열린 객체. 행 Action(없으면 Title)에 `aria-current="true"` |
 | `List.Action` | `href` · `asChild` · `disabled` | `href`가 있으면 링크, 없으면 `button`(`disabled` 가능), 라우터 Link는 `asChild`. 행 전체가 누름 영역 |
 | `List.Title` | — | 주 행동이 없는 행의 제목 |
@@ -28,7 +28,7 @@
 | `List.Section` | `collapsible` · `open` · `defaultOpen` · `onOpenChange` | 묶음. 접힌 목록은 `hidden` |
 | `List.SectionHeader` | `title`(필수) · `count` · `description` · `action` · `as`(`h2`·`h3`·`h4`) | `action` 이름에 대상 종류를 넣는다("초안 추가"). `count`는 단위까지 준다("2개") — 숫자만 주면 단위 없이 읽힌다 |
 
-행과 묶음 제목은 좌우에 `--dds-space-list-inset` 여백을 갖는다. 글자를 페이지 여백에 맞추려면 `List.Root`(묶음이면 `List.Section`)에 `style={{ marginInline: "calc(-1 * var(--dds-space-list-inset))" }}`를 준다.
+행과 묶음 제목은 좌우에 `--dds-space-list-inset` 여백을 갖는다. `Card` 안에 넣거나 글자를 페이지 제목과 맞추려면 `List.Root`에 `flush`를 준다. 묶음의 제목도 함께 맞는다.
 
 ## 접근성
 

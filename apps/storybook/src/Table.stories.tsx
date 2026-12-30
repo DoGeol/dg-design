@@ -126,6 +126,26 @@ export const StateMatrix: StoryObj<typeof meta> = {
           </Table.Root>
         </div>
       </section>
+      <section style={{ padding: 16, background: "var(--dds-color-bg-layer-base)" }}>
+        <h2 style={{ font: "600 14px sans-serif", marginBottom: 12 }}>회색 바탕의 틀</h2>
+        <Table.Root framed>
+          <Table.Caption>사용자</Table.Caption>
+          <Table.Header>
+            <Table.Row>
+              <Table.Head>이름</Table.Head>
+              <Table.Head>상태</Table.Head>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {USERS.slice(0, 2).map((user) => (
+              <Table.Row key={user.id}>
+                <Table.Cell>{user.name}</Table.Cell>
+                <Table.Cell>{user.status}</Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+      </section>
     </div>
   ),
 };

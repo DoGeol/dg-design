@@ -43,7 +43,7 @@ const more: DataColumn<Order> = {
 
 const block = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--dds-dimension-x6)" } as const;
 
-/** 열기 버튼 칸, 체크박스 칸, 바깥 여백을 없앤 표, 오른쪽에서 왼쪽으로 읽는 표, 불러오는 줄. */
+/** 열기 버튼 칸, 체크박스 칸, 바깥 여백을 없앤 표, 오른쪽에서 왼쪽으로 읽는 표, 불러오는 줄, 틀을 켠 표. */
 export const StateMatrix: StoryObj<typeof meta> = {
   render: () => {
     const props = { data: orders.slice(0, 2), rowKey: "id", columns: [customer, total, status], onRowOpen: () => {} } as const;
@@ -53,6 +53,9 @@ export const StateMatrix: StoryObj<typeof meta> = {
         <DataTable {...props} caption="바깥 여백 없음" flush />
         <div dir="rtl"><DataTable {...props} caption="오른쪽에서 왼쪽" /></div>
         <DataTable {...props} caption="불러오는 중" loading="skeleton" />
+        <div style={{ padding: 16, background: "var(--dds-color-bg-layer-base)" }}>
+          <DataTable {...props} caption="틀" hideCaption framed selectable defaultSelectedKeys={["1002"]} />
+        </div>
       </div>
     );
   },
