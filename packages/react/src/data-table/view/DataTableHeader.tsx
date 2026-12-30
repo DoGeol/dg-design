@@ -5,6 +5,7 @@ import { Checkbox } from "../../checkbox/Checkbox";
 import { alignClass, columnId, type DataColumn, type DataTableFilters, type DataTableLabels, type DataTableSort } from "../model/data-table-model";
 import { ColumnResizer } from "./ColumnResizer";
 import { DataTableColumnFilter } from "./DataTableColumnFilter";
+import { DataTableListSort } from "./DataTableListSort";
 
 /** `resizable`일 때 머리글 경계가 부르는 함수. */
 export type ColumnResize = {
@@ -26,6 +27,9 @@ type DataTableHeaderProps<T> = {
   fillAt: number | undefined;
   resize: ColumnResize | undefined;
   rowCount: number;
+  /** 좁으면 목록이 되는 표. */
+  list: boolean;
+  selectedCount: number;
   allSelected: boolean;
   someSelected: boolean;
   sort: DataTableSort;
@@ -35,6 +39,7 @@ type DataTableHeaderProps<T> = {
   virtual: boolean;
   pinStyle: (column: DataColumn<T>) => React.CSSProperties | undefined;
   onSort: (id: string) => void;
+  onSortChange: (sort: DataTableSort) => void;
   onFilter: (id: string, value: string) => void;
   onToggleAll: () => void;
 };
@@ -49,6 +54,8 @@ export function DataTableHeader<T>({
   fillAt,
   resize,
   rowCount,
+  list,
+  selectedCount,
   allSelected,
   someSelected,
   sort,
@@ -57,6 +64,7 @@ export function DataTableHeader<T>({
   virtual,
   pinStyle,
   onSort,
+  onSortChange,
   onFilter,
   onToggleAll,
 }: DataTableHeaderProps<T>): React.ReactElement {
@@ -67,6 +75,7 @@ export function DataTableHeader<T>({
       <th
         key={id}
         scope="col"
+        role={list ? "columnheader" : undefined}
         // 경계의 이름이 머리글 이름에 섞이면 칸마다 "이름 열 폭"까지 읽힌다.
         aria-label={resize ? column.header : undefined}
         className={clsx("dds-table__head", column.pin && "dds-data-table__pinned", alignClass(column))}
@@ -86,6 +95,7 @@ export function DataTableHeader<T>({
               value={filters[id] ?? ""}
               labels={labels}
               result={filterResult}
+              named={list}
               onChange={(value) => onFilter(id, value)}
             />
           ) : null}
@@ -105,11 +115,12 @@ export function DataTableHeader<T>({
     );
   });
   if (fillAt !== undefined) heads.splice(fillAt, 0, <td key=":fill" aria-hidden="true" className="dds-table__head dds-data-table__fill" />);
+  const sortable = list ? columns.filter((column) => column.sortable) : [];
   return (
-    <thead className="dds-table__header">
-      <tr className="dds-table__row" aria-rowindex={virtual ? 1 : undefined}>
+    <thead className="dds-table__header" role={list ? "rowgroup" : undefined}>
+      <tr className="dds-table__row" role={list ? "row" : undefined} aria-rowindex={virtual ? 1 : undefined}>
         {selectable ? (
-          <th scope="col" className="dds-table__head dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
+          <th scope="col" role={list ? "columnheader" : undefined} className="dds-table__head dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
             <Checkbox
               aria-label={labels.selectAll(caption)}
               checked={allSelected}
@@ -118,6 +129,7 @@ export function DataTableHeader<T>({
               motion="none"
               onChange={onToggleAll}
             />
+            {list && selectedCount > 0 ? <span className="dds-data-table__list-count">{labels.selected(selectedCount)}</span> : null}
           </th>
         ) : null}
         {expandStyle ? <td className="dds-table__head dds-data-table__pinned dds-data-table__expand" style={expandStyle} /> : null}
@@ -125,6 +137,14 @@ export function DataTableHeader<T>({
         {/* 이름 없는 th는 화면 낭독기에 빈 머리글로 읽힌다. 버튼마다 이름이 있어 머리글이 필요 없다. */}
         {openable ? <td className="dds-table__head dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} /> : null}
       </tr>
+      {/* 머리글 줄의 칸으로 넣으면 끝 칸이 바뀌어 고정 열·flush 규칙이 어긋난다. */}
+      {sortable.length > 0 ? (
+        <tr role="row" className="dds-data-table__list-tools">
+          <td role="cell" colSpan={columns.length}>
+            <DataTableListSort columns={sortable} sort={sort} labels={labels} onSort={onSortChange} />
+          </td>
+        </tr>
+      ) : null}
     </thead>
   );
 }

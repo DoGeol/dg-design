@@ -152,6 +152,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Slider](references/slider.md) | `@dg-design/react/slider` | 범위 안의 숫자 하나를 드래그로 고르는 슬라이더. |
 | [Sortable](references/sortable.md) | `@dg-design/react/sortable` | 끌거나 버튼·키보드로 순서를 바꾸는 세로 목록. 목록 사이로도 옮긴다(칸반 보드). 외부 라이브러리 없음. |
 | [Spinner](references/spinner.md) | `@dg-design/react/spinner` | 끝나는 시점을 모르는 짧은 대기를 나타내는 회전 표시. |
+| [Stat](references/stat.md) | `@dg-design/react/stat` | 지표 하나 — 이름, 큰 값, 앞 기간과의 차이, 추세선 자리. |
 | [StatePanel](references/state-panel.md) | `@dg-design/react/state-panel` | 영역 전체가 비었거나 불러오는 중이거나 실패했을 때 그 자리에 채우는 상태 안내 패널. |
 | [Switch](references/switch.md) | `@dg-design/react/switch` | 누르는 즉시 적용되는 켜기/끄기 설정 스위치. |
 | [TableOfContents](references/table-of-contents.md) | `@dg-design/react/table-of-contents` | 문서나 블로그 본문의 앵커 목록을 보여주고 현재 읽는 위치를 안내하는 목차 컴포넌트. |

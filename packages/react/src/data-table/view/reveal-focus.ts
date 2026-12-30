@@ -31,9 +31,10 @@ export function revealFocus({ currentTarget: view, target }: React.FocusEvent<HT
     else if (after > 0) view.scrollLeft += Math.min(after, -before);
   }
 
-  const head = view.querySelector("th");
-  if (cell.tagName === "TD" && head) {
-    const above = head.getBoundingClientRect().bottom + RING - box.top;
+  if (cell.closest("tbody")) {
+    // 넓은 표는 th가, 좁은 목록은 thead가 위에 붙는다.
+    const heads = view.querySelectorAll("thead, thead th");
+    const above = Math.max(...[...heads].map((head) => head.getBoundingClientRect().bottom)) + RING - box.top;
     // 페이지에 붙인 표(stickyHeader)는 표를 담은 쪽을, 나머지는 표를 스크롤한다. 표의 행에서 찾으면 둘 다 나온다.
     if (above > 0) scrollerOf(cell.parentElement).scrollTop -= above;
   }

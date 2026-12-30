@@ -1,0 +1,62 @@
+@layer dds {
+  .dds-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dds-dimension-x2_5);
+    min-width: 0;
+    color: var(--dds-color-fg-neutral);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .dds-stat[hidden] {
+    display: none;
+  }
+
+  .dds-stat__list,
+  .dds-stat__list > dd {
+    margin: 0;
+  }
+
+  .dds-stat__label,
+  .dds-stat__note {
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+  }
+
+  .dds-stat__value {
+    font-size: var(--dds-font-size-t8);
+    font-weight: var(--dds-font-weight-semibold);
+    line-height: var(--dds-line-height-t8);
+    letter-spacing: var(--dds-letter-spacing-title);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dds-stat__note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--dds-dimension-x1_5);
+  }
+
+  .dds-stat__change {
+    color: var(--dds-color-fg-neutral);
+    font-weight: var(--dds-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .dds-stat__change--intent_positive {
+    color: var(--dds-color-fg-positive);
+  }
+  .dds-stat__change--intent_critical {
+    color: var(--dds-color-fg-critical);
+  }
+
+  .dds-stat__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

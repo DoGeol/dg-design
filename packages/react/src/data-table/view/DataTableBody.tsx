@@ -6,7 +6,7 @@ import { Checkbox } from "../../checkbox/Checkbox";
 import { ChevronRightIcon } from "../../icon/chevron-right-icon";
 import { useSkeletonWave } from "../../internal/skeleton-loading";
 import { Skeleton } from "../../skeleton/Skeleton";
-import { alignClass, columnId, rowKeyOf, type DataColumn, type DataTableLabels, type RowKey } from "../model/data-table-model";
+import { alignClass, columnId, listSlots, rowKeyOf, type DataColumn, type DataTableLabels, type RowKey } from "../model/data-table-model";
 import { ExpandedRow } from "./ExpandedRow";
 import { onRowAuxClick, onRowClick, onRowMouseDown, ROW_ACTION } from "./row-press";
 
@@ -77,12 +77,25 @@ export function DataTableBody<T>({
   const expandedId = React.useId();
   const bodyRef = React.useRef<HTMLTableSectionElement>(null);
   useSkeletonWave(bodyRef, loading);
+  const slotOf = React.useMemo(() => listSlots(columns), [columns]);
+  // display를 바꾼 표는 Safari가 표로 읽지 않는다. 목록이 되는 표에만 역할을 다시 적는다.
+  const role = (name: string) => (slotOf ? name : undefined);
   const cells = (render: (column: DataColumn<T>) => React.ReactNode, rowAction: boolean) => {
-    const list = columns.map((column) => (
-      <td key={columnId(column)} className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))} style={pinStyle(column)} {...(rowAction && column.rowAction && { [ROW_ACTION]: "" })}>
-        {render(column)}
-      </td>
-    ));
+    const list = columns.map((column) => {
+      const { at, ...slot } = slotOf?.(column) ?? {};
+      return (
+        <td
+          key={columnId(column)}
+          role={role("cell")}
+          className={clsx("dds-table__cell", column.pin && "dds-data-table__pinned", alignClass(column))}
+          style={at === undefined ? pinStyle(column) : ({ ...pinStyle(column), "--dds-list-at": at } as React.CSSProperties)}
+          {...slot}
+          {...(rowAction && column.rowAction && { [ROW_ACTION]: "" })}
+        >
+          {render(column)}
+        </td>
+      );
+    });
     if (fillAt !== undefined) list.splice(fillAt, 0, <td key=":fill" aria-hidden="true" className="dds-table__cell dds-data-table__fill" />);
     return list;
   };
@@ -105,7 +118,7 @@ export function DataTableBody<T>({
   // tr에 role이나 tabIndex를 주면 표의 구조가 읽히지 않는다. 키보드는 칸 안의 링크나 버튼을 쓴다.
   const press = pressable ? { onClick: onRowClick, onAuxClick: onRowAuxClick, onMouseDown: onRowMouseDown } : undefined;
   return (
-    <tbody className="dds-table__body" data-revealing={revealing || undefined}>
+    <tbody role={role("rowgroup")} className="dds-table__body" data-revealing={revealing || undefined}>
       {virtual && range.first > 0 ? <tr aria-hidden="true" className="dds-data-table__spacer"><td colSpan={span} style={{ height: range.first * virtual.rowHeight }} /></tr> : null}
       {rows.slice(range.first, range.end).map((row, offset) => {
         const index = range.first + offset;
@@ -114,14 +127,14 @@ export function DataTableBody<T>({
         const detail = renderExpanded?.(row);
         const expanded = expandedSet.has(key);
         const rowElement = (
-          <tr key={key} data-row-index={index} aria-rowindex={virtual ? index + 2 : undefined} className="dds-table__row dds-data-table__row" style={virtual ? { height: virtual.rowHeight } : undefined} {...press}>
+          <tr key={key} role={role("row")} data-row-index={index} aria-rowindex={virtual ? index + 2 : undefined} className="dds-table__row dds-data-table__row" style={virtual ? { height: virtual.rowHeight } : undefined} {...press}>
             {selectable ? (
-              <td className="dds-table__cell dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
+              <td role={role("cell")} className="dds-table__cell dds-data-table__pinned dds-data-table__select" style={{ left: 0 }}>
                 <Checkbox aria-label={labels.selectRow(caption, label ?? key)} checked={selectedSet.has(key)} motion="none" onChange={() => onToggleRow(key)} />
               </td>
             ) : null}
             {expandStyle ? (
-              <td className="dds-table__cell dds-data-table__pinned dds-data-table__expand" style={expandStyle}>
+              <td role={role("cell")} className="dds-table__cell dds-data-table__pinned dds-data-table__expand" style={expandStyle}>
                 {detail == null ? null : (
                   <Button
                     size="xsmall"
@@ -142,7 +155,7 @@ export function DataTableBody<T>({
               <span className="dds-data-table__cell-content" onPointerEnter={titleWhenClipped}>{column.cell ? column.cell(row) : column.field === undefined || row[column.field] == null ? "" : String(row[column.field])}</span>
             ), true)}
             {onRowOpen ? (
-              <td className="dds-table__cell dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} {...{ [ROW_ACTION]: "" }}>
+              <td role={role("cell")} className="dds-table__cell dds-data-table__pinned dds-data-table__open" style={{ right: 0 }} {...{ [ROW_ACTION]: "" }}>
                 <Button
                   size="xsmall"
                   intent="neutral"
@@ -165,12 +178,12 @@ export function DataTableBody<T>({
         return (
           <React.Fragment key={key}>
             {rowElement}
-            <ExpandedRow id={`${expandedId}-${index}`} open={expanded && detail != null} span={span}>{detail}</ExpandedRow>
+            <ExpandedRow list={slotOf !== undefined} id={`${expandedId}-${index}`} open={expanded && detail != null} span={span}>{detail}</ExpandedRow>
           </React.Fragment>
         );
       })}
       {virtual && range.end < rows.length ? <tr aria-hidden="true" className="dds-data-table__spacer"><td colSpan={span} style={{ height: (rows.length - range.end) * virtual.rowHeight }} /></tr> : null}
-      {rows.length === 0 ? <tr className="dds-table__row" aria-rowindex={virtual ? 2 : undefined}><td className="dds-table__cell dds-data-table__empty" colSpan={span}><div className="dds-data-table__empty-content"><div className="dds-data-table__empty-text">{emptyText}</div></div></td></tr> : null}
+      {rows.length === 0 ? <tr role={role("row")} className="dds-table__row" aria-rowindex={virtual ? 2 : undefined}><td role={role("cell")} className="dds-table__cell dds-data-table__empty" colSpan={span}><div className="dds-data-table__empty-content"><div className="dds-data-table__empty-text">{emptyText}</div></div></td></tr> : null}
     </tbody>
   );
 }

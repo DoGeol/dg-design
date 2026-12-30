@@ -34,6 +34,21 @@ test.describe("CSS가 실리는 순서", () => {
     expect(icon).not.toBe(item);
   });
 
+  test("표의 CSS가 뒤에 실려도 두 줄 목록의 모양이 그대로다", async ({ page }) => {
+    await story(page, "datatable-rows--list-state-matrix");
+    const look = () =>
+      page.locator("[data-dds-density] .dds-data-table__wrapper--list").evaluateAll((lists) =>
+        lists.map((list) => [...list.querySelectorAll("thead, tr, td, th, button")].map((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          const { backgroundColor, color, fontSize, borderBottomWidth, overflow } = getComputedStyle(el);
+          return [el.className, Math.round(x), Math.round(y), Math.round(width), Math.round(height), backgroundColor, color, fontSize, borderBottomWidth, overflow].join(" ");
+        })),
+      );
+    const before = await look();
+    for (const file of ["button/button.css", "table/table.css", "data-table/view/data-table.css"]) await loadLast(page, file);
+    expect(await look()).toEqual(before);
+  });
+
   test("select.css가 뒤에 실려도 PropertyField의 비활성 Select는 자기 배경을 그리지 않는다", async ({ page }) => {
     await story(page, "propertyfield--state-matrix");
     await loadLast(page, "select/select.css");

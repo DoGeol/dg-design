@@ -1,0 +1,281 @@
+/* 표가 좁으면(576px 미만) 행을 두 줄 목록으로 그린다. 같은 표를 CSS로만 바꾸므로 서버에서 그린 첫 화면부터 목록이고, 돌리거나 넓혀도
+   고른 행·펼친 행·적던 값이 남는다. 화면이 아니라 표의 폭을 재서 넓은 화면의 옆 패널 안에서도 목록이 된다. */
+@layer dds {
+  .dds-data-table__wrapper--list {
+    container: dds-data-table / inline-size;
+  }
+
+  /* 목록에서만 보이는 것. */
+  .dds-data-table__list-tools,
+  .dds-data-table__list-count,
+  .dds-data-table__filter-name {
+    display: none;
+  }
+
+  @container dds-data-table (max-width: 36rem) {
+    .dds-data-table__wrapper--list > .dds-data-table {
+      display: block;
+      /* 열 폭의 합을 적은 인라인 width를 덮는다. */
+      width: 100% !important;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > :is(tbody, .dds-table__caption) {
+      display: block;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > colgroup {
+      display: none;
+    }
+
+    /* 머리글은 도구 줄이 된다: 전체 선택과 고른 건수, 필터, 정렬. */
+    .dds-data-table__wrapper--list > .dds-data-table > thead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: var(--dds-size-table-row);
+      padding-inline: var(--dds-dimension-x4) var(--dds-dimension-x2);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);
+      background-color: var(--dds-color-bg-layer-default);
+    }
+    .dds-data-table__wrapper--list[data-sticky-header][data-fits] > .dds-data-table > thead {
+      top: var(--dds-data-table-sticky-top, 0px);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead:not(:has(.dds-data-table__select, .dds-data-table__filter, .dds-data-table__list-tools)) {
+      display: none;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-table__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 0;
+    }
+    /* 전체 선택이 있으면 필터와 정렬은 끝으로 민다. */
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-table__row:has(> .dds-data-table__select) {
+      flex: 1;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-data-table__list-tools,
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-data-table__list-tools > td {
+      display: block;
+      padding: 0;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead > tr > .dds-table__head {
+      position: static;
+      display: none;
+      width: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      /* 버튼 밖으로 넓힌 누르는 자리를 자르지 않는다. */
+      overflow: visible;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead > tr > .dds-table__head:is(.dds-data-table__select, :has(.dds-data-table__filter)) {
+      display: flex;
+      align-items: center;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-table__row > .dds-data-table__select {
+      flex: 1;
+      gap: var(--dds-dimension-x3);
+    }
+    .dds-data-table__wrapper--list .dds-data-table__list-count {
+      display: block;
+      font-size: var(--dds-font-size-t3);
+      font-weight: var(--dds-font-weight-regular);
+      line-height: var(--dds-line-height-t3);
+      white-space: nowrap;
+    }
+    .dds-data-table__wrapper--list thead .dds-data-table__heading > :is(.dds-data-table__heading-label, .dds-data-table__sort),
+    .dds-data-table__wrapper--list thead .dds-data-table__resizer {
+      display: none;
+    }
+
+    /* 필터와 정렬 버튼은 ghost 버튼 small과 같은 모양이다. */
+    .dds-data-table__wrapper--list thead :is(.dds-data-table__filter, .dds-data-table__list-sort) {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dds-dimension-x1);
+      box-sizing: border-box;
+      width: auto;
+      max-width: 100%;
+      height: var(--dds-dimension-x8);
+      margin: 0;
+      padding: 0 var(--dds-dimension-x2);
+      border: 0;
+      border-radius: var(--dds-radius-r2);
+      background-color: transparent;
+      background-clip: border-box;
+      color: var(--dds-color-fg-neutral);
+      font: inherit;
+      font-size: var(--dds-font-size-t3);
+      font-weight: var(--dds-font-weight-semibold);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .dds-data-table__wrapper--list thead :is(.dds-data-table__filter, .dds-data-table__list-sort)::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+    }
+    .dds-data-table__wrapper--list thead :is(.dds-data-table__filter, .dds-data-table__list-sort):focus-visible {
+      outline: var(--dds-dimension-x0_5) solid var(--dds-color-stroke-focus-ring);
+      outline-offset: 0;
+    }
+    .dds-data-table__wrapper--list thead .dds-data-table__filter[data-filtered] {
+      background-color: var(--dds-color-bg-brand-weak);
+      color: var(--dds-color-fg-brand);
+    }
+    @media (hover: hover) {
+      .dds-data-table__wrapper--list thead :is(.dds-data-table__filter, .dds-data-table__list-sort):hover {
+        background-color: var(--dds-color-bg-transparent-hover);
+      }
+      .dds-data-table__wrapper--list thead .dds-data-table__filter[data-filtered]:hover {
+        background-color: var(--dds-color-bg-brand-weak-hover);
+      }
+    }
+    .dds-data-table__wrapper--list .dds-data-table__filter-name {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 줄: 체크박스 | 둘째 줄의 값들과 남는 폭 | 끝 | 펼치기 | 열기. 제목은 가운데 열을 모두 걸친다.
+       값마다 자기 열을 줘, 자리가 모자라면 긴 값부터 말줄임한다. 값은 여섯까지 받는다. */
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row {
+      display: grid;
+      grid-template-columns: auto repeat(6, minmax(0, max-content)) minmax(0, 1fr) auto auto auto;
+      align-content: center;
+      align-items: center;
+      min-height: var(--dds-size-list-row-2);
+      padding: var(--dds-dimension-x2) var(--dds-dimension-x4);
+      background-color: var(--dds-color-bg-layer-default);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:hover {
+      background-color: var(--dds-color-bg-neutral-weak);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:has(> .dds-data-table__select input:checked) {
+      background-color: var(--dds-color-bg-brand-weak);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:has(> .dds-data-table__select input:checked):hover {
+      background-color: var(--dds-color-bg-brand-weak-hover);
+    }
+
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > td {
+      position: static;
+      display: none;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      overflow: visible;
+      /* 상태마다 칸이 칠하던 면은 줄이 칠한다. */
+      background-color: transparent !important;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > [data-list="title"] {
+      display: block;
+      grid-area: 1 / 2 / auto / -4;
+      font-size: var(--dds-font-size-body);
+      font-weight: var(--dds-font-weight-semibold);
+      line-height: var(--dds-line-height-body);
+      text-align: start;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > [data-list="meta"] {
+      display: flex;
+      grid-area: 2 / calc(var(--dds-list-at) + 1);
+      color: var(--dds-color-fg-neutral-weak);
+      font-size: var(--dds-font-size-t3);
+      line-height: var(--dds-line-height-t3);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > [data-list="meta"] > * {
+      min-width: 0;
+    }
+    /* 빈 값은 가운뎃점까지 뺀다. */
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > [data-list="meta"]:has(> .dds-data-table__cell-content:empty) {
+      display: none;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:not(.dds-data-table__skeleton-row) > [data-list="meta"]:not(:has(> .dds-data-table__cell-content:empty)) ~ [data-list="meta"]::before {
+      content: "·";
+      padding-inline: var(--dds-dimension-x1);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > [data-list="end"] {
+      display: block;
+      grid-area: var(--dds-list-at) / -4;
+      margin-inline-start: var(--dds-dimension-x3);
+      text-align: end;
+    }
+    /* 끝이 하나면 두 줄의 가운데에 선다. */
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:not(:has(> [data-list="end"] ~ [data-list="end"])) > [data-list="end"],
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > :is(.dds-data-table__select, .dds-data-table__expand, .dds-data-table__open) {
+      grid-row: 1 / span 2;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > :is(.dds-data-table__select, .dds-data-table__expand, .dds-data-table__open) {
+      display: block;
+      width: auto;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > .dds-data-table__select {
+      grid-column: 1;
+      padding-inline-end: var(--dds-dimension-x3);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > .dds-data-table__expand {
+      grid-column: -3;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > .dds-data-table__open {
+      grid-column: -2;
+    }
+    /* 칸의 폭은 버튼과 누르는 자리 가운데 넓은 쪽이다. 마지막 화살표(16px)는 안쪽 여백 선에 맞춘다. */
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row > :is(.dds-data-table__expand, .dds-data-table__open) {
+      --_width: max(var(--dds-dimension-x7), var(--dds-size-touch-target));
+      min-width: var(--_width);
+      margin-inline-end: calc((16px - var(--_width)) / 2);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__row:has(> .dds-data-table__open) > .dds-data-table__expand {
+      margin-inline-end: 0;
+    }
+
+    /* 불러오는 줄: 내용이 없는 칸이 폭을 갖게 하고 가운뎃점 자리는 비운다. */
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__skeleton-row > .dds-data-table__select {
+      min-width: calc(var(--dds-size-mark) + var(--dds-dimension-x3));
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__skeleton-row > [data-list="meta"] ~ [data-list="meta"] {
+      margin-inline-start: var(--dds-dimension-x2);
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__skeleton-row > [data-list="title"] {
+      width: 40%;
+    }
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > .dds-data-table__skeleton-row > :is([data-list="meta"], [data-list="end"]) > .dds-data-table__skeleton {
+      width: 3.5rem;
+      height: var(--dds-line-height-t1);
+    }
+
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > :is(.dds-data-table__expanded, .dds-table__row:has(> .dds-data-table__empty)),
+    .dds-data-table__wrapper--list > .dds-data-table > tbody > tr > :is(.dds-data-table__empty, td[colspan]) {
+      display: block;
+    }
+
+    .dds-data-table__wrapper--list > .dds-table--flush > thead,
+    .dds-data-table__wrapper--list > .dds-table--flush > tbody > .dds-data-table__row {
+      padding-inline: 0;
+    }
+    /* 여백으로 나가 있던 것이 스크롤 상자를 넘지 않게 들인다. */
+    .dds-data-table__wrapper--list > .dds-table--flush > tbody > .dds-data-table__row > [data-list="end"] > .dds-data-table__cell-content {
+      margin-inline-end: 0;
+      padding-inline-end: 0;
+    }
+    .dds-data-table__wrapper--list > .dds-table--flush > tbody > .dds-data-table__row > :is(.dds-data-table__expand, .dds-data-table__open) {
+      margin-inline-end: 0;
+      text-align: center;
+    }
+    .dds-data-table__wrapper--list > .dds-table--flush > tbody > .dds-data-table__row > [data-list] :focus-visible {
+      outline-offset: calc(-1 * var(--dds-dimension-x0_5));
+    }
+    /* 체크박스의 포커스 링이 스크롤 상자에 잘리지 않게 한다. */
+    .dds-data-table__wrapper--list > .dds-table--flush > * > tr > .dds-data-table__select {
+      padding-inline-start: var(--dds-dimension-x1);
+    }
+  }
+}
