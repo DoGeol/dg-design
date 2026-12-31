@@ -44,8 +44,12 @@ test("DataTable: 고정 열이 있는 쪽은 흐리지 않고, 고정이 풀리�
   await table.evaluate((el) => (el.style.width = "300px"));
   // 넘치는 폭이 70px쯤이라 가운데 근처에서 재야 양쪽이 모두 보인다.
   await expect.poll(fadesAt(table, 35)).toBe("왼쪽");
-  await table.evaluate((el) => el.setAttribute("data-unpinned", ""));
-  await expect.poll(fadesAt(table, 35)).toBe("왼쪽·오른쪽");
+  const unpinned = async () => {
+    // 표가 폭을 다시 재면 이 표시를 지운다.
+    await table.evaluate((el) => el.setAttribute("data-unpinned", ""));
+    return fadesAt(table, 35)();
+  };
+  await expect.poll(unpinned).toBe("왼쪽·오른쪽");
 });
 
 const overflowX = [
