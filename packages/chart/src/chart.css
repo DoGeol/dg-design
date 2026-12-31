@@ -90,7 +90,7 @@
   /* 숫자가 커지는 쪽은 글의 방향과 상관없이 오른쪽이다. */
   .dds-chart__plot { position: relative; border-radius: 6px; direction: ltr; }
   /* 스크롤 상자에 모서리를 주면 그 안의 막대까지 깎인다. 링은 바깥 요소에 그린다. */
-  .dds-chart__plot:has(> .dds-chart__canvas:focus-visible) { outline: 2px solid var(--dds-chart-focus); outline-offset: 4px; }
+  .dds-chart__plot:has(> .dds-chart__canvas:focus-visible:not([data-pressed])) { outline: 2px solid var(--dds-chart-focus); outline-offset: 4px; }
   .dds-chart__canvas { overflow: auto hidden; outline: none; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
   /* 끄는 동안 축의 글자가 선택되지 않게 한다. */
   .dds-chart__canvas[data-selectable] { cursor: crosshair; user-select: none; -webkit-user-select: none; }

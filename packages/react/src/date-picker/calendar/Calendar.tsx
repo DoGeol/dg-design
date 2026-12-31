@@ -184,7 +184,8 @@ function CalendarView({ model, visibleMonths = 1, onPick, range, ...props }: Cal
   const focusCell = (scroll: boolean) => {
     const cell = rootRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]');
     if (!cell || cell === document.activeElement) return;
-    cell.focus({ preventScroll: true });
+    // 마우스로 고르거나 끄는 중에는 키보드용 초점 링을 그리지 않는다. 스크립트로 준 포커스는 브라우저가 그릴 때가 있다.
+    cell.focus({ preventScroll: true, focusVisible: scroll ? undefined : false });
     // 마우스 밑의 칸이 움직이지 않게 키보드로 옮길 때만 따라간다. jsdom에는 scrollIntoView가 없다.
     if (scroll) cell.scrollIntoView?.({ block: "nearest" });
   };

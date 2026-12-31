@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { holdSelection } from "../internal/hold-selection";
+
 export interface UseResizeHandleOptions {
   /** 구분선 방향. vertical: 세로 손잡이(가로 조절), horizontal: 가로 손잡이(세로 조절). 기본값 "vertical" */
   orientation?: "vertical" | "horizontal";
@@ -110,9 +112,8 @@ export function useResizeHandle(options: UseResizeHandleOptions): UseResizeHandl
         /* jsdom 등 포인터 캡처 미지원 환경 대응 */
       }
 
-      // 드래그 시작 시 초점을 손잡이로 이동하여 키보드 연속 조작으로 자연스럽게 이어지게 한다.
-      event.currentTarget.focus();
-
+      holdSelection();
+      // 초점은 브라우저가 누를 때 주는 것에 맡긴다. 여기서 focus()를 부르면 마우스로 끌어도 키보드용 링이 그려진다.
       dragStateRef.current = {
         startX: event.clientX,
         startY: event.clientY,

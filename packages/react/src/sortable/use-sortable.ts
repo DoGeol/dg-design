@@ -24,6 +24,29 @@ export const itemsOf = (list: HTMLElement | null): HTMLElement[] =>
 export const sameItems = (a: readonly Element[], b: readonly Element[]) =>
   a.length === b.length && a.every((item, index) => item === b[index]);
 
+/**
+ * 끄는 항목이 쓸 면, 모서리, 경계를 읽어 둔다. 앱이 칠한 면은 색을 지키고, 비치는 면은 비워 두어 CSS가 뜬 면으로 채운다.
+ * 항목을 꽉 채운 카드가 안에 있으면 그 모서리를 따른다. 모서리가 다르면 귀퉁이에 바탕이 삐져나온다.
+ */
+export function dressLifted(item: HTMLElement): string {
+  const { width, height } = item.getBoundingClientRect();
+  const fills = (child: Element) => {
+    const box = child.getBoundingClientRect();
+    return Math.abs(box.width - width) < 1 && Math.abs(box.height - height) < 1;
+  };
+  const { borderRadius, borderTopWidth } = getComputedStyle(Array.from(item.children).find(fills) ?? item);
+  const face = getComputedStyle(item).backgroundColor;
+  item.style.setProperty("--_radius", borderRadius);
+  if (parseFloat(borderTopWidth) > 0) item.style.setProperty("--_edge", "transparent");
+  // 계산된 색에 알파가 있으면 rgba()나 "/ 알파"로 적힌다.
+  if (!/^rgba|\//.test(face)) item.style.setProperty("--_face", face);
+  return borderRadius;
+}
+
+export function undressLifted(item: HTMLElement) {
+  for (const name of ["--_radius", "--_edge", "--_face"]) item.style.removeProperty(name);
+}
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function autoScroll({ y, origin, item, lifted }: Drag) {
@@ -76,6 +99,7 @@ export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove
     drag.lifted.stopKeys();
     listRef.current?.removeAttribute("data-sorting");
     drag.item.removeAttribute("data-dragging");
+    undressLifted(drag.item);
     for (const item of drag.items) item.style.translate = "";
   }, [listRef]);
 
@@ -85,12 +109,15 @@ export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove
       const before = new Map(itemsOf(listRef.current).map((item) => [item, item.getBoundingClientRect().top]));
       for (const item of before.keys())
         for (const animation of item.getAnimations?.() ?? []) if (animation.id === FLIP) animation.cancel();
+      const list = listRef.current;
+      list?.setAttribute("data-settling", "");
       clear();
       flushSync(update);
+      const after = new Map(itemsOf(listRef.current).map((item) => [item, item.getBoundingClientRect().top]));
+      list?.removeAttribute("data-settling");
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-      for (const item of itemsOf(listRef.current)) {
-        const top = before.get(item);
-        const delta = top === undefined ? 0 : top - item.getBoundingClientRect().top;
+      for (const [item, now] of after) {
+        const delta = (before.get(item) ?? now) - now;
         if (Math.abs(delta) < 0.5) continue;
         item.animate?.([{ translate: `0 ${delta}px` }, { translate: "0 0" }], { ...springTiming(item, "spring"), id: FLIP });
       }
@@ -155,6 +182,7 @@ export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove
       frame: 0,
       stopKeys: () => window.removeEventListener("keydown", onKey, true),
     };
+    dressLifted(drag.item);
     list.setAttribute("data-sorting", "");
     drag.item.setAttribute("data-dragging", "");
     // 포인터가 멈춰 있어도 스크롤은 이어져야 한다.

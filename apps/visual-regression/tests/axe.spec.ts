@@ -41,6 +41,13 @@ for (const width of [1100, 390])
     expect(await violations(page, "#storybook-root")).toEqual([]);
   });
 
+test("열린 Popover와 앞뒤의 초점 칸이 axe를 통과한다", async ({ page }) => {
+  await page.goto("/iframe.html?id=popover--functional-demo&viewMode=story");
+  await page.locator("#storybook-root button[aria-expanded]").first().click();
+  await expect(page.locator("[data-dds-focus-guard]")).toHaveCount(2);
+  expect(await violations(page, ":has(> .dds-popover__content)")).toEqual([]);
+});
+
 test("TimeField의 연 목록이 axe를 통과한다", async ({ page }) => {
   await page.goto("/iframe.html?id=timefield--functional-demo&viewMode=story");
   await page.getByRole("combobox", { name: "끝" }).click();

@@ -74,6 +74,10 @@ export interface MultiSelectSearchState extends SelectSearchState {
   createNode: React.ReactNode;
   createPending: boolean;
   createErrorNode: React.ReactNode;
+  /** 닫으려는데 만들지도 고르지도 않은 글자가 남았다. */
+  isUnusedShown: boolean;
+  /** 남은 글자를 한 번 알린다. 이미 알렸거나 남은 것이 없으면 false — 그대로 닫는다. */
+  showUnused: () => boolean;
   /** onCreate가 resolve로 준 옵션 — 소비자가 목록에 넣기 전에도 칩 라벨이 나온다. */
   createdOptions: OptionEntry[];
   searchProps: MultiSelectSearchInputProps;
@@ -119,6 +123,9 @@ export function useMultiSelectSearch({
   const [createPending, setCreatePending] = React.useState(false);
   const [createError, setCreateError] = React.useState<{ error: unknown; name: string } | null>(null);
   const [createdOptions, setCreatedOptions] = React.useState<OptionEntry[]>([]);
+  const [isUnusedShown, setIsUnusedShown] = React.useState(false);
+  /** 마지막으로 옵션을 고를 때의 검색어. 지금 것과 같으면 그 글자는 찾는 데 쓴 것이다. */
+  const [usedQuery, setUsedQuery] = React.useState("");
 
   const name = query.trim();
   const isSameName = (option: OptionEntry) => normalize(option.text) === normalize(name);
@@ -132,7 +139,10 @@ export function useMultiSelectSearch({
   // 문구가 비면(undefined·null·false·"") 만들기도 없다 — 이름 없는 항목과 버튼을 두지 않는다.
   const showCreate = Boolean(createNode);
 
-  React.useEffect(() => setCreateError(null), [query]);
+  React.useEffect(() => {
+    setCreateError(null);
+    setIsUnusedShown(false);
+  }, [query]);
 
   const runCreate = React.useCallback(async () => {
     if (!onCreate || createPending) return;
@@ -173,10 +183,12 @@ export function useMultiSelectSearch({
         return;
       }
       toggleValue(value);
+      setUsedQuery(query);
+      setIsUnusedShown(false);
       // 칩 옆 입력이면 바로 다음 것을 칠 수 있게 비운다. 패널 안 검색은 걸러 둔 채 여러 개를 고른다.
       if (mode === "trigger") clearQuery();
     },
-    [runCreate, toggleValue, mode, clearQuery],
+    [runCreate, toggleValue, query, mode, clearQuery],
   );
 
   const commitQuery = () => {
@@ -191,6 +203,12 @@ export function useMultiSelectSearch({
     return false;
   };
 
+  const showUnused = () => {
+    if (!showCreate || isUnusedShown || usedQuery === query) return false;
+    setIsUnusedShown(true);
+    return true;
+  };
+
   return {
     ...search,
     mode,
@@ -203,6 +221,8 @@ export function useMultiSelectSearch({
       createError !== null && createErrorLabel
         ? createErrorLabel(createError.error, createError.name)
         : null,
+    isUnusedShown,
+    showUnused,
     createdOptions,
     searchProps,
   };
@@ -442,7 +462,7 @@ export function MultiSelectSheetButton() {
       onClick={(event) => {
         if (create) create.activate(CREATE_VALUE);
         // 만들기를 두 번 연달아 누르면 둘째 누름은 이미 "완료"가 된 버튼에 온다.
-        else if (event.detail < 2) setOpen(false);
+        else if (event.detail < 2 && !search?.showUnused()) setOpen(false);
       }}
     >
       {create ? <span>{create.createNode}</span> : "완료"}
@@ -450,13 +470,13 @@ export function MultiSelectSheetButton() {
   );
 }
 
-/** 결과 없음과 만들기 실패 안내. */
+/** 결과 없음, 쓰지 않은 글자, 만들기 실패 안내. */
 export function MultiSelectSearchFeedback({ emptyText }: { emptyText?: React.ReactNode }) {
   const search = useMultiSelectContext("MultiSelect.Content").search as MultiSelectSearchState;
   return (
     <>
-      <SelectSearchStatus className="dds-multi-select__status" empty={search.empty}>
-        {emptyText}
+      <SelectSearchStatus className="dds-multi-select__status" empty={search.empty || search.isUnusedShown}>
+        {search.isUnusedShown ? `추가하지 않은 글자가 있습니다: "${search.query.trim()}". 한 번 더 누르면 닫습니다.` : emptyText}
       </SelectSearchStatus>
       {search.createErrorNode === null ? null : (
         <span role="alert" className="dds-multi-select__create-error">
