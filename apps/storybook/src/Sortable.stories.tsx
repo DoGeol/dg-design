@@ -163,7 +163,8 @@ export const StateMatrix: StoryObj<typeof meta> = {
           <Caption>기본, 가운데 항목을 끄는 중</Caption>
           <Sortable.Root aria-label="기본" onMove={() => {}}>
             <Row name="기본 정보" />
-            <Row name="소개" data-dragging="" />
+            {/* 끌 때 부품이 읽어 두는 값. 자기 테두리가 있으면 경계선을 겹쳐 그리지 않는다. */}
+            <Row name="소개" data-dragging="" style={{ ...row, "--_edge": "transparent" } as React.CSSProperties} />
             <Row name="경력" />
           </Sortable.Root>
           <Caption>disabled</Caption>
