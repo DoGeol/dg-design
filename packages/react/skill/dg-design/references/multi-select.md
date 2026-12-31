@@ -39,7 +39,7 @@
 
 ## 접근성
 
-- `Field.Root` 안에 두면 `Field.Label`이 트리거 이름이 된다. 밖이면 `aria-label`.
+- `Field.Root` 안에 두면 `Field.Label`이 트리거 이름이 된다. 밖이면 `aria-label`. 목록과 `search="content"`의 검색 입력도 같은 이름을 쓴다.
 - `search="trigger"`에서 칩 제거 버튼 이름은 `formatRemoveLabel`로 앱 언어에 맞춘다.
 - 키보드 동작은 컴포넌트가 처리한다. 한글 조합 중 Enter는 글자 확정에만 쓰이고, 다음 Enter가 항목을 고른다. 열림 상태는 닫힌 채로 시작한다.
 - `search="content"`는 ↓로 목록에 들어가 고른다. `onCreate`가 없으면 검색 칸의 Enter는 아무 일도 하지 않는다.

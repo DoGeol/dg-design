@@ -187,6 +187,10 @@
   .dds-sheet__handle[data-dragging] {
     cursor: grabbing;
   }
+  /* 앱이 준 전환은 레이어 밖에 있어 그냥 두면 손보다 늦게 따라온다. */
+  .dds-sheet__content[data-dragging] {
+    transition: none !important;
+  }
 
   /* 상하 시트는 손잡이가 화면 안쪽 변에 붙는다 — 아래 시트는 위, 위 시트는 아래. */
   .dds-sheet--side_top > .dds-sheet__handle {

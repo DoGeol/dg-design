@@ -224,13 +224,16 @@ export const SheetHandle = React.forwardRef<HTMLDivElement, SheetHandleProps>(
       captureImmediately: true,
       onMove: (offset) => {
         const node = context.contentRef.current;
-        if (node) node.style.transform = spec.at(offset);
+        if (!node) return;
+        node.setAttribute("data-dragging", "");
+        node.style.transform = spec.at(offset);
       },
       onEnd: ({ dismissed, offset }) => {
         const node = context.contentRef.current;
         if (!node) return;
         const from = node.style.transform;
         node.style.transform = "";
+        node.removeAttribute("data-dragging");
 
         if (dismissed) {
           // 퇴장 keyframes가 멈춘 자리에서 시작하게 두 끝값을 넘긴다.

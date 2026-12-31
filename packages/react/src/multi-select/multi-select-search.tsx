@@ -15,6 +15,7 @@ import {
   selectTrigger,
   VALUE_ATTR,
   type OptionEntry,
+  type PanelName,
 } from "../internal/select-core";
 import {
   CREATE_VALUE,
@@ -383,7 +384,7 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
 MultiSelectSearchTrigger.displayName = "MultiSelect.Trigger";
 
 /** search="content"의 검색 입력. ↓로 목록에 들어간다. */
-export function MultiSelectContentSearch() {
+export function MultiSelectContentSearch({ panelName }: { panelName: PanelName }) {
   const context = useMultiSelectContext("MultiSelect.Content");
   const search = context.search as MultiSelectSearchState;
 
@@ -392,6 +393,7 @@ export function MultiSelectContentSearch() {
       search={search}
       sheet={context.sheet}
       setOpen={context.setOpen}
+      panelName={panelName}
       aria-controls={context.contentId}
       className="dds-multi-select__search dds-multi-select__search--content"
       onNavigate={(event) => {

@@ -191,7 +191,7 @@ describe("Select required", () => {
 });
 
 describe("Select 이름·설명 연결", () => {
-  it("Trigger에 id를 직접 주면 라벨과 listbox가 그 id를 따른다", async () => {
+  it("Trigger에 id를 직접 주면 라벨이 그 id를 따르고 listbox도 같은 이름을 쓴다", async () => {
     const user = userEvent.setup();
     const ui = (
       <Field.Root>
@@ -208,7 +208,39 @@ describe("Select 이름·설명 연결", () => {
     render(ui);
     expect(screen.getByText<HTMLLabelElement>("나라").htmlFor).toBe("custom");
     await user.click(trigger());
-    expect(screen.getByRole("listbox").getAttribute("aria-labelledby")).toBe("custom");
+    expect(screen.getByRole("listbox").getAttribute("aria-labelledby")).toBe(screen.getByText("나라").id);
+  });
+
+  it("트리거의 aria-label을 목록과 검색 입력도 쓴다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Select.Root search="content" defaultValue="seoul">
+        <Select.Trigger aria-label="지역" />
+        <Select.Content>
+          <Select.Option value="seoul">서울</Select.Option>
+        </Select.Content>
+      </Select.Root>,
+    );
+    await user.click(trigger());
+    // 트리거를 aria-labelledby로 가리키면 브라우저는 고른 값 "서울"을 이름으로 읽는다. jsdom은 그렇게 계산하지 않아 속성을 본다.
+    for (const node of [screen.getByRole("listbox"), screen.getByRole("searchbox")]) {
+      expect(node.getAttribute("aria-label")).toBe("지역");
+      expect(node.hasAttribute("aria-labelledby")).toBe(false);
+    }
+  });
+
+  it("Content에 준 aria-label이 이긴다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Select.Root>
+        <Select.Trigger aria-label="지역" />
+        <Select.Content aria-label="지역 목록">
+          <Select.Option value="seoul">서울</Select.Option>
+        </Select.Content>
+      </Select.Root>,
+    );
+    await user.click(trigger());
+    expect(screen.getByRole("listbox", { name: "지역 목록" })).toBeTruthy();
   });
 
   it("Sheet 표시의 dialog도 직접 준 id로 이름을 얻는다", async () => {

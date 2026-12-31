@@ -13,6 +13,23 @@ export const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.u
  * 각 컴포넌트가 자기 폴더에 갖는다.
  */
 
+export interface PanelName {
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}
+
+/**
+ * 목록·검색 입력·Sheet의 이름. 트리거의 이름과 같다.
+ * 트리거를 `aria-labelledby`로 가리키면 브라우저는 combobox의 이름이 아니라 고른 값을 읽는다. 그래서 트리거에 이름을 준 것을 직접 쓰고,
+ * 아무것도 없을 때만 트리거를 가리킨다.
+ */
+export function panelName(trigger: HTMLElement | null, fieldLabelId: string | undefined, triggerId: string): PanelName {
+  const labelledBy = trigger?.getAttribute("aria-labelledby");
+  if (labelledBy) return { "aria-labelledby": labelledBy };
+  const label = trigger?.getAttribute("aria-label");
+  return label ? { "aria-label": label } : { "aria-labelledby": fieldLabelId ?? triggerId };
+}
+
 /** Select·MultiSelect 트리거 클래스. size 단계는 select.css 한 곳이 그린다. */
 export const selectTrigger = cva("dds-select__trigger", {
   variants: {

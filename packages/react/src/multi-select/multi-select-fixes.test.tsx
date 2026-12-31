@@ -91,7 +91,7 @@ describe('search="trigger" 트리거에 준 속성', () => {
     expect(document.activeElement).toBe(combobox);
     await user.keyboard("a");
     expect(onKeyDown).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("listbox").getAttribute("aria-labelledby")).toBe("custom");
+    expect(screen.getByRole("listbox").getAttribute("aria-label")).toBe("과일 고르기");
   });
 
   it("직접 준 id는 서버 첫 렌더에서도 라벨과 이어진다", () => {
@@ -727,4 +727,31 @@ it("감싼 옵션도 열지 않고 고른 값의 이름이 보인다", () => {
     </MultiSelect.Root>,
   );
   expect(screen.getByRole("combobox").textContent).toBe("사과");
+});
+
+describe("패널 안 검색 입력과 목록의 이름", () => {
+  it("트리거의 aria-label을 쓴다. placeholder는 이름이 아니다", async () => {
+    const user = userEvent.setup();
+    render(<Fruit search="content" defaultValue={["apple"]} triggerProps={{ "aria-label": "과일" }} searchProps={{ placeholder: "검색" }} />);
+    await user.click(input());
+    expect(searchbox().getAttribute("aria-label")).toBe("과일");
+    expect(screen.getByRole("listbox").getAttribute("aria-label")).toBe("과일");
+  });
+
+  it("Field 안에서는 라벨을 쓰고, searchProps의 aria-label이 이긴다", async () => {
+    const user = userEvent.setup();
+    const view = (searchProps?: RootProps["searchProps"]) => (
+      <Field.Root>
+        <Field.Label>과일</Field.Label>
+        <Fruit search="content" searchProps={searchProps} />
+      </Field.Root>
+    );
+    const { rerender } = render(view());
+    await user.click(input());
+    expect(searchbox().getAttribute("aria-labelledby")).toBe(screen.getByText("과일").id);
+    expect(screen.getByRole("listbox").getAttribute("aria-labelledby")).toBe(screen.getByText("과일").id);
+    rerender(view({ "aria-label": "과일 찾기" }));
+    expect(searchbox().getAttribute("aria-label")).toBe("과일 찾기");
+    expect(searchbox().hasAttribute("aria-labelledby")).toBe(false);
+  });
 });

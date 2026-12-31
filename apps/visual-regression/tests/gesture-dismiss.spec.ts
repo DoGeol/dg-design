@@ -215,3 +215,32 @@ test.describe("Sheet 손잡이", () => {
     await expect(content).toHaveJSProperty("style.transform", "");
   });
 });
+
+for (const [name, story, target, grip, dx, dy] of [
+  ["Toast", TOAST, ".dds-toast", ".dds-toast", 40, 0],
+  ["Sheet", SHEET, ".dds-sheet__content", ".dds-sheet__handle", 0, 40],
+] as const)
+  test(`앱이 ${name}에 전환을 줘도 손에 붙어 다닌다`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await page.addStyleTag({ content: `${target} { transition: all .4s; }` });
+    await page.locator("#storybook-root button").first().click();
+    const node = page.locator(target).first();
+    await expect(node).toBeVisible();
+    await node.evaluate((element) => Promise.allSettled(element.getAnimations().map(({ finished }) => finished)));
+    const from = (await node.boundingBox())!;
+    const { x, y } = await centerOf(page, grip);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y + dy / 2);
+    await page.mouse.move(x + dx, y + dy);
+    // 두 프레임 뒤에는 이미 손 아래에 있어야 한다.
+    const now = await node.evaluate(
+      (element) =>
+        new Promise<{ x: number; y: number }>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(element.getBoundingClientRect().toJSON()))),
+        ),
+    );
+    expect(Math.abs(now.x - from.x - dx)).toBeLessThan(1);
+    expect(Math.abs(now.y - from.y - dy)).toBeLessThan(1);
+    await page.mouse.up();
+  });
