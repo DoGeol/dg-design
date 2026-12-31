@@ -1,3 +1,4 @@
+import "../internal/scroll-fade.css";
 import "../select/select.css";
 import "./command.css";
 

@@ -1,4 +1,5 @@
 import "./panel-parts.css";
+import "./scroll-fade.css";
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
@@ -7,6 +8,8 @@ import { CloseIcon } from "../icon/close-icon";
 
 /** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
 const RING = 4;
+/** 아래쪽 흐린 띠(scroll-fade.css)까지 비켜 갈 때 더 스크롤할 폭. */
+const FADE = 48 - RING;
 
 /**
  * 한 열 배치에서 고정된 Toolbar·Footer·손잡이에 덮인 자리도 브라우저에는 스크롤 영역 안이라, 포커스가 그 뒤에
@@ -32,7 +35,7 @@ function revealFocus({ currentTarget: part, target }: React.FocusEvent<HTMLEleme
   const below = box.bottom + RING - bottom;
   // 둘 다 넘치면 보이는 폭보다 큰 요소다 — 어느 쪽을 맞춰도 반대쪽이 가려져 그대로 둔다.
   if (above > 0 && below < 0) content.scrollTop -= Math.min(above, -below);
-  else if (below > 0 && above < 0) content.scrollTop += Math.min(below, -above);
+  else if (below > 0 && above < 0) content.scrollTop += Math.min(below + FADE, -above);
 }
 
 /**

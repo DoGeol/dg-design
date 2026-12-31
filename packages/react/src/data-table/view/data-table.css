@@ -88,12 +88,12 @@
   .dds-data-table__wrapper[data-scrolled-right] :not(.dds-data-table__pinned) + .dds-data-table__pinned {
     box-shadow: -1px 0 var(--dds-color-stroke-neutral-weak);
   }
-  /* 고정 열은 제자리에 있는 칸이라 그쪽 끝은 흐리지 않는다(table.css). 위 경계가 더 있다는 것을 알린다. */
+  /* 고정 열은 제자리에 있는 칸이라 그쪽 끝은 흐리지 않는다(scroll-fade.css). 위 경계가 더 있다는 것을 알린다. */
   .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:first-child) {
-    animation-name: dds-table-fade-right;
+    animation-name: dds-scroll-fade-right, dds-scroll-fade-x-start, dds-scroll-fade-x-end;
   }
   .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:last-child) {
-    animation-name: dds-table-fade-left;
+    animation-name: dds-scroll-fade-left, dds-scroll-fade-x-start, dds-scroll-fade-x-end;
   }
   .dds-data-table__wrapper:not([data-unpinned]):has(> table > thead > tr > .dds-data-table__pinned:first-child):has(
       > table > thead > tr > .dds-data-table__pinned:last-child

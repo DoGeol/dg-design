@@ -1,3 +1,4 @@
+import "../internal/scroll-fade.css";
 import "./table.css";
 
 import clsx from "clsx";

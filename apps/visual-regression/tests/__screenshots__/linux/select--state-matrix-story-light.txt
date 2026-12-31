@@ -2,6 +2,8 @@ dds-select__trigger dds-select__trigger--size_medium | rgb(27, 40, 49) | rgb(255
 dds-select__value | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-icon dds-icon--size_16 dds-select__caret | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-select__content | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(227, 232, 236) | rgba(17, 22, 27, 0.1) 0px 6px 14px -4px, rgba(17, 22, 27, 0.26) 0px 28px 56px -14px
+dds-select__content::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(color(srgb 1 1 1 / 0.8), rgba(0, 0, 0, 0)) | rgb(27, 40, 49) | none
+dds-select__content::after | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | linear-gradient(to top, color(srgb 1 1 1 / 0.8), rgba(0, 0, 0, 0)) | rgb(27, 40, 49) | none
 dds-select__group | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-select__label | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-select__option | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none

@@ -1,4 +1,5 @@
 // 외관은 Select와 완전히 같다 — 다중 선택은 값 모양과 닫힘 정책만 다르므로 CSS를 새로 쓰지 않는다.
+import "../internal/scroll-fade.css";
 import "../select/select.css";
 // 검색 모드에서만 쓰는 칩·검색 입력·만들기 항목. 기존 모드에는 걸리는 규칙이 없다.
 import "./multi-select.css";

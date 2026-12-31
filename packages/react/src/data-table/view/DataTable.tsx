@@ -1,5 +1,6 @@
 "use client";
 
+import "../../internal/scroll-fade.css";
 import "../../table/table.css";
 import "./data-table.css";
 import "./data-table-list.css";
