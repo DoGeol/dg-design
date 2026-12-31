@@ -1,4 +1,5 @@
 import "../internal/overlay-motion.css";
+import "../internal/scroll-fade.css";
 import "../select/select.css";
 import "./time-field.css";
 

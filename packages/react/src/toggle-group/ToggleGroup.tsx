@@ -1,3 +1,4 @@
+import "../internal/scroll-fade.css";
 import "./toggle-group.css";
 
 import { cva } from "class-variance-authority";

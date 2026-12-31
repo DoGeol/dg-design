@@ -56,8 +56,9 @@ export function usePresence(open: boolean) {
       setPresent(false);
     };
     // 자식의 애니메이션이 버블링으로 올라와 조기 언마운트시키는 것을 막는다.
+    // 스크롤에 묶인 ::before·::after의 것은 node에서 난 것으로 온다.
     const onEnd = (event: Event) => {
-      if (event.target === node) finish();
+      if (event.target === node && !(event as AnimationEvent).pseudoElement) finish();
     };
 
     node.addEventListener("animationend", onEnd);

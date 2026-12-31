@@ -1,3 +1,4 @@
+import "../internal/scroll-fade.css";
 import "./tabs.css";
 
 import clsx from "clsx";
@@ -16,7 +17,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffec
 const TAB_ROLE = "tab";
 
 /** 선택한 탭 옆으로 남겨 보이는 이웃 탭 폭(px) — 가로 휠이 없는 마우스로도 다음 탭을 누를 수 있다. */
-const PEEK = 32;
+const PEEK = 48;
 
 /** roving-focus는 세로 축 키를 받는다 — 가로 고정인 탭은 좌우를 그 키로 옮겨 재사용한다. */
 const KEY_ALIAS: Record<string, string | undefined> = {

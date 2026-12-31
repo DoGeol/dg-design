@@ -12,7 +12,10 @@ const box = (locator: Locator) =>
   });
 // 열림 애니메이션(translate·scale) 중에는 위치가 흔들린다 — 끝난 뒤 잰다.
 const settled = (locator: Locator) =>
-  locator.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  // 스크롤에 묶인 애니메이션(scroll-fade.css)은 끝나지 않는다.
+  locator.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).flatMap((a) => (a.timeline === document.timeline ? a.finished : []))),
+  );
 const openPanel = async (page: Page, trigger: string) => {
   await page.getByRole("button", { name: trigger }).click();
   const dialog = page.getByRole("dialog");

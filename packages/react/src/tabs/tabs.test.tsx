@@ -596,9 +596,9 @@ describe("Tabs 가로 스크롤", () => {
     // 실제 브라우저가 0으로 자르는 음수를 jsdom은 그대로 둔다.
     list.scrollLeft = 0;
     await user.click(screen.getByRole("button", { name: "셋째로" }));
-    expect(list.scrollLeft).toBe(72);
+    expect(list.scrollLeft).toBe(88);
     await user.click(screen.getByRole("button", { name: "둘째로" }));
-    expect(list.scrollLeft).toBe(48);
+    expect(list.scrollLeft).toBe(32);
     expect(scrollIntoView).not.toHaveBeenCalled();
     for (const spy of [offsetLeft, offsetWidth, clientWidth]) spy.mockRestore();
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");

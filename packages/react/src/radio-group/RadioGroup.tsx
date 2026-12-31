@@ -1,3 +1,4 @@
+import "../internal/scroll-fade.css";
 import "./radio-group.css";
 
 import { cva } from "class-variance-authority";
@@ -15,7 +16,7 @@ import { RadioGroupContext } from "./radio-group-context";
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** 선택한 항목 옆으로 남겨 보이는 이웃 항목 폭(px) — 가로 휠이 없는 마우스로도 다음 항목을 누를 수 있다. */
-const PEEK = 32;
+const PEEK = 48;
 
 const radioGroup = cva("dds-radio-group", {
   variants: {
