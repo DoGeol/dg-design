@@ -39,7 +39,8 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
-    directory: /
+    # 함께 쓰는 액션은 자리를 적어 줘야 훑는다
+    directories: [/, /.github/actions/setup]
     schedule:
       interval: weekly
       day: monday

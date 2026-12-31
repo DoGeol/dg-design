@@ -29,40 +29,15 @@ jobs:
           fail-on-severity: moderate
           fail-on-scopes: runtime, development
 
-  # 단위 테스트·타입 검사와 시각 회귀를 나란히 돌린다 — 앞쪽 설치·빌드는 양쪽이 각자 한다
+  # 오래 걸리는 시험은 나눠 나란히 돌린다. 앞쪽 설치와 빌드(약 35초)는 job마다 각자 한다 —
+  # 한 job이 만들어 넘기면 나머지가 그것을 기다려 오히려 늦다
   checks:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: Enable pnpm via corepack
-        run: corepack enable
-
-      - name: Get pnpm store directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-
-      - name: Setup pnpm cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate tokens
-        run: pnpm generate
+      - uses: ./.github/actions/setup
 
       - name: Build packages
         run: pnpm build
@@ -72,9 +47,6 @@ jobs:
 
       - name: Check skill references
         run: pnpm --filter @dg-design/react run check:skill
-
-      - name: Test
-        run: pnpm --filter @dg-design/react run test
 
       - name: Test sheet
         run: pnpm --filter @dg-design/sheet run test
@@ -89,39 +61,34 @@ jobs:
       - name: Check package quality
         run: pnpm --filter @dg-design/react --filter @dg-design/sheet --filter @dg-design/chart exec publint
 
-  visual-regression:
+  # 빌드 없이 돈다 — vitest가 패키지의 하위 경로를 src로 돌려 놓는다
+  test-react:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
+      - uses: ./.github/actions/setup
 
-      - name: Enable pnpm via corepack
-        run: corepack enable
+      - name: Test
+        run: pnpm --filter @dg-design/react run test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      - name: Get pnpm store directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+  visual-regression:
+    runs-on: ubuntu-latest
+    strategy:
+      # 한 조각이 실패해도 나머지 차이 그림까지 한 번에 본다
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
-      - name: Setup pnpm cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate tokens
-        run: pnpm generate
+      - uses: ./.github/actions/setup
 
       - name: Build packages
         run: pnpm build
@@ -142,13 +109,13 @@ jobs:
         run: pnpm --filter @dg-design/visual-regression exec playwright install --with-deps chromium
 
       - name: Visual regression
-        run: pnpm vr
+        run: pnpm vr --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Upload visual diff
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: visual-regression-diff
+          name: visual-regression-diff-${{ matrix.shard }}
           path: |
             apps/visual-regression/test-results/
             apps/visual-regression/playwright-report/
