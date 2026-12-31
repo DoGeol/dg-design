@@ -2,6 +2,8 @@ import "../sheet/sheet.css";
 import clsx from "clsx";
 import * as React from "react";
 
+import type { PanelName } from "./select-core";
+
 /**
  * Select·MultiSelect 목록을 하단 Sheet로 띄우는 껍데기. 상태·포커스·닫힘은 그대로 useOverlay가 맡고
  * (modal로 등록해 배경 inert·스크롤 잠금), 여기는 Sheet 외관과 dialog 의미만 입힌다.
@@ -12,13 +14,14 @@ export const SelectSheet = React.forwardRef<
   {
     open: boolean;
     title?: React.ReactNode;
-    labelledBy: string;
+    /** `title`이 없을 때의 이름. */
+    name: PanelName;
     /** `tall`은 내용이 줄어도 높이가 그대로다. 기본 `fit`. */
     size?: "fit" | "tall";
     onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
     children: React.ReactNode;
   }
->(({ open, title, labelledBy, size = "fit", onMouseDown, children }, ref) => {
+>(({ open, title, name, size = "fit", onMouseDown, children }, ref) => {
   const titleId = React.useId();
   const state = open ? "open" : "closed";
   return (
@@ -28,7 +31,7 @@ export const SelectSheet = React.forwardRef<
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? titleId : labelledBy}
+        {...(title ? { "aria-labelledby": titleId } : name)}
         tabIndex={-1}
         data-state={state}
         data-side="bottom"

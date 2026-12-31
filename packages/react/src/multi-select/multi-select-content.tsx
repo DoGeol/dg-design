@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 import { mergeRefs } from "../internal/merge-refs";
 import { OptionProbe } from "../internal/option-probe";
-import { closeOnTab, handleOpenKeyDown } from "../internal/select-core";
+import { closeOnTab, handleOpenKeyDown, panelName } from "../internal/select-core";
 import { SelectSheet } from "../internal/select-sheet";
 import { comboboxOf, useMultiSelectContext } from "./multi-select-context";
 import {
@@ -42,7 +42,8 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
     if (!context.present || !context.container) return context.probing ? <OptionProbe>{children}</OptionProbe> : null;
 
     // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
-    const triggerId = comboboxOf(context.triggerNode)?.id || context.triggerId;
+    const combobox = comboboxOf(context.triggerNode);
+    const name = panelName(combobox, context.labelledBy, combobox?.id || context.triggerId);
     const state = context.open ? "open" : "closed";
     // listbox에는 옵션만 둘 수 있어, 검색 입력·안내와 함께 담을 패널을 따로 둔다.
     const inPanel = search !== undefined && !sheet;
@@ -55,7 +56,7 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
         role="listbox"
         tabIndex={-1}
         aria-multiselectable="true"
-        aria-labelledby={triggerId}
+        {...(props["aria-label"] ? undefined : name)}
         aria-describedby={[empty && emptyId, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
         data-state={state}
         className={clsx(
@@ -90,7 +91,7 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
     );
     const body = search ? (
       <>
-        {search.mode === "content" ? <MultiSelectContentSearch /> : null}
+        {search.mode === "content" ? <MultiSelectContentSearch panelName={name} /> : null}
         {listbox}
         <MultiSelectSearchFeedback emptyText={emptyText} />
       </>
@@ -104,7 +105,7 @@ export const MultiSelectContent = React.forwardRef<HTMLDivElement, MultiSelectCo
           ref={panelRef}
           open={context.open}
           title={title}
-          labelledBy={context.labelledBy ?? triggerId}
+          name={name}
         >
           {body}
           <MultiSelectSheetButton />

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../button/Button";
 import { mergeRefs } from "../internal/merge-refs";
 import { OptionProbe } from "../internal/option-probe";
-import { closeOnTab, handleOpenKeyDown } from "../internal/select-core";
+import { closeOnTab, handleOpenKeyDown, panelName } from "../internal/select-core";
 import { keepSearchFocus, SelectSearchInput, SelectSearchStatus } from "../internal/select-search";
 import { SelectSheet } from "../internal/select-sheet";
 import { useSelectContext } from "./select-context";
@@ -43,7 +43,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
 
     // Trigger에 id를 직접 주면 context.triggerId인 요소는 문서에 없다.
     const triggerId = context.triggerNode?.id || context.triggerId;
-    const labelledBy = context.labelledBy ?? triggerId;
+    const name = panelName(context.triggerNode, context.labelledBy, triggerId);
     const state = context.open ? "open" : "closed";
     // listbox에는 옵션만 둘 수 있어, 검색 입력·안내와 함께 담을 패널을 따로 둔다.
     const inPanel = search !== undefined && !sheet;
@@ -61,7 +61,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
         id={context.contentId}
         role="listbox"
         tabIndex={-1}
-        aria-labelledby={triggerId}
+        {...(props["aria-label"] ? undefined : name)}
         aria-describedby={[empty && emptyId, ariaDescribedBy].filter(Boolean).join(" ") || undefined}
         data-state={state}
         className={
@@ -102,9 +102,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
           aria-activedescendant={
             search.activeValue === undefined ? undefined : search.optionId(search.activeValue)
           }
-          aria-labelledby={
-            search.searchProps["aria-labelledby"] ?? (search.searchProps["aria-label"] ? undefined : labelledBy)
-          }
+          panelName={name}
           className="dds-select__search"
           onNavigate={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -134,7 +132,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps
           ref={panelRef}
           open={context.open}
           title={title}
-          labelledBy={labelledBy}
+          name={name}
           // 결과가 줄 때 입력이 움직이거나 화면 키보드 뒤로 내려가지 않게 높이를 고정한다.
           size={search ? "tall" : "fit"}
           onMouseDown={search && keepSearchFocus}

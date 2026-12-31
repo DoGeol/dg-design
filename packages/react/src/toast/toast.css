@@ -234,8 +234,9 @@
     }
   }
 
-  /* 끌고 있는 동안은 전환 없이 손가락만 따라간다 — 위치는 JS가 인라인으로 쓴다. */
+  /* 끌고 있는 동안은 전환 없이 손가락만 따라간다 — 위치는 JS가 인라인으로 쓴다. 앱이 준 전환은 레이어 밖에 있어 !important라야 끈다. */
   .dds-toast[data-dragging] {
+    transition: none !important;
     cursor: grabbing;
     user-select: none;
   }

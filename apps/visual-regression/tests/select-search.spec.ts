@@ -201,3 +201,22 @@ test('fieldset이 끈 MultiSelect search="trigger"는 disabled를 직접 준 것
   await box.click({ position: { x: 300, y: 10 } });
   await expect(page.getByRole("listbox")).toBeVisible();
 });
+
+test("값을 골라도 목록과 검색 입력의 이름은 고른 값이 아니라 트리거의 이름이다", async ({ page }) => {
+  await open(page, "search-demo");
+  await page.getByRole("combobox", { name: "시간대" }).click();
+  await expect(searchbox(page)).toHaveAccessibleName("시간대");
+  await expect(page.getByRole("listbox")).toHaveAccessibleName("시간대");
+
+  await open(page, "form-demo");
+  const goods = page.getByRole("combobox", { name: "상품" });
+  await goods.click();
+  await expect(page.getByRole("listbox")).toHaveAccessibleName("상품");
+  await page.getByRole("option", { name: "짧은 이름" }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await goods.click();
+  await expect(page.getByRole("listbox")).toHaveAccessibleName("상품");
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox", { name: "긴 시트" }).click();
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("긴 시트");
+});

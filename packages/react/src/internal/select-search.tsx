@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { getItems } from "./roving-focus";
-import { closeOnTab, OPTION_ROLE, VALUE_ATTR, type OptionEntry } from "./select-core";
+import { closeOnTab, OPTION_ROLE, VALUE_ATTR, type OptionEntry, type PanelName } from "./select-core";
 import { useControllableState } from "./use-controllable-state";
 import { useLatestRef } from "./use-latest-ref";
 
@@ -218,6 +218,8 @@ interface SelectSearchInputAttributes extends React.InputHTMLAttributes<HTMLInpu
   search: { query: string; setQuery: (value: string) => void; searchProps: SelectSearchInputProps };
   sheet: boolean;
   setOpen: (open: boolean) => void;
+  /** `searchProps`가 이름을 주지 않았을 때의 이름. */
+  panelName?: PanelName;
   inputRef?: React.Ref<HTMLInputElement>;
   /** 조합 중이 아닐 때의 화살표·Enter. */
   onNavigate: (event: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -228,6 +230,7 @@ export function SelectSearchInput({
   search,
   sheet,
   setOpen,
+  panelName,
   inputRef,
   onNavigate,
   className,
@@ -239,6 +242,7 @@ export function SelectSearchInput({
       ref={inputRef}
       type="text"
       autoComplete="off"
+      {...(searchProps["aria-label"] || searchProps["aria-labelledby"] ? undefined : panelName)}
       {...searchProps}
       role="searchbox"
       data-dds-search=""
