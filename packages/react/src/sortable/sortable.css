@@ -18,21 +18,30 @@
     border-radius: var(--dds-radius-r2);
   }
 
+  /* 앱이 항목에 준 전환(Tailwind의 transition 등)이 위치까지 늦추면 손을 따라오지 못하고 놓일 자리도 잘못 잰다.
+     끄는 동안과 놓는 순간에는 끈다. */
+  .dds-sortable:is([data-sorting], [data-settling]) .dds-sortable__item {
+    transition: none !important;
+  }
   /* 끄는 동안 비켜 서는 항목. 놓을 때는 속성이 먼저 빠져 이 전환이 끼어들지 않는다. */
   .dds-sortable[data-sorting]:not(.dds-sortable--grouped) > .dds-sortable__item:not([data-dragging]) {
-    transition: translate var(--dds-duration-base) var(--dds-easing-out);
+    transition: translate var(--dds-duration-base) var(--dds-easing-out) !important;
   }
   .dds-sortable[data-sorting] {
     user-select: none;
   }
 
+  /* 뜬 모양은 앱이 항목에 준 모양보다 앞선다. 앱이 칠한 불투명한 면과 모서리는 집어 들 때 읽어 그대로 쓴다(dressLifted).
+     그림자만으로는 다크와 고대비에서 경계가 안 보여 선을 두른다. 앱의 테두리가 있으면 그것이 경계다. */
   .dds-sortable__item[data-dragging] {
     z-index: 1;
-    background-color: var(--dds-color-bg-layer-floating);
-    box-shadow: var(--dds-shadow-overlay);
+    outline: 1px solid var(--_edge, var(--dds-color-stroke-neutral-weak));
+    border-radius: var(--_radius, var(--dds-radius-r2)) !important;
+    background-color: var(--_face, var(--dds-color-bg-layer-floating)) !important;
+    box-shadow: var(--dds-shadow-overlay) !important;
   }
 
-  /* 목록 사이로 끄는 카드. 넘치는 것을 자르는 칸 밖으로도 나가야 해서 화면에 띄운다. 카드 모양은 앱이 정하므로 그보다 앞서게 한다. */
+  /* 목록 사이로 끄는 카드. 넘치는 것을 자르는 칸 밖으로도 나가야 해서 화면에 띄운다. */
   .dds-sortable--grouped:not([data-disabled]) > .dds-sortable__item {
     cursor: grab;
     user-select: none;
@@ -46,10 +55,16 @@
     height: var(--_h) !important;
     margin: 0 !important;
     translate: var(--_x) var(--_y);
-    background-color: var(--dds-color-bg-layer-floating) !important;
-    box-shadow: var(--dds-shadow-overlay) !important;
     pointer-events: none;
     cursor: grabbing;
+  }
+  /* 칸의 isolation·backdrop-filter에 갇혀 옆 칸 밑으로 들어가지 않게 popover로 맨 위 층에 올린다.
+     브라우저가 popover에 주는 모양만 지운다. */
+  :where(.dds-sortable__item[data-flying]) {
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    color: inherit;
   }
   /* 놓일 자리. */
   .dds-sortable__slot {
@@ -97,7 +112,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .dds-sortable[data-sorting]:not(.dds-sortable--grouped) > .dds-sortable__item:not([data-dragging]) {
-      transition: none;
+      transition: none !important;
     }
   }
 }

@@ -1,10 +1,11 @@
 import * as React from "react";
 import { flushSync } from "react-dom";
 
+import { holdSelection } from "../internal/hold-selection";
 import { prefersReducedMotion, springTiming, tokenTiming } from "../internal/motion-tokens";
 import { scrollerOf } from "../internal/scroller-of";
 import { useLatestRef } from "../internal/use-latest-ref";
-import { itemsOf, sameItems } from "./use-sortable";
+import { dressLifted, itemsOf, sameItems, undressLifted } from "./use-sortable";
 
 const LIST = "[data-dds-sortable]";
 const FLIP = "dds-sortable-flip";
@@ -149,6 +150,8 @@ export function useSortableGroup(
       lifted.unsnap();
       item.removeAttribute("data-dragging");
       item.removeAttribute("data-flying");
+      item.removeAttribute("popover");
+      undressLifted(item);
       for (const name of ["--_x", "--_y", "--_w", "--_h"]) item.style.removeProperty(name);
       for (const list of lists()) {
         list.removeAttribute("data-sorting");
@@ -239,6 +242,7 @@ export function useSortableGroup(
       slot.className = "dds-sortable__slot";
       slot.setAttribute("aria-hidden", "true");
       slot.style.height = `${rect.height}px`;
+      slot.style.borderRadius = dressLifted(item);
       const list = listOf(drag.from.list)!;
       const row = rowScrollerOf(list);
       const snap = row?.style.scrollSnapType ?? "";
@@ -264,6 +268,10 @@ export function useSortableGroup(
       item.setAttribute("data-flying", "");
       for (const each of lists()) each.setAttribute("data-sorting", "");
       list.setAttribute("data-over", "");
+      if (item.showPopover) {
+        item.setAttribute("popover", "manual");
+        item.showPopover();
+      }
       // 포인터가 멈춰 있어도 스크롤은 이어져야 한다.
       const tick = () => {
         if (dragRef.current !== drag || !drag.lifted) return;
@@ -320,6 +328,7 @@ export function useSortableGroup(
         next.stopPropagation();
         finish(false);
       };
+      holdSelection();
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", cancel);

@@ -93,7 +93,11 @@ export function useRangeGesture(select: RangeSelect | undefined, count: number, 
         // 그림 밖까지 끌면 Safari가 다른 글자를 선택한다. 기본 동작을 막으면 초점도 막히므로 직접 준다.
         event.preventDefault();
         event.currentTarget.focus({ preventScroll: true });
+        // 스크립트로 준 포커스는 마우스로 눌러도 링이 그려질 수 있다. `focusVisible: false`는 Chromium에서 키를 눌러도 링이 돌아오지 않는다.
+        event.currentTarget.setAttribute("data-pressed", "");
       },
+      onKeyDownCapture: unpress,
+      onBlurCapture: unpress,
       onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
         if (event.button !== 0 || press.current) return;
         const index = pick(event);
@@ -134,6 +138,8 @@ export function useRangeGesture(select: RangeSelect | undefined, count: number, 
     },
   };
 }
+
+const unpress = (event: React.SyntheticEvent<HTMLDivElement>) => event.currentTarget.removeAttribute("data-pressed");
 
 /** 구간의 옅은 바탕과 양 끝의 선. */
 export const RangeBand = ({ left, right, top, bottom }: { left: number; right: number; top: number; bottom: number }) => (

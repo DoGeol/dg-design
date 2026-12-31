@@ -198,6 +198,31 @@ describe("Sheet 아래 버튼 + onCreate", () => {
     expect(bottom().textContent).toBe("완료");
   });
 
+  it("만들지도 고르지도 않은 글자가 남으면 완료가 한 번 알리고, 다시 누르면 닫는다", async () => {
+    render(<Tags {...sheet} onCreate={creating()} />);
+    const user = await openAndType("평");
+    await user.click(bottom());
+    expect(screen.getByRole("status").textContent).toContain('추가하지 않은 글자가 있습니다: "평"');
+    // 이어 치면 안내를 거두고 처음부터 다시 센다.
+    await user.type(searchbox(), "일");
+    expect(screen.getByRole("status").textContent).toBe("");
+    await user.clear(searchbox());
+    await user.type(searchbox(), "평");
+    await user.click(bottom());
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 600)); // 연달아 누른 것으로 세지 않게
+    await user.click(bottom());
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("그 글자로 찾아 옵션을 골랐으면 완료가 바로 닫는다", async () => {
+    render(<Tags {...sheet} onCreate={creating()} />);
+    const user = await openAndType("주");
+    await user.click(screen.getByRole("option", { name: "주말" }));
+    await user.click(bottom());
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("실패하면 문구를 보이고 버튼은 만들기로 남아 다시 시도한다", async () => {
     const onCreate = vi.fn().mockRejectedValueOnce(new Error("서버")).mockResolvedValue({ value: "9", label: "산책" });
     render(<Tags {...sheet} onCreate={onCreate} createErrorLabel={(_, name) => `${name}을 추가하지 못했습니다.`} />);

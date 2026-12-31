@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { holdSelection } from "./hold-selection";
+
 /**
  * 끌어서 닫기 공용 배선 — Toast 가로 스와이프와 Sheet 손잡이가 같은 규칙을 쓴다.
  *
@@ -101,6 +103,7 @@ export function useDragDismiss({
           samples: [{ at: performance.now(), offset: 0 }],
         };
         if (captureImmediately) {
+          holdSelection();
           (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
         }
       },

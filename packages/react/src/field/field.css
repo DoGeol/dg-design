@@ -61,6 +61,18 @@
     overflow-wrap: anywhere;
   }
 
+  /* 모바일의 Switch·Checkbox 줄은 44 높이라 라벨과 설명 사이가 벌어진다. 줄은 글자 높이로 두고 누르는 자리만 위아래로 넓힌다. */
+  [data-dds-density="mobile"] .dds-field > :is(.dds-switch, .dds-checkbox):has(+ .dds-field__description) {
+    min-height: 0;
+    padding-block: 0;
+  }
+  [data-dds-density="mobile"] .dds-field > :is(.dds-switch, .dds-checkbox):has(+ .dds-field__description)::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
+  }
+
   .dds-field__error-message {
     margin: 0;
     color: var(--dds-color-fg-critical);

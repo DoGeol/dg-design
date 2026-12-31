@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "../dialog/Dialog";
 import { Popover } from "../popover/Popover";
@@ -71,16 +71,32 @@ describe("모달의 초점 칸", () => {
     expect(document.activeElement).toBe(dialog);
   });
 
-  it("비모달 Popover에는 두지 않고, 모달 위의 알림에는 닿는다", async () => {
-    const popover = render(
-      <Popover.Root defaultOpen>
+  it("비모달 Popover의 칸은 안에서 돌리지 않는다. 닫고 트리거로 내보낸다", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Popover.Root defaultOpen onOpenChange={onOpenChange}>
         <Popover.Trigger>열기</Popover.Trigger>
-        <Popover.Content aria-label="메모">내용</Popover.Content>
+        <Popover.Content aria-label="메모">
+          <input aria-label="이름" />
+          <button type="button">저장</button>
+        </Popover.Content>
       </Popover.Root>,
     );
+    const input = screen.getByRole("textbox", { name: "이름" });
+    // 밖에서 들어온 초점은 가까운 끝으로 보낸다.
+    focusFrom(null, guards()[0]!);
+    expect(document.activeElement).toBe(input);
+    focusFrom(null, guards()[1]!);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "저장" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    // Safari의 기본 설정은 Tab에서 "저장"을 건너뛰어 입력 칸에서 바로 끝 칸에 닿는다.
+    focusFrom(input, guards()[1]!);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "열기" }));
     expect(guards()).toHaveLength(0);
-    popover.unmount();
+  });
 
+  it("모달 위의 알림에 닿는다", async () => {
     const user = userEvent.setup();
     function Notify() {
       const toast = useToast();

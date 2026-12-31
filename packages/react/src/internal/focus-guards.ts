@@ -1,14 +1,26 @@
+import type { CSSProperties } from "react";
+
 import { getTabbables } from "./overlay-tab";
 
-const GUARD = "data-dds-focus-guard";
+export const FOCUS_GUARD = "data-dds-focus-guard";
+/** absolute면 문서 높이를 늘리고 초점을 받을 때 페이지를 움직인다. */
+export const GUARD_STYLE: CSSProperties = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "1px",
+  height: "1px",
+  outline: "none",
+  opacity: 0,
+  pointerEvents: "none",
+};
 
 function createGuard(isStart: boolean): HTMLElement {
   const guard = document.createElement("span");
   guard.tabIndex = 0;
   guard.setAttribute("aria-hidden", "true");
-  guard.setAttribute(GUARD, "");
-  // absolute면 문서 높이를 늘리고 초점을 받을 때 페이지를 움직인다.
-  guard.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;outline:none;opacity:0;pointer-events:none";
+  guard.setAttribute(FOCUS_GUARD, "");
+  Object.assign(guard.style, GUARD_STYLE);
   guard.addEventListener("focus", (event) => {
     const from = event.relatedTarget as HTMLElement | null;
     const items = getTabbables(guard.parentElement ?? document.body).filter((item) => !isFocusGuard(item));
@@ -21,7 +33,7 @@ function createGuard(isStart: boolean): HTMLElement {
 let guards: [HTMLElement, HTMLElement] | undefined;
 
 export function isFocusGuard(element: Element): boolean {
-  return element.hasAttribute(GUARD);
+  return element.hasAttribute(FOCUS_GUARD);
 }
 
 /**

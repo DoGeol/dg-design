@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
 import { enterPanelOnTab, leavePanelOnTab } from "../internal/overlay-tab";
+import { PanelGuard } from "../internal/panel-guard";
 import { useOverlay } from "../internal/use-overlay";
 import { PopoverContext, usePopoverContext, type PopoverContextValue } from "./popover-context";
 
@@ -127,9 +128,16 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
     );
     if (!context.present || !context.container) return null;
 
+    const edge = {
+      content: context.contentNode,
+      trigger: context.triggerNode,
+      close: context.closeOnOutsideClick ? () => context.setOpen(false) : undefined,
+    };
+
     return createPortal(
       // 바깥 Field 안에서 열려도 안쪽 입력은 그 Field의 컨트롤이 아니다 — 라벨·필수·오류를 물려받지 않게 끊는다.
       <FieldContext.Provider value={undefined}>
+        {context.open ? <PanelGuard side="start" {...edge} /> : null}
         <div
           ref={setRef}
           id={`${context.triggerId}-content`}
@@ -141,14 +149,11 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
           className={clsx("dds-popover__content", className)}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            leavePanelOnTab(event, {
-              content: context.contentNode,
-              trigger: context.triggerNode,
-              close: context.closeOnOutsideClick ? () => context.setOpen(false) : undefined,
-            });
+            leavePanelOnTab(event, edge);
           }}
           {...props}
         />
+        {context.open ? <PanelGuard side="end" {...edge} /> : null}
       </FieldContext.Provider>,
       context.container,
     );
