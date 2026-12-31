@@ -41,6 +41,17 @@ for (const width of [1100, 390])
     expect(await violations(page, "#storybook-root")).toEqual([]);
   });
 
+test("정렬만 있는 표가 두 줄 목록이 되어도 빈 머리글 행이 남지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/iframe.html?id=datatable-rows--list-demo&viewMode=story");
+  await expect(page.locator("#storybook-root .dds-data-table__list-sort")).toBeVisible();
+  // 고르기와 필터를 뺀 표와 같은 모양으로 만든다.
+  await page.locator("#storybook-root thead").evaluate((head) => {
+    for (const node of head.querySelectorAll(".dds-data-table__select, .dds-data-table__filter")) node.remove();
+  });
+  expect(await violations(page, "#storybook-root")).toEqual([]);
+});
+
 test("열린 Popover와 앞뒤의 초점 칸이 axe를 통과한다", async ({ page }) => {
   await page.goto("/iframe.html?id=popover--functional-demo&viewMode=story");
   await page.locator("#storybook-root button[aria-expanded]").first().click();

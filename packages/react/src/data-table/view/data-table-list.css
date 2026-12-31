@@ -51,6 +51,10 @@
       align-items: center;
       border-bottom: 0;
     }
+    /* 정렬만 있으면 머리글 칸이 모두 숨는다. 남은 빈 행은 화면 낭독기에 칸 없는 행으로 읽힌다. */
+    .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-table__row:not(:has(.dds-data-table__select, .dds-data-table__filter)) {
+      display: none;
+    }
     /* 전체 선택이 있으면 필터와 정렬은 끝으로 민다. */
     .dds-data-table__wrapper--list > .dds-data-table > thead > .dds-table__row:has(> .dds-data-table__select) {
       flex: 1;
