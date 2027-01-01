@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // DOM 타입을 빼 둔다. 서버에서도 도는 코드여야 해서 window나 document를 쓰면 typecheck에서 걸린다
+  "compilerOptions": { "lib": ["ES2022"], "noEmit": true, "types": [] },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

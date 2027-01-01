@@ -6,6 +6,7 @@ Dogeol Design System(DDS). [daangn/seed-design](https://github.com/daangn/seed-d
 [![tokens](https://img.shields.io/npm/v/@dg-design/tokens?label=%40dg-design%2Ftokens)](https://www.npmjs.com/package/@dg-design/tokens)
 [![react](https://img.shields.io/npm/v/@dg-design/react?label=%40dg-design%2Freact)](https://www.npmjs.com/package/@dg-design/react)
 [![sheet](https://img.shields.io/npm/v/@dg-design/sheet?label=%40dg-design%2Fsheet)](https://www.npmjs.com/package/@dg-design/sheet)
+[![toolkit](https://img.shields.io/npm/v/@dg-design/toolkit?label=%40dg-design%2Ftoolkit)](https://www.npmjs.com/package/@dg-design/toolkit)
 
 ## 패키지
 
@@ -15,6 +16,7 @@ Dogeol Design System(DDS). [daangn/seed-design](https://github.com/daangn/seed-d
 | [`@dg-design/react`](packages/react) | React 컴포넌트. plain CSS와 CVA로 만들어 Tailwind 없이 쓴다. |
 | [`@dg-design/sheet`](packages/sheet) | xlsx를 열어 고치고 다시 받는 간소화 스프레드시트. 앞의 두 패키지 없이 쓴다. |
 | [`@dg-design/chart`](packages/chart) | 선, 막대, 도넛, 히트맵, 깔때기, 작은 추세선. 토큰이 있으면 색과 다크 모드를 따라가고 없어도 쓴다. |
+| [`@dg-design/toolkit`](packages/toolkit) | 한글 처리 함수. 초성·한/영 오타 검색, 조사, 자모, 숫자 읽기, 표준 발음, 로마자 표기. 의존성이 없어 서버에서도 쓴다. |
 
 컴포넌트별 사용법은 [packages/react/README.md](packages/react/README.md), 버전별 변경은 각 패키지의 `CHANGELOG.md`에 있다.
 
@@ -45,7 +47,7 @@ Tailwind v4에서는 tokens.css를 먼저 불러오고 `@import "@dg-design/toke
 pnpm install
 pnpm generate    # tokens.css·tailwind.css·타입 생성, 대비 검사(미달이면 실패)
 pnpm build       # 전체 빌드
-pnpm typecheck   # 5개 프로젝트 tsc --noEmit
+pnpm typecheck   # 6개 프로젝트 tsc --noEmit
 pnpm --filter @dg-design/react test       # 컴포넌트 테스트(vitest)
 pnpm vr          # Playwright 시각 회귀
 pnpm --filter @dg-design/storybook dev    # Storybook(툴바에 다크 토글)
@@ -57,6 +59,7 @@ pnpm --filter @dg-design/storybook dev    # Storybook(툴바에 다크 토글)
 | `packages/react` | 컴포넌트 |
 | `packages/sheet` | 스프레드시트 |
 | `packages/chart` | 차트 |
+| `packages/toolkit` | 한글 처리 함수 |
 | `apps/storybook` | 데모와 상태 매트릭스 |
 | `apps/visual-regression` | 시각 회귀 테스트. 기준 이미지는 CI에서만 만든다 |
 
