@@ -124,3 +124,43 @@ jobs:
             apps/visual-regression/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Safari 엔진(WebKit)으로 동작만 본다. 시각 회귀 한 조각보다 늦지 않을 만큼만 고른다 — 목록은 playwright.webkit.config.ts
+  safari:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Read Playwright version
+        id: playwright
+        run: |
+          echo "VERSION=$(node -p "require('./apps/visual-regression/package.json').devDependencies['@playwright/test']")" >> $GITHUB_OUTPUT
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-webkit-${{ steps.playwright.outputs.VERSION }}
+
+      - name: Install Playwright webkit
+        run: pnpm --filter @dg-design/visual-regression exec playwright install --with-deps webkit
+
+      - name: Test
+        run: pnpm --filter @dg-design/visual-regression run test:webkit
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: safari-report
+          path: |
+            apps/visual-regression/test-results/
+            apps/visual-regression/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
