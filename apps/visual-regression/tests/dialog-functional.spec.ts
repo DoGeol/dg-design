@@ -36,6 +36,8 @@ test.describe("Dialog 기능 — 기본", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    // 보이는 것과 포커스가 들어가는 것 사이에 누른 키는 창으로 가지 않는다.
+    await expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
 
     await page.keyboard.press("Escape");
     // presence는 퇴장 애니메이션 뒤 unmount — 고정 sleep 대신 로케이터 자동 대기.
