@@ -1,16 +1,8 @@
 import { activeSheet } from "../../editor/editor";
 import { runOps } from "../../editor/history";
-import { selectedLines } from "../../editor/selection";
+import { commandLines } from "../../editor/selection";
 import type { CommandResult, Editor } from "../../model/types";
 import { type Axis, deleteFromMerges, insertIntoMerges, moveMergedValues } from "./shift-merges";
-
-/** 명령이 다룰 줄. 안 주면 선택한 줄이고, 시작만 주면 한 줄이다. */
-function commandLines(editor: Editor, axis: Axis, start?: number, count?: number): { at: number; lines: number; isValid: boolean } {
-  const selected = selectedLines(editor, axis);
-  const at = start ?? selected.start;
-  const lines = count ?? (start === undefined ? selected.count : 1);
-  return { at, lines, isValid: Number.isInteger(at) && Number.isInteger(lines) && at >= 0 && lines >= 1 };
-}
 
 /** `at`이 표의 줄 수와 같으면 끝에 더한다. */
 export function insertLines(editor: Editor, axis: Axis, start?: number, count?: number): CommandResult {

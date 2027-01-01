@@ -94,19 +94,6 @@
     position: relative;
   }
 
-  /* fixed인 까닭은 number-field.css에 있다. */
-  .dds-skeleton-group__sr-only {
-    position: fixed;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .dds-skeleton-group__fallback {
     animation: dds-skeleton-in var(--dds-duration-fast) var(--dds-easing-out) backwards;
   }

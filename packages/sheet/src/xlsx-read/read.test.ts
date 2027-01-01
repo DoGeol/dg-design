@@ -105,6 +105,7 @@ describe("견본 읽기", () => {
     expect([formatIdAt(first, 1, 1), formatIdAt(first, 1, 2), formatIdAt(first, 0, 8)]).toEqual([0, 1, 1]);
     expect([first.defaultRowHeight, first.defaultColWidth, first.baseColWidth]).toEqual([15, null, 10]);
     expect([second.defaultRowHeight, second.defaultColWidth]).toEqual([21, 20]);
+    expect([first.isDefaultRowHeightCustom, second.isDefaultRowHeightCustom]).toEqual([false, true]);
     expect(first.dropped).toEqual([
       { kind: "hidden-rows", count: 3, sheetId: first.id },
       { kind: "hidden-columns", count: 4, sheetId: first.id },

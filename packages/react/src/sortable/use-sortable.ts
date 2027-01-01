@@ -1,21 +1,21 @@
 import * as React from "react";
 import { flushSync } from "react-dom";
 
-import { springTiming } from "../internal/motion-tokens";
+import { prefersReducedMotion, springTiming } from "../internal/motion-tokens";
 import { scrollerOf } from "../internal/scroller-of";
 import { useLatestRef } from "../internal/use-latest-ref";
 
 /**
  * 순서의 단일 소스는 DOM이다(roving-focus와 같다). 앱이 항목을 감싸거나 조건부로 그려도 따로 등록할 것이 없다.
  */
-const LIST = "[data-dds-sortable]";
+export const LIST = "[data-dds-sortable]";
 const ITEM = "[data-dds-sortable-item]";
 /** 이만큼 움직이기 전에는 끌기로 보지 않는다. */
-const THRESHOLD_PX = 4;
+export const THRESHOLD_PX = 4;
 /** 스크롤 영역의 끝에서 이만큼 안에 들어오면 저절로 스크롤한다. */
 const EDGE_PX = 48;
 const MAX_SCROLL_PX = 14;
-const FLIP = "dds-sortable-flip";
+export const FLIP = "dds-sortable-flip";
 
 /** 항목 안에 든 다른 Sortable의 항목은 뺀다. */
 export const itemsOf = (list: HTMLElement | null): HTMLElement[] =>
@@ -47,21 +47,27 @@ export function undressLifted(item: HTMLElement) {
   for (const name of ["--_radius", "--_edge", "--_face"]) item.style.removeProperty(name);
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+/** 스크롤 영역에서 화면에 보이는 위아래 끝. */
+export function visibleEdges(scroller: HTMLElement) {
+  if (scroller === document.scrollingElement) return { top: 0, bottom: window.innerHeight };
+  const { top, bottom } = scroller.getBoundingClientRect();
+  return { top: Math.max(0, top), bottom: Math.min(window.innerHeight, bottom) };
+}
+
+/** 끝에서 넘친 거리. 끝 가까이에서 집어 들기만 했거나 반대로 끄는 중이면 0이다. */
+export const overshoot = (at: number, origin: number, min: number, max: number) =>
+  at < origin ? Math.min(0, at - min - EDGE_PX) : Math.max(0, at - max + EDGE_PX);
+export const scrollSpeed = (over: number) => Math.min(1, Math.max(-1, over / EDGE_PX)) * MAX_SCROLL_PX;
 
 function autoScroll({ y, origin, item, lifted }: Drag) {
   const { scroller, limit } = lifted!;
-  const page = scroller === document.scrollingElement;
-  const rect = scroller.getBoundingClientRect();
-  const top = page ? 0 : Math.max(0, rect.top);
-  const bottom = page ? window.innerHeight : Math.min(window.innerHeight, rect.bottom);
-  // 끝 가까이에서 집어 들기만 했거나 반대로 끄는 중이면 스크롤하지 않는다.
-  const over = y < origin ? Math.min(0, y - top - EDGE_PX) : Math.max(0, y - bottom + EDGE_PX);
+  const { top, bottom } = visibleEdges(scroller);
+  const over = overshoot(y, origin, top, bottom);
   if (over === 0) return;
   // 목록의 끝에 닿아 다 보이면 더 갈 곳이 없다.
   const box = item.getBoundingClientRect();
   if (Math.sign(over) === limit && (over < 0 ? box.top >= top : box.bottom <= bottom)) return;
-  scroller.scrollBy({ top: clamp(over / EDGE_PX, -1, 1) * MAX_SCROLL_PX, behavior: "instant" });
+  scroller.scrollBy({ top: scrollSpeed(over), behavior: "instant" });
 }
 
 interface Drag {
@@ -115,7 +121,7 @@ export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove
       flushSync(update);
       const after = new Map(itemsOf(listRef.current).map((item) => [item, item.getBoundingClientRect().top]));
       list?.removeAttribute("data-settling");
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      if (prefersReducedMotion()) return;
       for (const [item, now] of after) {
         const delta = (before.get(item) ?? now) - now;
         if (Math.abs(delta) < 0.5) continue;
@@ -144,7 +150,7 @@ export function useSortable(listRef: React.RefObject<HTMLElement | null>, onMove
     const last = items.length - 1;
     // 목록 밖으로는 나가지 않는다. 어디에 놓일지가 늘 목록 안에 보인다.
     const [min, max] = [tops[0]! - tops[index]!, bottoms[last]! - bottoms[index]!];
-    const delta = clamp(drag.y - list.getBoundingClientRect().top - grab, min, max);
+    const delta = Math.min(max, Math.max(min, drag.y - list.getBoundingClientRect().top - grab));
     lifted.limit = delta === min ? -1 : delta === max ? 1 : 0;
     const center = (at: number) => (tops[at]! + bottoms[at]!) / 2;
     let to = index;

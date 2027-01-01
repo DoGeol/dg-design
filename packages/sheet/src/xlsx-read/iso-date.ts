@@ -1,9 +1,8 @@
 import type { StyleTable } from "../model/types";
-import { MAX_FORMATS } from "../model/workbook";
 import { dateToSerial } from "../numfmt/date";
 import { parseFormat } from "../numfmt/parse";
+import { formatIdOf, internXf } from "../styles/derive";
 import { withAttr } from "../styles/edit";
-import { indexOf } from "../styles/parse";
 import { resolveFormat, xfXml } from "../styles/resolve";
 
 const ISO = /^(?:(\d{4})-(\d\d)-(\d\d)(?=T|Z?$))?(?:T?([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?)?Z?$/;
@@ -39,21 +38,5 @@ export function dateFormat(table: StyleTable, id: number, code: string): number 
   if (numberFormat.kind === "date" || !parseFormat(numberFormat.code)) return id;
 
   // `derive`는 시각이 든 형식을 받지 않아 여기서 만든다.
-  const { formatIds, usedFormatIds, xfIds } = indexOf(table);
-  let formatId = formatIds.get(code);
-  if (formatId === undefined) {
-    formatId = 164;
-    while (usedFormatIds.has(formatId)) formatId++;
-    usedFormatIds.add(formatId);
-    formatIds.set(code, formatId);
-    table.added.numFmts.push([formatId, code]);
-  }
-  const xf = withAttr(withAttr(xfXml(table, id), "numFmtId", formatId), "applyNumberFormat", 1);
-  const known = xfIds.get(xf);
-  if (known !== undefined) return known;
-  const next = table.cellXfs.length + table.added.cellXfs.length;
-  if (next >= MAX_FORMATS) return null;
-  table.added.cellXfs.push(xf);
-  xfIds.set(xf, next);
-  return next;
+  return internXf(table, withAttr(withAttr(xfXml(table, id), "numFmtId", formatIdOf(table, code)), "applyNumberFormat", 1));
 }

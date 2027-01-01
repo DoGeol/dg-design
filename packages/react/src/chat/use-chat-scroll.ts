@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { prefersReducedMotion, tokenTiming } from "../internal/motion-tokens";
-import { useIsomorphicLayoutEffect } from "../internal/select-core";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useLatestRef } from "../internal/use-latest-ref";
 
 export const BUBBLE = "dds-chat__bubble";

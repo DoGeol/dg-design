@@ -49,6 +49,14 @@ export interface ModalRoot {
   onOverlayClick: () => void;
 }
 
+/** 지금 처리 중인 click·submit이 누른 조작 요소. */
+function pressedControl(): HTMLElement | null {
+  const event = window.event;
+  if (event?.type === "submit") return (event as SubmitEvent).submitter;
+  const target = event?.type === "click" ? event.target : null;
+  return target instanceof Element ? target.closest<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])') : null;
+}
+
 /** 모달 Root의 공통 배선: 상태·presence·portal 컨테이너·스택(inert·ESC·스크롤 잠금)·포커스·aria 연결. */
 export function useModalRoot({
   open,
@@ -93,8 +101,9 @@ export function useModalRoot({
   React.useEffect(() => {
     if (!isOpen) return;
     const active = document.activeElement as HTMLElement | null;
-    const trigger = triggerRef.current;
     // Safari는 버튼을 눌러도 포커스를 주지 않아 body나 버튼을 품은 패널·스크롤 영역이 포커스를 갖는다.
+    // 앱의 버튼이 연 창은 지금 처리 중인 누름에서 버튼을 찾고, 기다렸다가 연 창은 Trigger가 적어 둔 것을 쓴다.
+    const trigger = pressedControl() ?? triggerRef.current;
     const previous = trigger && active?.contains(trigger) ? trigger : active;
     return () => (previous?.isConnected ? previous : document.body).focus();
   }, [isOpen]);

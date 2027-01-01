@@ -1,3 +1,4 @@
+import "../internal/sr-only.css";
 import "./pagination.css";
 // 외관은 ghost/weak Button과 동형 계열(스펙) — 새 CSS를 쓰는 대신 button.css의 검증된
 // 클래스를 그대로 얹는다. MultiSelect가 select.css를 재사용하는 것과 같은 방식.
@@ -214,7 +215,7 @@ export const PaginationEllipsis = React.forwardRef<HTMLSpanElement, PaginationEl
   ({ className, label = "더 많은 페이지", children, ...props }, ref) => (
     <span ref={ref} className={clsx("dds-pagination__ellipsis", className)} {...props}>
       <span aria-hidden="true">{children ?? <DotsIcon />}</span>
-      <span className="dds-pagination__sr-only">{label}</span>
+      <span className="dds-sr-only">{label}</span>
     </span>
   ),
 );

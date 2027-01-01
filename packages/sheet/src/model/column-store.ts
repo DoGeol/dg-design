@@ -39,7 +39,7 @@ export interface ColumnBlock {
 
 type Plane = Float64Array | Uint8Array | Uint16Array;
 
-function newColumn(length: number): Column {
+export function newColumn(length: number): Column {
   return { v: new Float64Array(length), k: new Uint8Array(length), s: new Uint16Array(length) };
 }
 

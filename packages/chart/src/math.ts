@@ -30,10 +30,10 @@ export function fit(text: string, width: number): string {
 }
 
 const plain = new Intl.NumberFormat("ko-KR");
-const compact = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 2 });
 
 export const formatNumber = (value: number) => plain.format(value);
-/** 1만부터 줄여 쓴다(2.5만, 1.2억). */
+/** 축의 눈금. 1만부터 줄여 쓴다(2.5만, 1.25억). 간격이 2.5 × 10ⁿ일 수 있어 두 자리까지 적는다. */
 export const formatShort = (value: number) => (Math.abs(value) < 10_000 ? plain : compact).format(value);
 
 /** 1%가 안 되는 값은 0%로 보이지 않게 한 자리를 더 쓴다. */

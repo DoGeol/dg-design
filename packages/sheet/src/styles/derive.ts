@@ -1,3 +1,4 @@
+import { inheritedFormatId } from "../model/sheet";
 import type { CellFormat, FormatPatch, NumberFormatSpec, Sheet, StyleTable } from "../model/types";
 import { MAX_FORMATS } from "../model/workbook";
 import { builtinId } from "../numfmt/builtin";
@@ -28,7 +29,7 @@ function formatCode(spec: NumberFormatSpec): string {
   return spec.kind === "percent" ? `0${fraction}%` : `${spec.comma ? "#,##0" : "0"}${fraction}`;
 }
 
-function formatIdOf(table: StyleTable, code: string): number {
+export function formatIdOf(table: StyleTable, code: string): number {
   const index = indexOf(table);
   const known = index.formatIds.get(code);
   if (known !== undefined) return known;
@@ -58,7 +59,7 @@ function intern(ids: Map<string, number>, own: string[], added: string[], xml: s
  * 바뀌는 것이 없으면 `id` 그대로다. 서식 수가 한계를 넘으면 null이다.
  */
 export function derive(table: StyleTable, id: number, patch: FormatPatch): number | null {
-  const { prefix: p, fontIds, fillIds, xfIds } = indexOf(table);
+  const { prefix: p, fontIds, fillIds } = indexOf(table);
   const source = xfXml(table, id);
   const { attrs, children } = parseXml(source);
   const now = resolveFormat(table, id);
@@ -99,6 +100,12 @@ export function derive(table: StyleTable, id: number, patch: FormatPatch): numbe
   if (alignment !== oldAlignment) xf = withAttr(withChild(xf, "alignment", alignment, XF_ORDER), "applyAlignment", 1);
 
   if (xf === source) return id;
+  return internXf(table, xf);
+}
+
+/** 서식 항목의 번호. 서식 수가 한계를 넘으면 null이다. */
+export function internXf(table: StyleTable, xf: string): number | null {
+  const { xfIds } = indexOf(table);
   if (!xfIds.has(xf) && table.cellXfs.length + table.added.cellXfs.length >= MAX_FORMATS) return null;
   return intern(xfIds, table.cellXfs, table.added.cellXfs, xf);
 }
@@ -108,7 +115,7 @@ export function derive(table: StyleTable, id: number, patch: FormatPatch): numbe
  * 값만 지울 때와 `derive`의 결과를 빈 칸에 적을 때 거친다.
  */
 export function ownFormat(table: StyleTable, sheet: Sheet, row: number, col: number, id: number): number {
-  if (id !== 0 || !(sheet.rowFormat[row] || sheet.colFormat[col])) return id;
+  if (id !== 0 || !inheritedFormatId(sheet, row, col)) return id;
   const index = indexOf(table);
   if (index.plainId === undefined) {
     const { cellXfs, added } = table;

@@ -57,7 +57,7 @@ export function sampleBook(): Workbook {
   sheet.colFormat.fill(bold, 28);
 
   const second = createSheet("가".repeat(31));
-  Object.assign(second, { defaultRowHeight: 21, defaultColWidth: 12.5, baseColWidth: 10 });
+  Object.assign(second, { defaultRowHeight: 21, isDefaultRowHeightCustom: true, defaultColWidth: 12.5, baseColWidth: 10 });
   // 마지막 열
   writeCell(second, 1, 16_383, KIND.number, 7, 0);
   workbook.sheets.push(second, createSheet(`값 & <1> "따옴표" it's`));

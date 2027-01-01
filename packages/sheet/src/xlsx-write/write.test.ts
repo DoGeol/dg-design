@@ -175,6 +175,8 @@ describe("시트 구조", () => {
     sheet.colFormat[1] = derive(workbook.styles, 0, { bold: true })!;
     const xml = sheetOf(await writeParts(workbook));
     expect(child(xml, "sheetFormatPr")!.attrs).toEqual({ baseColWidth: "10", defaultColWidth: "11.5", defaultRowHeight: "16.5" });
+    sheet.isDefaultRowHeightCustom = true;
+    expect(child(sheetOf(await writeParts(workbook)), "sheetFormatPr")!.attrs.customHeight).toBe("1");
     expect(child(xml, "cols")!.children[0]!.attrs.width).toBe("11.5");
   });
 

@@ -1,3 +1,4 @@
+import { mergeMessages } from "../../internal/merge-messages";
 import type { DatePickerMessages } from "./types";
 
 const KO: DatePickerMessages = {
@@ -30,7 +31,5 @@ export function isKorean(locale: string) {
 
 /** 한국어·영어 기본 문구에 앱이 준 것만 덮어쓴다. */
 export function getDatePickerMessages(locale: string, custom?: Partial<DatePickerMessages>): DatePickerMessages {
-  // undefined까지 펼치면 기본 문구가 지워진다.
-  const given = Object.fromEntries(Object.entries(custom ?? {}).filter(([, text]) => text !== undefined));
-  return { ...(isKorean(locale) ? KO : EN), ...given };
+  return mergeMessages(isKorean(locale) ? KO : EN, custom);
 }

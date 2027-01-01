@@ -2,12 +2,14 @@
 
 import "../../internal/scroll-fade.css";
 import "../../table/table.css";
+import "../../internal/sr-only.css";
 import "./data-table.css";
 import "./data-table-list.css";
 
 import * as React from "react";
 
 import { devWarn } from "../../internal/dev-warning";
+import { mergeMessages } from "../../internal/merge-messages";
 import { useLoadingPhase } from "../../internal/skeleton-loading";
 import { Progress } from "../../progress/Progress";
 import {
@@ -150,10 +152,9 @@ const DEFAULT_LABELS: DataTableLabels = {
   scroll: (caption) => `${caption} 스크롤`,
 };
 
-/** undefined로 넘긴 항목은 기본값을 지우지 않는다. */
-function resolveLabels(labels: Partial<DataTableLabels> = {}, manual: boolean): DataTableLabels {
+function resolveLabels(labels: Partial<DataTableLabels> | undefined, manual: boolean): DataTableLabels {
   const defaults = manual ? { ...DEFAULT_LABELS, selectAll: (caption: string) => `${caption} 현재 페이지 전체 선택` } : DEFAULT_LABELS;
-  return { ...defaults, ...Object.fromEntries(Object.entries(labels).filter(([, value]) => value !== undefined)) };
+  return mergeMessages(defaults, labels);
 }
 
 /** 체크박스·펼치기·열기 버튼 칸의 폭. */
@@ -301,7 +302,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
       onFocus={revealFocus}
     >
       {/* 필터 결과는 포커스 밖에서 바뀐다. 내용이 바뀌기 전부터 있어야 읽히므로 필터가 없을 때도 빈 채로 둔다. */}
-      {filterable ? <span role="status" className="dds-data-table__sr-only">{filtered ? filterResult : null}</span> : null}
+      {filterable ? <span role="status" className="dds-sr-only">{filtered ? filterResult : null}</span> : null}
       {/* 요청 중이라는 사실은 표의 aria-busy가 갖는다. */}
       {loading === true && !skeleton ? <div aria-hidden="true" className="dds-data-table__progress"><Progress indeterminate /></div> : null}
       <table
@@ -311,7 +312,7 @@ export function DataTable<T>(props: DataTableProps<T>): React.ReactElement {
         aria-busy={loading || skeleton ? true : undefined}
         aria-rowcount={virtual ? skeleton ? -1 : Math.max(1, state.rows.length) + 1 : undefined}
       >
-        <caption className={props.hideCaption ? "dds-data-table__sr-only" : "dds-table__caption"}>{caption}</caption>
+        <caption className={props.hideCaption ? "dds-sr-only" : "dds-table__caption"}>{caption}</caption>
         <colgroup>
           {selectable ? <col style={{ width: EDGE_WIDTH }} /> : null}
           {expandStyle ? <col style={{ width: EDGE_WIDTH }} /> : null}

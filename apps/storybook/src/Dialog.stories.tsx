@@ -416,6 +416,34 @@ export const TitledFormDemo: StoryObj<typeof meta> = {
   },
 };
 
+/** 앱이 상태로 연다. Trigger가 없어도 닫으면 누른 버튼으로 돌아간다. */
+export const OpenedByAppDemo: StoryObj<typeof meta> = {
+  name: "Opened by app demo",
+  render: function Demo() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setOpen(true);
+        }}
+        style={{ display: "flex", gap: 8, padding: 24 }}
+      >
+        <Button type="button" intent="neutral" variant="weak" onClick={() => setOpen(true)}>
+          미리 보기
+        </Button>
+        <Button type="submit">저장</Button>
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Overlay />
+          <Dialog.Content>
+            <Dialog.Title>확인해 주세요</Dialog.Title>
+          </Dialog.Content>
+        </Dialog.Root>
+      </form>
+    );
+  },
+};
+
 /**
  * 삭제 확인. `role="alertdialog"`만으로 바깥을 눌러도 닫히지 않는다. 기능 테스트가
  * `dialog--confirm-demo`로 바깥을 누른 뒤의 포커스와, 위에 열린 Select만 닫히는지 본다.

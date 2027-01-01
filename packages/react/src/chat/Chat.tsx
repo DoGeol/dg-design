@@ -1,3 +1,4 @@
+import "../internal/sr-only.css";
 import "./chat.css";
 import "../internal/scroll-fade.css";
 
@@ -8,6 +9,7 @@ import { Button } from "../button/Button";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { CloseIcon } from "../icon/close-icon";
 import { RefreshIcon } from "../icon/refresh-icon";
+import { mergeMessages } from "../internal/merge-messages";
 import { mergeRefs } from "../internal/merge-refs";
 import { Spinner } from "../spinner/Spinner";
 import { BUBBLE, MARKER, useChatScroll } from "./use-chat-scroll";
@@ -56,7 +58,8 @@ export interface ChatLogProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
  */
 export const ChatLog = React.forwardRef<HTMLDivElement, ChatLogProps>(
   ({ onReachStart, messages: custom, className, style, children, onScroll, onWheel, ...props }, ref) => {
-    const messages = { ...DEFAULT_MESSAGES, ...Object.fromEntries(Object.entries(custom ?? {}).filter(([, value]) => value !== undefined)) } as ChatMessages;
+    // 매번 새 객체면 글자가 이어질 때마다 모든 말풍선이 다시 그려진다.
+    const messages = React.useMemo(() => mergeMessages(DEFAULT_MESSAGES, custom), [custom]);
     const scroll = useChatScroll(onReachStart);
     const setRef = React.useMemo(() => mergeRefs(ref, scroll.logRef), [ref, scroll.logRef]);
 
@@ -121,7 +124,7 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       <div ref={ref} {...props} data-side={side} className={clsx("dds-chat__message", className)}>
         {avatar ? <div className="dds-chat__avatar">{avatar}</div> : null}
         <div className="dds-chat__bubbles">
-          {name ? <span className="dds-chat__name">{name}</span> : side === "end" ? <span className="dds-chat__sr-only">{messages.me}</span> : null}
+          {name ? <span className="dds-chat__name">{name}</span> : side === "end" ? <span className="dds-sr-only">{messages.me}</span> : null}
           {children}
         </div>
       </div>
@@ -164,7 +167,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
           {status === "sending" ? (
             <span className="dds-chat__time">
               <Spinner size="xsmall" />
-              <span className="dds-chat__sr-only">{messages.sending}</span>
+              <span className="dds-sr-only">{messages.sending}</span>
             </span>
           ) : time && !status ? (
             <span className="dds-chat__time">{time}</span>
@@ -172,7 +175,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
         </div>
         {status === "failed" ? (
           <div className="dds-chat__failed">
-            <span className={onRetry || onDelete ? "dds-chat__sr-only" : undefined}>{messages.failed}</span>
+            <span className={onRetry || onDelete ? "dds-sr-only" : undefined}>{messages.failed}</span>
             {onRetry ? (
               <button type="button" className="dds-chat__action" onClick={leaveThen(onRetry)}>
                 <RefreshIcon />

@@ -6,9 +6,9 @@ import {
   optionLabel,
   type OptionLabelProps,
   OPTION_ROLE,
-  useIsomorphicLayoutEffect,
   VALUE_ATTR,
 } from "../internal/select-core";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useMultiSelectContext } from "./multi-select-context";
 
 export interface MultiSelectOptionProps

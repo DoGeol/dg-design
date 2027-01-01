@@ -87,6 +87,14 @@
     opacity: 1;
   }
 
+  /* Safari에는 overflow-clip-margin이 없다. 안쪽 여백으로 링의 자리를 내고 바깥 여백으로 되돌린다. */
+  @supports not (overflow-clip-margin: 1px) {
+    :where(.dds-collapsible__content) {
+      margin: calc(var(--dds-dimension-x1) * -1);
+      padding: var(--dds-dimension-x1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     /* 높이 이동만 끄고 opacity 페이드는 남긴다(모션 결정 §6). */
     .dds-collapsible__content {

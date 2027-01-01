@@ -3,9 +3,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { focusItem, getItems, moveFocus } from "./roving-focus";
-
-/** 옵션 이름은 그리기 전에 알아야 트리거가 비었다가 채워지지 않는다. */
-export const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 /**
  * 옵션 목록 오버레이(Select·MultiSelect)가 값 타입과 무관하게 공유하는 부분.

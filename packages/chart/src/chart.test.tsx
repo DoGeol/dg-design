@@ -131,6 +131,11 @@ describe("BarChart", () => {
     expect(container.querySelector(".dds-chart__legend")).toBeNull();
   });
 
+  it("눕힌 막대는 값이 없는 것과 0을 가른다", () => {
+    const { container } = render(<BarChart label="상품" orientation="horizontal" categories={["이불", "양말", "수건"]} series={[{ name: "판매", values: [412, null, 0] }]} />);
+    expect([...container.querySelectorAll(".dds-chart__value")].map((node) => node.textContent)).toEqual(["412", "–", "0"]);
+  });
+
   it("눕히면 이름과 값이 글로 보인다", () => {
     const { container } = render(<BarChart label="상품" orientation="horizontal" categories={["이불", "양말"]} series={[{ name: "판매", values: [412, 0] }]} format={(value) => `${value}개`} />);
     expect([...container.querySelectorAll("svg text")].map((text) => text.textContent)).toEqual(["이불", "412개", "양말", "0개"]);

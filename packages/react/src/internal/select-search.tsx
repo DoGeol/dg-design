@@ -1,12 +1,12 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import { isComposing } from "./is-composing";
 import { getItems } from "./roving-focus";
 import { closeOnTab, OPTION_ROLE, VALUE_ATTR, type OptionEntry, type PanelName } from "./select-core";
 import { useControllableState } from "./use-controllable-state";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 import { useLatestRef } from "./use-latest-ref";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** Select·MultiSelect 검색이 함께 쓰는 부분. 값을 고르는 방법과 만들기(onCreate)는 각 컴포넌트가 갖는다. */
 
@@ -209,11 +209,6 @@ export function keepSearchFocus(event: React.MouseEvent) {
   if (!(event.target as HTMLElement).closest("input, .dds-select__done")) event.preventDefault();
 }
 
-/** Safari는 조합을 확정하는 Enter를 isComposing=false로 보내 keyCode 229까지 본다. */
-export function isComposing(event: React.KeyboardEvent): boolean {
-  return event.nativeEvent.isComposing || event.keyCode === 229;
-}
-
 interface SelectSearchInputAttributes extends React.InputHTMLAttributes<HTMLInputElement> {
   search: { query: string; setQuery: (value: string) => void; searchProps: SelectSearchInputProps };
   sheet: boolean;
@@ -263,7 +258,7 @@ export function SelectSearchInput({
         if (event.defaultPrevented) return;
         // Sheet에서는 Tab이 아래 버튼으로 간다. 조합 중이어도 Tab은 포커스를 옮긴다 — 입력기가 가져간 키(229)만 남는다.
         if (!sheet && event.keyCode !== 229) closeOnTab(event, setOpen);
-        if (!isComposing(event)) onNavigate(event);
+        if (!isComposing(event.nativeEvent)) onNavigate(event);
       }}
     />
   );

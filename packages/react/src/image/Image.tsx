@@ -6,8 +6,8 @@ import * as React from "react";
 
 import { ImageIcon } from "../icon/image-icon";
 import { mergeRefs } from "../internal/merge-refs";
-import { useIsomorphicLayoutEffect } from "../internal/select-core";
 import { Skeleton } from "../skeleton/Skeleton";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 const image = cva("dds-image", {
   variants: { fit: { cover: "dds-image--fit_cover", contain: "dds-image--fit_contain" } },

@@ -8,15 +8,12 @@ import * as React from "react";
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
 import { transitionsSettled } from "../internal/motion-tokens";
+import { revealInRow } from "../internal/reveal-in-row";
 import { useFormReset } from "../internal/select-form";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useSelectionIndicator } from "../internal/use-selection-indicator";
 import { RadioGroupContext } from "./radio-group-context";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-/** 선택한 항목 옆으로 남겨 보이는 이웃 항목 폭(px) — 가로 휠이 없는 마우스로도 다음 항목을 누를 수 있다. */
-const PEEK = 48;
 
 const radioGroup = cva("dds-radio-group", {
   variants: {
@@ -161,16 +158,12 @@ export const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupRootPro
     animateNextRef,
   });
 
-  // 좁은 폭에서 가로로 스크롤될 때 선택한 항목을 보이게 한다. scrollIntoView는 바깥 페이지까지 움직인다.
+  // 좁은 폭에서 가로로 스크롤될 때 선택한 항목을 보이게 한다.
   // 선택이 바뀌거나 선택한 항목이 늦게 도착하면 Item이 부른다. 첫 렌더와 폭 변화는 아래 effect가 맡는다.
   const reveal = React.useCallback(() => {
     const root = rootRef.current;
     const item = root?.querySelector<HTMLElement>('.dds-radio[data-state="checked"]:not([hidden])');
-    if (!root || !item) return;
-    const start = item.offsetLeft - PEEK;
-    const end = item.offsetLeft + item.offsetWidth + PEEK;
-    if (start < root.scrollLeft) root.scrollLeft = start;
-    else if (end > root.scrollLeft + root.clientWidth) root.scrollLeft = Math.min(start, end - root.clientWidth);
+    if (root && item) revealInRow(root, item);
   }, []);
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;

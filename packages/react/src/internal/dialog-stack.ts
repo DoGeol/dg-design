@@ -1,4 +1,5 @@
 import { isFocusGuard, placeFocusGuards } from "./focus-guards";
+import { isComposing } from "./is-composing";
 
 /**
  * 열린 오버레이의 모듈 레벨 싱글턴 스택.
@@ -149,8 +150,7 @@ export function registerNotificationLayer(container: HTMLElement): () => void {
 
 function onKeyDown(event: KeyboardEvent) {
   // 앱이 이미 쓴 Escape(검색어 지우기 등)와 한글 조합 취소는 닫기가 아니다.
-  // Safari는 조합을 끝내는 키를 isComposing=false로 보내 keyCode 229까지 본다.
-  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+  if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) return;
   const top = stack[stack.length - 1];
   if (!top) return;
   // 막지 않으면 같은 Escape로 감싼 네이티브 dialog까지 닫힌다.

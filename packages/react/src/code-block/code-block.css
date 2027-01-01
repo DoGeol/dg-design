@@ -158,18 +158,4 @@
     inset-block: calc((100% - var(--dds-size-touch-target)) / 2);
     inset-inline: min(0px, calc((100% - var(--dds-size-touch-target)) / 2));
   }
-
-  /* 스크린 리더 전용 실시간 알림 피드백 영역 */
-  .dds-code-block__sr-only {
-    /* 단독 CopyButton에는 기준 조상이 없다 — absolute면 스크롤 영역 밖 페이지 높이를 늘린다. */
-    position: fixed;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
 }

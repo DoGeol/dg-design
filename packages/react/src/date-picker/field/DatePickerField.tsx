@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { TextField } from "../../text-field/TextField";
 import type { DatePickerKind } from "../model";
+import { isComposing } from "../../internal/is-composing";
 import { dateInputPlaceholder, timeInputPlaceholder } from "./format";
 import type { InputDraft, InputPart } from "./use-input-draft";
 
@@ -43,8 +44,8 @@ export function DatePickerField({
     "aria-invalid": Boolean(error) && (errorPart ?? part) === part, "aria-describedby": error ? errorId : undefined,
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => onTextChange(part, event.target.value),
     onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
-      // "7시"처럼 한글로 끝나는 입력은 조합을 끝내는 Enter가 온다. Safari는 그 키를 isComposing=false로 보내 229까지 본다.
-      if (event.key === "Enter" && !event.nativeEvent.isComposing && event.keyCode !== 229) onEnter(event);
+      // "7시"처럼 한글로 끝나는 입력은 조합을 끝내는 Enter가 온다.
+      if (event.key === "Enter" && !isComposing(event.nativeEvent)) onEnter(event);
     },
     onBlur: (event: React.FocusEvent<HTMLInputElement>) => onLeave(part, event),
   });

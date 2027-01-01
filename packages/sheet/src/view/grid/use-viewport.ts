@@ -1,10 +1,9 @@
 import { useCallback, useLayoutEffect, useReducer, useRef, useSyncExternalStore } from "react";
+import { sameRange } from "../../model/merges";
 import type { CellRef, Range, Sheet } from "../../model/types";
 import type { Axis, Viewport } from "../layout/types";
 import { visibleWindow } from "../layout/window";
 import { keyboardInset } from "../touch/keyboard-inset";
-
-const sameRange = (a: Range, b: Range) => a.r1 === b.r1 && a.c1 === b.c1 && a.r2 === b.r2 && a.c2 === b.c2;
 
 /** 스크롤과 크기를 보고 그릴 범위를 정한다. 범위가 그대로면 다시 그리지 않는다. */
 export function useViewport(sheet: Sheet, rows: Axis, cols: Axis) {

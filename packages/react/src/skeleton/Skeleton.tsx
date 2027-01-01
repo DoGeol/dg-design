@@ -1,3 +1,4 @@
+import "../internal/sr-only.css";
 import "./skeleton.css";
 
 import { cva } from "class-variance-authority";
@@ -82,7 +83,7 @@ export const SkeletonGroup = React.forwardRef<HTMLDivElement, SkeletonGroupProps
     return (
       <div ref={ref} data-dds-skeleton={animation} {...props} data-phase={phase} className={clsx("dds-skeleton-group", className)}>
         {/* 내용이 바뀌기 전부터 있어야 읽힌다. */}
-        <span role="status" className="dds-skeleton-group__sr-only">{phase === "shown" ? label : null}</span>
+        <span role="status" className="dds-sr-only">{phase === "shown" ? label : null}</span>
         {isWaiting || phase === "leaving" ? (
           <div ref={fallbackRef} aria-hidden="true" data-late={isFirst || undefined} className="dds-skeleton-group__fallback">{fallback}</div>
         ) : null}

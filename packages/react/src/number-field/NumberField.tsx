@@ -1,4 +1,4 @@
-import "./number-field.css";
+import "../internal/sr-only.css";
 
 import * as React from "react";
 
@@ -102,7 +102,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           autoComplete="off"
           {...inputProps}
         />
-        <span role="status" className="dds-number-field__sr-only">
+        <span role="status" className="dds-sr-only">
           {notice?.value === value ? notice.text : null}
         </span>
         {name === undefined ? null : (

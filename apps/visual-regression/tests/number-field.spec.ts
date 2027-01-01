@@ -26,7 +26,7 @@ test("친 뒤 바로 저장을 눌러도 고친 값이 쉼표 없이 제출된�
   await page.getByRole("button", { name: "저장" }).click();
   await expect(input).toHaveValue("50,000");
   await expect(page.getByText("저장한 값 50000", { exact: true })).toBeVisible();
-  await expect(page.locator(".dds-number-field__sr-only")).toHaveText("고친 값 50,000");
+  await expect(page.locator(".dds-sr-only")).toHaveText("고친 값 50,000");
 });
 
 test("읽을 수 없는 글자를 두고 바로 아래 버튼을 눌러도 클릭이 되고, 저장은 막힌다", async ({ page }) => {

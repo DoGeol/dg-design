@@ -155,7 +155,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       const size = lanes > 1 ? 10 : 14;
       const row = ROW_LABEL + thick + ROW_GAP;
       // 나란한 막대에 값을 모두 적으면 숫자만 보인다. 값 풍선과 표에 맡긴다.
-      const tips = lanes === 1 ? categories.map((_, index) => format(stacked ? totalOf(index) : series[0]?.values[index] ?? 0)) : [];
+      const tips = lanes === 1 ? categories.map((_, index) => stacked ? format(totalOf(index)) : show(series[0]?.values[index])) : [];
       const room = tips.length ? Math.max(...tips.map(textWidth)) * 1.1 + 10 : 0;
       const scaleOf = (width: number) => (value: number) => (max === min ? 0 : ((Math.max(min, Math.min(max, value)) - min) / (max - min)) * Math.max(0, width - room));
       const top = (index: number) => index * row + ROW_LABEL;

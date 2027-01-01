@@ -5,14 +5,7 @@ import { holdSelection } from "../internal/hold-selection";
 import { prefersReducedMotion, springTiming, tokenTiming } from "../internal/motion-tokens";
 import { scrollerOf } from "../internal/scroller-of";
 import { useLatestRef } from "../internal/use-latest-ref";
-import { dressLifted, itemsOf, sameItems, undressLifted } from "./use-sortable";
-
-const LIST = "[data-dds-sortable]";
-const FLIP = "dds-sortable-flip";
-/** 이만큼 움직이기 전에는 누르기로 본다. 카드 안의 버튼과 링크가 그대로 눌린다. */
-const THRESHOLD_PX = 4;
-const EDGE_PX = 48;
-const MAX_SCROLL_PX = 14;
+import { dressLifted, FLIP, itemsOf, LIST, overshoot, sameItems, scrollSpeed, THRESHOLD_PX, undressLifted, visibleEdges } from "./use-sortable";
 
 /** 어느 목록의 몇 번째인지. `index`는 0부터 세고, 옮기는 항목을 뺀 뒤의 자리다. */
 export interface SortablePosition {
@@ -61,27 +54,19 @@ function rowScrollerOf(element: HTMLElement): HTMLElement | undefined {
   return undefined;
 }
 
-const speed = (over: number) => Math.min(1, Math.max(-1, over / EDGE_PX)) * MAX_SCROLL_PX;
-/** 끝에서 넘친 거리. 끝 가까이에서 집어 들기만 했거나 반대로 끄는 중이면 0이다. */
-const overshoot = (at: number, origin: number, min: number, max: number) =>
-  at < origin ? Math.min(0, at - min - EDGE_PX) : Math.max(0, at - max + EDGE_PX);
-
 function autoScroll({ x, y, startX, startY }: Drag, list: HTMLElement) {
   const box = list.getBoundingClientRect();
   const scroller = scrollerOf(list);
-  const page = scroller === document.scrollingElement;
-  const view = scroller.getBoundingClientRect();
-  const top = page ? 0 : Math.max(0, view.top);
-  const bottom = page ? window.innerHeight : Math.min(window.innerHeight, view.bottom);
+  const { top, bottom } = visibleEdges(scroller);
   const down = overshoot(y, startY, top, bottom);
   // 목록의 끝이 보이면 더 갈 곳이 없다.
-  if (down < 0 ? box.top < top : down > 0 && box.bottom > bottom) scroller.scrollBy({ top: speed(down), behavior: "instant" });
+  if (down < 0 ? box.top < top : down > 0 && box.bottom > bottom) scroller.scrollBy({ top: scrollSpeed(down), behavior: "instant" });
 
   const row = rowScrollerOf(list);
   if (!row) return;
   const { left, right } = row.getBoundingClientRect();
   const across = overshoot(x, startX, Math.max(0, left), Math.min(window.innerWidth, right));
-  if (across !== 0) row.scrollBy({ left: speed(across), behavior: "instant" });
+  if (across !== 0) row.scrollBy({ left: scrollSpeed(across), behavior: "instant" });
 }
 
 /** 움직이는 중에도 배치된 자리를 돌려준다. */
@@ -103,7 +88,7 @@ export function useSortableGroup(
   const dragRef = React.useRef<Drag | null>(null);
   const latest = useLatestRef({ onMove, onMoved });
   /** 목록이 늘고 줄면 "다른 목록으로" 항목을 다시 그린다. */
-  const [version, bump] = React.useReducer((count: number) => count + 1, 0);
+  const [, bump] = React.useReducer((count: number) => count + 1, 0);
 
   const engine = React.useMemo(() => {
     const lists = () =>
@@ -125,16 +110,21 @@ export function useSortableGroup(
       const start = starts?.();
       if (start) before.set(...start);
       const reduced = prefersReducedMotion();
-      for (const item of allItems()) {
-        for (const animation of item.getAnimations?.() ?? []) if (animation.id === FLIP) animation.cancel();
+      const items = allItems();
+      for (const animation of items.flatMap((item) => item.getAnimations?.() ?? [])) if (animation.id === FLIP) animation.cancel();
+      if (reduced) return;
+      // 모두 잰 뒤에 움직인다. 번갈아 하면 카드마다 배치를 다시 계산해 카드가 많은 보드에서 끌기가 끊긴다.
+      const moves = items.flatMap((item) => {
         const from = before.get(item);
-        if (!from || reduced || item.hasAttribute("data-flying")) continue;
+        if (!from || item.hasAttribute("data-flying")) return [];
         const to = item.getBoundingClientRect();
         const [x, y] = [from.left - to.left, from.top - to.top];
-        if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) continue;
-        const timing = curve === "spring" ? springTiming(item, "spring") : tokenTiming(item, "base");
-        item.animate?.([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { ...timing, id: FLIP });
-      }
+        if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) return [];
+        // 화면 밖에서만 움직이는 카드는 건너뛴다.
+        if (Math.max(from.bottom, to.bottom) <= 0 || Math.min(from.top, to.top) >= window.innerHeight) return [];
+        return [{ item, x, y, timing: curve === "spring" ? springTiming(item, "spring") : tokenTiming(item, "base") }];
+      });
+      for (const { item, x, y, timing } of moves) item.animate?.([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { ...timing, id: FLIP });
     };
 
     /** 끌던 흔적을 지운다. 순서는 건드리지 않는다. */
@@ -405,5 +395,5 @@ export function useSortableGroup(
   }, [latest]);
 
   React.useEffect(() => engine.clear, [engine]);
-  return { engine, version };
+  return { engine };
 }

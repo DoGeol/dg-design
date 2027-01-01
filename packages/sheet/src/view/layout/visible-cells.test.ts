@@ -15,6 +15,15 @@ it("병합이 없으면 창의 칸이 모두 나온다", () => {
   expect(visibleRows([], range(0, 0, -1, -1))).toEqual([]);
 });
 
+it("세로로만 옮기면 병합이 없는 행은 같은 칸을 돌려줘 다시 그리지 않는다", () => {
+  const merges = [range(7, 2, 7, 3)];
+  const before = visibleRows(merges, range(5, 2, 7, 4));
+  const after = visibleRows(merges, range(6, 2, 8, 4));
+  expect(after[0]!.cells).toBe(before[1]!.cells);
+  expect(show(after)).toEqual(["6: 2 3 4", "7: 2[1x2] 4", "8: 2 3 4"]);
+  expect(show(visibleRows(merges, range(6, 3, 6, 5)))).toEqual(["6: 3 4 5"]);
+});
+
 it("병합은 왼쪽 위 칸에 한 번 나오고 가려진 칸은 없다", () => {
   const merges = [range(1, 1, 2, 2), range(1, 3, 1, 4), range(9, 0, 9, 1)];
   expect(show(visibleRows(merges, range(0, 0, 3, 4)))).toEqual([

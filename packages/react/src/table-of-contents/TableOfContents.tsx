@@ -5,6 +5,7 @@ import { Collapsible } from "../collapsible/Collapsible";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
 import { devWarn } from "../internal/dev-warning";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useSelectionIndicator } from "../internal/use-selection-indicator";
 import {
   useTableOfContentsActiveId,
@@ -14,9 +15,6 @@ import {
 import "./table-of-contents.css";
 
 export { useTableOfContentsActiveId, type UseTableOfContentsActiveIdOptions };
-
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export interface TableOfContentsItem {
   /** 문서 내 대상 요소의 id (# 제외) */

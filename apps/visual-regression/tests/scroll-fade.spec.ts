@@ -140,8 +140,20 @@ test("Dialog: 본문만 스크롤하면 본문을, 한 열로 접히면 Footer �
   await expect.poll(over).toBe(0);
 });
 
+test("고대비 모드에서는 대화도 흐리지 않는다", async ({ page }) => {
+  await page.goto("/iframe.html?id=chat--conversation&viewMode=story");
+  const log = page.locator(".dds-chat__log").first();
+  await log.evaluate((el) => {
+    el.style.height = "160px";
+    el.scrollTop = 60;
+  });
+  await expect.poll(() => fades(log)).toBe("위·아래");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect.poll(() => fades(log)).toBe("없음");
+});
+
 test("고대비 모드에서는 띠를 두지 않는다", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   const list = await openLongList(page);
-  expect(await list.evaluate((el) => getComputedStyle(el, "::after").display)).toBe("none");
+  expect(await list.evaluate((el) => getComputedStyle(el, "::after").content)).toBe("none");
 });

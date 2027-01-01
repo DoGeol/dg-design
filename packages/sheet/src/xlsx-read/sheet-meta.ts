@@ -90,6 +90,7 @@ class SheetReader {
     const width = numberAttr(x, "defaultColWidth");
     const base = numberAttr(x, "baseColWidth");
     if (height > 0) this.sheet.defaultRowHeight = Math.min(height, MAX_ROW_HEIGHT);
+    this.sheet.isDefaultRowHeightCustom = booleanAttr(x, "customHeight");
     if (width > 0) this.sheet.defaultColWidth = Math.min(width, MAX_COL_WIDTH);
     if (Number.isInteger(base) && base > 0) this.sheet.baseColWidth = Math.min(base, MAX_COL_WIDTH);
     this.rowsHidden = booleanAttr(x, "zeroHeight");

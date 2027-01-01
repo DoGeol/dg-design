@@ -1,7 +1,8 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { useIsomorphicLayoutEffect } from "./select-core";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
+
 
 /**
  * 닫힌 목록의 옵션을 문서에 붙이지 않은 조각에 그린다. 컴포넌트로 감싼 옵션은 그려 봐야 이름을 알 수 있어,

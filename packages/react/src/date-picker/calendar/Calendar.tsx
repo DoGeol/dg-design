@@ -1,3 +1,4 @@
+import "../../internal/sr-only.css";
 import "./calendar.css";
 
 import { endOfMonth, getLocalTimeZone, getWeeksInMonth, startOfMonth, startOfWeek, type CalendarDate } from "@internationalized/date";
@@ -5,11 +6,10 @@ import * as React from "react";
 
 import { prefersReducedMotion, tokenTiming } from "../../internal/motion-tokens";
 import { getDatePickerMessages, type CalendarMessages } from "../model";
+import { useIsomorphicLayoutEffect } from "../../internal/use-isomorphic-layout-effect";
 import { useCalendarNames } from "./calendar-names";
 import { useCalendarModel, type CalendarModel } from "./use-calendar";
 import { useRangePick, type RangePick } from "./use-range-pick";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** 달을 넘길 때 날짜 표가 밀려 들어오는 거리(px). */
 const SLIDE_PX = 24;
@@ -291,7 +291,7 @@ function CalendarView({ model, visibleMonths = 1, onPick, range, ...props }: Cal
             getDayNote={props.getDayNote} pressProps={pressProps} isRange={isRange} hintId={isRange ? hintId : undefined} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={() => { pressedRef.current = false; model.setIsFocused(false); }} />)}
       </div>
       {range ? <span id={hintId} hidden>{model.anchor ? text.finishRange : text.startRange}</span> : null}
-      <span role="status" className="dds-date-picker-calendar__sr-only">{said}</span>
+      <span role="status" className="dds-sr-only">{said}</span>
     </div>
   );
 }

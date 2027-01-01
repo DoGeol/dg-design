@@ -1,8 +1,6 @@
 @layer dds {
   /* 날짜 칸·이전/다음 버튼 한 변: 데스크톱 32px, 터치 기기·모바일 밀도에서는 touch-target(44px). date-picker.css 팝오버 폭이 같은 식을 쓴다. */
   .dds-date-picker-calendar { --_day: max(var(--dds-size-touch-target), var(--dds-dimension-x8)); color: var(--dds-color-fg-neutral); }
-  /* fixed인 까닭은 number-field.css에 있다. */
-  .dds-date-picker-calendar__sr-only { position: fixed; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .dds-date-picker-calendar__nav { display: flex; align-items: center; justify-content: space-between; }
   .dds-date-picker-calendar__nav button { display: inline-flex; align-items: center; justify-content: center; min-width: var(--_day); min-height: var(--_day); border: 0; border-radius: var(--dds-radius-r2); background: transparent; color: inherit; cursor: pointer; }
   .dds-date-picker-calendar__nav button:not(:is(:disabled, [aria-disabled="true"])):hover { background: var(--dds-color-bg-transparent-hover); }
