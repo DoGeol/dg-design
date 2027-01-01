@@ -2,13 +2,18 @@ import { rangesOverlap } from "../../model/merges";
 import type { Merge, Range } from "../../model/types";
 import type { VisibleCell, VisibleRow } from "./types";
 
+/** 병합이 없는 행들이 함께 쓰는 칸. 열이 그대로면 같은 배열이라, 세로로 스크롤할 때 이미 그린 행은 다시 그리지 않는다. */
+let plain: VisibleCell[] = [];
+
 /**
  * 창에 그릴 행과 칸. 병합에 가려진 칸은 없고, 병합은 왼쪽 위 칸의 행에 한 번 나온다.
  * 그 행이 창보다 위에 있으면 병합 칸만 든 행을 따로 준다.
  */
 export function visibleRows(merges: readonly Merge[], window: Range): VisibleRow[] {
-  const plain: VisibleCell[] = [];
-  for (let col = window.c1; col <= window.c2; col++) plain.push({ col, rowSpan: 1, colSpan: 1 });
+  if (plain[0]?.col !== window.c1 || plain.at(-1)!.col !== window.c2) {
+    plain = [];
+    for (let col = window.c1; col <= window.c2; col++) plain.push({ col, rowSpan: 1, colSpan: 1 });
+  }
   const rows = new Map<number, VisibleCell[]>();
   for (let row = window.r1; row <= window.r2; row++) rows.set(row, plain);
 

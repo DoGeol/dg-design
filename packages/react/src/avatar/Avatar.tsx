@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { mergeRefs } from "../internal/merge-refs";
 import type { NamedGroupProps } from "../internal/named-group-props";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 type LoadingState = "loading" | "loaded" | "error";
 
@@ -25,10 +26,6 @@ interface AvatarContextValue {
 }
 
 const AvatarContext = React.createContext<AvatarContextValue | null>(null);
-
-/** 서버에는 레이아웃이 없다 — Collapsible과 같은 방식으로 SSR 경고를 피한다. */
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 function useAvatarContext(component: string) {
   const context = React.useContext(AvatarContext);

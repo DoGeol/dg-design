@@ -40,7 +40,7 @@ Dogeol Design System. daangn/seed-design 참고.
 - **나타났다 사라지는 것은 옆을 밀지 않는다**(기본 원칙). 기다림 표시·건수·아이콘은 자리를 미리 잡거나 `position: absolute`로 얹는다. 아래에 내용이 있으면 바탕색으로 흐리고 그 위에 그린다. 펼침·새 글·오류 문구처럼 내용이 늘어나는 것만 예외다
 - compound는 객체 export + `{Compound}{Sub}` named export 둘 다(서버 컴포넌트는 객체 속성 접근이 안 된다)
 - react 빌드에서 CSS는 external + raw copy 플러그인 (vite.config.ts 참조). barrel(src/index.ts)은 병렬 작업 시 에이전트 수정 금지 — 감독이 직결
-- 공통은 `internal/`: use-overlay(오버레이 배선, 모달의 배경 inert·Tab 가두기는 dialog-stack), select-core(옵션 목록), overlay-motion.css(공용 keyframes). **클릭 토글·트리거 기준 배치가 아니면**(hover·우클릭) use-overlay 대신 primitive를 직접 조립한다
+- 공통은 `internal/`: use-overlay(오버레이 배선, 모달의 배경 inert·Tab 가두기는 dialog-stack), select-core(옵션 목록), overlay-motion.css(공용 keyframes), sr-only.css(`.dds-sr-only`), merge-messages(문구 덮어쓰기), is-composing(한글 조합). **클릭 토글·트리거 기준 배치가 아니면**(hover·우클릭) use-overlay 대신 primitive를 직접 조립한다
 - live region: critical intent만 `role="alert"`, 나머지는 `role="status"`. `aria-live`는 얹지 않는다(role이 암묵적 politeness를 갖는다)
 - Tailwind 브릿지: `@theme inline` 재바인딩(유틸이 `var(--dds-*)`를 직접 참조해야 중첩 스코프를 따른다), 유틸명은 `bg-bg-brand-solid` 형태
 

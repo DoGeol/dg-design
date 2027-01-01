@@ -9,6 +9,7 @@ import { MenuIcon } from "../icon/menu-icon";
 import { devWarn } from "../internal/dev-warning";
 import { SheetBody, SheetClose, SheetContent, SheetOverlay, SheetRoot, SheetTitle, SheetToolbar, SheetTrigger } from "../sheet/Sheet";
 import { Spinner } from "../spinner/Spinner";
+import { mergeMessages } from "../internal/merge-messages";
 
 /** app-shell.css의 `@media`와 같은 값이어야 한다. */
 const NARROW = "(max-width: 40rem)";
@@ -55,10 +56,7 @@ export interface AppShellRootProps extends React.HTMLAttributes<HTMLDivElement> 
 export const AppShellRoot = React.forwardRef<HTMLDivElement, AppShellRootProps>(
   ({ menu = "list", mainId = "main", messages: custom, className, children, ...props }, ref) => {
     const [open, setOpen] = React.useState(false);
-    const messages = {
-      ...DEFAULT_MESSAGES,
-      ...Object.fromEntries(Object.entries(custom ?? {}).filter(([, value]) => value !== undefined)),
-    };
+    const messages = mergeMessages(DEFAULT_MESSAGES, custom);
     return (
       <AppShellContext.Provider value={{ menu, mainId, messages, open, setOpen }}>
         {/* 서랍의 틀은 메뉴 버튼까지 감싼다. Safari는 버튼을 눌러도 포커스를 주지 않아, 닫은 뒤 돌아갈 버튼을 Trigger가 알려 준다. */}

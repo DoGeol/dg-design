@@ -1,5 +1,6 @@
 import * as React from "react";
 import { prefersReducedMotion, springTiming } from "./motion-tokens";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 /**
  * 목록에서 항목이 빠지거나 늘어 나머지가 자리를 옮길 때, 옮겨진 거리만큼 되돌린 뒤
@@ -8,10 +9,6 @@ import { prefersReducedMotion, springTiming } from "./motion-tokens";
  */
 /** 이보다 작은 차이는 소수점 반올림이지 이동이 아니다. */
 const EPSILON_PX = 0.5;
-
-/** 서버에는 레이아웃이 없다. */
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /**
  * `container`의 직계 자식들을 `key`가 바뀔 때마다 다시 재고, 세로로 움직인 것만 되감는다.

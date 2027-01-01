@@ -14,7 +14,7 @@ export interface SheetCopy
     | "rowFormat"
     | "colWidth"
     | "colFormat"
-    | "defaultRowHeight"
+    | "defaultRowHeight" | "isDefaultRowHeightCustom"
     | "defaultColWidth"
     | "baseColWidth"
     | "merges"
@@ -59,7 +59,7 @@ function valueXml(kind: number, value: number, fileIds: Int32Array): string {
 export function* sheetPieces(sheet: SheetCopy, fileIds: Int32Array, isFirst: boolean): Generator<string> {
   const { size, rowHeight, rowFormat, merges, defaultColWidth, baseColWidth } = sheet;
   const dimension = rangeName({ r1: 0, c1: 0, r2: Math.max(size.rows, 1) - 1, c2: Math.max(size.cols, 1) - 1 });
-  yield `${XML_HEAD}<worksheet xmlns="${MAIN_NS}"><dimension ref="${dimension}"/><sheetViews><sheetView${isFirst ? ' tabSelected="1"' : ""} workbookViewId="0"/></sheetViews><sheetFormatPr baseColWidth="${baseColWidth}"${defaultColWidth === null ? "" : ` defaultColWidth="${defaultColWidth}"`} defaultRowHeight="${sheet.defaultRowHeight}"/>${colsXml(sheet)}<sheetData>`;
+  yield `${XML_HEAD}<worksheet xmlns="${MAIN_NS}"><dimension ref="${dimension}"/><sheetViews><sheetView${isFirst ? ' tabSelected="1"' : ""} workbookViewId="0"/></sheetViews><sheetFormatPr baseColWidth="${baseColWidth}"${defaultColWidth === null ? "" : ` defaultColWidth="${defaultColWidth}"`} defaultRowHeight="${sheet.defaultRowHeight}"${sheet.isDefaultRowHeightCustom ? ' customHeight="1"' : ""}/>${colsXml(sheet)}<sheetData>`;
 
   const cols = sheet.cols.flatMap((col, c) => (col ? [{ ...col, name: columnName(c) }] : []));
   for (let r = 0; r < rowHeight.length; r++) {

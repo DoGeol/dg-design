@@ -69,3 +69,11 @@ export function selectedLines(editor: Editor, axis: "row" | "col"): { start: num
   const { anchor, focus } = getSelection(editor);
   return { start: Math.min(anchor[axis], focus[axis]), count: Math.abs(anchor[axis] - focus[axis]) + 1 };
 }
+
+/** 명령이 다룰 줄. 안 주면 선택한 줄이고, 시작만 주면 한 줄이다. */
+export function commandLines(editor: Editor, axis: "row" | "col", start?: number, count?: number): { at: number; lines: number; isValid: boolean } {
+  const selected = selectedLines(editor, axis);
+  const at = start ?? selected.start;
+  const lines = count ?? (start === undefined ? selected.count : 1);
+  return { at, lines, isValid: Number.isInteger(at) && Number.isInteger(lines) && at >= 0 && lines >= 1 };
+}

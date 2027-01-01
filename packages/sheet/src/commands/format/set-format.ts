@@ -1,6 +1,7 @@
 import { activeSheet } from "../../editor/editor";
 import { runOps } from "../../editor/history";
 import type { Op } from "../../editor/ops";
+import { inheritedFormatId } from "../../model/sheet";
 import type { Column, CommandResult, Editor, FormatPatch, Range, Sheet, StyleTable } from "../../model/types";
 import { derive, ownFormat } from "../../styles/derive";
 import { indexOf } from "../../styles/parse";
@@ -65,10 +66,10 @@ function formatOps(styles: StyleTable, sheet: Sheet, { r1, c1, r2, c2 }: Range, 
       const old = s[r]!;
       const isEmpty = !column?.k[row];
       const isInherited = isEmpty && old === 0;
-      let id = next(isInherited ? sheet.rowFormat[row] || sheet.colFormat[col]! : old);
+      let id = next(isInherited ? inheritedFormatId(sheet, row, col) : old);
       if (!isInherited && id === old) continue;
       if (isEmpty) id = ownFormat(styles, after, row, col, id);
-      if (isEmpty && id === (after.rowFormat[row] || after.colFormat[col])) id = 0;
+      if (isEmpty && id === inheritedFormatId(after, row, col)) id = 0;
       if (id === old) continue;
       s[r] = id;
       isChanged = true;

@@ -115,7 +115,7 @@ describe("DataTable", () => {
   it("hideCaption은 이름을 남기고 화면 스타일만 바꾸고, flush는 표에 붙는다", () => {
     render(<DataTable data={people} rowKey="id" caption="사람" columns={columns} selectable hideCaption flush />);
     const table = screen.getByRole("table", { name: "사람" });
-    expect(table.querySelector("caption")!.className).toBe("dds-data-table__sr-only");
+    expect(table.querySelector("caption")!.className).toBe("dds-sr-only");
     expect(table.classList.contains("dds-table--flush")).toBe(true);
     expect(screen.getByRole("checkbox", { name: "사람 1 선택" })).toBeTruthy();
   });

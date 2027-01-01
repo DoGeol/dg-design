@@ -25,7 +25,7 @@ test("펼친 영역 가장자리에 붙은 버튼의 포커스 링이 옆에서 
   const button = page.getByRole("button", { name: "콘텐츠 추가" });
   await expect(content).toHaveCSS("opacity", "1");
   await expect
-    .poll(() => content.evaluate((el) => el.getBoundingClientRect().height === Number.parseFloat(el.style.getPropertyValue("--dds-collapsible-content-height"))))
+    .poll(() => content.evaluate((el) => Number.parseFloat(getComputedStyle(el).height) === Number.parseFloat(el.style.getPropertyValue("--dds-collapsible-content-height"))))
     .toBe(true);
 
   const box = (await button.boundingBox())!;

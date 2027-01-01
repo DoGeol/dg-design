@@ -1,3 +1,4 @@
+import "../internal/sr-only.css";
 import "./code-block.css";
 
 import clsx from "clsx";
@@ -137,7 +138,7 @@ const InternalCopyButton = React.forwardRef<
         </button>
         <span
           id={feedbackId}
-          className="dds-code-block__sr-only"
+          className="dds-sr-only"
           role="status"
           aria-atomic="true"
         >

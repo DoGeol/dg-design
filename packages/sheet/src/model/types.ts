@@ -121,6 +121,8 @@ export interface Sheet {
   colFormat: Uint16Array;
   /** pt. */
   defaultRowHeight: number;
+  /** 손으로 정한 높이인지. 아니면 Excel이 글꼴에 맞춰 다시 정할 수 있다. */
+  isDefaultRowHeightCustom: boolean;
   /** null이면 `baseColWidth`로 구한다. */
   defaultColWidth: number | null;
   baseColWidth: number;

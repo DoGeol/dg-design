@@ -98,18 +98,6 @@
     margin-inline-start: max(0px, calc(var(--_target-gap) - var(--dds-dimension-x2)));
   }
 
-  .dds-sortable__sr-only {
-    /* 기준 조상이 없다 — absolute면 스크롤 영역 밖 페이지 높이를 늘린다(CodeBlock 선례). */
-    position: fixed;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .dds-sortable[data-sorting]:not(.dds-sortable--grouped) > .dds-sortable__item:not([data-dragging]) {
       transition: none !important;

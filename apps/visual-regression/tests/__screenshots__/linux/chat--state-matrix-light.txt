@@ -17,14 +17,14 @@ dds-chat__bubble | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49)
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__marker dds-chat__marker--variant_plain | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
@@ -42,16 +42,16 @@ dds-chat__bubble | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49)
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-spinner dds-spinner--size_xsmall | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(85, 102, 113)) | rgb(85, 102, 113) | none
-dds-chat__sr-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-sr-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(85, 102, 113) | color(srgb 0.894118 0.984314 0.976471 / 0.5) | none | rgb(85, 102, 113) | none
 dds-chat__failed | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
-dds-chat__sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action::before | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
@@ -61,7 +61,7 @@ dds-icon dds-icon--size_20 | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(8
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(85, 102, 113) | color(srgb 0.894118 0.984314 0.976471 / 0.5) | none | rgb(85, 102, 113) | none
 dds-chat__failed | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
-dds-chat__sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action::before | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
@@ -98,14 +98,14 @@ dds-chat__bubble | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49)
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__marker dds-chat__marker--variant_plain | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
@@ -123,16 +123,16 @@ dds-chat__bubble | rgb(27, 40, 49) | rgb(237, 241, 244) | none | rgb(27, 40, 49)
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__message | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubbles | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-chat__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(27, 40, 49) | rgb(228, 251, 249) | none | rgb(27, 40, 49) | none
 dds-chat__time | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-spinner dds-spinner--size_xsmall | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(85, 102, 113)) | rgb(85, 102, 113) | none
-dds-chat__sr-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-sr-only | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(85, 102, 113) | color(srgb 0.894118 0.984314 0.976471 / 0.5) | none | rgb(85, 102, 113) | none
 dds-chat__failed | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
-dds-chat__sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action::before | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
@@ -142,7 +142,7 @@ dds-icon dds-icon--size_20 | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(8
 dds-chat__row | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-chat__bubble | rgb(85, 102, 113) | color(srgb 0.894118 0.984314 0.976471 / 0.5) | none | rgb(85, 102, 113) | none
 dds-chat__failed | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
-dds-chat__sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
+dds-sr-only | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-chat__action::before | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none
 dds-icon dds-icon--size_20 | rgb(155, 28, 34) | rgba(0, 0, 0, 0) | none | rgb(155, 28, 34) | none

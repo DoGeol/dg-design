@@ -1,5 +1,5 @@
 dds-table__wrapper dds-data-table__wrapper | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
-dds-data-table__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-table dds-data-table | rgb(27, 40, 49) | rgb(255, 255, 255) | none | rgb(27, 40, 49) | none
 dds-table__caption | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-table__header | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none

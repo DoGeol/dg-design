@@ -1,3 +1,4 @@
+import "../internal/sr-only.css";
 import "./stat.css";
 
 import clsx from "clsx";
@@ -41,7 +42,7 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(
               <span className={`dds-stat__change dds-stat__change--intent_${intent}`}>
                 {trend && <span aria-hidden="true">{trend === "up" ? "↑" : "↓"} </span>}
                 {change}
-                {trend && <span className="dds-stat__sr-only"> {messages?.[trend] ?? MESSAGES[trend]}</span>}
+                {trend && <span className="dds-sr-only"> {messages?.[trend] ?? MESSAGES[trend]}</span>}
               </span>
             )}
             {description != null && <span>{description}</span>}

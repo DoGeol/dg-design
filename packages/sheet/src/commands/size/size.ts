@@ -1,6 +1,6 @@
 import { activeSheet } from "../../editor/editor";
 import { runOps } from "../../editor/history";
-import { selectedLines } from "../../editor/selection";
+import { commandLines } from "../../editor/selection";
 import { MAX_COL_WIDTH, MAX_ROW_HEIGHT } from "../../model/size";
 import type { CommandResult, Editor } from "../../model/types";
 
@@ -11,11 +11,8 @@ const toColumnWidth = (px: number) => Math.min(Math.trunc((px / 7) * 256) / 256,
 
 function setSize(editor: Editor, axis: "row" | "column", px: number, start?: number, count?: number): CommandResult {
   const { id: sheetId, rowCount, colCount } = activeSheet(editor);
-  const selected = selectedLines(editor, axis === "row" ? "row" : "col");
-  const at = start ?? selected.start;
-  const lines = count ?? (start === undefined ? selected.count : 1);
-  const end = axis === "row" ? rowCount : colCount;
-  const isInside = Number.isInteger(at) && Number.isInteger(lines) && at >= 0 && lines >= 1 && at + lines <= end;
+  const { at, lines, isValid } = commandLines(editor, axis === "row" ? "row" : "col", start, count);
+  const isInside = isValid && at + lines <= (axis === "row" ? rowCount : colCount);
   // 0은 모델에서 "기본 높이"라 0px로 만들 수 없다.
   const size = Math.round(px);
   if (!isInside || !(size >= 1)) return { ok: false, code: "out-of-range" };

@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { prefersReducedMotion, springTiming, tokenTiming } from "./motion-tokens";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 const MOVE = "dds-list-move";
 const GHOST = "data-dds-list-ghost";
@@ -114,11 +115,11 @@ export function watchList(list: HTMLElement): () => void {
           if (!from || (Math.abs(from.left - to.left) < EPSILON_PX && Math.abs(from.top - to.top) < EPSILON_PX)) return [];
           const [x, y] = residual(item);
           const delta = [from.left - to.left + x, from.top - to.top + y] as const;
-          return onScreen(item, delta[1]) ? [[item, delta] as const] : [];
+          return onScreen(item, delta[1]) ? [[item, delta, springTiming(item, "spring")] as const] : [];
         });
 
-    for (const [item, [x, y]] of moves) {
-      item.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { ...springTiming(item, "spring"), id: MOVE });
+    for (const [item, [x, y], timing] of moves) {
+      item.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], { ...timing, id: MOVE });
     }
     for (const item of added) {
       item.animate([{ opacity: 0, ...(reduced ? {} : { translate: "0 4px" }), offset: 0 }], tokenTiming(item, "base"));
@@ -133,8 +134,6 @@ export function watchList(list: HTMLElement): () => void {
     for (const ghost of list.querySelectorAll(`:scope > [${GHOST}]`)) ghost.remove();
   };
 }
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** 부품이 자기 ref로 건다. 앱이 준 ref의 정체성이 매 렌더 바뀌어도 처음부터 다시 재지 않는다. */
 export function useWatchList(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {

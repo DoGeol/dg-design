@@ -2,7 +2,7 @@ import "./icon-swap.css";
 
 import * as React from "react";
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 /**
  * `name`이 바뀌면 앞의 아이콘이 옅어지고 새 아이콘이 튀어나온다. 처음 그릴 때는 움직이지 않는다.

@@ -52,7 +52,7 @@ describe("Chat", () => {
     expect(screen.queryByText("오전 9:31")).toBeNull();
     rerender(<Chat.Bubble status="failed" time="오전 9:31" onRetry={onRetry} onDelete={onDelete}>네</Chat.Bubble>);
     expect(screen.queryByText("오전 9:31")).toBeNull();
-    expect(screen.getByText("보내지 못했습니다").className).toBe("dds-chat__sr-only");
+    expect(screen.getByText("보내지 못했습니다").className).toBe("dds-sr-only");
     await user.click(screen.getByRole("button", { name: "재전송" }));
     await user.click(screen.getByRole("button", { name: "삭제" }));
     expect([onRetry, onDelete].map((fn) => fn.mock.calls.length)).toEqual([1, 1]);
@@ -88,6 +88,19 @@ describe("Chat", () => {
     const log = within(screen.getByRole("log"));
     expect(log.getByText("Not sent")).toBeTruthy();
     expect(log.getByRole("button", { name: "재전송" })).toBeTruthy();
+  });
+
+  it("대화가 다시 그려져도 앱이 memo로 감싼 말풍선은 그대로다", () => {
+    const drawn = vi.fn();
+    const Row = React.memo(() => (
+      <React.Profiler id="row" onRender={drawn}>
+        <Chat.Message side="end">안녕하세요</Chat.Message>
+      </React.Profiler>
+    ));
+    const { rerender } = render(<Chat.Log aria-label="대화"><Row /></Chat.Log>);
+    drawn.mockClear();
+    rerender(<Chat.Log aria-label="대화"><Row /><p>이어지는 글</p></Chat.Log>);
+    expect(drawn).not.toHaveBeenCalled();
   });
 
   it("내용이 짧으면 지난 글을 한 번 부르고, 받아 올 때까지 다시 부르지 않는다", () => {

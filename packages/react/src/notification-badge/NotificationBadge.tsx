@@ -6,8 +6,7 @@ import * as React from "react";
 
 import { mergeRefs } from "../internal/merge-refs";
 import { prefersReducedMotion, springTiming, tokenTiming } from "../internal/motion-tokens";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 const notificationBadge = cva("dds-notification-badge", {
   variants: {

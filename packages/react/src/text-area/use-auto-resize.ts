@@ -1,7 +1,6 @@
 import * as React from "react";
 
-// React 18 서버 렌더는 useLayoutEffect에 경고를 낸다.
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 /**
  * field-sizing: content 지원 여부. 모듈 스코프에서 한 번만 계산한다 — 브라우저 지원은

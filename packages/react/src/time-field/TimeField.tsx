@@ -9,10 +9,12 @@ import { createPortal } from "react-dom";
 import { DEFAULT_LOCALE, isKorean } from "../date-picker/model/messages";
 import { markFieldControl } from "../field/field-context";
 import { CheckIcon } from "../icon/check-icon";
+import { isComposing } from "../internal/is-composing";
+import { mergeMessages } from "../internal/merge-messages";
 import { mergeRefs } from "../internal/merge-refs";
-import { useIsomorphicLayoutEffect } from "../internal/select-core";
 import { useCommitDraft } from "../internal/use-commit-draft";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useOverlay } from "../internal/use-overlay";
 import { TextField, type TextFieldProps } from "../text-field/TextField";
 import { parseTime, timeFormatter, toMinutes, toValue } from "./time";
@@ -96,10 +98,7 @@ export const TimeField = React.forwardRef<HTMLInputElement, TimeFieldProps>(
     ref,
   ) => {
     const [value, setValue] = useControllableState<string | null>({ value: valueProp, defaultValue, onChange: onValueChange });
-    const messages: TimeFieldMessages = {
-      ...(isKorean(locale) ? KO : EN),
-      ...Object.fromEntries(Object.entries(custom ?? {}).filter(([, message]) => message !== undefined)),
-    };
+    const messages = mergeMessages(isKorean(locale) ? KO : EN, custom);
     const { format, hour12 } = React.useMemo(() => timeFormatter({ locale, hourCycle }), [locale, hourCycle]);
     const selected = toMinutes(value);
     const shown = selected === undefined ? "" : format(selected);
@@ -205,7 +204,7 @@ export const TimeField = React.forwardRef<HTMLInputElement, TimeFieldProps>(
             setOpen(false);
           }}
           onKeyDown={(event) => {
-            const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+            const composing = isComposing(event.nativeEvent);
             inputProps.onKeyDown(event);
             if (!open || composing || (event.key !== "Enter" && event.key !== "Escape")) return;
             // 목록이 열려 있으면 Enter는 고르기, Escape는 목록 닫기까지만 한다. 폼 제출이나 창 닫기로 이어지지 않는다.

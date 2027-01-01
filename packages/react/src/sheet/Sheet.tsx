@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 
 import { FieldContext } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
-import { springTiming } from "../internal/motion-tokens";
+import { prefersReducedMotion, springTiming } from "../internal/motion-tokens";
 import { createPanelClose, createPanelParts, type PanelCloseProps } from "../internal/panel-parts";
 import { useDragDismiss } from "../internal/use-drag-dismiss";
 import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
@@ -22,13 +22,6 @@ const DRAG_BY_SIDE = {
   right: { axis: "x", towards: 1, at: (px: number) => `translateX(${px}px)`, out: "translateX(100%)" },
   left: { axis: "x", towards: -1, at: (px: number) => `translateX(${-px}px)`, out: "translateX(-100%)" },
 } as const;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
-}
 
 const content = cva("dds-sheet__content", {
   variants: {

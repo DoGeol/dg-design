@@ -22,6 +22,7 @@ export function createSheet(name: string, rowCount = 100, colCount = MIN_COLS): 
     colWidth: new Float64Array(MAX_COLS).fill(NaN),
     colFormat: new Uint16Array(MAX_COLS),
     defaultRowHeight: 15,
+    isDefaultRowHeightCustom: false,
     defaultColWidth: null,
     baseColWidth: 8,
     merges: [],
@@ -34,8 +35,11 @@ export function formatIdAt(sheet: Sheet, row: number, col: number): number {
   const column = sheet.cols[col];
   const own = column?.s[row] ?? 0;
   if (own !== 0 || column?.k[row]) return own;
-  return sheet.rowFormat[row] || (sheet.colFormat[col] ?? 0);
+  return inheritedFormatId(sheet, row, col);
 }
+
+/** 빈 칸이 물려받는 서식 번호. 행이 열을 이긴다. */
+export const inheritedFormatId = (sheet: Sheet, row: number, col: number): number => sheet.rowFormat[row] || (sheet.colFormat[col] ?? 0);
 
 /** 값이 든 칸을 모두 담는 가장 작은 범위. 서식만 있는 칸은 세지 않는다. */
 export function usedRange(sheet: Sheet): Range | null {

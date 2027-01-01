@@ -1,6 +1,6 @@
 import * as React from "react";
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 /** 이보다 빨리 끝나면 자리를 보이지 않는다. skeleton.css의 `[data-late]`와 같은 값이다. */
 const WAIT_MS = 200;

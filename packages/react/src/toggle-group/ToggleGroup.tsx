@@ -9,6 +9,7 @@ import { CheckIcon } from "../icon/check-icon";
 import { devWarn } from "../internal/dev-warning";
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 const toggleGroupRoot = cva("dds-toggle-group", {
   variants: {
@@ -95,8 +96,6 @@ interface ToggleGroupContextValue {
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue | null>(null);
 
 const ITEM = "button[data-dds-toggle-group-item]";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 /** null은 "선택 없음", undefined는 비제어다. */
 const toList = (value: string | null | readonly string[] | undefined) =>

@@ -16,7 +16,9 @@ describe("niceTicks", () => {
 });
 
 it("1만부터 줄여 쓰고, 1% 아래는 0%로 보이지 않게 한다", () => {
-  expect([1250, 9999, 25_000, 123_000_000, -30_000].map(formatShort)).toEqual(["1,250", "9,999", "2.5만", "1.2억", "-3만"]);
+  expect([1250, 9999, 25_000, 123_000_000, -30_000].map(formatShort)).toEqual(["1,250", "9,999", "2.5만", "1.23억", "-3만"]);
+  // 눈금의 글자가 선의 자리와 다르면 안 된다.
+  expect(niceTicks(0, 12_000).map(formatShort)).toEqual(["0", "2,500", "5,000", "7,500", "1만", "1.25만"]);
   expect([formatPercent(1, 3), formatPercent(4, 1000), formatPercent(0, 10), formatPercent(3, 0)]).toEqual(["33%", "0.4%", "0%", "0%"]);
 });
 

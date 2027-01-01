@@ -5,12 +5,11 @@ import { flushSync } from "react-dom";
 
 import { FieldContext } from "../field/field-context";
 import type { TextFieldProps } from "../text-field/TextField";
+import { isComposing } from "./is-composing";
 import { mergeRefs } from "./merge-refs";
 import { useFormReset } from "./select-form";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 import { useLatestRef } from "./use-latest-ref";
-
-// React 18 서버 렌더는 useLayoutEffect에 경고를 낸다.
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 interface CommitDraftOptions {
   /** 확정된 값. 밖에서 바뀌면 치던 글자를 버린다. */
@@ -139,8 +138,7 @@ export function useCommitDraft(
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
       props.onKeyDown?.(event);
-      // Safari는 조합을 끝내는 키를 isComposing=false로 보내 229까지 본다.
-      if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || isComposing(event.nativeEvent)) return;
       if (event.key === "Enter") {
         // 브라우저 검증을 끈 폼도 읽지 못한 채 제출하지 않는다.
         if (!commit(event.currentTarget)) event.preventDefault();

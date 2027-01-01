@@ -6,8 +6,7 @@ import * as React from "react";
 
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { mergeRefs } from "../internal/merge-refs";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 const slider = cva("dds-slider", {
   variants: {

@@ -117,7 +117,7 @@ describe("Pagination.Ellipsis", () => {
     const { container } = render(<Pagination.Ellipsis />);
     const symbol = container.querySelector("svg")?.parentElement;
     expect(symbol?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByText("더 많은 페이지").classList.contains("dds-pagination__sr-only")).toBe(
+    expect(screen.getByText("더 많은 페이지").classList.contains("dds-sr-only")).toBe(
       true,
     );
   });

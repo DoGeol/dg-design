@@ -2,7 +2,8 @@ import { activeSheet } from "../../editor/editor";
 import { runOps } from "../../editor/history";
 import type { Op } from "../../editor/ops";
 import { MAX_TEXT_LENGTH } from "../../model/check";
-import { formatIdAt } from "../../model/sheet";
+import { newColumn } from "../../model/column-store";
+import { formatIdAt, inheritedFormatId } from "../../model/sheet";
 import type { CellRef, CommandResult, Editor, Sheet, Workbook } from "../../model/types";
 import { ownFormat } from "../../styles/derive";
 import { commandRange } from "./clear";
@@ -19,7 +20,7 @@ export function cellsOp(
 ): Op | null {
   const columns = [];
   for (let c = 0; c < cols; c++) {
-    const column = { v: new Float64Array(rows), k: new Uint8Array(rows), s: new Uint16Array(rows) };
+    const column = newColumn(rows);
     const col = at.col + c;
     for (let r = 0; r < rows; r++) {
       const cell = cellAt(r, c);
@@ -28,7 +29,7 @@ export function cellsOp(
       column.k[r] = cell.k;
       column.v[r] = cell.v;
       // 빈 칸이 물려받을 서식과 같으면 적지 않는다. 적으면 빈 칸이 내용으로 세어져 표와 파일이 커진다.
-      const inherited = sheet.rowFormat[row] || (sheet.colFormat[col] ?? 0);
+      const inherited = inheritedFormatId(sheet, row, col);
       if (cell.k) column.s[r] = cell.s;
       else if (cell.s !== inherited) column.s[r] = ownFormat(styles, sheet, row, col, cell.s);
     }

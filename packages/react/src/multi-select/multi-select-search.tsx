@@ -5,6 +5,7 @@ import * as React from "react";
 import { Button } from "../button/Button";
 import { Chip } from "../chip/Chip";
 import { ChevronDownIcon } from "../icon/chevron-down-icon";
+import { isComposing } from "../internal/is-composing";
 import { useWatchList } from "../internal/list-motion";
 import { mergeRefs } from "../internal/merge-refs";
 import { getItems, moveFocus } from "../internal/roving-focus";
@@ -19,7 +20,6 @@ import {
 } from "../internal/select-core";
 import {
   CREATE_VALUE,
-  isComposing,
   normalize,
   SelectSearchInput,
   SelectSearchStatus,
@@ -356,7 +356,7 @@ export const MultiSelectSearchTrigger = React.forwardRef<HTMLElement, MultiSelec
             if (event.defaultPrevented) return;
             // 조합 중이어도 Tab은 포커스를 옮긴다. 입력기가 가져간 키(229)만 포커스가 남는다.
             if (context.open && event.keyCode !== 229) closeOnTab(event, context.setOpen);
-            if (isComposing(event)) return;
+            if (isComposing(event.nativeEvent)) return;
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               if (!context.open) context.setOpen(true);

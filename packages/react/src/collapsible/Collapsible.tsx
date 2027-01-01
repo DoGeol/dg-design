@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 
 interface CollapsibleContextValue {
   open: boolean;
@@ -21,8 +22,6 @@ function useCollapsibleContext(component: string): CollapsibleContextValue {
   if (!context) throw new Error(`${component}은 Collapsible.Root 안에서만 쓸 수 있다.`);
   return context;
 }
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 function observeContentSize(element: HTMLElement, updateHeight: () => void): () => void {
   if (typeof ResizeObserver === "undefined") return () => {};

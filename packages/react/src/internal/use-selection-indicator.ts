@@ -1,5 +1,6 @@
 import * as React from "react";
 import { prefersReducedMotion, springTiming } from "./motion-tokens";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 import { useLatestRef } from "./use-latest-ref";
 
 interface Rect {
@@ -8,10 +9,6 @@ interface Rect {
   width: number;
   height: number;
 }
-
-/** 서버에는 레이아웃이 없다 — Collapsible과 같은 방식으로 SSR 경고를 피한다. */
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export interface SelectionIndicatorOptions {
   /** 배경 이동을 쓰는 variant일 때만 true. false면 아무것도 측정하지 않는다. */

@@ -47,7 +47,7 @@ export function differences(a: Workbook, b: Workbook): string[] {
     const two = b.sheets[i];
     if (!two) return;
     const at = (place: string) => `${one.name}!${place}`;
-    for (const key of ["defaultRowHeight", "defaultColWidth", "baseColWidth"] as const) check(at(key), one[key], two[key]);
+    for (const key of ["defaultRowHeight", "isDefaultRowHeightCustom", "defaultColWidth", "baseColWidth"] as const) check(at(key), one[key], two[key]);
     const merges = (sheet: Sheet) => sheet.merges.map(rangeName).sort().join();
     check(at("병합"), merges(one), merges(two));
 

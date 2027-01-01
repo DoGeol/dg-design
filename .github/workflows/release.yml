@@ -14,31 +14,38 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  # version과 나눈다. 함께 두면 기다리던 version이 다음 push에 밀려 취소될 때 그 커밋의 게시까지 건너뛴다
+  changesets:
+    runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.look.outputs.pending }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look for changesets
+        id: look
+        run: |
+          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then echo "pending=true"; else echo "pending=false"; fi >> "$GITHUB_OUTPUT"
+
   # changeset이 있으면 Version Packages PR을 만든다. 검사를 기다리지 않는다 — PR을 머지하면 그 커밋에서 검사가 다시 돌고,
   # 통과해야 아래 release가 게시한다
   version:
+    needs: changesets
+    if: needs.changesets.outputs.pending == 'true'
     runs-on: ubuntu-latest
     # 기다리던 것이 다음 push에 밀려도 된다. 새 커밋이 앞의 changeset을 모두 갖고 있다
     concurrency: version-${{ github.ref }}
     permissions:
       contents: write # Version Packages PR 커밋
       pull-requests: write # Version Packages PR 생성
-    outputs:
-      pending: ${{ steps.changesets.outputs.pending }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Look for changesets
-        id: changesets
-        run: |
-          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then echo "pending=true"; else echo "pending=false"; fi >> $GITHUB_OUTPUT
-
       - uses: ./.github/actions/setup
-        if: steps.changesets.outputs.pending == 'true'
 
       - name: Open version PR
-        if: steps.changesets.outputs.pending == 'true'
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           version-script: pnpm changeset version
@@ -46,8 +53,8 @@ jobs:
 
   release:
     # workflow_run으로 잇지 않는다 — GITHUB_SHA가 검사한 커밋이 아니라 그 시점의 main 끝이 된다
-    needs: [ci, version]
-    if: needs.version.outputs.pending == 'false'
+    needs: [ci, changesets]
+    if: needs.changesets.outputs.pending == 'false'
     runs-on: ubuntu-latest
     # 워크플로가 아니라 이 job에 건다. CI까지 묶으면 대기 중인 게시가 다음 push에 밀려 취소된다
     concurrency: release-${{ github.ref }}

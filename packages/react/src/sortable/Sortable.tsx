@@ -8,16 +8,17 @@ import { ChevronUpIcon } from "../icon/chevron-up-icon";
 import { DragHandleIcon } from "../icon/drag-handle-icon";
 import { devWarn } from "../internal/dev-warning";
 import { useWatchList } from "../internal/list-motion";
+import { mergeMessages } from "../internal/merge-messages";
 import { mergeRefs } from "../internal/merge-refs";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { itemsOf, sameItems, useSortable } from "./use-sortable";
 import { listName, useSortableGroup, type SortablePosition } from "./use-sortable-group";
 // button.css 뒤에 실려야 손잡이의 커서가 이긴다.
+import "../internal/sr-only.css";
 import "./sortable.css";
 
 export { moveBetween, moveItem } from "./move-item";
 export type { SortablePosition } from "./use-sortable-group";
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export interface SortableMessages {
   /** 손잡이의 이름. */
@@ -50,11 +51,6 @@ const DEFAULT_MESSAGES: SortableMessages = {
   moveDown: "아래로 이동",
   moveTo: (list) => `‘${list}’ 목록으로 이동`,
 };
-
-const mergeMessages = (base: SortableMessages, custom: Partial<SortableMessages> | undefined): SortableMessages => ({
-  ...base,
-  ...Object.fromEntries(Object.entries(custom ?? {}).filter(([, value]) => value !== undefined)),
-});
 
 interface GroupContextValue extends ReturnType<typeof useSortableGroup> {
   messages: SortableMessages;
@@ -101,16 +97,16 @@ export function SortableGroup({ onMove, messages: custom, children }: SortableGr
   const messages = mergeMessages(DEFAULT_MESSAGES, custom);
   const hintId = React.useId();
   const [announcement, setAnnouncement] = React.useState("");
-  const { engine, version } = useSortableGroup(onMove, (label, list, position, total, crossed) =>
+  const { engine } = useSortableGroup(onMove, (label, list, position, total, crossed) =>
     setAnnouncement(crossed ? messages.movedTo(label, listName(list), position, total) : messages.moved(label, position, total)),
   );
   return (
-    <GroupContext.Provider value={{ engine, version, messages, hintId }}>
+    <GroupContext.Provider value={{ engine, messages, hintId }}>
       {children}
       <span id={hintId} hidden>
         {messages.groupHint}
       </span>
-      <span role="status" className="dds-sortable__sr-only">
+      <span role="status" className="dds-sr-only">
         {announcement}
       </span>
     </GroupContext.Provider>
@@ -209,7 +205,7 @@ export const SortableRoot = React.forwardRef<HTMLUListElement, SortableRootProps
             <span id={hintId} hidden>
               {messages.hint}
             </span>
-            <span role="status" className="dds-sortable__sr-only">
+            <span role="status" className="dds-sr-only">
               {announcement}
             </span>
           </>

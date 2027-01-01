@@ -4,7 +4,7 @@ import type { Op } from "../../editor/ops";
 import { getSelection } from "../../editor/selection";
 import { MAX_COLS, MAX_ROWS } from "../../model/address";
 import { MAX_TEXT_LENGTH } from "../../model/check";
-import { readCell } from "../../model/column-store";
+import { newColumn, readCell } from "../../model/column-store";
 import { findMerge, rangesOverlap } from "../../model/merges";
 import { formatIdAt } from "../../model/sheet";
 import type { CellRef, Column, CommandResult, Editor, Range, Workbook } from "../../model/types";
@@ -38,7 +38,7 @@ export function copy(editor: Editor, range?: Range): string {
 
   const rows = r2 - r1 + 1;
   const columns = Array.from({ length: c2 - c1 + 1 }, (_, c) => {
-    const column = { v: new Float64Array(rows), k: new Uint8Array(rows), s: new Uint16Array(rows) };
+    const column = newColumn(rows);
     for (let r = 0; r < rows; r++) {
       const { k, v } = readCell(sheet, r1 + r, c1 + c);
       column.k[r] = k;

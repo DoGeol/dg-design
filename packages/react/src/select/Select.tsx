@@ -23,7 +23,6 @@ import {
   useTypeahead,
   VALUE_ATTR,
   type OptionEntry,
-  useIsomorphicLayoutEffect,
 } from "../internal/select-core";
 import { useControllableState } from "../internal/use-controllable-state";
 import { SelectFormValue, useFormReset } from "../internal/select-form";
@@ -32,6 +31,7 @@ import {
   type SelectSearchFilter,
   type SelectSearchInputProps,
 } from "../internal/select-search";
+import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
 import { useOverlay } from "../internal/use-overlay";
 import { useSheetPresentation, type Presentation } from "../internal/use-sheet-presentation";
 import { SelectContent } from "./select-content";

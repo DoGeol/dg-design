@@ -23,6 +23,7 @@ function copySheet(sheet: Sheet): SheetCopy {
     colWidth: sheet.colWidth.slice(),
     colFormat: sheet.colFormat.slice(),
     defaultRowHeight: sheet.defaultRowHeight,
+    isDefaultRowHeightCustom: sheet.isDefaultRowHeightCustom,
     defaultColWidth: sheet.defaultColWidth,
     baseColWidth: sheet.baseColWidth,
     merges: sheet.merges.map((merge) => ({ ...merge })),

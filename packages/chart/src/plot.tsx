@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { join, Key, type Mark } from "./frame";
+import { Key, type Mark } from "./frame";
 import { type RangeSelect, useRangeGesture } from "./range";
 import { useIsomorphicLayoutEffect } from "./tween";
 import type { ChartRange } from "./types";
@@ -26,7 +26,6 @@ interface PlotProps {
   /** 포인터 자리에 있는 값의 번호. */
   pick: (x: number, y: number, width: number) => number | null;
   read: (index: number, width: number) => Readout;
-  className?: string;
   /** 주면 구간을 고를 수 있다. */
   select?: RangeSelect;
   children: (width: number, active: number | null, range: ChartRange | null) => React.ReactNode;
@@ -35,7 +34,7 @@ interface PlotProps {
 const GAP = 14;
 
 /** 폭 재기, 포인터와 키보드로 값 고르기, 값 풍선, 낭독. 그림은 `children`이 그린다. */
-export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pick, read, className, select, children }: PlotProps) {
+export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pick, read, select, children }: PlotProps) {
   const boxRef = React.useRef<HTMLDivElement>(null);
   const tipRef = React.useRef<HTMLDivElement>(null);
   const hintId = React.useId();
@@ -129,7 +128,7 @@ export function Plot({ name, hint, height, minWidth = 0, count, rowSize = 1, pic
   };
 
   return (
-    <div className={join("dds-chart__plot", className)}>
+    <div className="dds-chart__plot">
       <div
         ref={boxRef}
         className="dds-chart__canvas"

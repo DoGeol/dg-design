@@ -122,3 +122,17 @@ test.describe("Dialog 기능 — 중첩", () => {
     await expect(outerDialog).toBeVisible();
   });
 });
+
+// Safari는 버튼을 눌러도 포커스를 주지 않는다. mousedown의 기본 동작을 막아 같은 상태를 만든다.
+// 단위 시험은 act가 누름이 끝난 뒤에 effect를 돌려 이 경로를 지나지 않는다.
+for (const name of ["미리 보기", "저장"]) {
+  test(`앱이 상태로 연 창도 닫으면 포커스를 받지 못한 "${name}" 버튼으로 돌아간다`, async ({ page }) => {
+    await page.goto("/iframe.html?id=dialog--opened-by-app-demo&viewMode=story");
+    const button = page.getByRole("button", { name });
+    await button.evaluate((el) => el.addEventListener("mousedown", (event) => event.preventDefault()));
+    await button.click();
+    await expect(page.getByRole("dialog")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  });
+}
