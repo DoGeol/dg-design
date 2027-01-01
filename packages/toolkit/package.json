@@ -1,6 +1,6 @@
 {
   "name": "@dg-design/toolkit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "한글 처리 함수 모음. 초성·한/영 오타 검색, 조사, 자모, 숫자 읽기, 표준 발음, 로마자 표기. 런타임 의존성이 없다.",
   "license": "MIT",
   "repository": {
