@@ -99,3 +99,23 @@ describe("AppShell", () => {
     expect(() => render(<AppShell.Main />)).toThrow("AppShell.Main must be used within AppShell.Root");
   });
 });
+
+describe("AppShell.NavPending", () => {
+  it("옮겨 가는 중에만 그리고, 메뉴의 이름은 그대로다", () => {
+    const Menu = ({ pending }: { pending: boolean }) => (
+      <AppShell.Root>
+        <AppShell.Nav>
+          <AppShell.NavGroup>
+            <AppShell.NavItem href="#orders">주문<AppShell.NavPending pending={pending} data-testid="pending" /></AppShell.NavItem>
+          </AppShell.NavGroup>
+        </AppShell.Nav>
+        <AppShell.Main>본문</AppShell.Main>
+      </AppShell.Root>
+    );
+    const { rerender } = render(<Menu pending={false} />);
+    expect(screen.queryByTestId("pending")).toBeNull();
+    rerender(<Menu pending />);
+    expect(screen.getByTestId("pending")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "주문" })).toBeTruthy();
+  });
+});

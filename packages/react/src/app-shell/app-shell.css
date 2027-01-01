@@ -99,6 +99,7 @@
     list-style: none;
   }
   .dds-app-shell__nav-item {
+    position: relative;
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -128,7 +129,8 @@
     background-color: var(--dds-color-bg-transparent-pressed);
   }
   .dds-app-shell__nav-item[aria-current="page"] {
-    background-color: var(--dds-color-bg-brand-weak);
+    --_surface: var(--dds-color-bg-brand-weak);
+    background-color: var(--_surface);
     color: var(--dds-color-fg-brand);
     font-weight: var(--dds-font-weight-semibold);
   }
@@ -136,6 +138,44 @@
     outline: 2px solid var(--dds-color-stroke-focus-ring);
     /* 메뉴는 넘치는 것을 자른다. 바깥 링은 양 끝이 잘린다. */
     outline-offset: -2px;
+  }
+
+  /* 줄의 끝에 얹는다. 자리를 차지하면 나타날 때 건수와 글자가 밀린다. 아래에 건수가 있으면 메뉴의 바탕색으로 덮어 흐린다.
+     금방 끝나는 이동에서 깜빡이지 않게 잠깐 기다렸다가 나타난다. 도는 것은 안쪽 Spinner다. */
+  .dds-app-shell__nav-pending {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 3.5rem;
+    /* 두 자리 건수(작은 Badge)의 한가운데에 온다. */
+    padding-inline-end: var(--dds-dimension-x3_5);
+    box-sizing: border-box;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: dds-app-shell-pending var(--dds-duration-fast) var(--dds-easing-out) 100ms backwards;
+  }
+  .dds-app-shell__nav-pending::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+    background-color: var(--_surface, var(--dds-color-bg-layer-default));
+    opacity: 0.85;
+    mask: linear-gradient(to right, transparent, #000 35%);
+  }
+  .dds-app-shell__nav-pending:dir(rtl)::before {
+    mask: linear-gradient(to left, transparent, #000 35%);
+  }
+  .dds-app-shell__nav-pending > .dds-spinner {
+    position: relative;
+  }
+  @keyframes dds-app-shell-pending {
+    from {
+      opacity: 0;
+    }
   }
 
   .dds-app-shell--menu_icon > .dds-app-shell__nav {
@@ -150,6 +190,16 @@
     font-size: var(--dds-font-size-t3);
     line-height: var(--dds-line-height-t3);
     text-align: center;
+  }
+  /* 아이콘 메뉴는 아이콘 옆 위쪽에 얹는다. */
+  .dds-app-shell--menu_icon .dds-app-shell__nav-pending {
+    inset-block: var(--dds-dimension-x1) auto;
+    inset-inline: calc(50% + var(--dds-dimension-x3)) auto;
+    min-width: 0;
+    padding: 0;
+  }
+  .dds-app-shell--menu_icon .dds-app-shell__nav-pending::before {
+    content: none;
   }
 
   .dds-app-shell__main {

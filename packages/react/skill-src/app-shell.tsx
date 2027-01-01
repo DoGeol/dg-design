@@ -22,6 +22,7 @@
  * | `AppShell.Nav` | `aria-label`(기본 "메뉴") | 서랍의 제목으로도 쓰인다 |
  * | `AppShell.NavGroup` | `label` | 묶음. 이름이 없어도 `NavItem`은 이 안에 둔다 |
  * | `AppShell.NavItem` | `current` · `asChild` · `a`의 속성 | 메뉴 하나. 라우터의 `Link`는 `asChild`로 넣는다. 아이콘은 글자 앞에 그대로 둔다 |
+ * | `AppShell.NavPending` | `pending`(필수) | 누른 메뉴의 화면이 뜰 때까지 도는 표시. `NavItem` 안 맨 뒤에 둔다. 줄 끝에 얹혀 아래의 건수를 흐리고, 아무것도 밀지 않는다. 0.1초 안에 끝나면 보이지 않는다 |
  * | `AppShell.Main` | | 본문. 안쪽 여백이 있다. 꽉 채우는 화면은 `style={{ padding: 0 }}` |
  *
  * - **스크롤은 페이지가 한다.** 상단바와 메뉴는 붙어 있는다. 본문에 `overflow`를 주지 않는다. 주면 `DataTable`의 붙는 머리글과 뒤로 가기의 스크롤 자리가 어긋난다.
@@ -30,6 +31,8 @@
  * - `current`는 앱이 정한다. 하위 화면에서도 켜지게 `path.startsWith(href)`로 견준다.
  * - 목록 메뉴의 자식은 옆 메뉴와 서랍에 두 번 그려진다. `NavItem` 안에 `id`를 쓰지 않는다.
  * - 아래 탭을 쓰는 앱은 `Toast.Provider`에 `placement="auto"`를 주어 알림이 탭을 덮지 않게 한다.
+ * - Next.js에서 이동 중 표시를 붙이는 법. `useLinkStatus`는 `Link`의 자식에서만 값을 주므로 작은 부품으로 나눈다.
+ *   `const Pending = () => <AppShell.NavPending pending={useLinkStatus().pending} />` → `<Link href={href}>{label}<Pending /></Link>`
  * - `messages`: `{ skip, openMenu, closeMenu }`. 준 것만 바뀐다.
  *
  * ## 접근성

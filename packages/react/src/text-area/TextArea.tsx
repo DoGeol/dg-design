@@ -40,13 +40,20 @@ export interface TextAreaProps
   resizable?: boolean;
   /** 최대 줄 수. autoResize 확장과 resizable 드래그 둘 다 여기서 멈추고 넘치면 세로 스크롤된다. rows보다 작으면 rows가 이긴다. */
   maxRows?: number;
+  /**
+   * 상자 안 아래쪽 줄의 앞. 파일 붙이기 같은 보조 버튼을 둔다. `endActions`와 이것 중 하나라도 넘기면 값이 비어도
+   * wrapper div가 생기고 `className`·`style`이 그리로 간다. 도중에 넣고 빼지 않는다.
+   */
+  startActions?: React.ReactNode;
+  /** 아래쪽 줄의 끝. 보내기 버튼을 둔다. `showCount`의 글자 수는 이 앞에 선다. */
+  endActions?: React.ReactNode;
   /** true면 textarea 아래에 글자 수를 보인다. maxLength가 있으면 "현재/최대". 켜면 wrapper div가 생긴다. */
   showCount?: boolean;
 }
 
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
-  (
-    {
+  (allProps, ref) => {
+    const {
       className,
       size,
       variant,
@@ -54,6 +61,8 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       resizable = false,
       maxRows,
       showCount = false,
+      startActions,
+      endActions,
       rows = 3,
       id,
       required,
@@ -63,9 +72,9 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
       ...props
-    },
-    ref,
-  ) => {
+    } = allProps;
+    // 값이 아니라 prop 유무로 가른다 — 입력 도중 버튼이 생길 때 구조가 바뀌면 포커스와 값을 잃는다.
+    const hasActions = "startActions" in allProps || "endActions" in allProps;
     const field = useFieldControl({
       id,
       required,
@@ -94,16 +103,17 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         aria-describedby={[field.describedBy, showCount ? countId : undefined].filter(Boolean).join(" ") || undefined}
         aria-invalid={field.invalid}
         className={clsx(
-          textArea({ size, variant }),
+          // 베이스 .dds-text-area의 상태 규칙은 바깥 상자가 맡아, 안쪽은 크기만 나눠 쓴다.
+          hasActions ? ["dds-text-area__input", `dds-text-area--size_${size ?? "medium"}`] : textArea({ size, variant }),
           resizable && "dds-text-area--resizable",
           autoResize && "dds-text-area--auto-resize",
           maxRows !== undefined && "dds-text-area--max-rows",
-          className,
+          !hasActions && className,
         )}
         style={{
           ...(autoResize && { "--dds-text-area-min-rows": rows }),
           ...(maxRows !== undefined && { "--dds-text-area-max-rows": maxRows }),
-          ...style,
+          ...(!hasActions && style),
         } as React.CSSProperties}
         onInput={(event) => {
           handleInput();
@@ -117,15 +127,48 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       />
     );
 
-    if (!showCount) return textarea;
-
     // 카운터는 aria-live 없이 describedby로만 연결한다 — 매 타이핑마다 읽히지 않게.
+    const counter = showCount ? (
+      <span id={countId} className="dds-text-area__count">
+        {props.maxLength != null ? `${count}/${props.maxLength}` : count}
+      </span>
+    ) : null;
+
+    if (hasActions) {
+      return (
+        <div
+          className={clsx(
+            "dds-text-area__box",
+            variant && variant !== "outline" && `dds-text-area__box--variant_${variant}`,
+            className,
+          )}
+          style={style}
+        >
+          {textarea}
+          <div
+            className="dds-text-area__actions"
+            // 버튼 사이 빈 곳을 눌러도 입력에 포커스가 간다.
+            onMouseDown={(event) => {
+              if (event.target !== event.currentTarget) return;
+              event.preventDefault();
+              innerRef.current?.focus();
+            }}
+          >
+            {startActions}
+            <span className="dds-text-area__actions-end">
+              {counter}
+              {endActions}
+            </span>
+          </div>
+        </div>
+      );
+    }
+    if (!counter) return textarea;
+
     return (
       <div className="dds-text-area__wrapper">
         {textarea}
-        <span id={countId} className="dds-text-area__count">
-          {props.maxLength != null ? `${count}/${props.maxLength}` : count}
-        </span>
+        {counter}
       </div>
     );
   },

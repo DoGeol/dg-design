@@ -251,3 +251,53 @@ describe("TextArea ref", () => {
     expect(ref).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("TextArea 안의 버튼", () => {
+  it("버튼 자리는 상자 안에 있고, className·style은 상자로, ref와 나머지는 textarea로 간다", () => {
+    const ref = React.createRef<HTMLTextAreaElement>();
+    render(
+      <TextArea ref={ref} aria-label="답장" className="mine" style={{ maxWidth: 300 }} data-testid="input"
+        startActions={<button>파일</button>} endActions={<button>보내기</button>} />,
+    );
+    const box = document.querySelector<HTMLElement>(".mine")!;
+    expect(ref.current).toBe(screen.getByRole("textbox", { name: "답장" }));
+    expect(ref.current!.classList.contains("mine")).toBe(false);
+    expect(ref.current!.dataset.testid).toBe("input");
+    expect(box.style.maxWidth).toBe("300px");
+    expect(box.contains(ref.current)).toBe(true);
+    expect(box.contains(screen.getByRole("button", { name: "보내기" }))).toBe(true);
+  });
+
+  it("도중에 버튼이 생겨도 입력하던 것과 포커스를 잃지 않는다", async () => {
+    const user = userEvent.setup();
+    const Late = () => {
+      const [text, setText] = React.useState("");
+      return <TextArea aria-label="답장" defaultValue="" onChange={(e) => setText(e.target.value)} endActions={text ? <button>보내기</button> : null} />;
+    };
+    render(<Late />);
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+    await user.type(input, "안녕");
+    expect(screen.getByRole("button", { name: "보내기" })).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBe(input);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("안녕");
+  });
+
+  it("버튼 사이 빈 곳을 누르면 입력으로 간다. 버튼을 누르면 버튼이 받는다", async () => {
+    const user = userEvent.setup();
+    const onSend = vi.fn();
+    render(<TextArea aria-label="답장" endActions={<button onClick={onSend}>보내기</button>} />);
+    await user.click(document.querySelector(".dds-text-area__actions")!);
+    expect(document.activeElement).toBe(screen.getByRole("textbox"));
+    await user.click(screen.getByRole("button"));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole("button"));
+  });
+
+  it("글자 수는 같은 줄에 서고 설명으로 이어진다", () => {
+    render(<TextArea aria-label="답장" showCount maxLength={500} defaultValue="가나다" endActions={<button>보내기</button>} />);
+    const count = screen.getByText("3/500");
+    expect(count.closest(".dds-text-area__actions")).toBeTruthy();
+    expect(screen.getByRole("textbox").getAttribute("aria-describedby")).toBe(count.id);
+  });
+});

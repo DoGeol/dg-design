@@ -1,0 +1,84 @@
+@layer dds {
+  .dds-image {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    /* 스켈레톤이 걷힌 자리의 색이 그림이 나타나는 동안 함께 옅어진다. 비치는 그림 뒤에는 남지 않는다. */
+    transition: background-color var(--dds-duration-base) var(--dds-easing-out);
+  }
+  .dds-image:is([data-state="loading"], [data-state="error"]) {
+    background-color: var(--dds-skeleton-base, var(--dds-color-bg-neutral-weak-hover));
+  }
+  .dds-image[data-state="error"] {
+    background-color: var(--dds-color-bg-neutral-weak);
+    transition: none;
+  }
+  /* 비율도 높이도 모르면 받기 전에는 자리가 없다. */
+  .dds-image:not([data-state="loaded"]) {
+    min-height: 1.5rem;
+  }
+
+  .dds-image__img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .dds-image--fit_cover > .dds-image__img {
+    object-fit: cover;
+  }
+  .dds-image--fit_contain > .dds-image__img {
+    object-fit: contain;
+  }
+  .dds-image[data-state="loading"] > .dds-image__img {
+    opacity: 0;
+  }
+  .dds-image[data-state="loaded"] > .dds-image__img {
+    transition: opacity var(--dds-duration-base) var(--dds-easing-out);
+  }
+  .dds-image[data-state="error"] > .dds-image__img {
+    display: none;
+  }
+
+  .dds-image__skeleton {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dds-image__fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--dds-dimension-x1);
+    container-type: size;
+    padding: var(--dds-dimension-x2);
+    box-sizing: border-box;
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+    text-align: center;
+  }
+  .dds-image__fallback > svg {
+    flex: none;
+  }
+  .dds-image__alt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  /* 섬네일처럼 작은 자리에는 글자가 들어가지 않는다. 이름은 aria-label로 남는다. */
+  @container (max-width: 6rem) or (max-height: 4rem) {
+    .dds-image__alt {
+      display: none;
+    }
+  }
+}

@@ -19,11 +19,15 @@
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
  * | `Tabs.Root` | `value` · `defaultValue` · `onValueChange` · `responsive` · `motion` · `size`(`small` · `medium` 기본) | `size="small"`은 데스크톱 32, 모바일 밀도에서는 `medium`. `responsive`: 이 px 이상에서 List 숨김 + 모든 Content 표시. 마우스나 손가락으로 고르면 밑줄이 옮겨 가고 새 내용이 옅게 나타난다. 키보드로는 바로 바뀐다. `motion="none"`이면 둘 다 끈다 |
+ * | | `lazy` · `countVariant`(`badge` 기본 · `text`) | `lazy`는 탭을 처음 열 때 그 내용을 그린다. 열기 전에는 서버 요청도 없다. 한 번 연 탭은 남아 입력하던 것을 지킨다 |
  * | `Tabs.List` | `aria-label` | `role="tablist"`. 이름을 준다 |
- * | `Tabs.Trigger` | `value`(필수) · `disabled` | 같은 `value`의 Content와 짝 |
+ * | `Tabs.Trigger` | `value`(필수) · `count` · `disabled` | 같은 `value`의 Content와 짝. `count`는 이름 뒤의 건수다. 100부터는 `99+`다. 0이면 숨기고 자리만 남긴다 |
  * | `Tabs.Content` | `value`(필수) | `role="tabpanel"`. 비활성은 `hidden` |
  *
  * `onValueChange`는 선택이 바뀔 때 한 번 불린다. 이미 선택된 탭을 다시 누르면 불리지 않는다.
+ *
+ * 건수는 `count`로 준다. 0부터 `99+`까지 폭이 같아 숫자가 생기고 늘고 사라져도 옆 탭이 밀리지 않는다. 아직 모르는 동안에도 `0`을 준다. 알림처럼 봐야 할 건수는 `badge`, 목록의 크기처럼 참고할 건수는 `text`를 쓴다.
+ * 패널마다 서버에서 받아 오면 `lazy`를 준다. 탭 값을 보고 직접 골라 그리면 돌아왔을 때 입력과 스크롤이 사라진다.
  *
  * 다른 탭에 고칠 칸이 있으면 탭 이름 뒤에 `AlertCircleIcon`을 `label`과 critical 색으로 보인다. `CriticalIcon`은 X 모양이라 탭 닫기로 보인다.
  * 없을 때도 `visibility: hidden`으로 자리를 둔다. 빼면 나타날 때 다음 탭이 밀린다.
@@ -58,6 +62,31 @@ export function BasicTabs() {
       <Tabs.Content value="basic">이름과 소개를 관리합니다.</Tabs.Content>
       <Tabs.Content value="contact">이메일과 전화번호를 관리합니다.</Tabs.Content>
       <Tabs.Content value="permission">권한을 관리합니다.</Tabs.Content>
+    </Tabs.Root>
+  );
+}
+
+/** 건수와 `lazy` — 탭을 처음 열 때 목록을 받아 온다 */
+function Messages({ filter }: { filter: string }) {
+  // 여기서 서버에 묻는다. lazy라 탭을 열기 전에는 불리지 않는다.
+  return <p>{filter === "all" ? "모든 알림" : "읽지 않은 알림"}</p>;
+}
+
+export function InboxTabs({ unread = 3 }: { unread?: number }) {
+  return (
+    <Tabs.Root defaultValue="all" lazy>
+      <Tabs.List aria-label="알림">
+        <Tabs.Trigger value="all">전체</Tabs.Trigger>
+        <Tabs.Trigger value="unread" count={unread}>
+          읽지 않음
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="all">
+        <Messages filter="all" />
+      </Tabs.Content>
+      <Tabs.Content value="unread">
+        <Messages filter="unread" />
+      </Tabs.Content>
     </Tabs.Root>
   );
 }
