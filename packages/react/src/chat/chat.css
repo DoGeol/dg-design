@@ -1,0 +1,263 @@
+@layer dds {
+  .dds-chat {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    color: var(--dds-color-fg-neutral);
+    font-size: var(--dds-font-size-body);
+    line-height: 1.5;
+  }
+  .dds-chat__log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* 읽던 자리는 use-chat-scroll이 지킨다. 브라우저도 함께 맞추면 두 번 움직인다. */
+    overflow-anchor: none;
+  }
+  .dds-chat__log:focus-visible {
+    outline: 2px solid var(--dds-color-stroke-focus-ring);
+    outline-offset: -2px;
+  }
+  .dds-chat__content {
+    /* 읽기용으로 숨긴 글자가 스크롤 상자 밖으로 새어 페이지를 늘리지 않게 가둔다. */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dds-dimension-x3_5);
+    padding: var(--dds-dimension-x4);
+  }
+
+  .dds-chat__message {
+    display: flex;
+    gap: var(--dds-dimension-x2);
+  }
+  .dds-chat__avatar {
+    flex: none;
+  }
+  .dds-chat__bubbles {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--dds-dimension-x1);
+    min-width: 0;
+    max-width: 40rem;
+  }
+  .dds-chat__message[data-side="end"] {
+    flex-direction: row-reverse;
+  }
+  .dds-chat__message[data-side="end"] > .dds-chat__bubbles {
+    align-items: flex-end;
+  }
+  .dds-chat__name {
+    font-size: var(--dds-font-size-t3);
+    line-height: var(--dds-line-height-t3);
+    font-weight: var(--dds-font-weight-semibold);
+  }
+
+  .dds-chat__row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--dds-dimension-x1_5);
+    /* 말풍선의 최대 폭은 줄의 폭에서 나온다. 내용만큼 줄어든 줄을 기준으로 삼으면 일찍 줄이 바뀐다. */
+    align-self: stretch;
+  }
+  .dds-chat__message[data-side="end"] .dds-chat__row {
+    flex-direction: row-reverse;
+  }
+  .dds-chat__bubble {
+    box-sizing: border-box;
+    min-width: 0;
+    /* 시각의 자리를 늘 비워 둔다. 도는 표시가 시각으로 바뀔 때 줄이 다시 나뉘지 않는다. */
+    max-width: calc(100% - 4.5rem);
+    padding: var(--dds-dimension-x2) var(--dds-dimension-x3);
+    border-radius: var(--dds-radius-r4);
+    background-color: var(--dds-color-bg-neutral-weak);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .dds-chat__message[data-side="end"] .dds-chat__bubble {
+    background-color: var(--dds-color-bg-brand-weak);
+  }
+  /* 말하는 쪽 모서리 하나만 좁다. 상대는 첫 말풍선의 위, 나는 마지막 말풍선의 아래. */
+  .dds-chat__message[data-side="start"] .dds-chat__row:not(.dds-chat__row ~ .dds-chat__row) > .dds-chat__bubble {
+    border-start-start-radius: var(--dds-radius-r1);
+  }
+  .dds-chat__message[data-side="end"] .dds-chat__row:not(:has(~ .dds-chat__row)) > .dds-chat__bubble {
+    border-end-end-radius: var(--dds-radius-r1);
+  }
+  /* 아직 가지 않은 글이다. 글자는 읽을 수 있게 둔다. */
+  .dds-chat__row[data-status="failed"] > .dds-chat__bubble {
+    background-color: color-mix(in srgb, var(--dds-color-bg-brand-weak) 50%, transparent);
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  .dds-chat__time {
+    flex: none;
+    font-size: var(--dds-font-size-t2);
+    line-height: var(--dds-line-height-t2);
+    color: var(--dds-color-fg-neutral-weak);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dds-chat__time > .dds-spinner {
+    display: block;
+    margin-block-end: calc((var(--dds-line-height-t2) - var(--dds-dimension-x3)) / 2);
+  }
+
+  .dds-chat__failed {
+    display: flex;
+    gap: var(--dds-dimension-x3);
+    padding-inline: var(--dds-dimension-x1);
+    color: var(--dds-color-fg-critical);
+    font-size: var(--dds-font-size-t2);
+    line-height: var(--dds-line-height-t2);
+  }
+  .dds-chat__action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dds-dimension-x1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--dds-radius-r1);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--dds-font-weight-medium);
+    cursor: pointer;
+  }
+  .dds-chat__action--delete {
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  .dds-chat__action > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  /* 보이는 크기는 글자만큼이고 누르는 자리는 더 넓다. 옆 버튼과는 겹치지 않는다. */
+  .dds-chat__action::before {
+    position: absolute;
+    inset-block: calc((100% - max(24px, var(--dds-size-touch-target))) / 2);
+    inset-inline: calc(var(--dds-dimension-x1_5) * -1);
+    content: "";
+  }
+  @media (hover: hover) {
+    .dds-chat__action:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .dds-chat__action:focus-visible {
+    outline: 2px solid var(--dds-color-stroke-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* 글자 위로 빛이 지나간다. 스켈레톤과 같은 박자다. */
+  .dds-chat__writing {
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  @supports (background-clip: text) {
+    .dds-chat__writing {
+      background: linear-gradient(
+          90deg,
+          var(--dds-color-fg-neutral-weak) 40%,
+          color-mix(in srgb, var(--dds-color-fg-neutral-weak) 35%, transparent) 50%,
+          var(--dds-color-fg-neutral-weak) 60%
+        )
+        0 / 250% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: dds-chat-writing 1.7s linear infinite;
+    }
+  }
+  @keyframes dds-chat-writing {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -20% 0;
+    }
+  }
+
+  .dds-chat__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--dds-dimension-x2_5);
+    color: var(--dds-color-fg-neutral-weak);
+    font-size: var(--dds-font-size-t2);
+    line-height: var(--dds-line-height-t2);
+    text-align: center;
+  }
+  .dds-chat__marker:not(.dds-chat__marker--variant_plain)::before,
+  .dds-chat__marker:not(.dds-chat__marker--variant_plain)::after {
+    content: "";
+    flex: 1;
+    min-width: var(--dds-dimension-x4);
+    border-top: 1px solid var(--dds-color-stroke-neutral-weak);
+  }
+  .dds-chat__marker--variant_new {
+    color: var(--dds-color-fg-brand);
+  }
+  .dds-chat__marker--variant_new:not(.dds-chat__marker--variant_plain)::before,
+  .dds-chat__marker--variant_new:not(.dds-chat__marker--variant_plain)::after {
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .dds-chat__jump {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--dds-dimension-x2_5);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition:
+      opacity var(--dds-duration-fast) var(--dds-easing-out),
+      visibility 0s;
+  }
+  .dds-chat__jump > * {
+    pointer-events: auto;
+    box-shadow: var(--dds-shadow-overlay);
+  }
+  .dds-chat__jump[data-state="closed"] {
+    visibility: hidden;
+    opacity: 0;
+    transition-delay: 0s, var(--dds-duration-fast);
+  }
+
+  .dds-chat__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dds-chat__writing {
+      background: none;
+      color: var(--dds-color-fg-neutral-weak);
+      animation: none;
+    }
+  }
+  /* 고대비 모드는 말풍선의 바탕을 지운다. */
+  @media (forced-colors: active) {
+    .dds-chat__bubble {
+      border: 1px solid CanvasText;
+    }
+    .dds-chat__writing {
+      background: none;
+      color: CanvasText;
+    }
+  }
+}

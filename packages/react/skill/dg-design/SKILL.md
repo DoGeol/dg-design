@@ -114,6 +114,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Button](references/button.md) | `@dg-design/react/button` | 누르면 바로 실행되는 행동 하나. 주 행동은 brand solid, 나머지는 neutral weak·outline·ghost. |
 | [Calendar · RangeCalendar](references/calendar.md) | `@dg-design/react/calendar` | 화면에 늘 펼쳐 두는 달력. 하루는 Calendar, 기간은 RangeCalendar. |
 | [Card](references/card.md) | `@dg-design/react/card` | 관련 내용을 테두리 있는 면으로 묶는 단순 컨테이너. 스타일만 있고 구조는 없다. |
+| [Chat](references/chat.md) | `@dg-design/react/chat` | 대화 화면 — 말풍선, 보낸 사람과 시각, 새 글을 따라가는 스크롤. |
 | [Checkbox](references/checkbox.md) | `@dg-design/react/checkbox` | 여러 항목 중 해당하는 것을 각각 켜고 끄는 체크박스. 부분 선택(indeterminate)을 지원한다. |
 | [Chip](references/chip.md) | `@dg-design/react/chip` | 사용자가 고른 값을 보여 주는 Chip(제거 가능)과 켜고 끄는 필터 FilterChip. |
 | [CodeBlock](references/code-block.md) | `@dg-design/react/code-block` | 가로 스크롤 가능한 코드 블록 영역과 상단 파일명 표시 및 클립보드 복사 기능을 제공하는 컴포넌트. |
