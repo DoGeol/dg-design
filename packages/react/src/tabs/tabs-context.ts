@@ -9,6 +9,9 @@ export interface TabsContextValue {
   responsive?: number;
   isWide?: boolean;
   size?: "small" | "medium";
+  countVariant?: "badge" | "text";
+  /** 연 적 없는 Content의 내용을 그리지 않는다. */
+  lazy?: boolean;
   /**
    * 포인터로 누른 선택인지. automatic 활성화는 focus에서 일어나 click보다 이르기 때문에
    * pointerdown에서 기록하고, click·pointercancel·keydown·목록 밖 pointerup에서 내린다. requested는 그 한 번에 이미 알린 값이다.

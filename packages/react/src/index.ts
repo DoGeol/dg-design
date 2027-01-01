@@ -29,10 +29,12 @@ export {
   AppShellNav,
   AppShellNavGroup,
   AppShellNavItem,
+  AppShellNavPending,
   AppShellRoot,
   type AppShellMessages,
   type AppShellNavGroupProps,
   type AppShellNavItemProps,
+  type AppShellNavPendingProps,
   type AppShellRootProps,
 } from "./app-shell/AppShell";
 export {
@@ -318,6 +320,7 @@ export {
   MoreVerticalIcon,
   RefreshIcon,
 } from "./icon/Icon";
+export { Image, type ImageProps } from "./image/Image";
 export { Kbd, type KbdProps } from "./kbd/Kbd";
 export {
   List,

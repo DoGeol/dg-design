@@ -79,7 +79,7 @@
     field-sizing: content;
     /* field-sizing은 rows를 무시한다(rows=3이 한 줄로 그려짐) — rows를 최소 높이로 되살린다. */
     min-height: calc(
-      var(--dds-text-area-min-rows) * 1lh + 2 * var(--dds-text-area-padding-block) + 2px
+      var(--dds-text-area-min-rows) * 1lh + 2 * var(--dds-text-area-padding-block) + var(--dds-text-area-border, 2px)
     );
   }
 
@@ -87,7 +87,7 @@
      테두리는 위아래 1px씩으로 셈한다(모바일 line은 1px 크게 잡히지만 잘리지 않는 쪽이다). */
   .dds-text-area--max-rows {
     max-height: calc(
-      var(--dds-text-area-max-rows) * 1lh + 2 * var(--dds-text-area-padding-block) + 2px
+      var(--dds-text-area-max-rows) * 1lh + 2 * var(--dds-text-area-padding-block) + var(--dds-text-area-border, 2px)
     );
     overflow-y: auto;
   }
@@ -187,8 +187,140 @@
     box-shadow: inset 0 -1px 0 0 var(--dds-color-stroke-critical);
   }
 
+  /* startActions·endActions일 때만 존재. 테두리와 상태는 바깥 상자가 맡고 안의 textarea는 크기만 갖는다
+     (TextField의 장식과 같은 구조). 비활성·읽기 전용·오류는 textarea의 것을 :has로 읽는다. */
+  .dds-text-area__box {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    color: var(--dds-color-fg-neutral);
+    background-color: var(--dds-color-bg-raised);
+    border: 1px solid var(--dds-color-stroke-field);
+    border-radius: var(--dds-radius-field);
+    box-shadow: var(--dds-shadow-raised);
+    transition:
+      border-color var(--dds-duration-fast) var(--dds-easing-out),
+      box-shadow var(--dds-duration-fast) var(--dds-easing-out);
+  }
+  .dds-text-area__box:has(> .dds-text-area--size_xsmall) {
+    border-radius: var(--dds-radius-field-xsmall);
+  }
+  .dds-text-area__box:has(> .dds-text-area--size_small) {
+    border-radius: var(--dds-radius-field-small);
+  }
+  .dds-text-area__box:has(> .dds-text-area--size_large) {
+    border-radius: var(--dds-radius-r3);
+  }
+  .dds-text-area__input {
+    /* 테두리는 바깥 상자에 있다. 줄 수로 셈하는 높이에서 뺀다. */
+    --dds-text-area-border: 0px;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+  }
+  .dds-text-area__input:not(.dds-text-area--resizable) {
+    resize: none;
+  }
+  .dds-text-area__input::placeholder {
+    color: var(--dds-color-fg-neutral-weak);
+  }
+  .dds-text-area__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x1);
+    padding: 0 var(--dds-dimension-x1_5) var(--dds-dimension-x1_5);
+    cursor: text;
+  }
+  .dds-text-area__actions > * {
+    cursor: auto;
+  }
+  .dds-text-area__actions-end {
+    display: flex;
+    align-items: center;
+    gap: var(--dds-dimension-x2);
+    margin-inline-start: auto;
+  }
+  .dds-text-area__actions .dds-text-area__count {
+    margin-top: 0;
+    padding-inline: var(--dds-dimension-x1_5);
+  }
+
+  .dds-text-area__box:where(
+      :not(:has(> .dds-text-area__input:is(:disabled, [disabled], [data-disabled], :read-only)))
+    ):hover {
+    box-shadow: var(--dds-shadow-raised-hover);
+  }
+  .dds-text-area__box:has(> .dds-text-area__input:read-only:where(:not(:disabled, [disabled], [data-disabled]))) {
+    background-color: var(--dds-color-bg-layer-base);
+    border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
+  }
+  .dds-text-area__box:has(> .dds-text-area__input:focus-visible) {
+    border-color: var(--dds-color-stroke-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-focus-ring), var(--dds-shadow-raised-hover);
+  }
+  .dds-text-area__box:has(> .dds-text-area__input[aria-invalid="true"]) {
+    border-color: var(--dds-color-stroke-critical);
+  }
+  .dds-text-area__box:has(> .dds-text-area__input[aria-invalid="true"]:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--dds-color-stroke-critical), var(--dds-shadow-raised-hover);
+  }
+  .dds-text-area__box:has(> .dds-text-area__input:is(:disabled, [disabled], [data-disabled])) {
+    border-color: var(--dds-color-stroke-neutral-weak);
+    box-shadow: none;
+    background-color: var(--dds-color-bg-disabled);
+    color: var(--dds-color-fg-disabled);
+  }
+  .dds-text-area__input:is(:disabled, [disabled], [data-disabled]) {
+    cursor: not-allowed;
+  }
+  .dds-text-area__input:is(:disabled, [disabled], [data-disabled])::placeholder,
+  .dds-text-area__input:is(:disabled, [disabled], [data-disabled]) ~ .dds-text-area__actions .dds-text-area__count {
+    color: var(--dds-color-fg-disabled);
+  }
+
+  [data-dds-density="mobile"] .dds-text-area__box--variant_box:not(
+      :has(> .dds-text-area__input:is(:disabled, [disabled], [data-disabled], :read-only))
+    ) {
+    background-color: var(--dds-color-bg-neutral-weak);
+  }
+  [data-dds-density="mobile"] .dds-text-area__box--variant_box:not(:has(> .dds-text-area__input:focus-visible)) {
+    box-shadow: none;
+  }
+  [data-dds-density="mobile"] .dds-text-area__box.dds-text-area__box--variant_line {
+    border-width: 0 0 1px;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  [data-dds-density="mobile"] .dds-text-area__box--variant_line > .dds-text-area__input,
+  [data-dds-density="mobile"] .dds-text-area__box--variant_line > .dds-text-area__actions {
+    padding-inline: 0;
+  }
+  [data-dds-density="mobile"] .dds-text-area__box--variant_line:where(
+      :not(:has(> .dds-text-area__input:is(:focus-visible, [aria-invalid="true"], :disabled, [data-disabled], :read-only)))
+    ) {
+    border-color: var(--dds-color-stroke-neutral);
+  }
+  [data-dds-density="mobile"] .dds-text-area__box.dds-text-area__box--variant_line:has(> .dds-text-area__input:focus-visible) {
+    box-shadow: inset 0 -1px 0 0 var(--dds-color-stroke-focus-ring);
+  }
+  [data-dds-density="mobile"] .dds-text-area__box.dds-text-area__box--variant_line:has(
+      > .dds-text-area__input[aria-invalid="true"]:focus-visible
+    ) {
+    box-shadow: inset 0 -1px 0 0 var(--dds-color-stroke-critical);
+  }
+
   /* 고대비 모드는 안쪽 그림자를 지워 1px 테두리 색만 남는다. */
   @media (forced-colors: active) {
+    .dds-text-area__box:has(> .dds-text-area__input:focus-visible),
     .dds-text-area:focus-visible {
       outline: var(--dds-dimension-x0_5) solid Highlight;
     }

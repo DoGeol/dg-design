@@ -24,6 +24,7 @@
 | `autoResize` | boolean | 입력량에 따라 높이가 늘어난다. `rows`가 최소 줄 수. 기본은 `rows` 높이 고정 + 넘치면 스크롤 |
 | `resizable` | boolean | 세로 손잡이. 기본 꺼짐(react 0.24.0부터). autoResize와 함께 주면 autoResize가 이긴다 |
 | `maxRows` | number | 최대 줄 수. autoResize 확장·손잡이 드래그 모두 여기서 멈추고 넘치면 스크롤 |
+| `startActions` · `endActions` | 노드 | 상자 안 아래쪽 줄의 앞과 끝. 파일 붙이기, 보내기. 주면 `className`·`style`이 바깥 상자로 간다 |
 | `showCount` | boolean | 글자 수 표시. `maxLength`가 있으면 "현재/최대". 켜면 wrapper가 생긴다 |
 | `value`·`defaultValue`·`onChange`·`rows`·`maxLength`·`name`·`disabled`·`readOnly` | textarea 표준 | |
 
@@ -32,12 +33,15 @@
 - `Field.Root` 안에 두면 라벨·설명·오류가 자동 연결된다. 밖에서는 `aria-label`.
 - 필수 입력은 `Field.Root required`로 표시한다. 라벨에 `*`가 붙고 textarea에 `required`가 전달된다.
 - 오류는 `Field.ErrorMessage`를 렌더하면 켜진다.
+- `endActions`에 버튼을 두어도 Enter는 줄을 바꾼다. Enter로 보내려면 `onKeyDown`에서 처리하고, 한글 조합 중(`event.nativeEvent.isComposing`)에는 보내지 않는다.
 - `showCount`의 글자 수는 보조 정보다. 제한 안내는 `Field.Description`에도 적는다.
 
 ## 예제
 
 ```tsx
+import { Button } from "@dg-design/react/button";
 import { Field } from "@dg-design/react/field";
+import { PlusIcon } from "@dg-design/react/icon";
 import { TextArea } from "@dg-design/react/text-area";
 import * as React from "react";
 
@@ -68,6 +72,42 @@ export function AutoResize() {
       <Field.Label>댓글</Field.Label>
       <TextArea autoResize rows={2} maxRows={6} placeholder="댓글을 남겨 보세요" />
     </Field.Root>
+  );
+}
+
+/** 답장 칸 — 한 줄에서 시작해 다섯 줄까지 늘어난다. 버튼은 상자 안에 있다 */
+export function ReplyBox({ onSend }: { onSend: (text: string) => void }) {
+  const [text, setText] = React.useState("");
+  const send = () => {
+    if (!text.trim()) return;
+    onSend(text.trim());
+    setText("");
+  };
+  return (
+    <TextArea
+      aria-label="답장"
+      placeholder="답장을 적어 주세요"
+      autoResize
+      rows={1}
+      maxRows={5}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        send();
+      }}
+      startActions={
+        <Button size="small" variant="ghost" intent="neutral" iconOnly aria-label="파일 붙이기">
+          <PlusIcon />
+        </Button>
+      }
+      endActions={
+        <Button size="small" disabled={!text.trim()} onClick={send}>
+          보내기
+        </Button>
+      }
+    />
   );
 }
 

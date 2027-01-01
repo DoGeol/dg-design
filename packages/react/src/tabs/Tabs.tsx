@@ -42,10 +42,14 @@ export interface TabsRootProps
   motion?: "auto" | "none";
   /** small은 데스크톱 32. 모바일 밀도에서는 medium으로 그린다. */
   size?: "small" | "medium";
+  /** 처음 열 때 그 탭의 내용을 그린다. 한 번 연 탭은 그대로 남아 입력하던 것을 지킨다. 기본은 모두 미리 그린다. */
+  lazy?: boolean;
+  /** Trigger `count`의 모양. badge(기본)는 회색 바탕, text는 옅은 숫자만. */
+  countVariant?: "badge" | "text";
 }
 
 export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, ref) => {
-  const { className, value, defaultValue, onValueChange, responsive, motion = "auto", size, children, style, ...rest } =
+  const { className, value, defaultValue, onValueChange, responsive, motion = "auto", size, lazy, countVariant, children, style, ...rest } =
     props;
 
   const handleChange = React.useCallback(
@@ -138,6 +142,8 @@ export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, 
       responsive,
       isWide,
       size,
+      lazy,
+      countVariant,
       pointerIntentRef,
       animateNextRef,
       requestedRef,
@@ -145,7 +151,7 @@ export const TabsRoot = React.forwardRef<HTMLDivElement, TabsRootProps>((props, 
       setFallbackTabStopId,
       indicator: indicatorWiring,
     }),
-    [current, selectValue, baseId, responsive, isWide, size, fallbackTabStopId, indicatorWiring],
+    [current, selectValue, baseId, responsive, isWide, size, lazy, countVariant, fallbackTabStopId, indicatorWiring],
   );
 
   const rootStyle: React.CSSProperties = {
@@ -289,10 +295,12 @@ TabsList.displayName = "Tabs.List";
 export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 같은 값의 Tabs.Content와 짝지어진다. */
   value: string;
+  /** 이름 뒤에 보일 건수. 0이면 숨기고 100부터는 `99+`다. 모양은 Root의 `countVariant`가 정한다. */
+  count?: number;
 }
 
 export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, value, disabled, onClick, onFocus, ...props }, ref) => {
+  ({ className, value, count = 0, disabled, onClick, onFocus, children, ...props }, ref) => {
     const context = useTabsContext("Tabs.Trigger");
     const selected = context.value === value;
     const id = triggerId(context.baseId, value);
@@ -337,7 +345,18 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
           // Safari는 버튼 클릭에 포커스를 주지 않아 focus 핸들러만으로는 부족하다.
           if (!event.defaultPrevented) context.setValue(value);
         }}
-      />
+      >
+        {children}
+        {count > 0 ? (
+          <>
+            {/* 이름과 숫자가 붙어 읽히지 않게 띄운다. 보이는 간격은 gap이 맡는다. */}
+            {" "}
+            <span className={clsx("dds-tabs__count", context.countVariant === "text" && "dds-tabs__count--variant_text")}>
+              {count > 99 ? "99+" : count}
+            </span>
+          </>
+        ) : null}
+      </button>
     );
   },
 );
@@ -349,10 +368,12 @@ export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, value, tabIndex, ...props }, ref) => {
+  ({ className, value, tabIndex, children, ...props }, ref) => {
     const context = useTabsContext("Tabs.Content");
     const selected = context.value === value;
     const isHidden = context.isWide ? false : !selected;
+    const [opened, setOpened] = React.useState(!isHidden);
+    if (!isHidden && !opened) setOpened(true);
     const contentRef = React.useRef<HTMLDivElement>(null);
     const setRef = React.useMemo(() => mergeRefs(ref, contentRef), [ref]);
     const { animateNextRef, isWide } = context;
@@ -389,7 +410,9 @@ export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
         hidden={isHidden}
         tabIndex={resolvedTabIndex}
         className={clsx("dds-tabs__content", className)}
-      />
+      >
+        {context.lazy && !opened ? null : children}
+      </div>
     );
   },
 );

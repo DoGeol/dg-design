@@ -8,6 +8,7 @@ import { Button } from "../button/Button";
 import { MenuIcon } from "../icon/menu-icon";
 import { devWarn } from "../internal/dev-warning";
 import { SheetBody, SheetClose, SheetContent, SheetOverlay, SheetRoot, SheetTitle, SheetToolbar, SheetTrigger } from "../sheet/Sheet";
+import { Spinner } from "../spinner/Spinner";
 
 /** app-shell.css의 `@media`와 같은 값이어야 한다. */
 const NARROW = "(max-width: 40rem)";
@@ -201,6 +202,22 @@ export const AppShellNavItem = React.forwardRef<HTMLAnchorElement, AppShellNavIt
 );
 AppShellNavItem.displayName = "AppShell.NavItem";
 
+export interface AppShellNavPendingProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
+  /** 이 메뉴로 옮겨 가는 중인가. Next.js면 `useLinkStatus().pending`이다. */
+  pending: boolean;
+}
+
+/** 누른 메뉴의 화면이 뜰 때까지 도는 표시. `NavItem` 안에 둔다. 0.1초 안에 끝나면 보이지 않는다. */
+export const AppShellNavPending = React.forwardRef<HTMLSpanElement, AppShellNavPendingProps>(
+  ({ pending, className, ...props }, ref) =>
+    pending ? (
+      <span ref={ref} className={clsx("dds-app-shell__nav-pending", className)} {...props}>
+        <Spinner size="small" />
+      </span>
+    ) : null,
+);
+AppShellNavPending.displayName = "AppShell.NavPending";
+
 /** 본문. id는 `Root`의 `mainId`가 정한다. */
 export const AppShellMain = React.forwardRef<HTMLElement, Omit<React.HTMLAttributes<HTMLElement>, "id">>(({ className, ...props }, ref) => {
   const { mainId } = useAppShell("Main");
@@ -214,5 +231,6 @@ export const AppShell = {
   Nav: AppShellNav,
   NavGroup: AppShellNavGroup,
   NavItem: AppShellNavItem,
+  NavPending: AppShellNavPending,
   Main: AppShellMain,
 };

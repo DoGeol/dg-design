@@ -604,3 +604,44 @@ describe("Tabs 가로 스크롤", () => {
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 });
+
+describe("Tabs lazy·count", () => {
+  it("lazy는 처음 열 때 내용을 그리고, 떠나도 입력하던 것을 지킨다", async () => {
+    const user = userEvent.setup();
+    render(<Basic lazy />);
+    expect(screen.queryByLabelText("메모")).toBeNull();
+    // 패널 자체는 있어야 탭의 aria-controls가 가리킬 곳이 있다.
+    expect(document.getElementById(tab("둘째").getAttribute("aria-controls")!)).toBeTruthy();
+
+    await user.click(tab("둘째"));
+    await user.type(memo(), "남는 글");
+    await user.click(tab("첫째"));
+    expect(memo().value).toBe("남는 글");
+    expect(screen.queryByText("셋째 패널")).toBeNull();
+  });
+
+  it("lazy가 없으면 모두 미리 그린다", () => {
+    render(<Basic />);
+    expect(screen.getByText("셋째 패널")).toBeTruthy();
+  });
+
+  it("count는 0이면 숨기고 100부터 99+로 줄이며, 이름과 띄어 읽힌다", () => {
+    const Counted = ({ n }: { n?: number }) => (
+      <Tabs.Root defaultValue="a">
+        <Tabs.List>
+          <Tabs.Trigger value="a" count={n}>읽지 않음</Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
+    );
+    const { rerender } = render(<Counted n={3} />);
+    expect(tab("읽지 않음 3")).toBeTruthy();
+    rerender(<Counted n={99} />);
+    expect(tab("읽지 않음 99")).toBeTruthy();
+    rerender(<Counted n={100} />);
+    expect(tab("읽지 않음 99+")).toBeTruthy();
+    rerender(<Counted n={0} />);
+    expect(tab("읽지 않음")).toBeTruthy();
+    rerender(<Counted />);
+    expect(tab("읽지 않음")).toBeTruthy();
+  });
+});

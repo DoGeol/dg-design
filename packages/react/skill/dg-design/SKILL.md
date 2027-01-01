@@ -132,6 +132,7 @@ pnpm add @dg-design/react @dg-design/tokens
 | [Heading](references/heading.md) | `@dg-design/react/heading` | 페이지·묶음·카드의 제목 줄 — 제목, 건수, 설명과 오른쪽 행동. |
 | [HoverCard](references/hover-card.md) | `@dg-design/react/hover-card` | 링크 위에 마우스를 올리면 뜨는 미리보기 카드 — 마우스 사용자를 위한 보조 정보. |
 | [Icon](references/icon.md) | `@dg-design/react/icon` | 24 grid 기반 자체 SVG 아이콘 소수 세트 (50종). |
+| [Image](references/image.md) | `@dg-design/react/image` | 자리를 먼저 잡고, 받는 동안의 스켈레톤과 받지 못했을 때의 모습을 맡는 그림. |
 | [Kbd](references/kbd.md) | `@dg-design/react/kbd` | 눌러야 할 키나 단축키를 글자로 보여 주는 표시. |
 | [useListMotion](references/list-motion.md) | `@dg-design/react/list-motion` | 직접 만든 목록이나 칩 묶음에서 항목이 늘고 줄 때 움직임을 주는 훅. 지운 것은 옅어지고 나머지는 새 자리로 옮긴다. |
 | [List](references/list.md) | `@dg-design/react/list` | 제목 + 메타 + 행 동작으로 이루어진 객체 목록. 행 전체가 주 행동, 보조 행동은 Trailing. |

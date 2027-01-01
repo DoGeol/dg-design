@@ -96,6 +96,36 @@ export const NoHeader: StoryObj<typeof meta> = {
   ),
 };
 
+/** 누른 메뉴의 화면이 뜨기를 기다리는 모습. 건수가 있는 줄과 없는 줄, 아이콘 메뉴. */
+export const PendingStateMatrix: StoryObj<typeof meta> = {
+  name: "Pending state matrix",
+  render: () => (
+    <div style={{ display: "grid", gap: 24, padding: 24 }}>
+      <AppShell.Root mainId="pending-list" style={{ minHeight: 0 }}>
+        <AppShell.Nav aria-label="목록 메뉴" style={{ height: "auto" }}>
+          <AppShell.NavGroup label="운영">
+            <AppShell.NavItem href="#a" current>홈</AppShell.NavItem>
+            <AppShell.NavItem href="#b">승인 요청<AppShell.NavPending pending /></AppShell.NavItem>
+            <AppShell.NavItem href="#c">문의<Badge size="small" style={{ marginInlineStart: "auto" }}>12</Badge><AppShell.NavPending pending /></AppShell.NavItem>
+            <AppShell.NavItem href="#d">알림<Badge size="small" style={{ marginInlineStart: "auto" }}>12</Badge><AppShell.NavPending pending={false} /></AppShell.NavItem>
+          </AppShell.NavGroup>
+        </AppShell.Nav>
+        <Page title="홈" rows={2} />
+      </AppShell.Root>
+      <AppShell.Root menu="icon" mainId="pending-icon" style={{ minHeight: 0 }}>
+        <AppShell.Nav aria-label="아이콘 메뉴" style={{ height: "auto" }}>
+          <AppShell.NavGroup>
+            {TABS.map(([item, Icon], index) => (
+              <AppShell.NavItem key={item} href="#a" current={index === 0}><Icon />{item}<AppShell.NavPending pending={index === 2} /></AppShell.NavItem>
+            ))}
+          </AppShell.NavGroup>
+        </AppShell.Nav>
+        <Page title="홈" rows={2} />
+      </AppShell.Root>
+    </div>
+  ),
+};
+
 export const StateMatrix: StoryObj<typeof meta> = {
   name: "State matrix",
   render: () => (

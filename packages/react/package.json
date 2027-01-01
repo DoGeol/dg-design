@@ -133,6 +133,10 @@
       "types": "./dist/icon/Icon.d.ts",
       "default": "./dist/icon/Icon.js"
     },
+    "./image": {
+      "types": "./dist/image/Image.d.ts",
+      "default": "./dist/image/Image.js"
+    },
     "./kbd": {
       "types": "./dist/kbd/Kbd.d.ts",
       "default": "./dist/kbd/Kbd.js"

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Field, TextArea } from "@dg-design/react";
+import { Button, Field, PlusIcon, TextArea } from "@dg-design/react";
 import * as React from "react";
 
 import { Caption, DensityColumns } from "./new-kinds-frame";
@@ -170,5 +170,42 @@ export const VariantStateMatrix: StoryObj<typeof meta> = {
         ))
       }
     </DensityColumns>
+  ),
+};
+
+const actions = (disabled = false) => ({
+  startActions: <Button size="small" variant="ghost" intent="neutral" iconOnly aria-label="파일 붙이기" disabled={disabled}><PlusIcon /></Button>,
+  endActions: <Button size="small" disabled={disabled}>보내기</Button>,
+});
+
+/** 상자 안 아래쪽 버튼. 크기, 상태, 모바일의 box·line. */
+export const ActionsStateMatrix: StoryObj<typeof meta> = {
+  name: "Actions state matrix",
+  render: () => (
+    <DensityColumns>
+      {() => (
+        <div style={{ display: "grid", gap: 12 }}>
+          {(["xsmall", "small", "medium", "large"] as const).map((size) => (
+            <TextArea key={size} size={size} rows={2} aria-label={size} placeholder={`답장을 적어 주세요 (${size})`} {...actions()} />
+          ))}
+          <TextArea rows={2} aria-label="글자 수" showCount maxLength={500} defaultValue="처리되면 문자로 알려 드리겠습니다." {...actions()} />
+          <TextArea rows={2} aria-label="오류" aria-invalid defaultValue="너무 짧습니다" {...actions()} />
+          <TextArea rows={2} aria-label="비활성" disabled showCount maxLength={500} placeholder="닫힌 문의입니다" {...actions(true)} />
+          <TextArea rows={2} aria-label="읽기 전용" readOnly defaultValue="보내는 중입니다" {...actions(true)} />
+          {(["box", "line"] as const).map((variant) => (
+            <TextArea key={variant} variant={variant} rows={2} aria-label={variant} placeholder={variant} {...actions()} />
+          ))}
+        </div>
+      )}
+    </DensityColumns>
+  ),
+};
+
+/** 보내기 버튼이 있는 답장 칸. 한 줄에서 시작해 다섯 줄까지 늘어난다. */
+export const Composer: StoryObj<typeof meta> = {
+  render: () => (
+    <div style={{ padding: 24, width: 360 }}>
+      <TextArea aria-label="답장" placeholder="답장을 적어 주세요" autoResize rows={1} maxRows={5} {...actions()} />
+    </div>
   ),
 };

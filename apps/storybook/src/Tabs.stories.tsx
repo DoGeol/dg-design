@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Field, Tabs, TextField } from "@dg-design/react";
 import * as React from "react";
 
+import { Caption, DensityColumns } from "./new-kinds-frame";
+
 // RadioGroup과 같은 이유로 component를 지정하지 않는다 — barrel엔 Tabs 객체 하나뿐이라
 // 개별 compound의 컴포넌트 타입에 이름을 붙일 수 없다(TS4023). 모든 스토리가 render를 쓴다.
 const meta = {
@@ -139,6 +141,64 @@ export const StateMatrix: StoryObj<typeof meta> = {
       </Tabs.Root>
     </div>
   ),
+};
+
+const Drawn = ({ name }: { name: string }) => {
+  const [at] = React.useState(() => new Date().toLocaleTimeString("ko"));
+  return <p>{name}: {at}에 처음 그렸습니다</p>;
+};
+function LazyDemoView() {
+  const [count, setCount] = React.useState(3);
+  return (
+    <div style={{ padding: 24, maxWidth: 420, display: "grid", gap: 16 }}>
+      <Tabs.Root defaultValue="all" lazy>
+        <Tabs.List aria-label="알림">
+          <Tabs.Trigger value="all">전체</Tabs.Trigger>
+          <Tabs.Trigger value="unread" count={count}>읽지 않음</Tabs.Trigger>
+          <Tabs.Trigger value="me">나에게</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="all"><Drawn name="전체" /></Tabs.Content>
+        <Tabs.Content value="unread"><Drawn name="읽지 않음" /></Tabs.Content>
+        <Tabs.Content value="me"><Drawn name="나에게" /></Tabs.Content>
+      </Tabs.Root>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" onClick={() => setCount((n) => n + 1)}>한 건 더</button>
+        <button type="button" onClick={() => setCount(0)}>모두 읽음</button>
+      </div>
+    </div>
+  );
+}
+
+/** 이름 뒤의 건수. 두 모양과 크기, 비활성, 0(숨김), 100 이상. */
+export const CountStateMatrix: StoryObj<typeof meta> = {
+  name: "Count state matrix",
+  render: () => (
+    <DensityColumns>
+      {() =>
+        (["badge", "text"] as const).map((countVariant) => (
+          <React.Fragment key={countVariant}>
+            <Caption>{countVariant}</Caption>
+            {(["medium", "small"] as const).map((size) => (
+              <Tabs.Root key={size} defaultValue="unread" size={size} countVariant={countVariant} style={{ marginBottom: 16 }}>
+                <Tabs.List aria-label={`${countVariant} ${size}`}>
+                  <Tabs.Trigger value="all" count={128}>전체</Tabs.Trigger>
+                  <Tabs.Trigger value="unread" count={3}>읽지 않음</Tabs.Trigger>
+                  <Tabs.Trigger value="none" count={0}>나에게</Tabs.Trigger>
+                  <Tabs.Trigger value="off" count={12} disabled>보관</Tabs.Trigger>
+                </Tabs.List>
+              </Tabs.Root>
+            ))}
+          </React.Fragment>
+        ))
+      }
+    </DensityColumns>
+  ),
+};
+
+/** 처음 열 때 내용을 그린다. 그린 때를 적어 두어 다시 열어도 그대로인지 본다. */
+export const LazyDemo: StoryObj<typeof meta> = {
+  name: "Lazy demo",
+  render: () => <LazyDemoView />,
 };
 
 export const Responsive: StoryObj<typeof meta> = {
