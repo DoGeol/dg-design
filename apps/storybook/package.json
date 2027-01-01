@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
+    "phone": "vite preview --outDir storybook-static --host --port 4180 --strictPort",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

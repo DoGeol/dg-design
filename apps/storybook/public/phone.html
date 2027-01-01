@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>휴대폰 확인 목록</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5dade, #3a4148); --sub: light-dark(#566069, #a5afb8); --on: light-dark(#0b7a70, #4cc4b6); --bad: light-dark(#b3261e, #ff8f86); }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 40rem; padding: 20px max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); font: 16px/1.5 system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.3; }
+  h2 { margin: 36px 0 0; font-size: 19px; }
+  h3 { margin: 0; font-size: 17px; }
+  p, ol { margin: 6px 0 0; }
+  ol { padding-left: 1.3em; }
+  .sub { color: var(--sub); font-size: 15px; }
+  article { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  a, button, label.pick { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; background: none; color: inherit; font: inherit; text-decoration: none; }
+  a { border-color: var(--on); color: var(--on); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  label.pick input { margin: 0 8px 0 0; }
+  label.pick:has(:checked) { border-color: currentColor; font-weight: 600; }
+  label.ok:has(:checked) { color: var(--on); }
+  label.bad:has(:checked) { color: var(--bad); }
+  textarea { display: block; width: 100%; min-height: 72px; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: none; color: inherit; font: inherit; }
+  article:not(:has(.bad :checked)) textarea { display: none; }
+  footer { position: fixed; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 16px; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: Canvas; }
+</style>
+</head>
+<body>
+<h1>휴대폰 확인 목록</h1>
+<p>자동 시험으로 볼 수 없는 것만 모았습니다. <b>열기</b>를 누르고, 본 다음 뒤로 돌아와 고르세요. 고른 것은 이 휴대폰에 남습니다.</p>
+<p class="sub">모두 안 해도 됩니다. 앞의 묶음일수록 먼저 볼 것입니다. 다 보면 맨 아래 “결과 복사”를 눌러 붙여 넣어 주세요.</p>
+<main></main>
+<footer><span role="status"></span><button type="button">결과 복사</button></footer>
+<script>
+// [이름, 스토리, [할 일], 맞는 모습, 덧붙일 globals]
+const GROUPS = [
+  ["화면 키보드", "", [
+    ["아래에서 올라온 창의 긴 폼", "sheet--long-form-demo", ["버튼 줄을 옆으로 밀어 “bottom 폼 열기”를 누른다", "아래쪽 “항목 9”쯤의 칸을 눌러 키보드를 띄운다", "키보드를 내린다"], "치는 칸과 저장 버튼이 키보드 위에 보인다. 키보드를 내리면 창이 제자리로 돌아온다"],
+    ["가운데 창의 긴 폼", "dialog--titled-form-demo", ["“폼 열기”를 누르고 아래쪽 칸을 누른다", "뒤로 와서 “전체 화면 폼 열기”로 한 번 더 한다"], "치는 칸과 저장 버튼이 키보드에 가리지 않는다"],
+    ["검색되는 고르기 창", "select--search-demo", ["“담당자”를 누른다", "검색 칸에 “플랫폼”을 친다"], "키보드가 떠도 검색 칸과 걸러진 이름이 보인다. 이름을 누르면 바로 골라진다"],
+    ["명령 찾기", "command--functional-demo", ["“찾기”를 누른다"], "키보드가 저절로 뜨고 입력 칸이 가리지 않는다. 안 뜨면 이상함에 적는다"],
+    ["시각 목록", "timefield--functional-demo", ["“시작” 칸을 누른다", "목록을 위아래로 밀고 하나를 누른다"], "목록이 칸 바로 아래나 위에 붙어 있고 키보드에 가리지 않는다"],
+    ["숫자 칸을 고치고 바로 저장", "numberfield--form-demo", ["금액을 지우고 5000을 친다", "키보드를 내리지 않고 바로 “저장”을 누른다"], "아래 네모에 5000이 나온다. 전 값 1234가 나오면 이상함"],
+    ["대화 입력", "chat--conversation", ["글 칸을 눌러 두 줄을 치고 “보내기”를 누른다", "지난 글로 올라간 뒤 “글 받기”를 누른다"], "글 칸이 키보드 바로 위에 있다. 보낸 글이 보인다. 올라가 있을 때는 새 글이 와도 자리가 튀지 않는다"],
+  ]],
+  ["손가락으로 끌기", "", [
+    ["보드의 카드 옮기기", "sortable--board", ["카드 왼쪽 점 여섯 개를 누른 채 오른쪽 칸으로 끈다", "화면 오른쪽 끝에 잠깐 머문다"], "카드가 옆 칸 위로 지나간다. 끝에 머물면 옆으로 저절로 넘어간다. 끄는 동안 페이지는 움직이지 않는다"],
+    ["긴 목록의 순서 바꾸기", "sortable--long-list", ["“항목 1”의 점 여섯 개를 누른 채 아래 끝으로 끈다"], "끝에 닿으면 목록이 저절로 내려간다. 놓은 자리에 들어간다"],
+    ["창을 끌어서 닫기", "sheet--drag-demo", ["창을 열고 위쪽 손잡이를 조금만 내렸다 놓는다", "이번에는 빠르게 쓸어내린다"], "조금 내리면 돌아오고, 쓸어내리면 닫힌다. 움직임이 끊기지 않는다"],
+    ["달력 위에서 세로로 밀기", "calendar--functional-demo", ["날짜 위에 손가락을 대고 페이지를 위로 민다"], "페이지만 움직이고 날짜가 골라지지 않는다"],
+    ["차트에서 구간 고르기", "chart-range--functional-demo", ["“일별 매출” 그림의 왼쪽을 한 번, 오른쪽을 한 번 누른다", "그림 위에서 세로로 민다"], "첫 번째를 누르면 “끝을 누르세요”가 손가락에 가리지 않고 보인다. 두 번째에 구간이 칠해지고 합계가 바뀐다. 세로로 밀면 페이지가 움직인다"],
+    ["겹친 알림", "toast-stack--functional-demo", ["“알림”과 “긴 알림”을 번갈아 세 번 누른다", "겹친 알림을 한 번 두드린다", "맨 앞의 것을 옆으로 민다"], "겹친 것이 여러 개인 줄 알아볼 수 있다. 두드리면 펴지고, 밀면 닫힌다. 움직임이 끊기지 않는다"],
+  ]],
+  ["표", "", [
+    ["좁은 화면의 목록", "datatable-rows--list-demo", ["줄 하나를 누른다", "“상태 필터”와 “정렬”을 눌러 하나씩 고른다"], "누른 주문이 위의 “연 주문”에 나온다. 고르는 창이 아래에서 올라오고, 고르면 목록이 바뀐다"],
+    ["표 안에서 스크롤", "datatable-rows--open-in-scroll", ["표를 세로와 가로로 밀어 본다", "줄 하나를 누른다"], "머리글이 위에 붙어 있다. 표 끝까지 가면 페이지가 이어서 움직인다. 밀기만 했는데 줄이 열리지 않는다"],
+    ["펼친 줄", "datatable-columns--expand", ["1001 왼쪽 화살표를 눌러 펼친다", "표를 옆으로 민다"], "펼친 내용이 화면 폭 안에 머문다"],
+    ["스프레드시트", "spreadsheet--functional-demo", ["칸을 한 번 눌러 고르고, 다시 눌러 글자를 친다", "고른 칸 모서리의 동그라미를 끌어 범위를 넓힌다", "한 손가락으로 민다"], "치는 칸이 키보드에 가리지 않는다. 한글이 깨지지 않는다. 밀 때는 고른 칸이 그대로다"],
+  ]],
+  ["화면 틀과 메뉴", "", [
+    ["아래 탭과 홈 막대", "appshell--icons", ["페이지를 끝까지 내린다", "아래 탭 네 개를 눌러 본다"], "탭이 아이폰의 홈 막대와 겹치지 않는다. 마지막 줄이 탭에 가리지 않는다"],
+    ["옆에서 나오는 메뉴", "appshell--list", ["왼쪽 위 줄 세 개를 누른다", "항목 하나를 누른다"], "메뉴 위아래가 시계와 홈 막대에 가리지 않는다"],
+    ["메뉴 속 메뉴", "dropdownmenu--sub-menu-demo", ["“문서 메뉴” → “이동” → “폴더 3”을 누른다"], "한 번씩만 눌러 끝까지 간다. 중간에 닫히지 않는다"],
+    ["색 고르기", "colorfield--form-demo", ["빨간 네모를 누르고 색을 바꾼다"], "휴대폰의 색 고르기 창이 뜨고 고른 색이 칸에 들어간다"],
+    ["어두운 화면의 입력 칸", "textfield--state-matrix-story", ["밖이나 밝은 곳에서 본다"], "칸의 네 변이 모두 보인다", ";theme:dark"],
+    ["목록이 늘고 주는 움직임", "list-motion--functional-demo", ["“둘째에 더하기”와 “둘째 지우기”를 빠르게 여러 번 누른다"], "끊기거나 겹쳐 보이지 않는다"],
+  ]],
+  ["화면 낭독기", "아이폰은 설정 › 손쉬운 사용 › VoiceOver, 안드로이드는 TalkBack을 켜고 봅니다. 켜면 두 번 두드려야 눌립니다.", [
+    ["삭제 확인 창", "dialog--confirm-demo", ["“프로젝트 삭제”를 누른다"], "창이 열리며 제목과 “삭제하면 되돌릴 수 없습니다”를 읽는다"],
+    ["진행이 바뀌는 알림", "toast--update-demo", ["“올리기”를 누르고 “완료로 갱신”을 누른다"], "“파일을 올렸습니다”를 읽는다"],
+    ["검색되는 고르기 창", "select--search-demo", ["“담당자”를 열고 “플랫폼”을 친 뒤 목록으로 옮긴다"], "이름과 골라졌는지를 읽는다"],
+    ["달 옮기기", "calendar--functional-demo", ["다음 달 화살표를 누른다"], "“2026년 10월”을 한 번만 읽는다"],
+    ["순서 바꾸기", "sortable--long-list", ["“항목 2”의 아래 화살표를 누른다"], "옮긴 자리(몇 번째)를 읽는다"],
+    ["좁은 표", "datatable-rows--list-demo", ["첫 줄부터 차례로 넘긴다"], "표로 읽고, 값마다 어느 열인지 알 수 있다. 화살표 버튼은 “1001 열기”처럼 읽는다"],
+    ["늘고 준 값", "stat--playground", ["숫자와 아래 초록 글자를 넘긴다"], "“12.4% 증가”까지 읽는다"],
+  ]],
+];
+
+const KEY = "dds-phone-check";
+let saved = {};
+// 사생활 보호 모드에서는 저장이 막힌다. 그래도 목록은 쓸 수 있어야 한다.
+try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+const el = (tag, props, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
+const all = GROUPS.flatMap(([group, , items]) => items.map((item) => ({ group, item, id: `${group}/${item[0]}` })));
+const count = () => { document.querySelector("footer span").textContent = `${all.filter(({ id }) => saved[id]?.pick).length} / ${all.length}`; };
+
+const main = document.querySelector("main");
+for (const [group, note, items] of GROUPS) {
+  main.append(el("h2", {}, group));
+  if (note) main.append(el("p", { className: "sub" }, note));
+  for (const [name, story, steps, expected, globals = ""] of items) {
+    const id = `${group}/${name}`;
+    const memo = el("textarea", { value: saved[id]?.memo ?? "", placeholder: "무엇이 이상했나요?", ariaLabel: `${name}: 이상한 점`, oninput: () => { saved[id].memo = memo.value; save(); } });
+    const pick = (value, text, className) => el("label", { className: `pick ${className}` },
+      el("input", { type: "radio", name: id, checked: saved[id]?.pick === value, onchange: () => { saved[id] = { pick: value, memo: memo.value }; save(); count(); } }), text);
+    main.append(el("article", {},
+      el("h3", {}, name),
+      el("ol", {}, ...steps.map((step) => el("li", {}, step))),
+      el("p", {}, el("b", {}, "맞는 모습 "), expected),
+      el("div", { className: "row" },
+        el("a", { href: `/iframe.html?id=${story}&viewMode=story&globals=density:mobile${globals}` }, "열기"),
+        pick("맞음", "맞음", "ok"), pick("이상함", "이상함", "bad")),
+      memo));
+  }
+}
+count();
+
+document.querySelector("footer button").onclick = (event) => {
+  const lines = all.filter(({ id }) => saved[id]?.pick).map(({ id }) => `- ${saved[id].pick} | ${id}${saved[id].pick === "이상함" && saved[id].memo ? ` | ${saved[id].memo}` : ""}`);
+  const text = [`휴대폰 확인 결과 ${lines.length}/${all.length}`, navigator.userAgent, ...lines].join("\n");
+  // http 주소에서는 navigator.clipboard가 없다.
+  const box = el("textarea", { value: text, readOnly: true });
+  box.style.cssText = "position:fixed;opacity:0";
+  document.body.append(box);
+  box.select();
+  const copied = document.execCommand("copy");
+  box.remove();
+  event.target.textContent = copied ? "복사했습니다" : "복사하지 못했습니다";
+};
+</script>
+</body>
+</html>
