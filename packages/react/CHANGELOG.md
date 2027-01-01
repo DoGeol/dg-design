@@ -1,5 +1,19 @@
 # @dg-design/react
 
+## 0.46.0
+
+### Minor Changes
+
+- a2e245c: DataTable에 `matchText`를 더했다. 글자 필터가 맞는지 보는 방법을 바꾼다. `@dg-design/toolkit/hangul`의 `matches`를 그대로 주면 초성과 한/영을 잘못 놓고 친 말로도 찾는다
+  
+  - `react`는 `toolkit`에 의존하지 않는다. 쓰는 앱만 설치한다
+  - Select·MultiSelect·Command의 `filter`에 초성 검색을 잇는 예제를 안내에 더했다
+
+### Patch Changes
+
+- 54dd499: 부품의 CSS가 안에 쓴 부품의 CSS보다 늘 뒤에 실리게 했다. 명시도가 같은 규칙이 부딪치면 바깥 부품이 이긴다. 지금 화면의 모양은 바뀌지 않는다
+- 409ac58: Safari에서 DataTable의 펼친 행이 표보다 8px 넓어 좁은 목록이 옆으로 밀리던 것을 고쳤다. 0.45.1에서 생긴 문제다
+
 ## 0.45.1
 
 ### Patch Changes
