@@ -93,6 +93,19 @@ describe("DataTable model", () => {
     expect(processRows(turkish, [column], null, { v: "ı" }, "en")).toHaveLength(0);
   });
 
+  it("글자 필터가 맞는지 보는 방법을 바꿔도 고르는 필터는 그대로다", () => {
+    const matchText = vi.fn((text: string, query: string) => text.startsWith(query));
+    const filtered = (filters: Record<string, string>) => processRows(rows, columns, null, filters, undefined, matchText).map((row) => row.name);
+    const initial = rows[0]!.name[0]!;
+    expect(filtered({ name: initial })).toEqual(rows.filter((row) => row.name.startsWith(initial)).map((row) => row.name));
+    // 대소문자를 바꾸지 않고 친 그대로 준다.
+    expect(matchText).toHaveBeenCalledWith(rows[0]!.name, initial);
+
+    // 렌더마다 새 함수를 줘도 글자 필터가 걸려 있지 않으면 다시 거르지 않는다.
+    expect(rowDependencies(columns, null, {}, matchText)).toEqual([]);
+    expect(rowDependencies(columns, null, { name: "a" }, matchText)).not.toEqual(rowDependencies(columns, null, { name: "a" }));
+  });
+
   it("결과를 바꾸는 열 속성만 의존성으로 뽑는다", () => {
     const make = (extra?: Partial<DataColumn<Row>>) =>
       [{ field: "name", header: "Name", sortable: true, filter: "text", cell: () => null, ...extra }, columns[1]!] as DataColumn<Row>[];

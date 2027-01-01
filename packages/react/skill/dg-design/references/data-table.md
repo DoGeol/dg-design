@@ -103,6 +103,7 @@
 | `selectable` | boolean | 체크박스 열. `selectedKeys`·`defaultSelectedKeys`·`onSelectedKeysChange` |
 | `sort` · `defaultSort` · `onSortChange` | `{ id, direction: "asc" \| "desc" } \| null` | |
 | `filters` · `defaultFilters` · `onFiltersChange` | `Record<열 id, 검색어>` | 걸린 열만 담긴다. 모두 지우려면 `{}` |
+| `matchText` | `(text, query) => boolean` | 글자 필터가 맞는지 보는 방법. 기본은 대소문자를 가리지 않고 들어 있는지 본다. 초성으로 찾게 하려면 `@dg-design/toolkit/hangul`의 `matches`를 그대로 준다(아래 `ChoseongFilter` 예제). `manual`에서는 쓰지 않는다 |
 | `manual` | boolean | `data`가 이미 정렬·필터된 현재 페이지다. 표가 다시 정렬·필터하지 않는다 |
 | `totalCount` | number | `manual`일 때 현재 필터에 맞는 전체 건수. 생략하면 건수를 보이지도 알리지도 않는다 |
 | `loading` | `boolean` \| `"skeleton"` | 표에 `aria-busy`를 단다. 위 "불러오는 중의 두 모양" |
@@ -144,6 +145,7 @@ import { SearchIcon } from "@dg-design/react/icon";
 import { DropdownMenu } from "@dg-design/react/dropdown-menu";
 import { Select } from "@dg-design/react/select";
 import { TextField } from "@dg-design/react/text-field";
+import { matches } from "@dg-design/toolkit/hangul";
 import * as React from "react";
 
 type Project = { id: string; name: string; owner: string; tasks: number; status: "active" | "idle" };
@@ -172,6 +174,11 @@ const columns: DataColumn<Project>[] = [
 /** 열 배열로 정의 — 정렬·텍스트 필터, 숫자 열은 end 정렬 */
 export function SortableAndFilterable() {
   return <DataTable data={projects} rowKey="id" caption="프로젝트 목록" columns={columns} defaultSort={{ id: "name", direction: "asc" }} />;
+}
+
+/** 초성으로도 찾기 — 이름 필터에 "ㅈㄱㅅ"을 치면 "접근성 점검"이 남는다. `pnpm add @dg-design/toolkit` */
+export function ChoseongFilter() {
+  return <DataTable data={projects} rowKey="id" caption="초성으로 찾는 프로젝트" columns={columns} matchText={matches} />;
 }
 
 const STATUS = { active: "진행 중", idle: "대기" };

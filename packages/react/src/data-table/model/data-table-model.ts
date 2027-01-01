@@ -45,6 +45,9 @@ export type DataTableFilter =
   | "text"
   | { options: readonly { label: string; value: string }[] };
 
+/** 글자 필터에 걸리는지. `text`는 칸의 값, `query`는 친 그대로의 검색어다. */
+export type DataTableMatchText = (text: string, query: string) => boolean;
+
 type Comparator<T> = (a: T, b: T) => number;
 
 type ColumnWidth =
@@ -131,12 +134,13 @@ export function rowDependencies<T>(
   columns: readonly DataColumn<T>[],
   sort: DataTableSort,
   filters: DataTableFilters,
+  matchText?: DataTableMatchText,
 ): readonly unknown[] {
   return columns.flatMap((column) => {
     const id = columnId(column);
     const sortable = sort?.id === id && column.sortable;
     const filter = Boolean(filters[id]) && column.filter && (column.filter === "text" ? "text" : "option");
-    return sortable || filter ? [id, column.field, sortable, filter, filter && column.filterValue] : [];
+    return sortable || filter ? [id, column.field, sortable, filter, filter && column.filterValue, filter === "text" && matchText] : [];
   });
 }
 
@@ -166,6 +170,7 @@ export function processRows<T>(
   sort: DataTableSort,
   filters: DataTableFilters,
   locale?: string,
+  matchText?: DataTableMatchText,
 ): readonly T[] {
   const activeFilters = Object.entries(filters).flatMap(([id, query]) => {
     if (query === "") return [];
@@ -178,9 +183,8 @@ export function processRows<T>(
         activeFilters.every(({ column, query, foldedQuery }) => {
           const value = fieldValue(column, row);
           const text = value == null ? "" : String(value);
-          return column.filter === "text"
-            ? text.toLocaleLowerCase(locale).includes(foldedQuery)
-            : text === query;
+          if (column.filter !== "text") return text === query;
+          return matchText ? matchText(text, query) : text.toLocaleLowerCase(locale).includes(foldedQuery);
         }),
       )
     : data;
