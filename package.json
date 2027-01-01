@@ -7,6 +7,7 @@
     "generate": "pnpm --filter @dg-design/tokens run generate",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
+    "phone": "pnpm build && pnpm --filter @dg-design/storybook run phone",
     "vr": "pnpm --filter @dg-design/visual-regression run test"
   },
   "devDependencies": {
