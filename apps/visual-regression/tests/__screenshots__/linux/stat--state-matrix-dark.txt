@@ -5,7 +5,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_positive | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
-dds-stat__sr-only | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-sr-only | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-chart dds-chart--spark | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__area | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__line | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -18,7 +18,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_critical | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-stat__sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-chart dds-chart--spark | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__area | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__line | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -31,7 +31,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_critical | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-stat__sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
 dds-stat | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -49,7 +49,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_neutral | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-stat__sr-only | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-sr-only | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
 dds-stat | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -57,7 +57,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_positive | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
-dds-stat__sr-only | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
+dds-sr-only | rgb(131, 242, 137) | rgba(0, 0, 0, 0) | none | rgb(131, 242, 137) | none
 dds-chart dds-chart--spark | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__area | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__line | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -70,7 +70,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_critical | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-stat__sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-chart dds-chart--spark | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__area | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-chart__line | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -83,7 +83,7 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_critical | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
-dds-stat__sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
+dds-sr-only | rgb(243, 177, 171) | rgba(0, 0, 0, 0) | none | rgb(243, 177, 171) | none
 dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
 dds-stat | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
@@ -101,4 +101,4 @@ dds-stat__label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 1
 dds-stat__value | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
 dds-stat__note | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
 dds-stat__change dds-stat__change--intent_neutral | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
-dds-stat__sr-only | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-sr-only | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none

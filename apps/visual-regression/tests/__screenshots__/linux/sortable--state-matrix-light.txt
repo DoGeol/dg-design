@@ -23,7 +23,7 @@ dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size
 dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
-dds-sortable__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only dds-sortable__handle | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
@@ -41,7 +41,7 @@ dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size
 dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
-dds-sortable__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only dds-sortable__handle | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -76,7 +76,7 @@ dds-icon dds-icon--size_16 | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27,
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
-dds-sortable__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
 dds-sortable__item | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(227, 232, 236) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only dds-sortable__handle | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
@@ -100,4 +100,4 @@ dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-button dds-button--intent_neutral dds-button--variant_ghost dds-button--size_xsmall dds-button--icon-only::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-icon dds-icon--size_16 | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
-dds-sortable__sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
+dds-sr-only | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
