@@ -145,6 +145,12 @@ export interface ChatBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
   onDelete?: () => void;
 }
 
+/** 누르면 버튼이 사라진다. 키보드로 누른 사람이 자리를 잃지 않게 대화로 포커스를 옮긴 뒤 부른다. */
+const leaveThen = (run: () => void) => (event: React.MouseEvent<HTMLElement>) => {
+  event.currentTarget.closest<HTMLElement>('[role="log"]')?.focus({ preventScroll: true });
+  run();
+};
+
 export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
   ({ time, status, onRetry, onDelete, className, children, ...props }, ref) => {
     const messages = React.useContext(ChatContext);
@@ -168,13 +174,13 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
           <div className="dds-chat__failed">
             <span className={onRetry || onDelete ? "dds-chat__sr-only" : undefined}>{messages.failed}</span>
             {onRetry ? (
-              <button type="button" className="dds-chat__action" onClick={onRetry}>
+              <button type="button" className="dds-chat__action" onClick={leaveThen(onRetry)}>
                 <RefreshIcon />
                 {messages.retry}
               </button>
             ) : null}
             {onDelete ? (
-              <button type="button" className="dds-chat__action dds-chat__action--delete" onClick={onDelete}>
+              <button type="button" className="dds-chat__action dds-chat__action--delete" onClick={leaveThen(onDelete)}>
                 <CloseIcon />
                 {messages.delete}
               </button>

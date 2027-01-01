@@ -62,6 +62,23 @@ describe("Chat", () => {
     expect(screen.getByText("보내지 못했습니다").className).toBe("");
   });
 
+  it("재전송 버튼이 사라져도 포커스가 대화에 남는다", async () => {
+    const user = userEvent.setup();
+    function Resend() {
+      const [status, setStatus] = React.useState<"failed" | "sending">("failed");
+      return (
+        <Chat.Log aria-label="대화">
+          <Chat.Bubble status={status} onRetry={() => setStatus("sending")}>네</Chat.Bubble>
+        </Chat.Log>
+      );
+    }
+    render(<Resend />);
+    screen.getByRole("button", { name: "재전송" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("button", { name: "재전송" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("log"));
+  });
+
   it("준 문구만 바뀐다", () => {
     render(
       <Chat.Log aria-label="Chat" messages={{ failed: "Not sent", retry: undefined }}>
