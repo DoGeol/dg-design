@@ -8,29 +8,31 @@ const open = async (page: Page, id: string, width = 1100) => {
 const css = (page: Page, selector: string, name: string) => page.locator(selector).first().evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), name);
 
 test.describe("Tabs 건수와 lazy", () => {
-  test("한 자리와 두 자리의 폭이 같아 옆 탭이 밀리지 않는다", async ({ page }) => {
-    await open(page, "tabs--lazy-demo");
-    const next = page.getByRole("tab", { name: "나에게" });
-    const more = page.getByRole("button", { name: "한 건 더" });
-    const before = (await next.boundingBox())!.x;
-    for (let count = 3; count < 12; count += 1) await more.click();
-    await expect(page.getByRole("tab", { name: "읽지 않음 12" })).toBeVisible();
-    expect((await next.boundingBox())!.x).toBeCloseTo(before, 1);
-    await page.getByRole("button", { name: "모두 읽음" }).click();
-    await expect(page.getByRole("tab", { name: "읽지 않음", exact: true })).toBeVisible();
-  });
-
-  test("밑줄이 건수까지 이어지고, 건수가 사라지면 따라 줄어든다", async ({ page }) => {
+  test("숫자가 늘고, 사라지고, 다시 생겨도 옆 탭과 밑줄이 움직이지 않는다", async ({ page }) => {
     await open(page, "tabs--lazy-demo");
     const tab = page.getByRole("tab", { name: /읽지 않음/ });
     await tab.click();
-    const same = async () => {
-      const [a, b] = [await tab.boundingBox(), await page.locator(".dds-tabs__indicator").boundingBox()];
-      return Math.abs(a!.width - b!.width) + Math.abs(a!.x - b!.x);
-    };
-    await expect.poll(same).toBeLessThan(1);
+    const line = page.locator(".dds-tabs__indicator");
+    const gap = async () => Math.abs((await tab.boundingBox())!.width - (await line.boundingBox())!.width);
+    await expect.poll(gap).toBeLessThan(1);
+    const places = async () => [(await page.getByRole("tab", { name: "나에게" }).boundingBox())!.x, (await line.boundingBox())!.width];
+    const before = await places();
+    const more = page.getByRole("button", { name: "한 건 더" });
+    for (let count = 3; count < 12; count += 1) await more.click();
+    await expect(page.getByRole("tab", { name: "읽지 않음 12" })).toBeVisible();
+    expect(await places()).toEqual(before);
     await page.getByRole("button", { name: "모두 읽음" }).click();
-    await expect.poll(same).toBeLessThan(1);
+    await expect(page.getByRole("tab", { name: "읽지 않음", exact: true })).toBeVisible();
+    expect(await places()).toEqual(before);
+  });
+
+  test("0부터 99+까지 폭이 같다", async ({ page }) => {
+    await open(page, "tabs--count-state-matrix");
+    for (const name of ["badge medium", "badge small", "text medium", "text small"]) {
+      const widths = await page.getByRole("tablist", { name }).first().locator(".dds-tabs__count").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().width * 10) / 10));
+      expect(widths, name).toHaveLength(4);
+      expect(new Set(widths).size, `${name} ${widths}`).toBe(1);
+    }
   });
 
   test("열기 전에는 내용이 없고, 한 번 연 것은 남는다", async ({ page }) => {
@@ -128,16 +130,16 @@ test.describe("Image", () => {
 });
 
 test.describe("AppShell 이동 중 표시", () => {
-  test("0.1초를 기다렸다가 나타나고, 줄의 높이와 글자가 움직이지 않는다", async ({ page }) => {
+  test("0.1초를 기다렸다가 나타나고, 건수·아이콘·글자를 밀지 않는다", async ({ page }) => {
     await open(page, "appshell--pending-state-matrix");
     expect(await css(page, ".dds-app-shell__nav-pending", "animation-delay")).toBe("0.1s");
     const list = page.getByRole("navigation", { name: "목록 메뉴" }).getByRole("link");
     const heights = await list.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
     expect(new Set(heights).size).toBe(1);
-    // 건수 옆에서는 건수가 가운데로 밀리지 않는다.
-    const row = (await list.nth(2).boundingBox())!;
-    const badge = (await list.nth(2).locator(".dds-badge").boundingBox())!;
-    expect(row.x + row.width - (badge.x + badge.width)).toBeLessThan(45);
+    // 셋째 줄은 도는 중이고 넷째 줄은 아니다.
+    const badges = await list.locator(".dds-badge").evaluateAll((all) => all.map((el) => el.getBoundingClientRect().x));
+    expect(badges).toHaveLength(2);
+    expect(badges[0]).toBe(badges[1]);
     const icons = page.getByRole("navigation", { name: "아이콘 메뉴" }).getByRole("link");
     const tops = await icons.evaluateAll((links) => links.map((link) => link.querySelector("svg")!.getBoundingClientRect().top - link.getBoundingClientRect().top));
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.5);

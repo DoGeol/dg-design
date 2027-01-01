@@ -625,7 +625,7 @@ describe("Tabs lazy·count", () => {
     expect(screen.getByText("셋째 패널")).toBeTruthy();
   });
 
-  it("count는 0이면 숨기고 100부터 99+로 줄이며, 이름과 띄어 읽힌다", () => {
+  it("count는 0이면 자리만 남기고 100부터 99+로 줄이며, 이름과 띄어 읽힌다", () => {
     const Counted = ({ n }: { n?: number }) => (
       <Tabs.Root defaultValue="a">
         <Tabs.List>
@@ -640,8 +640,8 @@ describe("Tabs lazy·count", () => {
     rerender(<Counted n={100} />);
     expect(tab("읽지 않음 99+")).toBeTruthy();
     rerender(<Counted n={0} />);
-    expect(tab("읽지 않음")).toBeTruthy();
+    expect(tab("읽지 않음").querySelector(".dds-tabs__count[data-empty]")).toBeTruthy();
     rerender(<Counted />);
-    expect(tab("읽지 않음")).toBeTruthy();
+    expect(tab("읽지 않음").querySelector(".dds-tabs__count")).toBeNull();
   });
 });

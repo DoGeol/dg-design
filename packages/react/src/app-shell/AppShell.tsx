@@ -207,7 +207,7 @@ export interface AppShellNavPendingProps extends Omit<React.HTMLAttributes<HTMLS
   pending: boolean;
 }
 
-/** 누른 메뉴의 화면이 뜰 때까지 도는 표시. `NavItem` 안에 둔다. 0.1초 안에 끝나면 보이지 않는다. */
+/** 누른 메뉴의 화면이 뜰 때까지 도는 표시. `NavItem` 안에 둔다. 줄 끝에 얹혀 건수나 글자를 밀지 않는다. 0.1초 안에 끝나면 보이지 않는다. */
 export const AppShellNavPending = React.forwardRef<HTMLSpanElement, AppShellNavPendingProps>(
   ({ pending, className, ...props }, ref) =>
     pending ? (

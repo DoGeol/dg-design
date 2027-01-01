@@ -295,12 +295,15 @@ TabsList.displayName = "Tabs.List";
 export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 같은 값의 Tabs.Content와 짝지어진다. */
   value: string;
-  /** 이름 뒤에 보일 건수. 0이면 숨기고 100부터는 `99+`다. 모양은 Root의 `countVariant`가 정한다. */
+  /**
+   * 이름 뒤에 보일 건수. 100부터는 `99+`다. 0이면 숨기지만 자리는 남겨, 생기고 사라질 때 옆 탭이 밀리지 않는다.
+   * 모양은 Root의 `countVariant`가 정한다.
+   */
   count?: number;
 }
 
 export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, value, count = 0, disabled, onClick, onFocus, children, ...props }, ref) => {
+  ({ className, value, count, disabled, onClick, onFocus, children, ...props }, ref) => {
     const context = useTabsContext("Tabs.Trigger");
     const selected = context.value === value;
     const id = triggerId(context.baseId, value);
@@ -347,12 +350,15 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
         }}
       >
         {children}
-        {count > 0 ? (
+        {count !== undefined ? (
           <>
             {/* 이름과 숫자가 붙어 읽히지 않게 띄운다. 보이는 간격은 gap이 맡는다. */}
             {" "}
-            <span className={clsx("dds-tabs__count", context.countVariant === "text" && "dds-tabs__count--variant_text")}>
-              {count > 99 ? "99+" : count}
+            <span
+              className={clsx("dds-tabs__count", context.countVariant === "text" && "dds-tabs__count--variant_text")}
+              data-empty={count > 0 ? undefined : ""}
+            >
+              {count > 99 ? "99+" : count || null}
             </span>
           </>
         ) : null}
