@@ -1,5 +1,4 @@
 import "../internal/overlay-motion.css";
-import "./dropdown-menu.css";
 
 import type { Placement } from "@floating-ui/dom";
 import { Slot } from "@radix-ui/react-slot";
@@ -24,6 +23,8 @@ import {
   useDropdownMenuContext,
   type DropdownMenuContextValue,
 } from "./dropdown-menu-context";
+
+import "./dropdown-menu.css";
 
 export interface DropdownMenuRootProps {
   /** controlled 모드. 넘기면 `onOpenChange`로만 상태가 바뀐다. */

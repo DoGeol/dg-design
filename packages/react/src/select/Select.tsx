@@ -1,6 +1,5 @@
 import "../internal/overlay-motion.css";
 import "../internal/scroll-fade.css";
-import "./select.css";
 
 import type { Placement } from "@floating-ui/dom";
 import type { VariantProps } from "class-variance-authority";
@@ -41,6 +40,8 @@ import {
   type SelectContextValue,
 } from "./select-context";
 import { SelectGroup, SelectLabel } from "./select-group";
+
+import "./select.css";
 
 export interface SelectRootProps {
   /** controlled 값. */

@@ -1,5 +1,4 @@
 import "../internal/sr-only.css";
-import "./pagination.css";
 // 외관은 ghost/weak Button과 동형 계열(스펙) — 새 CSS를 쓰는 대신 button.css의 검증된
 // 클래스를 그대로 얹는다. MultiSelect가 select.css를 재사용하는 것과 같은 방식.
 import "../button/button.css";
@@ -7,6 +6,8 @@ import "../button/button.css";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
+
+import "./pagination.css";
 
 type PaginationSize = "xsmall" | "small" | "medium";
 

@@ -1,5 +1,4 @@
 import "../internal/overlay-motion.css";
-import "./toast.css";
 
 import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
@@ -18,6 +17,8 @@ import { usePresence } from "../internal/use-presence";
 import { useReorderFlip } from "../internal/use-reorder-flip";
 import { useMobileDensity } from "../internal/use-sheet-presentation";
 import { Spinner } from "../spinner/Spinner";
+
+import "./toast.css";
 
 const toastItem = cva("dds-toast", {
   variants: {

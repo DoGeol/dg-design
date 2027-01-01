@@ -1,5 +1,4 @@
 import "../internal/sr-only.css";
-import "./chat.css";
 import "../internal/scroll-fade.css";
 
 import clsx from "clsx";
@@ -13,6 +12,8 @@ import { mergeMessages } from "../internal/merge-messages";
 import { mergeRefs } from "../internal/merge-refs";
 import { Spinner } from "../spinner/Spinner";
 import { BUBBLE, MARKER, useChatScroll } from "./use-chat-scroll";
+
+import "./chat.css";
 
 export interface ChatMessages {
   /** 맨 아래로 가는 버튼. */

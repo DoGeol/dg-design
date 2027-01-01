@@ -3,8 +3,6 @@
 import "../../internal/scroll-fade.css";
 import "../../table/table.css";
 import "../../internal/sr-only.css";
-import "./data-table.css";
-import "./data-table-list.css";
 
 import * as React from "react";
 
@@ -29,6 +27,9 @@ import { revealFocus } from "./reveal-focus";
 import { useColumnWidths } from "./use-column-widths";
 import { useDataTableState } from "./use-data-table-state";
 import { useVirtualViewport } from "./use-virtual-viewport";
+
+import "./data-table.css";
+import "./data-table-list.css";
 
 export type DataTableVirtual = false | { height: number; rowHeight: number; overscan?: number };
 

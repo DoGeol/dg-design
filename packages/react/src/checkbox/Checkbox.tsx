@@ -1,5 +1,3 @@
-import "./checkbox.css";
-
 import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
@@ -9,6 +7,8 @@ import { CheckIcon } from "../icon/check-icon";
 import { MinusIcon } from "../icon/minus-icon";
 import { mergeRefs } from "../internal/merge-refs";
 import { transitionsSettled } from "../internal/motion-tokens";
+
+import "./checkbox.css";
 
 const checkbox = cva("dds-checkbox", {
   variants: {

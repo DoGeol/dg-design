@@ -1,5 +1,3 @@
-import "./app-shell.css";
-
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
@@ -10,6 +8,8 @@ import { devWarn } from "../internal/dev-warning";
 import { SheetBody, SheetClose, SheetContent, SheetOverlay, SheetRoot, SheetTitle, SheetToolbar, SheetTrigger } from "../sheet/Sheet";
 import { Spinner } from "../spinner/Spinner";
 import { mergeMessages } from "../internal/merge-messages";
+
+import "./app-shell.css";
 
 /** app-shell.css의 `@media`와 같은 값이어야 한다. */
 const NARROW = "(max-width: 40rem)";

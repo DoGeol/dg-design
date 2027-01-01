@@ -1,10 +1,10 @@
-import "./state-panel.css";
-
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
 
 import { Spinner } from "../spinner/Spinner";
+
+import "./state-panel.css";
 
 export interface StatePanelRootProps extends React.HTMLAttributes<HTMLDivElement> {
   /**

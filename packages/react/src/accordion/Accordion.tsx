@@ -1,5 +1,3 @@
-import "./accordion.css";
-
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import clsx from "clsx";
@@ -17,6 +15,8 @@ import {
   useAccordionItemContext,
   useAccordionRootContext,
 } from "./accordion-context";
+
+import "./accordion.css";
 
 const root = cva("dds-accordion", {
   variants: {

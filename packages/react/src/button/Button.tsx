@@ -1,5 +1,3 @@
-import "./button.css";
-
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
@@ -8,6 +6,8 @@ import * as React from "react";
 import { devWarn } from "../internal/dev-warning";
 import type { NamedGroupProps } from "../internal/named-group-props";
 import { Spinner } from "../spinner/Spinner";
+
+import "./button.css";
 
 const button = cva("dds-button", {
   variants: {

@@ -1,5 +1,3 @@
-import "./alert.css";
-
 import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
@@ -9,6 +7,8 @@ import { IconBase } from "../icon/icon-base";
 import { InfoIcon } from "../icon/info-icon";
 import { PositiveIcon } from "../icon/positive-icon";
 import { WarningIcon } from "../icon/warning-icon";
+
+import "./alert.css";
 
 const alert = cva("dds-alert", {
   variants: {

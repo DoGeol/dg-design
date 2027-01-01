@@ -1,5 +1,4 @@
 import "../internal/sr-only.css";
-import "./code-block.css";
 
 import clsx from "clsx";
 import * as React from "react";
@@ -9,6 +8,8 @@ import { CheckIcon } from "../icon/check-icon";
 import { CopyIcon } from "../icon/copy-icon";
 import { devWarn } from "../internal/dev-warning";
 import { IconSwap } from "../internal/icon-swap";
+
+import "./code-block.css";
 
 export type CopyStatus = "idle" | "pending" | "copied" | "error";
 

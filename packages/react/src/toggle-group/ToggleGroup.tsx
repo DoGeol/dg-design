@@ -1,5 +1,4 @@
 import "../internal/scroll-fade.css";
-import "./toggle-group.css";
 
 import { cva } from "class-variance-authority";
 import clsx from "clsx";
@@ -10,6 +9,8 @@ import { devWarn } from "../internal/dev-warning";
 import { mergeRefs } from "../internal/merge-refs";
 import { useControllableState } from "../internal/use-controllable-state";
 import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
+
+import "./toggle-group.css";
 
 const toggleGroupRoot = cva("dds-toggle-group", {
   variants: {
