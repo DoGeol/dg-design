@@ -106,7 +106,8 @@
     visibility: hidden;
   }
   .dds-tabs__count--variant_text {
-    min-width: 3ch;
+    /* 글꼴에 따라 +가 숫자보다 넓다. */
+    min-width: 3.25ch;
     padding-inline: 0;
     background-color: transparent;
     font-weight: var(--dds-font-weight-regular);
