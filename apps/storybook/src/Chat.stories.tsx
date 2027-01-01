@@ -69,7 +69,8 @@ function ConversationView() {
   const change = (id: number, next: Partial<Item>) => setItems((list) => list.map((item) => (item.id === id ? { ...item, ...next } : item)));
   const write = () => {
     const id = add({ text: "", status: "writing" });
-    const answer = "알겠습니다. 주소는 서울시 중구 세종대로 110이고, 1층 안내대에 맡겨 주시면 됩니다. ".repeat(5);
+    // 느린 CI에서도 시험이 자리를 재는 동안 계속 늘어날 만큼 길다.
+    const answer = "알겠습니다. 주소는 서울시 중구 세종대로 110이고, 1층 안내대에 맡겨 주시면 됩니다. ".repeat(20);
     let length = 0;
     const timer = setInterval(() => {
       length += 12;

@@ -46,7 +46,7 @@ test("끌기·화살표·두 번 누르기로 바뀌고, 끌기 한 번에 한 �
   const width = async () => (await heads(root))[2]!;
   expect(await width()).toBe(160);
   const drop = await drag(page, grip, 50);
-  expect(await width()).toBe(210);
+  await expect.poll(width).toBe(210);
   await expect(said).toHaveText("0");
   await drop();
   await expect(said).toHaveText("1");

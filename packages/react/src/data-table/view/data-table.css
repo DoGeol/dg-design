@@ -357,6 +357,9 @@
     inset-inline: 0;
     width: var(--dds-data-view-width, 100%);
     max-width: 100%;
+    /* collapsible.css가 Safari에서 두는 링 자리(4px)는 정한 폭에 더해져 표를 넘친다. 안쪽 내용이 여백을 가져 필요 없다. */
+    margin: 0;
+    padding: 0;
   }
   .dds-data-table__expanded-content {
     border-bottom: 1px solid var(--dds-color-stroke-neutral-weak);

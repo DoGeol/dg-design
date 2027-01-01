@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:webkit": "playwright test --config=playwright.webkit.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
