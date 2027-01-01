@@ -70,7 +70,7 @@ test.describe("Dialog 기능 — 기본", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    expect(await page.locator("[inert]").count()).toBeGreaterThan(0);
+    await expect(page.locator("[inert]")).not.toHaveCount(0);
 
     // inert 요소는 .focus()가 no-op이어야 한다 — 클릭 액션너빌리티 타임아웃보다 결정적.
     await trigger.evaluate((el) => (el as HTMLElement).focus());
