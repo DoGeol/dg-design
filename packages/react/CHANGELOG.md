@@ -1,5 +1,23 @@
 # @dg-design/react
 
+## 0.45.0
+
+### Minor Changes
+
+- ea3e660: 대화 화면 부품 `Chat`(`@dg-design/react/chat`)을 더했다.
+  
+  - `Chat.Log`는 맨 아래를 보고 있으면 새 글과 받아 적는 답을 따라가고, 위를 읽는 중이면 자리를 지키며 "새 메시지 3" 버튼을 띄운다. 지난 글을 앞에 더해도(`onReachStart`) 읽던 자리가 그대로다.
+  - `Chat.Bubble status`는 쓰는 중(`writing`), 보내는 중(`sending`), 실패(`failed`)를 보인다. 실패하면 말풍선 아래에 "재전송"(`onRetry`)과 "삭제"(`onDelete`)가 작게 선다.
+  - `Chat.Message`는 이어 보낸 글을 묶고, `Chat.Marker`는 날짜와 안내를 보인다.
+- a1e8c29: 더 스크롤할 것이 있는 쪽 끝을 흐린다. `Tabs`, `ToggleGroup`, segmented `RadioGroup`, `Select`·`MultiSelect`·`TimeField`·`Command`의 목록, `Dialog`·`Sheet`의 본문에 적용했다. 끝에 닿거나 넘치지 않으면 흐리지 않고, 앱이 할 일은 없다. `Table`은 넘치지 않게 된 뒤에도 흐린 채로 남던 것을 고쳤다
+- 7b5a079: 기다리는 동안과 입력하는 자리를 다듬었다.
+  
+  - 새 부품 `Image`(`@dg-design/react/image`). `ratio`나 `width`·`height`로 자리를 먼저 잡고, 받는 동안은 스켈레톤을, 받지 못하면 아이콘과 `alt`(또는 `fallback`)를 보인다.
+  - `Tabs.Root lazy`: 탭을 처음 열 때 내용을 그린다. 한 번 연 탭은 남는다.
+  - `Tabs.Trigger count`: 이름 뒤의 건수. 100부터 `99+`고 0이면 자리만 남긴다. 숫자가 생기고 사라져도 옆 탭이 밀리지 않는다. 모양은 `Tabs.Root countVariant`(`badge` 기본, `text`)로 고른다.
+  - `TextArea`의 `startActions`·`endActions`: 상자 안 아래쪽 줄에 버튼을 둔다. `showCount`의 글자 수도 그 줄에 선다.
+  - `AppShell.NavPending`: 메뉴를 누른 뒤 다음 화면이 뜰 때까지 도는 표시. 건수 위에 얹혀 아무것도 밀지 않고, 0.1초 안에 끝나면 보이지 않는다.
+
 ## 0.44.2
 
 ### Patch Changes
