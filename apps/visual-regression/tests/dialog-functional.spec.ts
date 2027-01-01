@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_JSON = path.resolve(
@@ -21,6 +21,9 @@ function hasStory(id: string): boolean {
   return id in entries;
 }
 
+/** 창이 보이고 포커스가 들어가기까지 누른 Escape는 그 창이 받지 못한다. 느린 CI에서는 그 사이에 키가 눌린다. */
+const expectFocusInside = (dialog: Locator) => expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+
 test.describe("Dialog 기능 — 기본", () => {
   test.beforeEach(async ({ page }) => {
     test.skip(!hasStory(FUNCTIONAL_DEMO), `스토리 없음: ${FUNCTIONAL_DEMO}`);
@@ -36,8 +39,7 @@ test.describe("Dialog 기능 — 기본", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    // 보이는 것과 포커스가 들어가는 것 사이에 누른 키는 창으로 가지 않는다.
-    await expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await expectFocusInside(dialog);
 
     await page.keyboard.press("Escape");
     // presence는 퇴장 애니메이션 뒤 unmount — 고정 sleep 대신 로케이터 자동 대기.
@@ -118,6 +120,7 @@ test.describe("Dialog 기능 — 중첩", () => {
       .first()
       .click();
     await expect(dialogs).toHaveCount(2);
+    await expectFocusInside(dialogs.nth(1));
 
     await page.keyboard.press("Escape");
     await expect(dialogs).toHaveCount(1);

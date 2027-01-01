@@ -26,6 +26,8 @@ async function openSheet(page: Page): Promise<Locator> {
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   await expect(page.locator("[inert]")).not.toHaveCount(0);
+  // 창이 보이고 포커스가 들어가기까지 누른 Escape는 창이 받지 못한다.
+  await expect.poll(() => sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   return sheet;
 }
 
