@@ -18,6 +18,7 @@ import {
   type DataTableColumnWidths,
   type DataTableFilters,
   type DataTableLabels,
+  type DataTableMatchText,
   type DataTableSelection,
   type DataTableSort,
   type RowKey,
@@ -71,6 +72,11 @@ type DataTableBaseProps<T> = {
   filters?: DataTableFilters;
   defaultFilters?: DataTableFilters;
   onFiltersChange?: (filters: DataTableFilters) => void;
+  /**
+   * 글자 필터(`filter: "text"`)가 맞는지 보는 방법. 기본은 대소문자를 가리지 않고 들어 있는지 본다.
+   * 초성으로도 찾게 하려면 `@dg-design/toolkit/hangul`의 `matches`를 준다. 컴포넌트 밖의 함수를 준다.
+   */
+  matchText?: DataTableMatchText;
   selectedKeys?: DataTableSelection;
   defaultSelectedKeys?: DataTableSelection;
   onSelectedKeysChange?: (keys: DataTableSelection) => void;

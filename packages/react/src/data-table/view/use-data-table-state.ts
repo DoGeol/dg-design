@@ -23,19 +23,19 @@ function nextSort(current: DataTableSort, id: string): DataTableSort {
 
 /** 필터·정렬 결과. 결과를 바꾸는 값이 그대로면 같은 배열을 돌려준다(useMemo는 의존성 개수가 변할 수 없다). */
 function useProcessedRows<T>(
-  { data, locale, manual }: DataTableProps<T>,
+  { data, locale, manual, matchText }: DataTableProps<T>,
   columns: readonly DataColumn<T>[],
   sort: DataTableSort,
   filters: DataTableFilters,
 ): readonly T[] {
   const cache = React.useRef<{ deps: readonly unknown[]; rows: readonly T[] } | null>(null);
   if (manual) return data;
-  const deps = [data, locale, JSON.stringify([sort, filters]), ...rowDependencies(columns, sort, filters)];
+  const deps = [data, locale, JSON.stringify([sort, filters]), ...rowDependencies(columns, sort, filters, matchText)];
   const previous = cache.current;
   if (previous && previous.deps.length === deps.length && deps.every((dep, index) => Object.is(dep, previous.deps[index]))) {
     return previous.rows;
   }
-  const rows = processRows(data, columns, sort, filters, locale);
+  const rows = processRows(data, columns, sort, filters, locale, matchText);
   cache.current = { deps, rows };
   return rows;
 }

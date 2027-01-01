@@ -17,7 +17,7 @@
  *
  * | 부품 | 주요 prop | 메모 |
  * | --- | --- | --- |
- * | `Command.Root` | `open`·`defaultOpen`·`onOpenChange`·`filter`·`onSearchChange`·`searchProps` | `placeholder`는 `searchProps`로 준다. `filter={null}`이면 거르지 않는다 |
+ * | `Command.Root` | `open`·`defaultOpen`·`onOpenChange`·`filter`·`onSearchChange`·`searchProps` | `placeholder`는 `searchProps`로 준다. `filter={null}`이면 거르지 않는다. 초성으로 찾게 하려면 [Select](select.md)의 `ChoseongSearch`처럼 준다 |
  * | `Command.Trigger` | `asChild` | 단축키로만 열면 뺀다. 터치 기기에는 단축키가 없으니 되도록 둔다 |
  * | `Command.Content` | `aria-label`(필수) · `emptyText` · `statusText` | 배경막·입력·닫기·안내까지 그린다. children에는 묶음과 항목만 둔다 |
  * | `Command.Group` · `Command.Label` | — | 결과가 모두 걸러지면 제목도 숨는다 |

@@ -18,7 +18,13 @@ const subpathAliases = Object.entries(pkg.exports).flatMap(([key, value]) => {
 // vite.config.ts(lib 빌드)와 별개 파일 — 테스트는 빌드 산출물 설정과 무관하다.
 export default defineConfig({
   plugins: [react()],
-  resolve: { alias: subpathAliases },
+  resolve: {
+    alias: [
+      ...subpathAliases,
+      // 예제가 쓰는 toolkit도 빌드 없이 읽는다. 배포하는 코드(src)는 toolkit에 기대지 않는다.
+      { find: "@dg-design/toolkit/hangul", replacement: fileURLToPath(new URL("../toolkit/src/hangul/index.ts", import.meta.url)) },
+    ],
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
