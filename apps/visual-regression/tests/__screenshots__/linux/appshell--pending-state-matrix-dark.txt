@@ -1,0 +1,37 @@
+dds-app-shell dds-app-shell--menu_list | rgb(237, 241, 244) | rgb(12, 18, 23) | none | rgb(237, 241, 244) | none
+dds-app-shell__skip | rgb(132, 232, 226) | rgb(27, 36, 43) | none | rgb(132, 232, 226) | none
+dds-app-shell__nav | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(237, 241, 244) rgb(48, 63, 73) rgb(237, 241, 244) rgb(237, 241, 244) | none
+dds-app-shell__groups | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-group | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-label | rgb(165, 179, 190) | rgba(0, 0, 0, 0) | none | rgb(165, 179, 190) | none
+dds-app-shell__nav-list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(132, 232, 226) | rgb(7, 45, 43) | none | rgb(132, 232, 226) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-pending | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-pending | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-badge dds-badge--intent_neutral dds-badge--variant_weak dds-badge--size_small | rgb(237, 241, 244) | rgb(36, 48, 55) | none | rgb(237, 241, 244) | none
+dds-app-shell__main | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
+dds-app-shell dds-app-shell--menu_icon | rgb(237, 241, 244) | rgb(12, 18, 23) | none | rgb(237, 241, 244) | none
+dds-app-shell__skip | rgb(132, 232, 226) | rgb(27, 36, 43) | none | rgb(132, 232, 226) | none
+dds-app-shell__nav | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(237, 241, 244) rgb(48, 63, 73) rgb(237, 241, 244) rgb(237, 241, 244) | none
+dds-app-shell__groups | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-group | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-list | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(132, 232, 226) | rgb(7, 45, 43) | none | rgb(132, 232, 226) | none
+dds-icon dds-icon--size_20 | rgb(132, 232, 226) | rgba(0, 0, 0, 0) | none | rgb(132, 232, 226) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-icon dds-icon--size_20 | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-icon dds-icon--size_20 | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__nav-pending | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-spinner dds-spinner--size_small | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | conic-gradient(rgba(0, 0, 0, 0) 10%, rgb(237, 241, 244)) | rgb(237, 241, 244) | none
+dds-app-shell__nav-item | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-icon dds-icon--size_20 | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-app-shell__main | rgb(237, 241, 244) | rgba(0, 0, 0, 0) | none | rgb(237, 241, 244) | none
+dds-card | rgb(237, 241, 244) | rgb(20, 28, 33) | none | rgb(48, 63, 73) | rgba(0, 0, 0, 0.5) 0px 4px 12px -4px
