@@ -1,9 +1,9 @@
-import "./save-status.css";
-
 import clsx from "clsx";
 import * as React from "react";
 
 import { Spinner } from "../spinner/Spinner";
+
+import "./save-status.css";
 
 export type SaveStatusValue = "saved" | "dirty" | "saving" | "error";
 

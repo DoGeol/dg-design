@@ -1,5 +1,3 @@
-import "./image.css";
-
 import { cva } from "class-variance-authority";
 import clsx from "clsx";
 import * as React from "react";
@@ -8,6 +6,8 @@ import { ImageIcon } from "../icon/image-icon";
 import { mergeRefs } from "../internal/merge-refs";
 import { Skeleton } from "../skeleton/Skeleton";
 import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect";
+
+import "./image.css";
 
 const image = cva("dds-image", {
   variants: { fit: { cover: "dds-image--fit_cover", contain: "dds-image--fit_contain" } },

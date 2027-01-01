@@ -1,7 +1,6 @@
 import "../internal/overlay-motion.css";
 import "../internal/scroll-fade.css";
 import "../select/select.css";
-import "./time-field.css";
 
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -18,6 +17,8 @@ import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-eff
 import { useOverlay } from "../internal/use-overlay";
 import { TextField, type TextFieldProps } from "../text-field/TextField";
 import { parseTime, timeFormatter, toMinutes, toValue } from "./time";
+
+import "./time-field.css";
 
 const LAST = 24 * 60 - 1;
 /** 값도 `min`도 없을 때 목록이 처음 보이는 자리. 자정부터 보이면 늘 한참 내려야 한다. */

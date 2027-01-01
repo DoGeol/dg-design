@@ -1,5 +1,3 @@
-import "./text-link.css";
-
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
@@ -7,6 +5,8 @@ import * as React from "react";
 
 import { ChevronLeftIcon } from "../icon/chevron-left-icon";
 import { ChevronRightIcon } from "../icon/chevron-right-icon";
+
+import "./text-link.css";
 
 const textLink = cva("dds-text-link", {
   variants: {

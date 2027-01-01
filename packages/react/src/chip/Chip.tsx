@@ -1,10 +1,11 @@
-import "./chip.css";
 import clsx from "clsx";
 import * as React from "react";
 
 import { CheckIcon } from "../icon/check-icon";
 import { CloseIcon } from "../icon/close-icon";
 import { useControllableState } from "../internal/use-controllable-state";
+
+import "./chip.css";
 
 type ChipRemoveProps =
   | { onRemove?: undefined; removeLabel?: undefined }

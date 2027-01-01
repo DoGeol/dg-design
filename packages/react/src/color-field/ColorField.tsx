@@ -1,5 +1,3 @@
-import "./color-field.css";
-
 import * as React from "react";
 
 import { FieldContext, markFieldControl } from "../field/field-context";
@@ -8,6 +6,8 @@ import { useControllableState } from "../internal/use-controllable-state";
 import { useLatestRef } from "../internal/use-latest-ref";
 import { TextField, type TextFieldProps } from "../text-field/TextField";
 import { parseHex } from "./hex";
+
+import "./color-field.css";
 
 export interface ColorFieldMessages {
   /** 색으로 읽을 수 없는 글자를 확정했을 때의 오류. */

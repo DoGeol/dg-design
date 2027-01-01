@@ -1,4 +1,3 @@
-import "./list.css";
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
@@ -6,6 +5,8 @@ import * as React from "react";
 import { useWatchList } from "../internal/list-motion";
 import { mergeRefs } from "../internal/merge-refs";
 import { ListSection, ListSectionHeader, useListSection } from "./list-section";
+
+import "./list.css";
 
 export { ListSection, ListSectionHeader };
 export type { ListSectionProps, ListSectionHeaderProps } from "./list-section";

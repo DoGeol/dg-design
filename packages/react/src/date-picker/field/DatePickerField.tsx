@@ -1,5 +1,3 @@
-import "./field.css";
-
 import * as React from "react";
 
 import { TextField } from "../../text-field/TextField";
@@ -7,6 +5,8 @@ import type { DatePickerKind } from "../model";
 import { isComposing } from "../../internal/is-composing";
 import { dateInputPlaceholder, timeInputPlaceholder } from "./format";
 import type { InputDraft, InputPart } from "./use-input-draft";
+
+import "./field.css";
 
 export interface DatePickerFieldProps {
   kind: DatePickerKind;

@@ -1,5 +1,3 @@
-import "./calendar.css";
-
 import { today, type CalendarDate } from "@internationalized/date";
 import clsx from "clsx";
 import * as React from "react";
@@ -8,6 +6,8 @@ import { DatePickerCalendar, DateRangePickerCalendar } from "../date-picker/cale
 import { DEFAULT_LOCALE, isValidTimeZone, type CalendarMessages } from "../date-picker/model";
 import { markFieldControl, useFieldControl } from "../field/field-context";
 import { devWarn } from "../internal/dev-warning";
+
+import "./calendar.css";
 
 /** 값을 만드는 함수. 앱이 `@internationalized/date`를 따로 설치하면 두 벌이 깔릴 수 있다(DatePicker와 같다). */
 export { getLocalTimeZone, parseDate, today } from "@internationalized/date";

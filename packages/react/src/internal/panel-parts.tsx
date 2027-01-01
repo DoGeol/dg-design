@@ -1,10 +1,11 @@
-import "./panel-parts.css";
-import "./scroll-fade.css";
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
 import * as React from "react";
 
 import { CloseIcon } from "../icon/close-icon";
+
+import "./panel-parts.css";
+import "./scroll-fade.css";
 
 /** 포커스 링(2px + 간격 2px)까지 보이게 두는 여유. */
 const RING = 4;

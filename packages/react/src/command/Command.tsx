@@ -1,6 +1,5 @@
 import "../internal/scroll-fade.css";
 import "../select/select.css";
-import "./command.css";
 
 import { Slot } from "@radix-ui/react-slot";
 import clsx from "clsx";
@@ -23,6 +22,8 @@ import {
 } from "../internal/select-search";
 import { useModalRoot, type ModalRootOptions } from "../internal/use-modal-root";
 import { SelectGroup, SelectLabel, type SelectGroupProps, type SelectLabelProps } from "../select/select-group";
+
+import "./command.css";
 
 interface CommandContextValue {
   search: SelectSearchState & { searchProps: SelectSearchInputProps };
