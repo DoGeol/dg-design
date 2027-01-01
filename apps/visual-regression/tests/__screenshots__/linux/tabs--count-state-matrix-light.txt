@@ -6,6 +6,7 @@ dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 1
 dds-tabs__trigger | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgba(0, 0, 0, 0) | none
 dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
+dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__count | rgb(127, 143, 153) | rgb(237, 241, 244) | none | rgb(127, 143, 153) | none
 dds-tabs | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -16,6 +17,7 @@ dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 1
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgba(0, 0, 0, 0) | none
 dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
+dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__count | rgb(127, 143, 153) | rgb(237, 241, 244) | none | rgb(127, 143, 153) | none
 dds-tabs | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -26,6 +28,7 @@ dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0
 dds-tabs__trigger | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgba(0, 0, 0, 0) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
+dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -36,6 +39,7 @@ dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) rgb(27, 40, 49) rgba(0, 0, 0, 0) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
+dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 40, 49) | none
@@ -49,6 +53,7 @@ dds-tabs__trigger::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 
 dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs__count | rgb(127, 143, 153) | rgb(237, 241, 244) | none | rgb(127, 143, 153) | none
@@ -63,6 +68,7 @@ dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(27, 40, 49) | rgba
 dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-tabs__count | rgb(85, 102, 113) | rgb(237, 241, 244) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs__count | rgb(127, 143, 153) | rgb(237, 241, 244) | none | rgb(127, 143, 153) | none
@@ -77,6 +83,7 @@ dds-tabs__trigger::before | rgb(27, 40, 49) | rgba(0, 0, 0, 0) | none | rgb(27, 
 dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
@@ -91,6 +98,7 @@ dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(27, 40, 49) | rgba
 dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) rgb(85, 102, 113) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
+dds-tabs__count dds-tabs__count--variant_text | rgb(85, 102, 113) | rgba(0, 0, 0, 0) | none | rgb(85, 102, 113) | none
 dds-tabs__trigger dds-tabs__trigger--size_small | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) rgb(127, 143, 153) rgba(0, 0, 0, 0) | none
 dds-tabs__trigger dds-tabs__trigger--size_small::before | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
 dds-tabs__count dds-tabs__count--variant_text | rgb(127, 143, 153) | rgba(0, 0, 0, 0) | none | rgb(127, 143, 153) | none
