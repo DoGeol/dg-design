@@ -68,7 +68,7 @@ jobs:
         run: pnpm build
 
       - name: Check package quality
-        run: pnpm --filter @dg-design/react --filter @dg-design/sheet --filter @dg-design/chart exec publint
+        run: pnpm --filter @dg-design/react --filter @dg-design/sheet --filter @dg-design/chart --filter @dg-design/toolkit exec publint
 
       - name: Publish
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
