@@ -33,6 +33,8 @@
 |----|------|
 | `package.json`의 `dependencies`가 바뀜 | changeset을 더한다. 안 바뀌었으면 필요 없다 |
 | `@playwright/test` | 브라우저가 바뀌므로 `visual-baseline` 워크플로로 기준을 다시 만들고 달라진 그림을 본다 |
+| `storybook`과 `@storybook/*`가 따로 옴 | 버전이 다르면 빌드가 깨진다. 한 브랜치에서 함께 올린다(2027-01-01에 11로 올릴 때 묶음이 갈라져 왔다) |
+| lockfile만 겹치는 작은 PR 여럿 | 한 브랜치에 모아 한 번에 머지한다 |
 | 그 밖의 큰 업데이트 | 변경 기록을 읽고 CI를 본다 |
 | 막힌 보안 PR | 고친 버전이 3일이 안 됐으면 pnpm이 설치를 거절한다. 급하면 `minimumReleaseAgeExclude`에 그 패키지만 잠깐 적는다 |
 
