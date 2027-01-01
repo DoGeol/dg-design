@@ -61,6 +61,10 @@
       "types": "./dist/card/Card.d.ts",
       "default": "./dist/card/Card.js"
     },
+    "./chat": {
+      "types": "./dist/chat/Chat.d.ts",
+      "default": "./dist/chat/Chat.js"
+    },
     "./checkbox": {
       "types": "./dist/checkbox/Checkbox.d.ts",
       "default": "./dist/checkbox/Checkbox.js"

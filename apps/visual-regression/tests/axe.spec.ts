@@ -151,3 +151,18 @@ for (const theme of ["light", "dark"])
     await expect(page.locator(".dds-chart__range").first()).toBeVisible();
     expect(await violations(page, "#storybook-root")).toEqual([]);
   });
+
+/** 상태를 늘어놓은 스토리라서 걸리는 것. 내용 없는 탭, 여러 개 놓은 앱 틀, 대비 기준의 예외인 비활성 칸. */
+const STORY_ONLY: Record<string, RegExp> = {
+  "tabs--count-state-matrix": /^aria-valid-attr-value .*-trigger-unread$/,
+  "textarea--actions-state-matrix": /^color-contrast /,
+  "appshell--pending-state-matrix": /^landmark-/,
+};
+for (const theme of ["light", "dark"])
+  for (const story of ["chat--state-matrix", "image--state-matrix", ...Object.keys(STORY_ONLY)])
+    test(`${story} ${theme}가 axe를 통과한다`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
+      await expect(page.locator("#storybook-root > *").first()).toBeVisible();
+      const found = await violations(page, "#storybook-root");
+      expect(found.filter((line) => !STORY_ONLY[story]?.test(line))).toEqual([]);
+    });

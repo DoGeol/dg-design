@@ -31,7 +31,7 @@
       scroll-padding-inline: min(48px, 25%);
     }
 
-    :is(.dds-select__listbox, .dds-panel__body, .dds-panel__aside) {
+    :is(.dds-select__listbox, .dds-panel__body, .dds-panel__aside, .dds-chat__log) {
       --_fade-top: linear-gradient(to bottom, #000 100px, rgb(0 0 0 / 0.2) 100px, #000 148px);
       --_fade-bottom: linear-gradient(to top, #000 100px, rgb(0 0 0 / 0.2) 100px, #000 148px);
       mask-origin: padding-box;

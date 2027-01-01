@@ -71,6 +71,18 @@ export {
 export { Button, ButtonGroup, type ButtonProps, type ButtonGroupProps } from "./button/Button";
 export { Calendar, RangeCalendar, type CalendarMessages, type CalendarProps, type CalendarRange, type RangeCalendarProps } from "./calendar/Calendar";
 export { Card, type CardProps } from "./card/Card";
+export {
+  Chat,
+  ChatBubble,
+  ChatLog,
+  ChatMarker,
+  ChatMessage,
+  type ChatBubbleProps,
+  type ChatLogProps,
+  type ChatMarkerProps,
+  type ChatMessageProps,
+  type ChatMessages,
+} from "./chat/Chat";
 export { Checkbox, type CheckboxProps } from "./checkbox/Checkbox";
 export { Chip, FilterChip, type ChipProps, type FilterChipProps } from "./chip/Chip";
 export {
