@@ -1,0 +1,48 @@
+name: WebKit probe
+
+on:
+  push:
+    branches: [test/webkit-ci]
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Install Playwright webkit
+        run: pnpm --filter @dg-design/visual-regression exec playwright install --with-deps webkit
+
+      # 맥의 WebKit은 Tab이 버튼을 건너뛴다
+      - name: Use Option+Tab
+        if: runner.os == 'macOS'
+        run: find apps/visual-regression/tests -name '*.spec.ts' -exec sed -i '' -e 's/press("Shift+Tab")/press("Alt+Shift+Tab")/g' -e 's/press("Tab")/press("Alt+Tab")/g' {} +
+
+      - name: Test
+        working-directory: apps/visual-regression
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: report.json
+        run: |
+          ls tests/*.spec.ts | grep -vE 'stories|axe|date-picker-visual|storybook-theme' | xargs pnpm exec playwright test --browser=webkit --retries=0 --reporter=json || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.os }}
+          path: apps/visual-regression/report.json
+          retention-days: 1
